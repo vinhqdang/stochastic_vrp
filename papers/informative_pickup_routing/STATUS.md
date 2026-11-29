@@ -42,9 +42,16 @@
   fee-shape result. Demand sensitivity and chronological replays of
   recorded parcel pickups and bike returns find gains and losses
   across capacity, fee, and seasonal settings.
-- **Open questions** — Compare with published routing policies under
-  matched operational constraints, confirm publication novelty, and
-  validate the modeled costs with fleet capacity and standby logs.
+- **Reachable standby dispatch** — The [reachability study](REACHABLE_DISPATCH.md)
+  shows that an early visit can pay through its joint effect on the signal
+  and feasible standby assignments. It adds an exact corridor valuation,
+  an extension of the quantile bound, and a reachability screen on four
+  saved City plans. The closest identified VRP comparator is the fixed
+  backup-route model of Erera, Savelsbergh, and Uyar.
+- **Open questions** — Compare fixed backup assignments and prior-mean
+  reordering with informative reordering on the same road-network
+  constraints, confirm publication novelty, and calibrate standby
+  response times and costs.
 
 See [the research note](README.md) for the model, proof, and reproduction
 command.
