@@ -568,3 +568,12 @@ TEST_B FAMILY CLOSED: family=[alpz,rlsm,dqn,ppo] descriptive=[thr] dropped=[thr:
   - Family C, as derived by the gate script: C1-B, C1-R, C2-B, C2-R, C3-B, C3-R, C4-B,
     C4-R, C7 (9 members; Holm over these 9).
   - The paper states the interpolation bias as a measured limitation of CDP.
+
+### 2026-11-29 14:05 GMT+7 — experiment C: test_c gate closed, M = `b99da4c`
+- Lines printed by `gatecheck family-line --stream test_c --commit b99da4c9fc3fb6be44a43ec8e5bdec901fc0a128`;
+  test_c has never been read. Next: test_c evaluation of every stage below, no commit until
+  the last one.
+
+FROZEN COMMIT (test_c): bb5840fd00c743884319b22294683a5d178adfae stages=[c_boost_F0_w0,c_boost_F0_w3,c_boost_F0_w6,c_boost_F0_w9,c_boost_F0_ws,c_boost_F0n_w6,c_boost_F1_w6,c_boost_F2_w6,c_boost_F3_w0,c_boost_F3_w3,c_boost_F3_w6,c_boost_F3_w9,c_boost_F3_ws,c_cdp_w0,c_cdp_w3,c_cdp_w6,c_cdp_w9,c_cdp_ws,c_cdptrue_w6,c_dos_w6,c_ladder_w0,c_ladder_w3,c_ladder_w6,c_ladder_w9,c_ladder_ws,c_ppolong_w6,c_rlsm_F0_w0,c_rlsm_F0_w3,c_rlsm_F0_w6,c_rlsm_F0_w9,c_rlsm_F0_ws,c_rlsm_F0n_w6,c_rlsm_F1_w6,c_rlsm_F2_w6,c_rlsm_F3_w0,c_rlsm_F3_w3,c_rlsm_F3_w6,c_rlsm_F3_w9,c_rlsm_F3_ws,c_thr_w0,c_thr_w3,c_thr_w6,c_thr_w9,c_thr_ws]
+FROZEN COMMIT (test_c): bf3edabd9857644c28ac4d301ea82063950715ff stages=[c_full_w6,c_ppob_w6]
+TEST_C FAMILY CLOSED: family=[C1-B,C1-R,C2-B,C2-R,C3-B,C3-R,C4-B,C4-R,C7] descriptive=[C5,C6] dropped=[cdp:g_cdp_node,cdp_true:g_cdp_node] references=[baton,ladder,ppo_b] fidelity_sha256=add9f752cec1af49a4cc0013a278a9e9fbf477a2b82757caf987a0061e5a208e manifests_sha256=a7d501b84a881ec54e5411c6fc4e5e242dc93ff3340607e393d5ade9b7d8bb7a code_sha256=cb9d59aa168e8ac4ce059bf0370f41e2ec8f46c8f630eda1ce47ea8b54573888 analysis_sha256=1e45f1bd50e32d7563596799a4e691da3e3a85e652e94d33445e03d306db4a58
