@@ -37,9 +37,21 @@
   finds the profitable intervals of the fitted route-menu problems.
   In the elevated City scenario, the held-out gain over prior-mean
   planning peaks at 2.552 among the five evaluated fees.
-- **Open questions** — Compare with published routing policies under
-  matched operational constraints and estimate score laws from
-  synchronized operational records.
+- **Robustness and prior work** — The [evidence review](EVIDENCE.md)
+  identifies the established ingredients and records a sharper
+  fee-shape result. Demand sensitivity and chronological replays of
+  recorded parcel pickups and bike returns find gains and losses
+  across capacity, fee, and seasonal settings.
+- **Reachable standby dispatch** — The [reachability study](REACHABLE_DISPATCH.md)
+  shows that an early visit can pay through its joint effect on the signal
+  and feasible standby assignments. It adds an exact corridor valuation,
+  an extension of the quantile bound, and a reachability screen on four
+  saved City plans. The closest identified VRP comparator is the fixed
+  backup-route model of Erera, Savelsbergh, and Uyar.
+- **Open questions** — Compare fixed backup assignments and prior-mean
+  reordering with informative reordering on the same road-network
+  constraints, confirm publication novelty, and calibrate standby
+  response times and costs.
 
 See [the research note](README.md) for the model, proof, and reproduction
 command.
