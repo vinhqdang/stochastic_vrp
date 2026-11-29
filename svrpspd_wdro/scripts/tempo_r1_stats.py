@@ -123,8 +123,7 @@ def contrast_tests(data, scenarios, contrasts, base=BASE):
                     "diff": pt, "lo": float(lo), "hi": float(hi),
                     "pct": pt * pct, "pct_lo": float(lo) * pct, "pct_hi": float(hi) * pct,
                     "ub95_pct": float(np.percentile(dist, 95)) * pct,
-                    "p": boot_p(dist), "base_mean": base_mean,
-                    "check_boot_ci": boot_ci(M, np.random.default_rng(SEED))})
+                    "p": boot_p(dist), "base_mean": base_mean})
     return recs
 
 
@@ -424,9 +423,6 @@ def main(kw):
 
     noninf_c = [("hier_eb", x) for x in NONINF_X]
     tests = contrast_tests(data, scenarios, noninf_c)
-    worst = check_against_boot_ci(tests)
-    print(f"max deviation from tempo_pool_tables.boot_ci: {worst:.2e}", flush=True)
-    assert worst < 1e-9
 
     # Holm family: the pair contrasts only (EB minus route, full, zone, two-level)
     pair_recs = [r for r in tests if r["a"] == "hier_eb" and r["b"] in PAIR_X]

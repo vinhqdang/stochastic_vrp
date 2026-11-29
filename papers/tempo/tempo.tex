@@ -144,26 +144,36 @@ policy itself unchanged.
 \paragraph{Recourse for stochastic demands} The vehicle routing problem
 with stochastic demands assigns customers to a priori routes and
 specifies what happens when a vehicle cannot serve a customer
-\citep{bertsimas1992vrpsd,gendreau1996stochastic,oyola2018svrp1}. In the
+\citep{dror1989vrpsd,bertsimas1992vrpsd,gendreau1996stochastic,oyola2018svrp1}. In the
 classical recourse a vehicle that fails at a customer returns to the
 depot and comes back. \citet{yang2000restocking} add preventive returns,
 chosen by dynamic programming over the vehicle's residual load, and show
 that an optimal policy has a threshold form at each customer.
-\citet{louveaux2018exact} solve the a priori routing problem exactly
-under this recourse, and \citet{salavati2019rulebased,salavati2019hybrid}
+Exact methods for the a priori problem under classical recourse include
+the integer L-shaped method of \citet{laporte2002lshaped} and the
+branch-and-price and branch-cut-and-price algorithms of
+\citet{christiansen2007bp} and \citet{gauvin2014bcp};
+\citet{louveaux2018exact} solve the problem exactly under preventive
+restocking, and \citet{salavati2019rulebased,salavati2019hybrid}
 design rule-based and hybrid recourse policies that are easier to embed
 in an exact method. A second line re-optimises the remaining route as
 demands are revealed: \citet{secomandi2001rollout} propose a rollout
 algorithm for a single vehicle, \citet{secomandi2009reopt} study partial
-re-optimisation, \citet{goodson2013rollout} extend rollout to several
+re-optimisation, \citet{bertazzi2018rollout} make rollout search with restocking faster,
+\citet{goodson2013rollout} extend rollout to several
 vehicles with duration limits, \citet{goodson2016restocking} build
 restocking-based rollout policies, and \citet{florio2022partial} compare
-recourse strategies under partial re-optimisation. All of these methods
-assume that the probability law of the demands is known, and most assume
-that demands are independent across customers.
+recourse strategies under partial re-optimisation. These methods
+take the probability law of the demands as given, and most assume that
+demands are independent across customers.
 
 \paragraph{Stochastic dynamic routing} When information arrives during
-the day, routing becomes a sequential decision problem.
+the day, routing becomes a sequential decision problem; surveys include
+\citet{pillac2013review}, \citet{psaraftis2016dynamic} and
+\citet{ritzinger2016survey}, and \citet{berbeglia2010dynamic} review
+dynamic pickup and delivery problems. Sampling scenarios of future
+information and re-planning on them is a common device
+\citep{bent2004scenario}.
 \citet{powell2019unified} gives a unified framework for such problems,
 in which the state includes a belief about unknown quantities and a
 policy maps the state to a decision. \citet{ulmer2020modeling} adapt
@@ -182,7 +192,11 @@ unknown demand parameter goes back to the inventory model of
 \citet{scarf1959bayes}, in which the posterior of the parameter becomes
 part of the state; \citet{azoury1985bayes} shows that for several
 demand families the resulting dynamic programme reduces to one with
-fewer state variables. \citet{lariviere1999stalking} study the value of information
+fewer state variables. The closest inventory analogue of our setting is learning from early
+sales: \citet{fisher1996early} reduce the cost of demand uncertainty by
+updating forecasts from the first sales of a season, and
+\citet{eppen1997fashion} formulate the same idea with Bayesian updates.
+\citet{lariviere1999stalking} study the value of information
 when lost sales are not observed, and \citet{wang2017changepoint} allow
 the demand law to change at unknown times. In routing,
 \citet{popovic1995bayesian} treats uncertain demand in a Bayesian way at
@@ -195,9 +209,21 @@ generalises it in two directions: the factor has a city-wide and a
 zone-level part, and the evidence comes from all vehicles of the fleet,
 not only from the vehicle that takes the decision.
 
+\paragraph{Pickup and delivery} The vehicle routing problem with
+simultaneous pickup and delivery goes back to \citet{min1989vrpspd}, and
+the benchmark instances used here come from \citet{dethloff2001vehicle}
+and \citet{salhi1999cluster}; \citet{montane2006tabu} and
+\citet{subramanian2013hybrid} are representative heuristics for the
+deterministic problem. Since a vehicle both unloads and loads, its load
+can peak in the middle of the route, and recourse decisions have to
+anticipate this peak. Apart from \citet{dang2026baton}, whose policies
+we use, the works on this problem that we cite treat the demands as
+known.
+
 \paragraph{Pooling and shrinkage} Estimating many related means by
 shrinking each towards a common value is the empirical Bayes idea of
-\citet{efron1973stein}; \citet{morris1983peb} develops parametric
+\citet{efron1973stein}; \citet{lindley1972bayes} give the hierarchical
+Bayes form for linear models; \citet{morris1983peb} develops parametric
 empirical Bayes with hyperparameters estimated from the data, and
 hierarchical models choose the amount of shrinkage from the data
 \citep{gelman2006prior}. \citet{gupta2022pooling} show that pooling
