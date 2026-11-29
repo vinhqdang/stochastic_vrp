@@ -23,7 +23,6 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}{Proposition}
 \newtheorem{remark}{Remark}
-\newcommand{\TBD}{\textcolor{red}{[TBD]}}
 \newcommand{\E}{\mathbb{E}}
 
 \journal{Computers \& Operations Research}
@@ -92,9 +91,9 @@ pickups at its first three stops has learned that the day is heavy. The
 other vehicles of the fleet have learned the same thing, if the cause is
 shared. \citet{florio2023bayesian} model such a common factor for a
 single route and update it by Bayes' rule as the vehicle observes its
-customers. In their simulations this saves more than ten per cent
-against policies that assume independent demands. Their vehicle, however, learns only
-from its own customers.
+customers, and they find that taking the correlation into account
+lowers the expected cost against policies that assume independent
+demands. Their vehicle, however, learns only from its own customers.
 
 This paper asks what a fleet gains when its vehicles learn together. The
 answer depends on how the day's variation is shared. If one city-wide
@@ -116,10 +115,12 @@ The contributions are as follows.
   value tables, so the learning layer adds no fitting during the day.
 \item A regret bound: the excess cost of the plug-in rule over the
   library policy at the true factor is at most a sum, over decision
-  stops, of local constants times the squared error of the factor
-  estimate, so the cost of a learning rule is governed by the accuracy
-  of its factor estimate at the stops where decisions are taken.
-\item An error floor for full pooling, $s_z^2(1-1/Z)$, which gives a
+  stops, of a constant times the squared error of the factor
+  estimate, under margin and smoothness assumptions on the library, so
+  that in this setting the accuracy of the factor estimate at the
+  stops where decisions are taken bounds the cost of a learning rule.
+\item An error floor for full pooling, $s_z^2(1-1/Z)$, under a
+  Gaussian approximation of the zone evidence, which gives a
   rough number of pickups per zone beyond which pooling within zones is
   the better rule.
 \item A computational study on 73 instances from the
@@ -187,9 +188,8 @@ the demand law to change at unknown times. In routing,
 the planning stage, and \citet{florio2023bayesian} introduce a common
 external factor that scales every customer's demand on a route, update
 its posterior after each customer and embed the posterior predictive in
-an optimal restocking policy. They report that ignoring the correlation
-induced by the factor costs more than ten per cent in their
-experiments. Our model shares their idea of a multiplicative factor and
+an optimal restocking policy, and they show in their experiments that
+ignoring the correlation induced by the factor raises the cost. Our model shares their idea of a multiplicative factor and
 generalises it in two directions: the factor has a city-wide and a
 zone-level part, and the evidence comes from all vehicles of the fleet,
 not only from the vehicle that takes the decision.
@@ -288,6 +288,8 @@ $s_c$, $s_z$ & standard deviations of $\mu$ and $\eta_z$ \\
 $c$, $\kappa = 1/c^2$ & coefficient of variation and shape of the pickup noise \\
 $\mathcal{A}$, $\pi_a$, $Q_a$ & factor grid; library policy; its action values \\
 $\hat a_{r,k}$ & decision factor of route $r$ at stop $k$ \\
+$D$ & number of past days used to estimate $s_c, s_z$ \\
+$\ell$, $f$ & smoothness and margin constants of the library (Section~\ref{sec:theory}) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -414,11 +416,12 @@ and pooling within zones. Algorithm~\ref{alg:tempo} summarises one day.
 
 The rule uses the posterior mean of the factor and not the posterior
 expectation of the action values, $\E[Q_{a}(s,x) \mid \text{data}]$,
-which would also be available from the library. In prototype runs the
-two gave costs within noise of each other, and the plug-in form is the
-one the analysis of Section~\ref{sec:theory} covers. Vehicles do not change their routes in
-order to learn: the information they collect is a by-product of
-serving their customers.
+which would also be available from the library. In prototype runs (not
+reported) the two gave costs within noise of each other, and the
+plug-in form is the one the analysis of Section~\ref{sec:theory} covers.
+
+Vehicles do not change their routes in order to learn: the information
+they collect is a by-product of serving their customers.
 
 \begin{algorithm}[t]
 \caption{One day of TEMPO.}\label{alg:tempo}
@@ -562,13 +565,13 @@ its planned volume. With $n_z$ pickups observed in zone $z$, the zone's
 evidence acts, to first order, as one observation of $b_z$ with variance
 $c^2/n_z$. Writing $\Sigma = s_c^2\mathbf{1}\mathbf{1}^\top + s_z^2 I$
 and $\Lambda = \mathrm{diag}(n_z/c^2)$, the two-level posterior has
-error $[(\Sigma^{-1}+\Lambda)^{-1}]_{zz}$, the smallest of any rule that
-uses the same data. Pooling within the zone has error
+error $[(\Sigma^{-1}+\Lambda)^{-1}]_{zz}$, which under this Gaussian
+approximation is the smallest of any rule that uses the same data. Pooling within the zone has error
 $(1/s^2 + n_z/c^2)^{-1}$ with $s^2 = s_c^2 + s_z^2$. Full pooling mixes
 the other zones' deviations into the estimate of $b_z$.
 
 \begin{proposition}\label{prop:threshold}
-Suppose the $Z$ zones are observed equally, $n_z = n/Z$, and each zone's
+Let $Z \ge 2$ and $s_z > 0$. Suppose the $Z$ zones are observed equally, $n_z = n/Z$, and each zone's
 evidence is an observation $\bar y_z = b_z + \varepsilon_z$ with
 independent $\varepsilon_z \sim N(0, c^2/n_z)$. Then the mean squared
 error of full pooling for zone $z$ tends to $s_z^2(1 - 1/Z) > 0$ as
@@ -595,11 +598,11 @@ $(1/s^2 + n_z/c^2)^{-1} \le c^2/n_z$.
 Equating the floor with the bound gives a rough crossing point,
 $n_z \approx c^2/\bigl(s_z^2(1-1/Z)\bigr)$; it compares a limit with an
 upper bound and is a guide, not a sharp threshold. With $c = 0.3$,
-$s_z = 0.2$ and two zones it is about 4.5 pickups per zone. Under the
-execution policy of \citet{dang2026baton} most handoffs occur at the
-first two or three stops, when few pickups have been seen, so the choice
-between full and zone-level pooling is made in the range where either
-can be better.
+$s_z = 0.2$ and two zones it is about 4.5 pickups per zone, and with
+four zones about 3. Decisions at the first stops of a route are taken
+when only a few pickups per zone have been seen, so for these decisions
+the choice between full and zone-level pooling falls in the range where
+either can be better.
 
 % ====================================================================
 \section{Computational study}\label{sec:study}
@@ -648,6 +651,9 @@ the estimators assume:
   initialisation) from the one every estimator uses, and the past days
   for the variance estimates come from the same mismatched model.
 \end{description}
+In every scenario the past days are drawn from the same model as the
+evaluated days, which is favourable to the EB rule: a history drawn
+from a different regime would bias the variance estimates.
 In the first seven scenarios the estimators use the partition on which
 the factors are drawn.
 
@@ -689,10 +695,11 @@ own pickups closes 0.42, 0.75 and 0.50. Table~\ref{tab:pairs} gives the
 paired differences. The EB rule is cheaper than per-vehicle learning in
 every one of the 24 family--scenario combinations, and the interval
 excludes zero in 18 of them. The saving is largest on the Dethloff
-instances (4.3 to 7.0 per day, or 2.6 to 3.9\% of the fixed policy's
+instances (3.3 to 7.0 per day, or 1.9 to 3.9\% of the fixed policy's
 cost), whose routes are short (7.6 stops on average, against about 17 in
-the other two families): a vehicle with a few customers learns
-little from its own pickups before its decisions are taken.
+the other two families). A plausible reason is that a vehicle with few
+customers learns little from its own pickups before its decisions are
+taken.
 
 \begin{table}[t]
 \centering\footnotesize
@@ -719,9 +726,8 @@ in the other. When one factor drives the city, full pooling closes
 are independent the order reverses, and full pooling falls below
 per-vehicle learning on all three families (0.21 against 0.39 on
 Dethloff, 0.47 against 0.67 on Salhi--Nagy, 0.36 against 0.61 on City):
-mixing evidence from unrelated zones is worse than not sharing at all,
-once a few pickups per zone
-have been seen. This is consistent with the error floor of
+in this scenario, mixing evidence from unrelated zones is worse than
+not sharing at all. This is consistent with the error floor of
 Proposition~\ref{prop:threshold}, which per-vehicle learning does not
 have.
 
@@ -736,7 +742,7 @@ method-of-moments estimates average 0.18 to 0.21 for $s_c = s_z = 0.2$,
 variances estimated at 0.01 to 0.04. In the intermediate scenarios the
 EB rule is significantly better than full pooling in all 14 scenarios
 with $s_z > 0$ on Dethloff and Salhi--Nagy and in 3 of 7 on City. In
-the five scenarios with both levels of variation it is better than zone
+the six scenarios with both levels of variation it is better than zone
 pooling by 0.5 to 1.0 per day on Dethloff, with intervals that exclude
 zero in four of them; on Salhi--Nagy and City the difference from zone
 pooling is within noise in these scenarios. The MLE rule, which drops
@@ -751,10 +757,10 @@ The five last scenarios break the model that all estimators assume.
 Drift makes the factor of the remaining stops differ from that of the
 stops already seen; the delivery factor shifts the load in a way the
 pickup model cannot explain; heavy tails produce occasional extreme
-days; and the noise scenario makes each pickup less informative than
-the estimators believe, so the posterior is overconfident; and with
-wrong zones the estimators pool evidence across customers whose factors
-differ and separate customers whose factors are equal. In these
+days. The noise scenario makes each pickup less informative than the
+estimators believe, so the posterior is overconfident. With wrong zones
+the estimators pool evidence across customers whose factors differ and
+separate customers whose factors are equal. In these
 scenarios the EB rule closes 0.60 to 0.90 of the gap, against 0.24 to
 0.83 for per-vehicle learning, and it is never significantly worse than
 another learning rule. The noise
@@ -763,15 +769,16 @@ scenario the extra pickup noise also raises the estimate of $s_z$ from
 the past days, to 0.21 to 0.23 against a true value of 0.2.
 
 Wrong zones cost every pooling rule part of its advantage. The EB rule
-closes 0.61, 0.88 and 0.60 of the gap, against 0.70, 0.88 and 0.70 in
+closes 0.61, 0.88 and 0.60 of the gap, against 0.71, 0.88 and 0.70 in
 the mixed scenario with the same variances, and the estimate of $s_z$
-falls to 0.15 to 0.17, since the zone deviations seen through the wrong
-partition are partly averaged out. Its advantage over per-vehicle
+falls to 0.15 to 0.17, presumably because the zone deviations seen
+through the wrong partition are partly averaged out. Its advantage over per-vehicle
 learning remains significant on Dethloff ($-3.25$ per day) and is
 within noise on the other two families, where per-vehicle learning
-loses less from the mismatch because it does not use the zones at all.
-The EB rule is still not worse than any other rule, so a poor partition
-reduces the gain from pooling without making it worse than learning alone.
+loses nothing from the mismatch since it does not use the zones. The
+EB rule is still not significantly worse than any other rule, so in
+these experiments a poor partition reduced the gain from pooling
+without making it detectably worse than learning alone.
 
 \subsection{Sensitivity}\label{sec:sens}
 
@@ -876,7 +883,7 @@ scenario, the least-squares slope of the logarithm of a rule's mean
 excess cost over the known reference on the logarithm of its mean
 squared factor error at the decision stops. Each point is one instance
 and one of the seven rules other than known (fixed included); points
-with non-positive excess cost are dropped (at most 4\% on Dethloff, 20\%
+with non-positive excess cost are dropped (about 4\% on Dethloff, 20\%
 on Salhi--Nagy and 26\% on City). If cost differences between rules were
 driven by estimation error with roughly constant local factors, the
 slope would be near one. On Dethloff the slopes are 0.72 to 1.01 except
@@ -910,8 +917,9 @@ three families, pooling with estimated variances closes on average 0.70
 to 0.89 of the gap between the policy fitted under the planning law and
 the policy that knows the day's factors, against 0.42 to 0.75 for
 per-vehicle learning. The two-level rule matches the better of full and
-zone-level pooling in the two extreme scenarios and is never
-significantly worse than either; its advantage over zone-level pooling
+zone-level pooling in the two extreme scenarios and is in no
+combination significantly worse than either (with unadjusted
+intervals); its advantage over zone-level pooling
 in the intermediate scenarios is clear on the Dethloff instances and
 within noise on the others. Replacing the true variances by estimates
 from 60 past days changes the daily cost by at most 0.3, with intervals
@@ -920,7 +928,7 @@ On the Dethloff instances the advantage over zone-level pooling grows
 as the plan is split into more, smaller zones. When the zones used by the estimators do
 not match the true ones, the gain over per-vehicle learning shrinks and
 on two of the three families is no longer significant, but pooling
-does not become harmful.
+does not become detectably harmful.
 
 The model has limits that the experiments make visible. The factors act
 on pickups only, and the delivery scenario shows the cost of ignoring a

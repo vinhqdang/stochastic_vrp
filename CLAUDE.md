@@ -41,6 +41,14 @@ minor suggestions go into the proofs. Edit only for proof corrections
 
 ### Paper 2 — TEMPO (papers/tempo/, REJECTED at Transportation Science Nov 2026 — REDESIGN)
 
+**Current version (Nov 2026):** `tempo.tex`, *Learning the day as a
+fleet: pooled demand evidence for recourse in VRPSPD*; TEMPO now expands
+to Team Evidence and Multilevel Pooling for Online recourse (two-level
+Bayesian day factors pooled across the fleet, BATON policy library).
+Target **Computers & Operations Research**; package in
+`papers/tempo/submission_cor/`. The e-process description below is the
+rejected TRSC version (`main.tex`).
+
 E-process (e-value) monitoring of a running routing plan under multiple
 stochastic factors — demand, diurnal/weather travel times, congestion
 shocks, accidents, vehicle breakdowns, dwell times. One master

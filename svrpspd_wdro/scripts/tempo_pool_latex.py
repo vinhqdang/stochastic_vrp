@@ -51,9 +51,9 @@ def instances_table():
             K.append(len(ms))
             m += ms
         Zs = sorted(load(fam).Z.unique())
-        rows.append(" & ".join([ftex, str(len(ps)), f"{min(n)}--{max(n)}",
-                                f"{min(K)}--{max(K)}", f"{np.mean(m):.1f}",
-                                f"{min(m)}--{max(m)}", f"{min(Zs)}--{max(Zs)}"]) + r" \\")
+        rng = lambda v: str(min(v)) if min(v) == max(v) else f"{min(v)}--{max(v)}"
+        rows.append(" & ".join([ftex, str(len(ps)), rng(n), rng(K), f"{np.mean(m):.1f}",
+                                rng(m), rng(Zs)]) + r" \\")
     (OUT / "instances.tex").write_text("\n".join([
         r"\begin{tabular}{lrrrrrr}", r"\toprule",
         r"Family & Instances & Customers & Routes & Mean stops per route & Stops per route & Zones \\",
