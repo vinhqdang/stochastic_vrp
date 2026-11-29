@@ -6,6 +6,7 @@ Inputs:  code/results/expA/main_boost.test.csv          (experiment A, test stre
          code/results/expA/eligibility_dev.csv           (routes)
          code/results/expB/*.test_b.csv                  (experiment B, test_b stream)
          code/results/expB/analysis_test_b/*.csv         (analysis_b output)
+         code/results/expC/...                           (experiment C, via make_tables_c)
 Outputs: tables/*.tex, figures/*.pdf, numbers.tex
 """
 from __future__ import annotations
@@ -185,7 +186,7 @@ def t_indep() -> None:
                                    "\\textsc{Full} better & $p$", rows))
 
 
-def t_compute(df_a: pd.DataFrame, df_b: pd.DataFrame) -> None:
+def t_compute(df_a: pd.DataFrame, df_b: pd.DataFrame, rows_c: list[str]) -> None:
     rows = []
     a = df_a[df_a["N"] == N_STAR]
     for pol, src in (("nn_full", a), ("nn_mlp", a), ("boost", a)):
@@ -194,7 +195,7 @@ def t_compute(df_a: pd.DataFrame, df_b: pd.DataFrame) -> None:
     for pol in ("thr", "alpz", "rlsm", "dqn", "ppo"):
         s = df_b[df_b["policy"] == pol]["fit_seconds"]
         rows.append(f"{ARM_NAME[pol]} & B & {sec(s.median())} & {sec(s.max())}")
-    rows = [r.replace(",", "{,}") for r in rows]
+    rows = [r.replace(",", "{,}") for r in rows] + rows_c
     write(TAB / "compute.tex", table("llrr", "method & experiment & median (s) & max (s)",
                                      rows))
 
@@ -314,6 +315,7 @@ def extra_numbers(by: dict, da: list[dict]) -> str:
 
 
 def main() -> int:
+    sys.path.insert(0, str(HERE))
     TAB.mkdir(exist_ok=True)
     FIG.mkdir(exist_ok=True)
     df_a, df_b = load_a(), load_b()
@@ -324,9 +326,12 @@ def main() -> int:
     t_expa(cs)
     t_expb()
     t_indep()
-    t_compute(df_a, df_b)
+    import make_tables_c
+    nums_c, rows_c = make_tables_c.build()
+    t_compute(df_a, df_b, rows_c)
     fig_forest(da, pd.read_csv(AB / "da.csv"))
     numbers(cs, cur, da)
+    write(HERE / "numbers.tex", (HERE / "numbers.tex").read_text(encoding="utf-8") + nums_c)
     print("tables:", sorted(p.name for p in TAB.glob("*.tex")))
     print("figures:", sorted(p.name for p in FIG.glob("*.pdf")))
     return 0
