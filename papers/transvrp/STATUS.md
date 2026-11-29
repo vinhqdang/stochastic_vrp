@@ -3,7 +3,16 @@
 - **Working title:** open (placeholder `TRANSVRP`). Transformer / LLM methods
   for stochastic VRP (SVRPSPD) optimisation.
 - **Venue:** Transportation Science (decided 2026-11-25).
-- **State:** **ACTIVE — experiments A and B complete (2026-11-25); next: manuscript.**
+- **State:** **ACTIVE — experiments A, B and C complete (C: 2026-11-30); manuscript
+  `transvrp.tex` includes all three (reviewed by two agents, revised 2026-11-30).**
+  - *Experiment C* (spec `EXPERIMENT_C.md` rev 2; F_C `bb5840fd`, M `b99da4c`, L
+    `9fa10d5`, results `6695804`): family of 9 (C5/C6 descriptive: CDP failed
+    G-CDP-node, interpolation bias). C3 (F2 vs F1) better for BOOST +0.58 and RLSM
+    +0.55; C1, C2, C4, C7 (FULL vs DOS +0.22) equivalent. The standardised deviations
+    carry the gain (F1 recovers ~19%, F2 ~100%). Gain over BATON: ~0 at rho 0,
+    +0.5/+0.7/+0.6 at 0.3/0.6/0.9, +1.2 in WS. CDP ≈ learners in W3–W9, −5% vs BATON
+    in WS (mis-specified). PPO-long (3.6x budget) still −1.26% vs FULL. Report:
+    `code/results/expC/analysis_test_c/summary.md`.
   - *Experiment A* (test stream opened once at `c37ad7c`): FULL vs BATON at equal
     paths (10^5) **WIN**, +0.82% [CI95 +0.65, +0.99], 19/20 instances. The gain is
     information (H2), architecture is irrelevant (ARCH, MLP ~ set encoder; boosted
