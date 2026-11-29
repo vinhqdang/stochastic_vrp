@@ -470,7 +470,7 @@ TEST_B FAMILY CLOSED: family=[alpz,rlsm,dqn,ppo] descriptive=[thr] dropped=[thr:
   from 4 instances. It is re-run on the clean tree after this commit.
 - Full suite: 970 passed, 0 failed (1:16:52).
 
-### 2026-11-25 19:40 GMT+7 — experiment C: pilot (spec section 8) and fit commit F_C
+### 2026-11-25 19:25 GMT+7 — experiment C: pilot (spec section 8) and fit commit F_C (heading time corrected from 19:40 on 2026-11-28; F_C was committed about 19:25)
 - Pilot: CON3-0's 4 eligible routes (m = 9, 12, 12, 17), rep 0, N = 10^5, dev only, every C stage
   except c_ppolong_w6 (43 c_pilot_* stages). The run was at code `74a6163`, 12 workers, from
   17:15 to 19:22 on 2026-11-25. All 43 stages fitted, evaluated and merged; no NaN.
@@ -502,3 +502,78 @@ TEST_B FAMILY CLOSED: family=[alpz,rlsm,dqn,ppo] descriptive=[thr] dropped=[thr:
   (code_sha256 `cb9d59aa…3888`, as recorded in `identity_bf3edab.json`). From here on,
   CODE changes are allowed only as logged bug repairs (one per arm), until test_c has been
   evaluated.
+
+### 2026-11-28 21:00 GMT+7 — experiment C: fit and dev evaluation finished; 72 h ceiling exceeded by PPO-long (deviation)
+- Main stream (every C stage except c_ppolong_w6, 10 workers) ran from 2026-11-25 19:27 to
+  2026-11-27 13:09 at HEAD `bb5840fd`, about 41.7 h. All 45 stages were fitted, evaluated on
+  dev and merged; no FAIL. Two of the 45 stages (c_full_w6, c_ppob_w6) are eval-only reuse.
+  - Throughput was about one third of the pilot projection. Each worker got about 0.6 of a
+    core while it shared the machine with PPO-long's 12 workers and an unrelated GPU job.
+  - Examples: THR fit took about 2.1 h per stage, CDP fit about 1.6 h plus 1.6 h of dev
+    evaluation, and DOS fit 2.4 h.
+- PPO-long (c_ppolong_w6, 12 workers, 12 subset routes, 9 passes) ran from 2026-11-25 19:27
+  to 2026-11-28 20:50 (fit_wall 264121 s = 73.4 h, dev evaluation 60 s). All 12 models fitted.
+  - Models finished from 2026-11-27 16:47 to 2026-11-28 20:49, so per-route wall time was
+    21–73 h. Per-route CPU time was 31–47+ h, against the spec's 12.8–21.5 h.
+- **Deviation (spec section 8, 72 h ceiling):** the run ended at about 73.4 h, which is 1.4 h
+  past the ceiling of 2026-11-28 19:27. No cut from the spec's cut order was applied.
+  - Cuts (i) and (ii) concern stages that had already finished before the ceiling.
+  - Cut (iii), PPO-long to 6 passes, would have meant discarding 8 finished 9-pass models and
+    retraining from scratch. That would end later than letting the run finish.
+  - The 9-pass PPO-long of the pre-registration is therefore kept unchanged. The overrun
+    affects wall time only, not any estimate.
+- Next steps: dev gates (`python -m transvrp.expc.gates`), commit M, family-line gatecheck,
+  commit L, then test_c with no commits in between.
+
+### 2026-11-29 07:45 GMT+7 — experiment C: dev gates rerun with G-CDP-node parallelised (infrastructure only)
+- The first run of `python -m transvrp.expc.gates` (started 2026-11-28 20:50) was still in
+  G-CDP-node after 10.7 h. It ran single-threaded and printed no progress.
+  - G-CDP-node rebuilds the CDP tables and runs a 20 000-path node check for every rep-0 route
+    of six CDP stages, 372 routes in all, about 5 min each.
+  - It was stopped at 07:36 without having written any output.
+- Rerun at 07:38 with an out-of-repo driver, `C:\work\transvrp_run\gates_par.py`, on 14
+  worker processes. The driver replaces `gates.gate_cdp_node` at runtime with a version
+  that, per route, calls the same functions with the same arguments:
+  - `sweep._spec_of`
+  - `stages.cdp_train_paths`
+  - `stages.cdp_tables_of`
+  - `cdp.node_check(n=20000, seed=0)`
+- Per-route results, and so the gate, are unchanged; only the order and the wall time
+  differ. No repository code was changed, so CODE and the analysis hash are untouched.
+
+### 2026-11-29 13:45 GMT+7 — experiment C: dev gates; CDP fails G-CDP-node (approximation, not a bug); C5 and C6 leave family C
+- Gate report: `code/results/expC/fidelity_c_dev.md` (gates_par run, 07:38 to 12:07).
+  - Pass: G0 on every fitted stage; P1 on every learned and DP arm in W6; G-W6 (hashes
+    equal to A's); G-CDP0 62/62; G-DOS 3376/3376 stages; G-PPO on c_ppolong_w6.
+  - G-CDP-node: W0 62/62 and W9 61/62 pass. W3 52/62, W6 46/62, WS 47/62 and CDP-true W6
+    46/62 fail the 95% bar.
+- Diagnosis on W6 (scripts `C:\work\transvrp_run\node_diag*.py`, read-only, no repo change):
+  - In 59 of 62 routes the table value at the node (0.5, −0.5) is above the simulated mean
+    cost of the node's own policy (median relative gap −0.4).
+  - No simulated load falls below w_lo, so the load-grid clamp is not involved.
+  - The 16 failing routes were re-checked two ways:
+    - At the on-grid node (1/3, −1/3), with no interpolation between factor nodes, all 16
+      pass.
+    - At (0.5, −0.5) with tables rebuilt from 1024 instead of 256 eps draws, 5 of 16 pass
+      and the gap barely moves.
+  - Cause: the continuation cost is strongly convex in the factor. Adjacent nodes, 1/3
+    apart, differ by up to a factor of three. Bilinear interpolation between nodes, the
+    deployed design of section 1.7, therefore overstates C off the grid.
+  - The tables, the posterior and the node check are coded as specified, so this is a
+    limitation of the pre-registered approximation, not a coding bug. No bug repair is
+    made: changing the interpolation or the grid would be a design change after F_C.
+- Consequence, by the rule of section 6: the contrasts involving CDP, C5 (CDP vs BATON) and
+  C6 (FULL vs CDP), leave family C and are reported descriptively. The CDP-true sensitivity
+  and the Q2/Q3 CDP numbers were already descriptive.
+  - Family C, as derived by the gate script: C1-B, C1-R, C2-B, C2-R, C3-B, C3-R, C4-B,
+    C4-R, C7 (9 members; Holm over these 9).
+  - The paper states the interpolation bias as a measured limitation of CDP.
+
+### 2026-11-29 14:05 GMT+7 — experiment C: test_c gate closed, M = `b99da4c`
+- Lines printed by `gatecheck family-line --stream test_c --commit b99da4c9fc3fb6be44a43ec8e5bdec901fc0a128`;
+  test_c has never been read. Next: test_c evaluation of every stage below, no commit until
+  the last one.
+
+FROZEN COMMIT (test_c): bb5840fd00c743884319b22294683a5d178adfae stages=[c_boost_F0_w0,c_boost_F0_w3,c_boost_F0_w6,c_boost_F0_w9,c_boost_F0_ws,c_boost_F0n_w6,c_boost_F1_w6,c_boost_F2_w6,c_boost_F3_w0,c_boost_F3_w3,c_boost_F3_w6,c_boost_F3_w9,c_boost_F3_ws,c_cdp_w0,c_cdp_w3,c_cdp_w6,c_cdp_w9,c_cdp_ws,c_cdptrue_w6,c_dos_w6,c_ladder_w0,c_ladder_w3,c_ladder_w6,c_ladder_w9,c_ladder_ws,c_ppolong_w6,c_rlsm_F0_w0,c_rlsm_F0_w3,c_rlsm_F0_w6,c_rlsm_F0_w9,c_rlsm_F0_ws,c_rlsm_F0n_w6,c_rlsm_F1_w6,c_rlsm_F2_w6,c_rlsm_F3_w0,c_rlsm_F3_w3,c_rlsm_F3_w6,c_rlsm_F3_w9,c_rlsm_F3_ws,c_thr_w0,c_thr_w3,c_thr_w6,c_thr_w9,c_thr_ws]
+FROZEN COMMIT (test_c): bf3edabd9857644c28ac4d301ea82063950715ff stages=[c_full_w6,c_ppob_w6]
+TEST_C FAMILY CLOSED: family=[C1-B,C1-R,C2-B,C2-R,C3-B,C3-R,C4-B,C4-R,C7] descriptive=[C5,C6] dropped=[cdp:g_cdp_node,cdp_true:g_cdp_node] references=[baton,ladder,ppo_b] fidelity_sha256=add9f752cec1af49a4cc0013a278a9e9fbf477a2b82757caf987a0061e5a208e manifests_sha256=a7d501b84a881ec54e5411c6fc4e5e242dc93ff3340607e393d5ade9b7d8bb7a code_sha256=cb9d59aa168e8ac4ce059bf0370f41e2ec8f46c8f630eda1ce47ea8b54573888 analysis_sha256=1e45f1bd50e32d7563596799a4e691da3e3a85e652e94d33445e03d306db4a58
