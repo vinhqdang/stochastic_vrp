@@ -10,5 +10,7 @@ cp tempo.bib tables/*.tex figures/fig_rmse.pdf figures/fig_sz.pdf $T/
 rm -f submission_cor/TEMPO_COR_latex.zip
 (cd $T && zip -q -r - .) > submission_cor/TEMPO_COR_latex.zip
 cp tempo.pdf submission_cor/TEMPO_COR_manuscript.pdf
+cp figures/fig_rmse.pdf submission_cor/Figure_1.pdf
+cp figures/fig_sz.pdf submission_cor/Figure_2.pdf
 rm -rf $T
 echo built

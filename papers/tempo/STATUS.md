@@ -58,7 +58,10 @@
   declaration of interests, CRediT statement, manuscript PDF and flat
   LaTeX ZIP (`make_flat.sh`). Funding, competing-interest and data
   availability statements are at the end of `tempo.tex`.
-- Open before upload: co-authors (currently single author), whether to
+- Single author confirmed by the author (29 Nov 2026). Package checked
+  against the C&OR guide (abstract 247 words, highlights, Word
+  declaration, separate figure files); see `submission_cor/README.md`.
+- Open before upload: whether to
   declare generative-AI use under Elsevier policy (author's decision),
   dang2026baton volume/DOI once BATON is in press.
 - **Not yet submitted.** Freeze the manuscript once it is uploaded.
