@@ -146,23 +146,29 @@ def build_route_options(route, candidates, pickups, distances, capacity, costs, 
     return menu, training, validation
 
 
-def build_menus(
-    name, source, engine, random, demand_multiplier, standby_fee, samples=4096,
-    *, cv=0.30, rho=0.6, distribution="gamma",
-):
-    from core.costs import LastMileCosts
-    from dethloff_runner import parse_dethloff, sample_demands
+def load_saved_plan(name, source, engine):
+    from dethloff_runner import parse_dethloff
 
     plan_file = engine / "results" / "plans" / f"{name}.json"
     plan = json.loads(plan_file.read_text())
     distance, _, capacity, _, scale = parse_dethloff(engine / "data" / source / f"{name}.vrpspd")
-    distances = distance / scale
+    return plan, distance / scale, capacity
+
+
+def build_menus(
+    name, source, engine, random, demand_multiplier, standby_fee, samples=4096,
+    *, cv=0.30, rho=0.6, distribution="gamma", alternatives=4,
+):
+    from core.costs import LastMileCosts
+    from dethloff_runner import sample_demands
+
+    plan, distances, capacity = load_saved_plan(name, source, engine)
     routes = plan["res"]["Det"]["plan"]
     cutoff = max(distances[0, route[0]] / 25 * 60 + 2 for route in routes)
     costs = LastMileCosts(F_standby=standby_fee)
     menus, held_out = [], []
     for route in routes:
-        candidates = early_candidates(route, distances, cutoff)
+        candidates = early_candidates(route, distances, cutoff, alternatives)
         means = np.asarray(plan["pbar"])[[0, *route]]
         rows = demand_multiplier * sample_demands(
             means, len(means), 2 * samples, cv, distribution, random, rho=rho

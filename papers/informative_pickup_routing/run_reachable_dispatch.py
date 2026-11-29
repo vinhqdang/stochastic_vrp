@@ -1,8 +1,7 @@
 """Verify corridor assignment and reproduce the geometric counterexample."""
 
-import json
 import sys
-from itertools import combinations, product
+from itertools import product
 from math import fsum, isclose, prod
 from pathlib import Path
 from random import Random
@@ -13,7 +12,8 @@ from fleet_batches import Signal
 from reachable_dispatch import (
     CorridorOption, expected_corridor_savings, optimize_corridor_menus, plan_cost,
 )
-from run_route_menus import early_candidates
+from road_dispatch import standby_start_sites
+from run_route_menus import early_candidates, load_saved_plan
 
 
 def matching_value(weights):
@@ -126,24 +126,17 @@ def screen_road_networks():
     engine = Path(__file__).resolve().parents[2] / "svrpspd_wdro"
     sys.path.insert(0, str(engine / "scripts"))
     sys.path.insert(0, str(engine))
-    from dethloff_runner import parse_dethloff
-
     minutes = (5, 10, 15)
     totals = {budget: [0, 0] for budget in minutes}
     count = alternative_count = 0
     for city, index in product(("HANOI", "HCMC"), (1, 2)):
         name = f"{city}-100-{index}"
-        plan = json.loads((engine / "results" / "plans" / f"{name}.json").read_text())
-        distances, _, _, _, scale = parse_dethloff(engine / "data" / "City" / f"{name}.vrpspd")
-        distances = distances / scale
+        plan, distances, _ = load_saved_plan(name, "City", engine)
         routes = plan["res"]["Det"]["plan"]
         original = [route[0] for route in routes]
         handoff_times = distances * (60 / 25)
         cutoff = max(handoff_times[0, stop] + 2 for stop in original)
-        sites = min(
-            combinations(sorted(set(original)), 2),
-            key=lambda pair: fsum(min(handoff_times[b, first] for b in pair) for first in original),
-        )
+        sites = standby_start_sites(distances, original)
         for route in routes:
             options = early_candidates(route, distances, cutoff)
             count += 1

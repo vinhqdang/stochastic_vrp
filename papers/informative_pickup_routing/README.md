@@ -17,6 +17,8 @@ pickups and station returns.
 The [reachable-dispatch model](REACHABLE_DISPATCH.md) studies visits
 that change standby eligibility as well as information, with an exact
 corridor valuation and a quantile bound for general reachability.
+Its [road-network benchmark](ROAD_DISPATCH_BENCHMARK.md) compares fixed
+backups and two early-reordering policies under matched deadlines.
 The pilot below studies two early observations for a single
 dispatch decision.
 
