@@ -1,0 +1,82 @@
+%% Cover letter for the Computers & Operations Research submission.
+%% Build: pdflatex cover_letter
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,allcolors=blue!50!black]{hyperref}
+\usepackage{parskip}
+\pagestyle{empty}
+
+\begin{document}
+
+\begin{flushright}
+Quang-Vinh Dang\\
+British University Vietnam\\
+Hung Yen, Vietnam\\
+\href{mailto:vinh.dq4@buv.edu.vn}{vinh.dq4@buv.edu.vn}\\[4pt]
+\today
+\end{flushright}
+
+\vspace{6pt}
+\noindent
+The Editor\\
+\emph{Computers \& Operations Research}
+
+\vspace{14pt}
+\noindent Dear Editor,
+
+Please consider the enclosed manuscript, \emph{``Learning the day as a
+fleet: pooled demand evidence for recourse in vehicle routing with
+simultaneous pickup and delivery,''} for publication in
+\emph{Computers \& Operations Research}.
+
+Recourse policies for vehicle routing with stochastic demands either
+assume that the demand distribution is known or learn it from each
+vehicle's own observations. On a real delivery day, pickup volumes
+share common causes such as weather or a local event, so what one
+vehicle observes is informative for the others. The paper proposes
+TEMPO, which pools the pickups observed by the whole fleet in a
+two-level Bayesian model of city-wide and zone-level day factors, and
+lets every vehicle choose its recourse action (continue, hand the rest
+of the route to a standby vehicle, or return to the depot) from a
+library of policies indexed by the factor. We bound the excess cost of
+this plug-in rule by the squared error of the factor estimate, and show
+that pooling all zones into one factor has an error floor that pooling
+within zones does not.
+
+The computational study covers 73 instances from three benchmark
+families, eight demand scenarios (five of them deliberately
+misspecified) and comparisons with per-vehicle, full, zone-level and
+maximum-likelihood learning, with instance-clustered bootstrap
+intervals. Pooling closes on average 0.70 to 0.89 of the gap between
+the policy fitted under the planning law and the policy that knows the
+day's factors, against 0.42 to 0.75 for per-vehicle learning, and it is
+not significantly worse than another learning rule in any of the 24
+combinations of family and scenario. Sensitivity runs vary the size of
+the zone variation, the number of zones and the length of the history
+used to estimate the variances.
+
+The execution model builds on our paper ``Optimal-stopping recourse
+for vehicle routing with simultaneous pickup, delivery, and stochastic
+demands'', accepted in this journal (CAOR-D-26-01885), whose recourse
+policies serve here as the policy library. That paper treats a single
+vehicle with a known demand law; the present manuscript studies
+learning the law during the day across the fleet, which that paper
+does not address, and none of its results are repeated.
+
+This manuscript is original, has not been published previously, and is
+not under consideration elsewhere. The author has no conflicts of
+interest to declare, and the work received no external funding. Code,
+instances and the scripts that regenerate every table and figure are
+publicly available at
+\url{https://github.com/vinhqdang/stochastic_vrp}.
+
+Thank you for your consideration.
+
+\vspace{14pt}
+\noindent Sincerely,
+
+\vspace{6pt}
+\noindent Quang-Vinh Dang\\
+British University Vietnam
+\end{document}

@@ -1,0 +1,5 @@
+Vehicles of one fleet pool their pickup evidence about a shared day factor
+Two-level Bayesian model separates city-wide and zone-level demand shifts
+In the model, the excess cost of the plug-in rule is bounded by squared factor error
+Pooling closes 0.70-0.89 of the learning gap; own-route learning 0.42-0.75
+Never significantly worse than other learning rules, also under misspecification
