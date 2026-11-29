@@ -329,6 +329,21 @@ def write_win_tex(path, recs, scenarios):
     _table(path, "llll", header, rows_by_fam, len(scenarios))
 
 
+def write_slope_tex(path, recs, scenarios):
+    fams = list(dict.fromkeys(r["family"] for r in recs))
+    idx = {(r["family"], r["scenario"]): r for r in recs}
+    header = ["Family", "Scenario", "Slope", "95\\% interval", "$R^2$"]
+    rows_by_fam = []
+    for fam in fams:
+        rows = []
+        for s in scenarios:
+            r = idx[(fam, s)]
+            rows.append([SCN_TEX[s], f"{r['slope']:.0f}",
+                         f"[{r['lo']:.0f}, {r['hi']:.0f}]", f"{r['r2']:.2f}"])
+        rows_by_fam.append((fam, rows))
+    _table(path, "llrrr", header, rows_by_fam, len(scenarios))
+
+
 # ============================================================
 # Markdown
 # ============================================================
@@ -439,6 +454,7 @@ def main(kw):
     wins = winrates(data, scenarios, [("hier_eb", "route"), ("hier_eb", "zone")])
     write_win_tex(TABLE_DIR / "winrate.tex", wins, scenarios)
     slopes = slope_stats(data, scenarios)
+    write_slope_tex(TABLE_DIR / "slope_reg.tex", slopes, scenarios)
     meta = (f"CSVs: {', '.join(f'{f}{tag}.csv' for f in fams)}. Scenarios: "
             f"{', '.join(scenarios)}. Base policy: {BASE}; known is the reference. "
             f"B = {BOOT}, seed {SEED}.")
@@ -446,7 +462,7 @@ def main(kw):
              len(pair_recs))
     print(f"pairs: {len(pair_recs)} tests, raw sig {sum(p < ALPHA for p in p_all)}, "
           f"Holm sig {int(sum(holm_adj < ALPHA))}; {t_pairs:.1f}s", flush=True)
-    print(f"wrote {MD_OUT} and four tables in {TABLE_DIR} in {time.time() - t0:.1f}s")
+    print(f"wrote {MD_OUT} and five tables in {TABLE_DIR} in {time.time() - t0:.1f}s")
 
 
 if __name__ == "__main__":
