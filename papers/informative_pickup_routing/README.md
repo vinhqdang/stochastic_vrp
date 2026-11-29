@@ -11,6 +11,9 @@ policy. The [route-menu model](ROUTE_MENUS.md) then optimizes feasible
 early visits using route-dependent costs and a quantile lower bound.
 The [fee analysis](FEE_FRONTIER.md) finds the fee ranges where planning
 those visits around their information value pays.
+The [evidence review](EVIDENCE.md) maps the claims to prior work and
+reports demand sensitivity and chronological replays on measured parcel
+pickups and station returns.
 The pilot below studies two early observations for a single
 dispatch decision.
 

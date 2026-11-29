@@ -37,9 +37,14 @@
   finds the profitable intervals of the fitted route-menu problems.
   In the elevated City scenario, the held-out gain over prior-mean
   planning peaks at 2.552 among the five evaluated fees.
+- **Robustness and prior work** — The [evidence review](EVIDENCE.md)
+  identifies the established ingredients and records a sharper
+  fee-shape result. Demand sensitivity and chronological replays of
+  recorded parcel pickups and bike returns find gains and losses
+  across capacity, fee, and seasonal settings.
 - **Open questions** — Compare with published routing policies under
-  matched operational constraints and estimate score laws from
-  synchronized operational records.
+  matched operational constraints, confirm publication novelty, and
+  validate the modeled costs with fleet capacity and standby logs.
 
 See [the research note](README.md) for the model, proof, and reproduction
 command.

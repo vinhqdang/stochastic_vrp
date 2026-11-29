@@ -99,7 +99,57 @@ def evaluate_policy(choices, held_out, standby, standby_fee=0.0):
     return initial - np.where(score > 0, saved, 0.0).sum(axis=0)
 
 
-def build_menus(name, source, engine, random, demand_multiplier, standby_fee, samples=4096):
+def early_candidates(route, distances, cutoff, alternatives=4):
+    eligible = [
+        first for first in route[1:] if distances[0, first] / 25 * 60 + 2 <= cutoff
+    ]
+    eligible.sort(key=lambda first: travel_cost(
+        [0, first, *(stop for stop in route if stop != first), 0], distances, 1
+    ))
+    return [route[0], *eligible[:alternatives]]
+
+
+def build_route_options(route, candidates, pickups, distances, capacity, costs, samples):
+    """Fit route options on the first draws and preserve day-aligned replay arrays."""
+    menu, training, validation = [], [], []
+    for first in candidates:
+        suffix = [i for i in route if i != first]
+        prefix = travel_cost([0, first], distances, costs.c_km)
+        primary = prefix + residual_cost(
+            first, suffix, pickups[first], pickups, distances, capacity, costs
+        )
+        alternate = np.zeros_like(primary)
+        if suffix:
+            replacement = residual_cost(
+                0, suffix, np.zeros_like(primary), pickups, distances, capacity, costs
+            )
+            alternate = primary - (
+                prefix + travel_cost([first, 0], distances, costs.c_km)
+                + costs.handoff_cost(0) + replacement
+            )
+        high = pickups[first] > np.median(pickups[first][:samples])
+        training_high = high[:samples]
+        scores, probabilities = {}, {}
+        for outcome in (False, True):
+            mask = training_high == outcome
+            if mask.any():
+                scores[outcome] = float(alternate[:samples][mask].mean())
+                probabilities[outcome] = float(mask.mean())
+        menu.append(RouteOption(
+            float(primary[:samples].mean()),
+            Signal(tuple((score, probabilities[outcome]) for outcome, score in scores.items()), 0),
+        ))
+        fallback = float(alternate[:samples].mean())
+        predicted = np.where(high, scores.get(True, fallback), scores.get(False, fallback))
+        training.append(HeldOut(primary[:samples], alternate[:samples], predicted[:samples]))
+        validation.append(HeldOut(primary[samples:], alternate[samples:], predicted[samples:]))
+    return menu, training, validation
+
+
+def build_menus(
+    name, source, engine, random, demand_multiplier, standby_fee, samples=4096,
+    *, cv=0.30, rho=0.6, distribution="gamma",
+):
     from core.costs import LastMileCosts
     from dethloff_runner import parse_dethloff, sample_demands
 
@@ -112,50 +162,15 @@ def build_menus(name, source, engine, random, demand_multiplier, standby_fee, sa
     costs = LastMileCosts(F_standby=standby_fee)
     menus, held_out = [], []
     for route in routes:
-        eligible = [
-            first for first in route[1:] if distances[0, first] / 25 * 60 + 2 <= cutoff
-        ]
-        eligible.sort(key=lambda first: travel_cost(
-            [0, first, *(stop for stop in route if stop != first), 0], distances, costs.c_km
-        ))
-        candidates = [route[0], *eligible[:4]]
+        candidates = early_candidates(route, distances, cutoff)
         means = np.asarray(plan["pbar"])[[0, *route]]
         rows = demand_multiplier * sample_demands(
-            means, len(means), 2 * samples, 0.30, "gamma", random, rho=0.6
+            means, len(means), 2 * samples, cv, distribution, random, rho=rho
         )
         pickups = {i: np.minimum(rows[:, offset], capacity) for offset, i in enumerate(route, 1)}
-        menu, validation = [], []
-        for first in candidates:
-            suffix = [i for i in route if i != first]
-            prefix = travel_cost([0, first], distances, costs.c_km)
-            primary = prefix + residual_cost(
-                first, suffix, pickups[first], pickups, distances, capacity, costs
-            )
-            alternate = np.zeros_like(primary)
-            if suffix:
-                replacement = residual_cost(
-                    0, suffix, np.zeros_like(primary), pickups, distances, capacity, costs
-                )
-                alternate = primary - (
-                    prefix + travel_cost([first, 0], distances, costs.c_km)
-                    + costs.handoff_cost(0) + replacement
-                )
-            cutoff_load = np.median(pickups[first][:samples])
-            high = pickups[first] > cutoff_load
-            training_high = high[:samples]
-            scores, probabilities = {}, {}
-            for outcome in (False, True):
-                mask = training_high == outcome
-                if mask.any():
-                    scores[outcome] = float(alternate[:samples][mask].mean())
-                    probabilities[outcome] = float(mask.mean())
-            menu.append(RouteOption(
-                float(primary[:samples].mean()),
-                Signal(tuple((score, probabilities[outcome]) for outcome, score in scores.items()), 0),
-            ))
-            fallback = float(alternate[:samples].mean())
-            predicted = np.where(high[samples:], scores.get(True, fallback), scores.get(False, fallback))
-            validation.append(HeldOut(primary[samples:], alternate[samples:], predicted))
+        menu, _, validation = build_route_options(
+            route, candidates, pickups, distances, capacity, costs, samples
+        )
         menus.append(menu)
         held_out.append(validation)
     return menus, held_out

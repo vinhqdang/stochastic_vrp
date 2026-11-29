@@ -23,6 +23,17 @@ def verify_frontier():
     assert profitable == [(4.0, 6.0), (6.0, 8.0)], profitable
     print("Verified the exact profitable fee band (4, 8) in the analytic example.")
 
+    centers = (3, 6, 9, 12)
+    coarse = RouteOption(0, Signal(tuple((x, 0.25) for x in centers), 0))
+    fine = RouteOption(0.0625, Signal(
+        tuple((x + offset, 0.125) for x in centers for offset in (-1, 1)), 0,
+    ))
+    profile = fee_profile(RouteMenus([(coarse, fine)], 1), 0, 14)
+    pieces = [interval for segment in profile.segments if (interval := segment.above(0))]
+    expected = [interval for x in centers for interval in ((x - 0.5, x), (x, x + 0.5))]
+    assert pieces == expected, pieces
+    print("Verified four disjoint profitable fee bands under a refinement of the signal.")
+
     rng = Random(13253)
     for _ in range(24):
         menus = [

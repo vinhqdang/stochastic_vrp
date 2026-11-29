@@ -31,6 +31,51 @@ routes with zero standby value. Additional slots can be occupied by
 routes with deterministic standby scores above every relevant fee and
 above the two options' scores.
 
+### One signal and a refinement can give different fee profiles
+
+Fix all other routes and let $T$ be their $B$-th highest uncharged
+standby score. Use $T=-\infty$ if there are fewer than $B$ competing
+routes. Suppose the other scores are independent of what an early
+visit reveals on the route under consideration. That route initially
+has score $\mu$ and its signal changes the posterior score to $Z$ with
+$\mathbb E[Z]=\mu$. The incremental value of revealing the signal is
+
+$$
+\mathbb E_T[D(\max(f,T))],\qquad
+D(t)=\mathbb E[(Z-t)_+]-(\mu-t)_+.
+$$
+
+The threshold combines idling the standby at fee $f$ and displacing a
+competing route at score $T$. The stop-loss difference $D$ is
+nondecreasing up to $\mu$ and nonincreasing above it. Below $\mu$,
+its slope wherever differentiable is $\Pr(Z\le t)$. Above $\mu$, the
+slope is $-\Pr(Z>t)$. For every fixed competing score $T$, the map
+$f\mapsto D(\max(f,T))$ has the same weak monotonicity on either side
+of $\mu$. The expected gain therefore retains this shape for any
+independent competition. For a fixed extra visit cost, the set of
+profitable fees is an interval, possibly empty.
+
+Comparing two early visits that both reveal information can give
+arbitrarily many disjoint profitable intervals. Choose $M$ equally
+likely, separated centers $m_j=3j$. A coarse visit reveals the center
+and gives posterior score $m_j$. A refined visit also reveals whether
+the score is $m_j-1$ or $m_j+1$, equally likely conditional on the center.
+The coarse score is the conditional mean of the fine score, so the
+refinement preserves the prior mean and is Blackwell more informative.
+With one available standby slot and no effective competitor, the
+incremental dispatch value of the refinement at fee $f$ is
+
+$$
+\frac{1}{2M}\sum_{j=1}^{M} (1-|f-m_j|)_+ .
+$$
+
+Charging $1/(4M)$ for the refinement gives exactly the $M$ disjoint
+strictly profitable bands $(m_j-1/2,m_j+1/2)$. Dummy or fixed
+high-priority routes embed the example in a larger fleet. The
+construction establishes the shape in the route-menu model. It makes
+no claim about how many bands occur in operational pickup data.
+[Blackwell](https://doi.org/10.1214/aoms/1177729032)
+
 ## Recovering the whole fee interval
 
 For a fixed choice $a$ and a realization $z$, sort the standby scores
