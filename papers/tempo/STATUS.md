@@ -61,6 +61,8 @@
 - Single author confirmed by the author (29 Nov 2026). Package checked
   against the C&OR guide (abstract 247 words, highlights, Word
   declaration, separate figure files); see `submission_cor/README.md`.
+- Generative-AI declaration added at the end of the manuscript at the
+  author's request (29 Nov 2026).
 - Open before upload: whether to
   declare generative-AI use under Elsevier policy (author's decision),
   dang2026baton volume/DOI once BATON is in press.
