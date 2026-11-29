@@ -48,10 +48,14 @@
   an extension of the quantile bound, and a reachability screen on four
   saved City plans. The closest identified VRP comparator is the fixed
   backup-route model of Erera, Savelsbergh, and Uyar.
-- **Open questions** — Compare fixed backup assignments and prior-mean
-  reordering with informative reordering on the same road-network
-  constraints, confirm publication novelty, and calibrate standby
-  response times and costs.
+- **Matched road benchmark** — [Results](ROAD_DISPATCH_BENCHMARK.md)
+  compare fixed backups, prior-mean reordering, and informative
+  reordering across 144 simulated cases on saved road networks.
+  Benefits from newly reachable standby vehicles occur on one of four
+  plans. Their interaction with information changes sign with demand.
+- **Open questions** — Confirm publication novelty, check whether the
+  interaction recurs under additional layouts and larger standby pools,
+  and calibrate standby response times and costs.
 
 See [the research note](README.md) for the model, proof, and reproduction
 command.
