@@ -13,6 +13,8 @@
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{amsmath}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
 
 \OneAndAHalfSpacedXII
 
@@ -67,10 +69,13 @@ a standby vehicle before its load exceeds capacity. This is an optimal-stopping
 problem, and many learning methods could solve it. We ask whether the state
 or the learner matters more. In three pre-specified experiments on 62 routes of
 20 Dethloff instances, all methods train on the same $10^5$ simulated paths per
-route and are tested on held-out days. A regression policy that observes pickups and
-deliveries separately lowers recourse cost by 0.82\% (95\% CI 0.65 to 0.99)
-relative to Longstaff--Schwartz regression on the net load, and the gain
-vanishes when the same network sees only the load. On the rich state, a
+route and are tested on held-out days. We propose rich-state regression:
+Longstaff--Schwartz backward induction on realised costs, conditioned on the
+pickups and deliveries seen so far and on their deviations from the usual,
+which approximate the posterior of the day's demand factors. With a
+transformer it lowers recourse cost by 0.82\% (95\% CI 0.65 to 0.99) relative
+to the same regression on the net load, and the gain vanishes when the network
+sees only the load. On the rich state, a
 perceptron, boosted trees, randomized networks, double deep Q-learning and deep
 optimal stopping all come within 0.7\% of the transformer, a pre-specified
 margin set by the noise of refitting; the transformer is slightly but
@@ -126,10 +131,15 @@ days; methods differ in the state they observe, in the learner, or in both, and
 the design names which. The reference policy is \Baton{}
 \citep{dang2026baton}, which estimates the cost of continuing by
 Longstaff--Schwartz regression \citep{longstaff2001valuing} on the net load
-with an isotonic regressor. We pair it with \Full{}, which runs the same
-backward induction but regresses on what the driver has actually seen:
-pickups and deliveries separately, their deviations from historical means,
-and a summary of the stops still ahead. Three pre-specified experiments then
+with an isotonic regressor. Our method, rich-state regression
+(Section~\ref{sec:method}), runs the same backward induction but regresses on
+what the driver has actually seen: pickups and deliveries separately, their
+deviations from historical means, and a summary of the stops still ahead. We
+show that under a factor model of demand the net load is not a sufficient
+statistic, while the load together with the sums of the observed normal
+scores is, and that the standardised deviations approximate those sums
+without a fitted model. Its main instance, \Full{}, uses a transformer; a light
+instance uses boosted trees. Three pre-specified experiments then
 ask five questions. Does the rich state pay (experiment A)? Is any gain due to
 the information or to the network (A, by ablation)? Which part of the
 information carries the gain, and how does the gain depend on the strength and
@@ -152,19 +162,24 @@ model-based dynamic program that knows the copula family reaches the learners'
 cost but loses heavily when that family is wrong (a descriptive result, since
 the program failed one of its numerical checks).
 
-Our contributions are as follows. (i) A controlled comparison of thirteen policies
+Our contributions are as follows. (i) A method for in-route recourse,
+rich-state regression, with a sufficient-statistic argument for its state
+(Proposition~\ref{prop:suff}) and a light version, boosted trees on the load,
+the pickup and delivery totals and two deviation features, that fits in under
+a minute per route and recovers most of the transformer's gain. (ii) A controlled comparison
+of thirteen policies
 for in-route recourse on identical data, with decision rules fixed in advance,
 a held-out test stream per experiment, and Holm-adjusted inference at the
-instance level. (ii) An attribution of the improvement over the scalar policy
+instance level. (iii) An attribution of the improvement over the scalar policy
 to state information, through ablations that hold the learner fixed and
 learners that hold the state fixed, and a feature ablation that names the
-features carrying it, for two learners. (iii) A separation of two sources of loss that the
+features carrying it, for two learners. (iv) A separation of two sources of loss that the
 literature conflates: a load-only state costs \Baton{} under 1\%, while
 computing the continuation value under an independence assumption costs
 several percent, growing with the correlation; independent stops remove the
-latter. (iv) Dose--response evidence across five dependence structures, and a
+latter. (v) Dose--response evidence across five dependence structures, and a
 model-based comparator that shows what a correct model buys and what a wrong
-one costs. (v) A data-size curve showing where the rich state starts to pay,
+one costs. (vi) A data-size curve showing where the rich state starts to pay,
 and a protocol (development gates, model manifests, a family line hashed
 before the test stream is read) for comparisons of learned recourse.
 
@@ -273,19 +288,194 @@ coefficient of variation 0.3. The deliveries of all customers of an instance
 are coupled by an equicorrelated Gaussian copula with $\rho = 0.6$, and the
 pickups by an independent copula with the same parameter
 \citep{dang2026baton}. Because $W_k = P_k - D_k$ mixes the two factors, the
-cumulative pickups $P_k$ and deliveries $D_k$ separately predict the remaining
-demand better than $W_k$ does, and the driver observes them. This is the
-information a richer state can exploit; the gain is specific to such
-dependence, and Section~\ref{sec:dose} removes or varies it
-on purpose. Under this model the posterior of a factor after $k$ served stops
-depends on the observations only through the sum of their normal scores
-$\Phi^{-1}(F_j(x_j))$. With gamma marginals of coefficient of variation 0.3
-a normal score is close to the standardised deviation $(x_j - \mu_j)/\sigma_j$,
-so a running mean of standardised deviations approximates the statistic a
-Bayesian driver would track.
+pickup and delivery histories, which the driver observes, predict the
+remaining demand better than $W_k$ does. This is the
+information our method exploits (Section~\ref{sec:method}); the gain is
+specific to such dependence, and Section~\ref{sec:dose} removes or varies it
+on purpose.
 
 %% ==========================================================================
-\section{Methods Compared}\label{sec:arms}
+\section{Rich-State Regression for In-Route Recourse}\label{sec:method}
+
+Our method keeps the estimator of \Baton{}, backward induction on realised
+costs, and changes what the estimator conditions on. The net load $W_k$ is the
+natural state for an overflow problem, because the breach is an event of
+$W_k$. It is also the right state when stops are independent, for then
+$(k, W_k)$ is Markov and the optimal policy is a load threshold per stop
+\citep{yang2000stochastic}. Under dependent demand it is not: what the driver
+has seen so far predicts what is still to come, and $W_k$ throws most of that
+evidence away. This section makes the point precise, derives the statistics
+that restore the lost evidence, and describes how the continuation value is
+fitted on them.
+
+\subsection{Why the net load is not enough}\label{sec:why}
+
+Write $s^d_j = \Phi^{-1}(F^d_j(d_j))$ and $s^p_j = \Phi^{-1}(F^p_j(p_j))$ for
+the normal scores of customer $j$'s delivery and pickup, where $F^d_j$ and
+$F^p_j$ are their marginal distribution functions. In the generator of
+Section~\ref{sec:problem}, $s^d_j = \sqrt{\rho}\,\zeta_d + \sqrt{1-\rho}\,
+\varepsilon^d_j$ and $s^p_j = \sqrt{\rho}\,\zeta_p + \sqrt{1-\rho}\,
+\varepsilon^p_j$, with a delivery factor $\zeta_d$, a pickup factor $\zeta_p$
+and idiosyncratic terms $\varepsilon^d_j, \varepsilon^p_j$, all independent
+standard normal. Given the first $k$ scores, the delivery factor is normal with
+\begin{equation}\label{eq:post}
+\mathbb E[\zeta_d \mid \mathcal F_k] = \frac{\sqrt{\rho}\,S^d_k}{1 - \rho + k\rho},
+\qquad
+\mathrm{Var}[\zeta_d \mid \mathcal F_k] = \frac{1-\rho}{1 - \rho + k\rho},
+\qquad S^d_k = \sum_{j \le k} s^d_j,
+\end{equation}
+and likewise for $\zeta_p$ with $S^p_k$. Since the remaining deliveries and
+pickups are independent given the two factors, this gives the following.
+
+\begin{proposition}\label{prop:suff}
+Under the generator of Section~\ref{sec:problem}, with known continuous and
+strictly increasing marginals $F^d_j$, $F^p_j$ and the two copulas independent
+of each other, $x^\ast_k = (k, W_k, S^d_k, S^p_k)$ is a Markov state for the
+handoff problem, and on $\{\tau > k\}$ the optimal continuation cost after stop
+$k$ is a function $C^\ast_k(W_k, S^d_k, S^p_k)$. If $\rho = 0$, it depends on
+$W_k$ only.
+\end{proposition}
+
+\proof{Proof.} Given $\mathcal F_k$, the law of the future increments
+$(g_{k+1}, \dots, g_m)$ is a mixture over $(\zeta_d, \zeta_p)$ of independent
+laws, with mixing distribution \eqref{eq:post}; it therefore depends on
+$\mathcal F_k$ only through $(k, S^d_k, S^p_k)$. The next state $x^\ast_{k+1}$
+is a function of $x^\ast_k$ and $(d_{k+1}, p_{k+1})$, and the costs $H_k$,
+$E_k$ depend only on $k$, and on $\{\tau > k\}$ the next breach event depends
+on the path only through $W_k$ and the future increments. Hence
+$x^\ast_k$ is a sufficient statistic for the stopping problem and the value
+functions are functions of it \citep{peskir2006optimal}. With
+$\rho = 0$ the posterior does not move and $S^d_k$, $S^p_k$ drop out.
+\Halmos
+\endproof
+
+The load $W_k = P_k - D_k$ is one combination of the observations, and
+$S^d_k$, $S^p_k$ are two others; unless $\rho = 0$, $W_k$ cannot stand in for
+them. Two days with the same net load, one with heavy deliveries and heavy
+pickups and one with light deliveries and light pickups, point to opposite
+factor values and to different futures. In the shared-copula world of
+Section~\ref{sec:dose} one factor drives both flows and the posterior depends
+on $S^d_k + S^p_k$; the argument is the same. A customer with no pickup (or
+no delivery) has a degenerate marginal and no score; such stops are left out of
+the sum and of the count $k$ in \eqref{eq:post}.
+
+We do not impose Proposition~\ref{prop:suff} on the policy, because an
+operator does not know the copula family. We use it to choose features and let
+regression do the rest. Two facts make this possible. First, for gamma marginals
+with coefficient of variation 0.3 the normal score is close to the
+standardised deviation $(x_j - \mu_j)/\sigma_j$, so the running means
+\[
+\bar z^d_k = \frac1{k_d} \sum_{j \le k} \frac{d_j - \hat\mu^d_j}{\hat\sigma^d_j},
+\qquad
+\bar z^p_k = \frac1{k_p} \sum_{j \le k} \frac{p_j - \hat\mu^p_j}{\hat\sigma^p_j},
+\]
+computed with per-stop means and standard deviations estimated from the
+fitting paths and averaged over the $k_d$ (respectively $k_p$) served stops
+with a non-degenerate marginal, approximate $S^d_k/k_d$ and $S^p_k/k_p$
+without a fitted copula. They are proxies, not the exact statistic: the scores
+are replaced by deviations and the marginals by estimates.
+Second, together with $k$ and $W_k$ they approximate $x^\ast_k$, so a
+regressor of the continuation cost on them can in principle reach $C^\ast_k$.
+Section~\ref{sec:which} tests this directly: of all the history features,
+these two carry the gain.
+
+\subsection{The state}\label{sec:state}
+
+The rich state at stop $k$ has three blocks. The \emph{load block} is what
+\Baton{} can see, $W_k$, the stop position and the prices $H_k$, $E_k$, plus
+two features of the net-load history, the running maximum of $W_k$ and the
+last increment $p_k - d_k$. The \emph{evidence block} is the new information
+on the demand factors: the cumulative pickups $P_k$ and deliveries $D_k$ and
+the two mean standardised deviations $\bar z^p_k$ and $\bar z^d_k$. The \emph{look-ahead block} describes the remaining stops: for
+each stop $j > k$, a token of eleven features (historical means and standard
+deviations of its pickup and delivery, its position and prices, the expected
+net load after it, and a standardised distance of that load to the slack). All
+route statistics are estimated from the fitting paths; no method except the
+descriptive CDP-true of Section~\ref{sec:arms} receives the generator's
+parameters. The load and evidence blocks form a
+global vector of twelve entries; Appendix~\ref{app:features} lists every
+feature and its scaling.
+
+\subsection{Fitting the continuation value}\label{sec:fit}
+
+The estimator is the backward pass of least-squares Monte Carlo
+\citep{longstaff2001valuing, tsitsiklis2001regression}
+(Algorithm~\ref{alg:rsr}). Start with the realised cost of never handing off,
+$y = E_\tau \mathbf{1}\{\tau \le m\}$. For $k = m-1$ down to $1$, fit
+$\hat C_k$ to $y$ on the paths still alive at $k$, then set $y = H_k$ on the
+alive paths where $\hat C_k > H_k$. The targets are realised costs and never
+bootstrap on a fitted value, so the dependence between stops is learned from
+the paths, whatever its form, and a regression error matters only near the
+decision boundary. Rich states make overfitting more likely than the
+one-dimensional isotonic fit of \Baton{}, so we use two-fold cross-fitting
+\citep{chernozhukov2018double}: 80\% of the paths are split into two folds,
+each fold's model decides on the other fold's paths during the backward pass,
+the remaining 20\% are updated with the mean of the two models (and select
+checkpoints for the neural regressors), and the deployed estimate is that
+mean. No model decides on paths it was fitted on. At deployment the driver
+hands off after the first stop $k$ with $\hat C_k(x_k) > H_k$. With a single
+fold, no checkpoint set and an isotonic regressor on $W_k$, the same pass is
+\Baton{}'s procedure.
+
+\begin{algorithm}[t]
+\caption{Rich-state regression for one route.}\label{alg:rsr}
+\begin{algorithmic}[1]
+\Require training paths $\omega_1, \dots, \omega_N$; prices $H_k$, $E_k$;
+slack $B$; feature map $x_k(\omega)$; a regressor class
+\State split the first $0.8N$ paths into folds $\mathcal A$ and $\mathcal B$
+by parity; the rest form the checkpoint set $\mathcal V$
+\State estimate the per-stop means and standard deviations on $\mathcal A
+\cup \mathcal B$ and build $x_k(\omega)$ for every path and stop
+\State $y(\omega) \gets E_{\tau(\omega)}\mathbf 1\{\tau(\omega) \le m\}$ for
+every path
+\For{$k = m-1, \dots, 1$}
+  \State $\mathcal L \gets \{\omega : \tau(\omega) > k\}$ \Comment{paths alive
+  after stop $k$}
+  \State fit $\hat C^{\mathcal A}_k$ on $\{(x_k(\omega), y(\omega)) : \omega \in
+  \mathcal L \cap \mathcal A\}$ and $\hat C^{\mathcal B}_k$ on $\mathcal L \cap
+  \mathcal B$ (neural regressors are checkpointed on $\mathcal L \cap
+  \mathcal V$ and warm-started from stop $k+1$)
+  \State for $\omega \in \mathcal L \cap \mathcal A$: if $\hat
+  C^{\mathcal B}_k(x_k(\omega)) > H_k$ then $y(\omega) \gets H_k$
+  \State for $\omega \in \mathcal L \cap \mathcal B$: if $\hat
+  C^{\mathcal A}_k(x_k(\omega)) > H_k$ then $y(\omega) \gets H_k$
+  \State for $\omega \in \mathcal L \cap \mathcal V$: if $\tfrac12(\hat
+  C^{\mathcal A}_k + \hat C^{\mathcal B}_k)(x_k(\omega)) > H_k$ then
+  $y(\omega) \gets H_k$
+\EndFor
+\State \Return $\hat C_k = \tfrac12(\hat C^{\mathcal A}_k + \hat
+C^{\mathcal B}_k)$, $k = 1, \dots, m-1$; hand off after the first $k$ with
+$\hat C_k(x_k) > H_k$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Learners}\label{sec:learners}
+
+Algorithm~\ref{alg:rsr} accepts any regressor. \Full{} is our main
+instance: a two-layer transformer encoder without positional encoding (width
+64, four heads) maps the tokens and the global vector to
+$\hat C_k = E_0\,u$, with $u$ a sigmoid output; one network per stop and fold
+is trained by Adam on squared error and warm-started from the next stop's
+network. Within a route the number of tokens at stop $k$ is fixed, so the
+encoder acts as a fixed-input network, and experiment A tests the
+architecture directly against a perceptron (\Mlp{}).
+
+Because the evidence block matters much more than the architecture
+(Sections~\ref{sec:results} and~\ref{sec:which}), we also recommend a light
+version for practice: gradient-boosted trees \citep{friedman2001greedy} with
+120 trees of depth 3 (\Boost{}), or a randomized network with a least-squares
+output layer \citep{herrera2024optimal} (\Rlsm{}), without checkpointing or
+warm starts. In experiment A, \Boost{} on the global vector gains \AvsBOOST{}
+on \Baton{} against \AvsFULL{} for \Full{}: within the pre-specified margin,
+although \Full{} is cheaper on every instance. Experiment C shows that the
+load block without its two history features, three summaries of the
+look-ahead block and the four evidence features alone (feature set F2 of Section~\ref{sec:protocol}) do as well as
+all features. The light version fits in about 45 seconds per route on a CPU
+(median) and needs only the delivered and collected quantities that the
+driver records anyway.
+
+%% ==========================================================================
+\section{Baselines and Published Methods}\label{sec:arms}
 
 Table~\ref{tab:methods} lists the policies. All of them deploy through the
 same simulator and rule (hand off iff $\hat C_k > H_k$; for the policy
@@ -293,7 +483,8 @@ learner, iff the handoff probability exceeds one half), and all receive the
 same $N$ training paths per route and replicate. The table separates the
 state, which is what the method observes, from the estimator, which is how it
 turns paths into a continuation value; the distinction matters in
-Section~\ref{sec:results}.
+Section~\ref{sec:results}. \Full{} and the light learners are described in
+Section~\ref{sec:method}; this section describes the others.
 
 \begin{table}[t]
 \TABLE{Methods compared. ``Rich'' states include separate pickup and delivery
@@ -327,45 +518,17 @@ which also adds CDP and refits \Boost{} and \Rlsm{} on nested feature sets.
 GRU = gated recurrent unit.}
 \end{table}
 
-\subsection{Regression on realised costs}
+\subsection{Reference policy and ablations}
 
-\Baton{}, DP-$10^6$, \Full{}, \Scalar{}, \Mlp{}, \Boost{} and \Rlsm{} share one
-backward pass. Start with the realised cost of never handing off,
-$y = E_\tau \mathbf{1}\{\tau \le m\}$. For $k = m-1$ down to $1$, fit
-$\hat C_k$ to $y$ on the paths still alive at $k$, then set $y = H_k$ on the
-alive paths where $\hat C_k > H_k$. The targets are realised costs and never
-bootstrap on a fitted value, so a regression error matters only near the
-decision boundary \citep{longstaff2001valuing, tsitsiklis2001regression}.
-\Baton{} uses an isotonic regressor on $W_k$ and all $N$ paths. The learned
-regressors use two-fold cross-fitting \citep{chernozhukov2018double}: 80\% of
-the paths are split into two folds, each fold's model decides on the other
-fold's paths during the backward pass, the remaining 20\% select checkpoints,
-and the deployed estimate is the mean of the two fold models. No model decides
-on paths it was fitted on.
-
-\paragraph{The rich state.} \Full{} sees a global vector of twelve features at
-stop $k$---the net load, its running maximum, the stop position, the prices
-$H_k$ and $E_k$, the cumulative pickups and deliveries, their mean standardised
-deviations from the historical per-stop means, and the last increment---and
-one token of eleven features for each remaining stop (historical means and
-standard deviations of its pickup and delivery, its position and prices, the
-expected net load after it, and a standardised distance of that load to the
-slack). All route statistics are estimated from the same training paths; no
-method receives the generator's parameters. Appendix~\ref{app:features} lists
-the features. A two-layer transformer encoder without positional encoding
-(width 64, four heads) maps the tokens and the global vector to
-$\hat C_k = E_0\,u$, with $u$ a sigmoid output; one network per stop and fold
-is trained by Adam on squared error and warm-started from the next stop's
-network. Within a route the number of tokens at stop $k$ is fixed, so the
-encoder acts as a fixed-input network; experiment A therefore tests the
-architecture directly against a perceptron.
+\Baton{}, DP-$10^6$, \Scalar{}, \Mlp{}, \Boost{} and \Rlsm{} share the backward
+pass of Algorithm~\ref{alg:rsr}. \Baton{} \citep{dang2026baton} runs it
+without folds, with an isotonic regressor on $W_k$ fitted on all $N$ paths.
 
 \paragraph{Ablations.} \Scalar{} is \Full{} with every history feature set to
 zero, so its inputs are functions of $(k, W_k)$, route data and the training
 sample, which is \Baton{}'s information. \Mlp{} feeds the global vector and
 three summaries of the tokens to a three-layer perceptron. \Boost{} fits
-gradient-boosted trees \citep{friedman2001greedy} with 120 trees of depth 3 to
-the global vector. DP-$10^6$ is a 256-bin conditional mean on $W_k$ fitted on
+the trees of Section~\ref{sec:learners} to the global vector. DP-$10^6$ is a 256-bin conditional mean on $W_k$ fitted on
 $10^6$ paths, a reference for the best policy in \Baton{}'s information class.
 \Baton{}-rich, the state-conditional variant of \citet{dang2026baton}, adds the
 residual of the net load, the last increment and the running maximum increment
