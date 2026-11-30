@@ -1,0 +1,100 @@
+\subsection{Polynomial separation for a fixed number of standbys}
+\label{sec:profiles}
+
+Equation~\eqref{eq:cut} avoids taking the product of unselected score states. Its product of selected states can still be exponential in the number of routes. A second reduction groups scenarios by the matching values needed for their standby prices. The result applies to finite independent route blocks even when option rewards are vectors of arbitrary standby-specific rewards.
+
+For a set \(D\) of routes with realized selected rewards, define the \emph{profile} \(h_D\) by
+\[
+ h_D(S)=\text{optimal optional matching reward using routes \(D\) and standbys \(S\)},
+ \qquad S\subseteq J.
+\]
+Its entry for \(S=\varnothing\) is zero. For a route with selected reward row \(w\), adjoining the route to \(D\) transforms its profile by
+\begin{equation}
+ \mathcal T_w(h_D)(S)=
+ \max\left(h_D(S),\max_{b\in S}\{w_b+h_D(S\setminus\{b\})\}\right).
+ \label{eq:profile-update}
+\end{equation}
+The inner maximum is ignored if \(S\) is empty. An unavailable edge has reward zero, which cannot increase the optional matching value. An ordered sequence of route draws therefore gives a finite-state process. At its final profile \(h\), the capacity prices satisfy \(\beta_b=h(J)-h(J\setminus\{b\})\) by Lemma~\ref{lem:prices}.
+
+\begin{theorem}[Polynomial cut separation for fixed standby count]
+\label{thm:profile-separation}
+Consider finite independent route-block laws. Let \(m\) be the number of distinct positive selected reward values across all routes, standbys, and support points at a generating plan \(\bar x\). Set
+\[
+ P=\prod_{k=1}^{B} \binom{m+k}{k}^{\binom{B}{k}}.
+\]
+Write \(q_i\) for the size of the full local option law of route \(i\), \(Q=\sum_i q_i\), and \(K\le P\) for the number of distinct final capacity price vectors. The expected matching value at \(\bar x\) and the entire tight standby-price cut in \eqref{eq:cut} can be computed in
+\[
+ O\!\left(PQ(B2^B+K)+ KB\sum_i q_i |A_i|\right)
+\]
+arithmetic operations. In particular, separation is polynomial in the explicit input size for fixed \(B\), including when every selected route law has different breakpoints.
+\end{theorem}
+
+\begin{proof}
+For \(k\) standbys, a profile entry is a sum of \(k\) rewards from a set of \(m+1\) values, padding with zero rewards if needed. Its possible values are indexed by multisets of size \(k\), giving the bound \(\binom{m+k}{k}\). Multiplying over coordinates gives \(P\), which applies at every stage.
+
+Write \(p_i(h)\) for the distribution after the first \(i\) routes. Starting from the empty profile, apply \eqref{eq:profile-update} for each possible row and aggregate identical outputs by adding probabilities. The current state and the next independent local state have product probabilities. Record the transitions for each reachable profile and selected reward row. Computing all transitions costs \(O(B2^B PQ)\). The final distribution yields both the expected matching value and the intercept of the cut.
+
+For each possible terminal price vector \(\beta\), let \(F_i(h,\beta)\) be the probability of that price vector after processing all remaining routes, starting from profile \(h\) at stage \(i\). At stage \(n\), this is the indicator that the price of \(h\) is \(\beta\). If \(p_i^w\) denotes the marginal law of the selected row on route \(i\), then
+\[
+ F_{i-1}(h,\beta)=\sum_w p_i^w(w)F_i(\mathcal T_w(h),\beta).
+\]
+For a full local state \(r_i=(r_{iab})_{a,b}\), put \(w=(r_{i\bar a_i b})_b\). The distribution of terminal prices conditional on this local state is
+\[
+ \pi_i(\beta\mid w)=\sum_h p_{i-1}(h)F_i(\mathcal T_w(h),\beta).
+\]
+The formula uses prefix and suffix draws independent of the entire local state. Local states with the same selected row share the same conditional distribution of prices. Their alternative option rewards can differ. We therefore weight the payoff
+\(\max(0,\max_b(r_{iab}-\beta_b))\) by \(\pi_i(\beta\mid w)\) and the mass of \(r_i\). Summing gives \(g_{ia}\) in \eqref{eq:cut} and preserves the within-route dependence.
+
+The backward pass and the conditional weights cost \(O(PQK)\). Applying them to the original rewards of all options costs \(O(KB\sum_i q_i|A_i|)\). With rational inputs, each profile value is a sum of at most \(B\) input weights. Probabilities can be represented over the product of per-route common denominators. All these rational quantities have bit length polynomial in the explicit input size, including the expectations after summation. This gives polynomial bit complexity for fixed \(B\).
+\end{proof}
+
+The forward pass alone also computes the sharp advance-information bound in Theorem~\ref{thm:coupling}. In that application the independent rows are the envelopes from \eqref{eq:envelope} and only the value at \(J\) is needed.
+
+The matched subsets also give an explicit tradeoff between computation and certificate precision. Fix a grid width \(\delta>0\). Round each selected edge reward upward to its smallest grid multiple when computing profiles and their prices. Evaluate the cut coefficients on the original option rewards at those prices.
+
+\begin{proposition}[A globally valid rounded cut]
+\label{prop:profile-rounding}
+Let \(U_\delta(\bar x)\) be the rounded-price cut evaluated at its generating plan \(\bar x\). Let \(H(\bar x)\) and \(H^\uparrow(\bar x)\) be the random matching values for the original and rounded selected rows. Then
+\[
+ \max(0,\E H^\uparrow(\bar x)-B\delta)\ \le\
+ \E H(\bar x)\ \le\
+ U_\delta(\bar x)\ \le\ \E H^\uparrow(\bar x).
+\]
+The cut bounds expected recourse from above at every plan. If the selected rewards are at most \(M\), the number of profile states per subfleet is at most
+\(\prod_{k=1}^{B}(k\lceil M/\delta\rceil+1)^{\binom{B}{k}}\).
+The number of terminal price vectors is at most \((\lceil M/\delta\rceil+1)^B\). Taking \(\delta=\varepsilon M/B\) for \(M>0\) gives a certificate of width at most \(\varepsilon M\), with the state bound depending only on \(B\) and \(\varepsilon\).
+\end{proposition}
+
+\begin{proof}
+The rounded prices are nonnegative and \eqref{eq:priced} holds at the original option rewards for every nonnegative price vector. At the anchor, increasing rewards from their original values to their upward-rounded values can only increase the right side. At the rounded rewards that right side equals \(H^\uparrow(\bar x)\) by optimality of the capacity prices. Each matching uses at most \(B\) edges and rounding changes each edge by at most \(\delta\). Thus \(H^\uparrow(\bar x)-H(\bar x)\le B\delta\) pointwise. For a subset of \(k\) standbys, its rounded profile value is an integer multiple of \(\delta\) between zero and \(k\lceil M/\delta\rceil\delta\). Multiplying the coordinate bounds proves the state estimate. Removing one standby from a maximum matching loses at most the reward of its incident edge in that matching. Hence a rounded standby price is a grid multiple between zero and \(\lceil M/\delta\rceil\delta\). This proves the price-vector estimate.
+\end{proof}
+
+For applications with rare high rewards, an additive certificate scaled by \(M\) can be loose. A relative variant rounds each positive selected reward upward on a geometric grid with ratio \(1+\varepsilon\), keeps zeros fixed, and uses the original option rewards for the cut. If \(m_0>0\) is the smallest positive selected reward, the grid can start at \(m_0\) and uses at most \(1+\lceil\log_{1+\varepsilon}(M/m_0)\rceil\) levels. The rounded matching is bounded by \((1+\varepsilon)H(\bar x)\) in every realization. The anchor certificate
+\[
+ \frac{\E H^\uparrow(\bar x)}{1+\varepsilon}
+ \ \le\ \E H(\bar x)\ \le\ U(\bar x)\ \le\ \E H^\uparrow(\bar x)
+\]
+then has width at most \(\varepsilon\E H(\bar x)\). Theorem~\ref{thm:profile-separation} bounds the arithmetic work using the number of grid levels. If no selected reward is positive, the exact generating matching value is zero.
+
+A fixed number of standbys therefore permits exact polynomial separation and an additive-accuracy state bound independent of the number of reward levels. Optimizing the menu choices has a different complexity. Theorem~\ref{thm:profile-hardness} in the appendix proves NP-completeness with one standby and two options per route. The polynomial oracle concerns evaluation and cut generation at a given plan.
+
+\begin{theorem}[Certified additive approximation of visit selection]
+\label{thm:menu-approx}
+Suppose that the number \(B\) of standbys is fixed, the nonnegative edge rewards of all options are bounded by \(M\), and the costs, rewards, and probabilities of the finite option laws are rational inputs. For any rational \(\varepsilon\in(0,1]\), there is an algorithm that returns a visit plan \(x_\varepsilon\) and a bound \(L_\varepsilon\) with
+\[
+ L_\varepsilon \le V^* \le V(x_\varepsilon) \le L_\varepsilon+\varepsilon M .
+\]
+Its running time is polynomial in the explicit input size for fixed \(B\) and \(\varepsilon\). On a fixed finite alphabet of edge rewards after normalization, the running time is polynomial in the input size and \(1/\varepsilon\) for fixed \(B\).
+\end{theorem}
+
+\begin{proof}
+If \(M=0\), choose the least-cost option on every route. Otherwise divide rewards by \(M\) and round them downward on a uniform grid of width \(\varepsilon/(2B)\). Any matching uses at most \(B\) edges, so the maximum matching reward in original units decreases by at most \(\varepsilon M/2\). Use the finite profile space \(\mathcal H\) of grid vectors whose coordinate for each \(k\)-element standby subset lies in the range from zero to \(k\) times the largest rounded reward. Let \(P_0=|\mathcal H|\). This space is closed under \eqref{eq:profile-update}, and its cardinality depends only on \(B\) and \(\varepsilon\) by the coordinate bound in Proposition~\ref{prop:profile-rounding}.
+
+For any sequence of visit choices, the profile distribution can be propagated by \eqref{eq:profile-update}. Each visit option defines a linear Markov transition on the profile law. Approximate the law after each route by rounding its masses downward to multiples of \(\gamma=\varepsilon/(2BnP_0)\). This gives a nonnegative distribution with total mass at most one. It is coordinatewise dominated by the true distribution under the rounded rewards since transition entries are nonnegative. The transition conserves total mass before the next rounding step. Hence the cumulative mass loss is at most \(nP_0\gamma\). The missing contribution to the expected matching value in original units is at most \(BMnP_0\gamma=\varepsilon M/2\).
+
+Process all routes by dynamic programming with the discretized distribution as the state. Start from unit mass on the empty profile. At each step take all visit options on that route, apply their respective profile transitions, and round the resulting distribution. For each state retain the path with the least accumulated primary cost, since all subsequent transitions depend only on the state and the remaining choices. At the end minimize the accumulated primary cost minus the approximate expected reward. There are at most \((1+\lfloor 1/\gamma\rfloor)^{P_0}\) states at each step. The transition arithmetic, comparisons, and rounding use rational numbers of polynomial bit length.
+
+For every plan, its surrogate cost lies between its true cost and its true cost plus \(\varepsilon M\). Thus the minimum surrogate cost \(\widehat V\) satisfies \(V(x_\varepsilon)\le\widehat V\le V^*+\varepsilon M\). Use \(L_\varepsilon=\widehat V-\varepsilon M\). For a fixed normalized reward alphabet, use the exact profiles without rounding rewards. For a \(k\)-element subset, allow all sums of \(k\) rewards from the normalized alphabet and zero. This space is closed under \eqref{eq:profile-update}, so \(P_0\) can be chosen independently of \(\varepsilon\). The same bound on the number of states is then polynomial in \(1/\varepsilon\).
+\end{proof}
+
+The distribution-state algorithm gives a worst-case approximation guarantee. Its exponent depends on the number of profiles, so the computational study focuses on separation at a fixed plan.

@@ -1,0 +1,24 @@
+\section{Hardness of first-stage menu selection}
+\label{app:profile-hardness}
+
+\begin{theorem}
+\label{thm:profile-hardness}
+The cost-threshold decision problem in \eqref{eq:model} is NP-complete for one standby with two options per route, complete eligibility, zero standby adjustments, and rewards supported on \(\{0,1\}\).
+\end{theorem}
+
+\begin{proof}
+For a fixed plan let \(q_i\) denote its probability of zero reward on route \(i\). Independence implies the expected dispatch reward is \(1-\prod_i q_i\), so a rational plan cost can be checked in polynomial time. To prove hardness reduce from \textsc{Partition}. Let \(w_1,\ldots,w_n\) be positive integers of even total \(W>0\). Doubling all weights if necessary ensures an even total without changing whether an equal partition exists.
+
+Define \(a=e^{-1/2}\) and \(\eta=1/(128(n+2)W^2)\). Use rational approximations \(\tilde a\) to \(a\) and \(\tilde q_i\) to \(e^{-w_i/W}\) with absolute error at most \(\eta\), all in \((0,1]\). These can be constructed by truncating the alternating Taylor series of \(e^{-t}\) for \(0\le t\le1\). An even truncation degree of at least two gives a positive upper approximation at most one. An even truncation degree of order \(\log(1/\eta)\) achieves the precision, and rational evaluations have polynomial bit length.
+
+One option on route \(i\) has primary cost zero and reward zero. Its other option costs \(\tilde a w_i/W\) and has success probability \(1-\tilde q_i\) for reward one. A subset \(D\) selecting the latter option has cost
+\[
+ C(D)=\tilde a\,s-1+\prod_{i\in D}\tilde q_i,
+ \qquad s=\sum_{i\in D} w_i/W.
+\]
+The corresponding expression with exponentials is \(f(s)=as-1+e^{-s}\) and has its minimum at \(s=1/2\). Since all probability factors lie in \([0,1]\), telescoping the difference of the products yields \(|C(D)-f(s)|\le(n+1)\eta\). On \([0,1]\) the second derivative is \(e^{-s}>1/4\). If the chosen sum differs from \(W/2\), then \(|s-1/2|\ge1/W\) and \(f(s)-f(1/2)\ge1/(8W^2)\). Also \(f(1/2)=3a/2-1\). The threshold
+\[
+ \frac32\tilde a-1+\frac{1}{16W^2}
+\]
+lies above the cost of every exact partition and below the cost of every other subset, because \((n+1)\eta+\tfrac32\eta<1/(16W^2)\). All primary costs and probabilities have polynomial encodings. Adding a common unit to both primary costs on each route and \(n\) to the threshold allows all score laws to be realized with nonnegative intervention costs. The reduction then also holds under that convention.
+\end{proof}

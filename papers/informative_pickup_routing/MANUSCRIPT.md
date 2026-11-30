@@ -22,6 +22,7 @@ python run_reachable_dispatch.py
 python run_dispatch_bounds.py --seconds 0.5 --nodes 1000000 --repeats 3
 python run_dispatch_milp.py
 python run_dispatch_benders.py
+python run_dispatch_profiles.py
 
 python run_road_dispatch.py > road_initial.txt
 python run_road_dispatch.py --additional > road_additional.txt
@@ -58,7 +59,8 @@ geometry or holdout share demand days and are sensitivity settings.
 
 The [archived experiment outputs](manuscript_results/) record solved
 objectives, bounds, elapsed time, and recourse scenario counts for the
-expanded MILP. The road replay files provide per-setting paired cost
+expanded MILP. The profile benchmark records single-cut times and rounding brackets.
+The road replay files provide per-setting paired cost
 contrasts and pooled Monte Carlo margins. The LaDe-P runner downloads and
 checks the pinned dataset if the specified CSV is missing. Timings and time-limited
 bounds can vary across runs. Road matrices and saved tours are in

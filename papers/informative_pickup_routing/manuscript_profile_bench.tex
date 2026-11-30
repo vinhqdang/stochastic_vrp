@@ -1,0 +1,26 @@
+\subsection{Separation without product enumeration}
+
+We verify the complete profile cut against projected scenario enumeration on 12 five-route menus with one to four standbys. The menus include staggered local option laws, ties, heterogeneous edge rewards, and blocked edges. For the same menus we compare each rounded cut with the exact expected reward of every feasible plan. Each cut is a valid upper bound, and its anchor bracket contains the enumerated expectation. We separately check the global additive certificate using exact rational arithmetic on 60 exhaustive four-route menus.
+
+Table~\ref{tab:profiles} illustrates the role of repeated rewards in the state bound. Each anchor row has two equally likely states, and its positive rewards belong to \(\{1,2,3,4\}\). Each route's alternative has a different probability breakpoint. The positive reward on at least one eligible standby guarantees two distinct anchor states per route. With three standbys and 96 routes, the largest prefix distribution contains 777 profiles although the product contains \(2^{96}\) selected-row combinations. We report the time for one whole cut, including the coefficients of the unselected options. This is a separation experiment at a given plan.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Exact profile separation with repeated reward levels. Support is the largest prefix profile distribution. The last column is wall time to compute a single cut in the prototype.}
+\label{tab:profiles}
+\begin{tabular}{rrrrr}
+\toprule
+Routes & Standbys & Product size & Support & Seconds\\
+\midrule
+12 & 2 & \(2^{12}\) & 28 & 0.002\\
+48 & 2 & \(2^{48}\) & 44 & 0.013\\
+96 & 2 & \(2^{96}\) & 50 & 0.028\\
+12 & 3 & \(2^{12}\) & 106 & 0.006\\
+48 & 3 & \(2^{48}\) & 534 & 0.158\\
+96 & 3 & \(2^{96}\) & 777 & 0.580\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For a 12-route instance with route-specific reward scales and three standbys, the enumerated expected reward is \(7.227434\). Grids of widths \(0.5\), \(0.25\), and \(0.125\) give brackets \([6.4806,7.6798]\), \([6.8463,7.4510]\), and \([7.0240,7.3164]\), respectively. The corresponding largest supports are 139, 184, and 272. The bound of Proposition~\ref{prop:profile-rounding} controls each anchor bracket. The prototype is evaluated separately from the full integer masters of the preceding experiments. Its state count can grow rapidly with standby count and reward diversity.

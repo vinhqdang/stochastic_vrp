@@ -1,0 +1,15 @@
+Exact cuts matched projected enumeration on 12 menus.
+Rounded cuts bounded every feasible plan on the same 12 menus.
+Checked the global additive certificate with exact fractions on 60 exhaustive menus.
+Routes Standbys SelectedCombinations LargestProfileSupport ExpectedReward Seconds
+12 2 4096 28 7.160889 0.0016
+48 2 281474976710656 44 7.902294 0.0126
+96 2 79228162514264337593543950336 50 7.995968 0.0281
+12 3 4096 106 10.218018 0.0060
+48 3 281474976710656 534 11.919365 0.1575
+96 3 79228162514264337593543950336 777 11.997363 0.5802
+Heterogeneous reward benchmark: grid, largest profile support, lower and upper reward bounds
+Exact enumerated reward: 7.227434
+0.5 139 6.480591 7.679774
+0.25 184 6.846313 7.450989
+0.125 272 7.024048 7.316402
