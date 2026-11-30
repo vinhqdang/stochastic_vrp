@@ -100,8 +100,8 @@
   portal: manuscript PDF, flat LaTeX ZIP, cover letter (updated to the
   revised study), highlights, declaration of interests, two figures,
   CRediT statement. Manuscript number: to be recorded when received.
-- Submitted version: commit at the head of `main` on 30 Nov 2026
-  (tag `tempo-cor-submitted`).
+- Submitted version: commit `145b90bc` (cover letter update; manuscript
+  and package unchanged since).
 - **Frozen while under review.** Edit only in response to the editor or
   referees. Open item for the revision: BATON (`dang2026baton`)
   volume/DOI once it is in press.
