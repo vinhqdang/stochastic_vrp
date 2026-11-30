@@ -45,16 +45,21 @@ that pooling all zones into one factor has an error floor that pooling
 within zones does not.
 
 The computational study covers 73 instances from three benchmark
-families, eight demand scenarios (five of them deliberately
-misspecified) and comparisons with per-vehicle, full, zone-level and
-maximum-likelihood learning, with instance-clustered bootstrap
-intervals. Pooling closes on average 0.70 to 0.89 of the gap between
-the policy fitted under the planning law and the policy that knows the
-day's factors, against 0.42 to 0.75 for per-vehicle learning, and it is
-not significantly worse than another learning rule in any of the 24
-combinations of family and scenario. Sensitivity runs vary the size of
-the zone variation, the number of zones and the length of the history
-used to estimate the variances.
+families and twelve simulated demand scenarios, among them zones that
+do not match the ones the estimators use, a spatially continuous factor
+field and a history from a different regime. It adds a replay of 94
+days of recorded daily pickups of the Chicago bike-share system,
+asynchronous information with reporting delays, and baselines that
+estimate their own variances or decide under the whole posterior.
+Pooling closes on average 0.70 to 0.89 of the gap between the policy
+fitted under the planning law and the policy that knows the day's
+factors, against 0.42 to 0.75 for per-vehicle learning; its saving
+remains significant in 12 of 24 combinations of family and scenario
+after a Holm adjustment over 96 tests. The paper also reports where the
+gain shrinks: reporting delays reduce it, and on the recorded data it
+appears on one family only, consistently across four orientations of
+the station map. The regret bound is checked numerically and shown to
+hold but to be loose, and it is presented as a qualitative explanation.
 
 The execution model builds on our paper ``Optimal-stopping recourse
 for vehicle routing with simultaneous pickup, delivery, and stochastic
