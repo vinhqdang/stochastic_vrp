@@ -3,7 +3,7 @@
 %% Every result number in the text comes from numbers.tex and every table from
 %% tables/*.tex, both written by make_tables.py from the committed result files.
 %% Protocol facts (counts of routes, gate outcomes, tuning grids) come from
-%% RESEARCH_LOG.md and the pre-registrations EXPERIMENT_A.md / EXPERIMENT_B.md.
+%% RESEARCH_LOG.md and the pre-registrations EXPERIMENT_A.md / _B.md / _C.md.
 
 \documentclass[trsc,dblanonrev]{informs4}
 \usepackage{eqndefns-left}
@@ -64,25 +64,31 @@ Learned Recourse in Vehicle Routing with Stochastic Pickups and Deliveries}
 A vehicle on a planned route with simultaneous pickups and deliveries must
 decide after each stop whether to continue or to hand the remaining stops to
 a standby vehicle before its load exceeds capacity. This is an optimal-stopping
-problem, and many learning methods could solve it. We ask which ingredient
-matters: the information in the state or the learner. In two pre-specified
-experiments on 62 routes of 20 Dethloff instances, every method is trained on
-the same $10^5$ simulated paths per route and tested on a held-out stream of
-20{,}000 days, with the instance as the unit of analysis. A regression policy
-that observes pickups and deliveries separately lowers recourse cost by
-0.82\% (95\% CI 0.65 to 0.99) relative to Longstaff--Schwartz regression on
-the net load, and the gain vanishes when the same network sees only the load.
-On the rich state, a perceptron, boosted trees, randomized networks and double
-deep Q-learning come within 0.16 to 0.31 points of the transformer, inside a
-pre-specified equivalence margin of 0.7\%; the learner changes cost by less than
-40\% of what the state changes. Two published methods that compute
-the continuation value from per-stop marginals under an independence
-assumption are about 13\% dearer than the regression policy on the load, and
-the gap disappears when stops are made independent. Our adaptation of proximal
-policy optimization falls short at its source's training budget. The rich state
-stops losing to the scalar policy at about 500 training paths per route and
-gains steadily beyond. The practical lesson is to record what the driver
-already observes and to fit the simplest regressor that uses it.}
+problem, and many learning methods could solve it. We ask whether the state
+or the learner matters more. In three pre-specified experiments on 62 routes of
+20 Dethloff instances, all methods train on the same $10^5$ simulated paths per
+route and are tested on held-out days. A regression policy that observes pickups and
+deliveries separately lowers recourse cost by 0.82\% (95\% CI 0.65 to 0.99)
+relative to Longstaff--Schwartz regression on the net load, and the gain
+vanishes when the same network sees only the load. On the rich state, a
+perceptron, boosted trees, randomized networks, double deep Q-learning and deep
+optimal stopping all come within 0.7\% of the transformer, a pre-specified
+margin set by the noise of refitting; the transformer is slightly but
+consistently cheaper. A feature ablation with two learners finds that the raw
+pickup and delivery totals recover only a fifth of the gain, and that adding
+their standardised deviations from historical means recovers all of it,
+consistent with the policy needing an estimate of the day's common demand
+factors. The gain is absent or slightly negative for independent stops,
+appears once stops are correlated and is largest when pickups and deliveries
+share one factor. Two published methods that compute the continuation value
+from per-stop marginals under independence are about 13\% dearer than the
+Longstaff--Schwartz policy, and their loss grows with the correlation. In a
+descriptive comparison, a dynamic program on a fitted copula model reaches the
+learners' cost when its copula family is right and is 5\% dearer than the
+Longstaff--Schwartz policy when it is not. Proximal policy optimization falls
+short even at 3.6 times its source's training budget. Operators should record
+pickups and deliveries separately, express them as deviations from the usual,
+and fit a simple regressor.}
 
 \KEYWORDS{stochastic vehicle routing; pickup and delivery; recourse; optimal
 stopping; approximate dynamic programming; reinforcement learning; regression
@@ -123,34 +129,49 @@ Longstaff--Schwartz regression \citep{longstaff2001valuing} on the net load
 with an isotonic regressor. We pair it with \Full{}, which runs the same
 backward induction but regresses on what the driver has actually seen:
 pickups and deliveries separately, their deviations from historical means,
-and a summary of the stops still ahead. Two pre-specified experiments then ask
-three questions. Does the rich state pay (experiment A)? Is any gain due to the
-information or to the network (A, by ablation)? Does the conclusion survive
-against published methods of 2023--2026 (experiment B)?
+and a summary of the stops still ahead. Three pre-specified experiments then
+ask five questions. Does the rich state pay (experiment A)? Is any gain due to
+the information or to the network (A, by ablation)? Which part of the
+information carries the gain, and how does the gain depend on the strength and
+form of the dependence between stops (experiment C, with an independence test
+from B)? Does the conclusion survive against published methods of 2023--2026
+(experiment B)? Can a dynamic program
+that is told the right model class, and uses the same information, do as well
+(C)?
 
 In short: the rich state pays, by \APrim{} of recourse cost at $10^5$ paths
 per route; the gain is information, because the same network without the
-history features gains nothing and four other learners on the rich state are
-equivalent to it; and the large losses of two published methods come from
-their independence assumption, not from their state.
+history features gains nothing and five other learners on the rich state are
+equivalent to it. The information that matters appears to be an estimate of
+the day's demand factors: adding two standardised deviation features to the
+pickup and delivery totals recovers the whole gain, and the gain rises from
+slightly negative for independent stops to 0.7\% at the base correlation and
+1.2\% when pickups and deliveries share a factor. The large losses of two published
+methods come from their independence assumption, not from their state, and a
+model-based dynamic program that knows the copula family reaches the learners'
+cost but loses heavily when that family is wrong (a descriptive result, since
+the program failed one of its numerical checks).
 
-Our contributions are as follows. (i) A controlled comparison of nine methods
+Our contributions are as follows. (i) A controlled comparison of thirteen policies
 for in-route recourse on identical data, with decision rules fixed in advance,
 a held-out test stream per experiment, and Holm-adjusted inference at the
 instance level. (ii) An attribution of the improvement over the scalar policy
 to state information, through ablations that hold the learner fixed and
-learners that hold the state fixed. (iii) A separation of two sources of loss
-that the literature conflates: a load-only state costs \Baton{} under 1\%,
-while computing the continuation value under an independence assumption costs
-about 13\%; an independence-permuted world removes the latter. (iv) A
-data-size curve showing where the rich state starts to pay. (v) A protocol
-(development gates, model manifests, a family line hashed before the test
-stream is read) for comparisons of learned recourse; code and results are
-released with the paper.
+learners that hold the state fixed, and a feature ablation that names the
+features carrying it, for two learners. (iii) A separation of two sources of loss that the
+literature conflates: a load-only state costs \Baton{} under 1\%, while
+computing the continuation value under an independence assumption costs
+several percent, growing with the correlation; independent stops remove the
+latter. (iv) Dose--response evidence across five dependence structures, and a
+model-based comparator that shows what a correct model buys and what a wrong
+one costs. (v) A data-size curve showing where the rich state starts to pay,
+and a protocol (development gates, model manifests, a family line hashed
+before the test stream is read) for comparisons of learned recourse.
 
-The scope is narrow by design: recourse cost on fixed routes, one demand
-generator family (gamma marginals with Gaussian copulas) on the Dethloff
-instances, and published methods adapted to a two-action problem.
+The scope is narrow: recourse cost on fixed routes, one family of
+demand generators (gamma marginals with Gaussian copulas, whose correlation and
+structure we vary) on the Dethloff instances, and published methods adapted to
+a two-action problem.
 Section~\ref{sec:limits} states what this does and does not license.
 
 %% ==========================================================================
@@ -255,12 +276,18 @@ pickups by an independent copula with the same parameter
 cumulative pickups $P_k$ and deliveries $D_k$ separately predict the remaining
 demand better than $W_k$ does, and the driver observes them. This is the
 information a richer state can exploit; the gain is specific to such
-dependence, and Section~\ref{sec:indep} removes it on purpose.
+dependence, and Section~\ref{sec:dose} removes or varies it
+on purpose. Under this model the posterior of a factor after $k$ served stops
+depends on the observations only through the sum of their normal scores
+$\Phi^{-1}(F_j(x_j))$. With gamma marginals of coefficient of variation 0.3
+a normal score is close to the standardised deviation $(x_j - \mu_j)/\sigma_j$,
+so a running mean of standardised deviations approximates the statistic a
+Bayesian driver would track.
 
 %% ==========================================================================
 \section{Methods Compared}\label{sec:arms}
 
-Table~\ref{tab:methods} lists the nine methods. All of them deploy through the
+Table~\ref{tab:methods} lists the policies. All of them deploy through the
 same simulator and rule (hand off iff $\hat C_k > H_k$; for the policy
 learner, iff the handoff probability exceeds one half), and all receive the
 same $N$ training paths per route and replicate. The table separates the
@@ -289,13 +316,15 @@ DP-$10^6$ & load & regression on realised costs & 256-bin conditional mean & thi
 \Ppo{} & rich & policy gradient & transformer + GRU policy & after \citet{kadyrov2025drl} \\
 \Thr{} & load & DP on marginals (independence) & threshold dynamic program & \citet{yang2000stochastic} \\
 \Alpz{} & load & LP on marginals (independence) & approximate linear program & \citet{zhu2026partial} \\
+\Dos{} & rich & stopping decision on realised costs & deep optimal stopping network & \citet{becker2019deep} \\
+CDP & load + factor posterior & DP on a fitted Gaussian copula & dynamic program on a factor grid & this paper \\
 \bottomrule
 \end{tabular}}
 {DP-$10^6$, \Scalar{}, \Mlp{} and \Boost{} are ablations of experiment A; \Baton{}
-and \Full{} appear in both experiments; the last five rows are experiment B.
-GRU = gated recurrent unit. Deep optimal stopping (\Dos{};
-\citealt{becker2019deep}) was planned and tuned on development data, then
-removed by a pre-specified compute cut before the main fit.}
+and \Full{} appear in all experiments; \Rlsm{} to \Alpz{} are experiment B.
+\Dos{} was cut from B by a pre-specified compute rule and run in experiment C,
+which also adds CDP and refits \Boost{} and \Rlsm{} on nested feature sets.
+GRU = gated recurrent unit.}
 \end{table}
 
 \subsection{Regression on realised costs}
@@ -388,6 +417,36 @@ optimization \citep{schulman2017proximal} with one episode per update and four
 epochs per episode. Rewards are the negative recourse prices. Learning rate and
 discount were tuned (chosen: $10^{-4}$ and $\gamma = 1$, three passes,
 $2.4 \times 10^5$ episodes per route, above the source's $2 \times 10^5$).
+Experiment C also trains this configuration for nine passes
+($7.2 \times 10^5$ episodes, 3.6 times the source's budget; \Ppo{}-long).
+
+\paragraph{\Dos{}: deep optimal stopping.} \citet{becker2019deep} learn the
+stopping decision itself rather than a value: at each stop a network
+$F(x) \in (0,1)$ minimises the mean of $F\,H_k + (1-F)\,y$ over the alive
+paths, where $y$ is the realised cost of continuing, and the policy hands off
+iff $F > 1/2$. We use their two hidden layers with batch normalisation (width
+55) on the \Mlp{} inputs, inside the same backward pass and folds, 400 Adam
+steps per stop at the learning rate chosen on development data ($10^{-3}$).
+
+\subsection{A model-based comparator}
+
+The regression policies learn the dependence between stops from the paths.
+CDP (copula-conditional dynamic program) is instead told the model class and
+fits it. On all $N$ training paths it fits gamma marginals per stop by moments
+and the delivery and pickup correlations $\hat\rho_d$, $\hat\rho_p$ of an
+equicorrelated Gaussian copula from the normal scores. After $k$ served stops
+the posterior of each factor is normal, with a mean proportional to the sum of
+the observed scores. For each pair of factor values on a $25 \times 25$ grid on
+$[-4, 4]^2$ the conditional laws of the remaining increments are represented by
+256 scrambled Sobol draws, and \Thr{}'s backward recursion on a 1{,}001-point
+load grid gives a table $C_k(w \mid \zeta_d, \zeta_p)$. At stop $k$, CDP
+averages the tables over the factor posterior by $9 \times 9$ Gauss--Hermite
+points, with bilinear interpolation between factor nodes, and hands off iff
+the average exceeds $H_k$ (the tie rule of \Thr{}). Each table treats the
+factors as known from then on, so the average uses more information about the
+future than the driver will have; CDP is a model-based baseline, not the Bayes
+optimal policy. With independent stops it reduces to \Thr{}. CDP-true plugs in
+the generator's $\rho = 0.6$ instead of the estimates.
 
 %% ==========================================================================
 \section{Experimental Protocol}\label{sec:protocol}
@@ -461,6 +520,44 @@ method is reported descriptively. The family line, listing the members and
 the hashes of every model file and of the analysis code, was committed before
 the test stream of B was read.
 
+\paragraph{Experiment C.} C reuses B's design (two training replicates, its
+own test stream of 20{,}000 days, development gates, a hashed family line) and
+adds three things. First, nested feature sets for \Boost{} and \Rlsm{}, the two
+fastest rich-state learners, defined as column masks on the \Mlp{} inputs:
+F0, the load information of \Scalar{}; F0n, F0 plus the running maximum and
+the last increment of the net load; F1, F0 plus $P_k$ and $D_k$; F2, F1 plus
+the mean standardised pickup and delivery deviations; and F3, all features.
+Second, five dependence worlds that keep the marginals and change only the
+copula: W0, W3, W6 and W9 with separate delivery and pickup copulas at
+$\rho = 0$, 0.3, 0.6 (the generator of A and B) and 0.9, and WS, one copula with
+$\rho = 0.6$ over all deliveries and pickups of an instance, so that the
+delivery and the pickup of one customer are also correlated. Third, CDP,
+\Dos{} and \Ppo{}-long. \Full{} is not refitted: B's frozen models are
+evaluated on C's test stream. Family C, Holm-adjusted, compares feature sets
+of one learner in W6 (C1: F1 vs F0; C2: F1 vs F0n; C3: F2 vs F1; C4: F3 vs F2,
+each for \Boost{} and \Rlsm{}) with margin $\delta_1 = $ \MarginQone{}, about a
+third of A's gain, and compares CDP with \Baton{} (C5), \Full{} with CDP (C6)
+and \Full{} with \Dos{} (C7) with margin $\delta$. The margin $\delta_1$ was
+fixed in C's pre-registration, before any C model was fitted, so that
+``equivalent'' means less than about a third of the gain. \Full{}'s models
+come from B and are not refitted, while \Dos{} and the feature-set learners
+are fitted in C on the same training paths. Contrasts across worlds use the
+ratio of summed costs per instance,
+$\Delta^\Sigma_i = 100\,(\sum_r C_{b,r} - \sum_r C_{a,r})/\sum_r C_{b,r}$ over
+the routes of instance $i$, and its mean $\bar\Delta^\Sigma$ over instances;
+this form was pre-specified because routes may never breach in some worlds (on
+the test stream \NoBreachWshared{} routes never breach in WS). It weights
+routes by cost, so it is not comparable with the per-route form used in A and
+B. These contrasts are descriptive, as are \Ppo{}-long (one
+replicate on the twelve routes of B's subset) and CDP-true. CDP had to pass,
+besides the competence gate, a node check: at the factor pair $(0.5, -0.5)$,
+which lies between grid nodes, the table value at the first stop must lie
+within four standard errors (plus $10^{-3}E_0$) of the mean cost of 20{,}000
+paths simulated from the fitted model under the node's own policy, on at least
+95\% of routes. It failed this check in three worlds (Section~\ref{sec:cdp}), so C5
+and C6 left the family before the test stream was read, and family C has
+\CFamilySize{} members.
+
 \paragraph{Tuning and compute.} The settings of \Full{} were fixed in A's pilot
 on development data and not retuned. Hyperparameters of \Rlsm{}, \Dqn{} and
 \Ppo{} were chosen on development data by a pre-specified rule: the mean cost
@@ -495,7 +592,7 @@ At $10^5$ training paths per route, \Full{} lowers recourse cost by \APrim{}
 absolute terms; its lower confidence bound lies just below the margin $\delta$.
 It holds against \Baton{} given ten times more paths (S10, \ASten{}) and
 against the binned DP at $10^6$ paths (S11, \ASeleven{}), so it is not a matter
-of \Baton{}'s sample size. On B's independent test stream the same contrast is
+of \Baton{}'s sample size. On the independent test stream of experiment B the same contrast is
 \BReEval{} \BReEvalCI{}.
 
 \subsection{The gain is information, not architecture}
@@ -512,15 +609,14 @@ information is equivalent to the transformer (S9, \ASnine{}, 90\% interval
 \ASnineCIn{}), and so are gradient-boosted trees on the global vector alone
 (M11, \ABoost{}, \ABoostCIn{}). \Full{} is cheaper than both on every
 instance, but by \ShareMlp{} and \ShareBoost{} of the state effect, inside the
-margin fixed in advance. The architecture matters far less than the state.
+margin fixed in advance. The architecture matters less than the state.
 
 \Baton{}-rich, which adds features of the net load but not the split into
 pickups and deliveries, gains \AvsBATONrich{} on \Baton{}, against \AvsFULL{}
 for \Full{}, \AvsMLP{} for \Mlp{} and \AvsBOOST{} for \Boost{}
 (Figure~\ref{fig:forest}). This comparison is descriptive and mixes learners,
-but it is consistent with the split carrying most of the information: the
-two copulas move pickups and deliveries separately, and their difference hides
-both.
+and Section~\ref{sec:which} shows that the split alone carries little: what
+pays is the split expressed as standardised deviations.
 
 \subsection{How much data the rich state needs}
 
@@ -543,7 +639,133 @@ did not test this. An operator with a few hundred days of history per route
 should keep the scalar policy; the rich state pays clearly only with
 simulation-scale data, which a fitted demand model can supply.
 
-\subsection{Against published methods}
+\subsection{Which information carries the gain}\label{sec:which}
+
+\begin{table}[t]
+\TABLE{Experiment C, W6 test stream ($n = 20$ instances, two replicates):
+feature-set contrasts (C1--C4, margin $\delta_1 = $ \MarginQone{}) and
+contrasts with CDP and \Dos{} (C5--C7, margin $\delta = $ \Margin{}).
+$\bar\Delta > 0$ means $a$ is cheaper.\label{tab:expc}}
+{\scriptsize\input{tables/expc}}
+{Family: Holm over the \CFamilySize{} members C1--C4 and C7; C5 and C6 are
+descriptive because CDP, the model-based comparator of
+Section~\ref{sec:cdp}, failed its node check. F0:
+load information; F0n: plus net-load history; F1: plus $P_k$, $D_k$; F2: plus
+the standardised deviations; F3: all features.}
+\end{table}
+
+\begin{figure}[t]
+\FIGURE{\includegraphics[width=0.6\textwidth]{figures/share.pdf}}
+{Share of the F0-to-F3 gain recovered by each feature set in W6, per learner,
+with instance-bootstrap 95\% intervals (descriptive).\label{fig:share}}
+{}
+\end{figure}
+
+Experiment A showed that the history features carry the gain; experiment C,
+whose world W6 is the generator of A and B, asks which of them. With the learner fixed, F3 lowers cost relative to F0 by
+\GainB{} for \Boost{} and \GainR{} for \Rlsm{} in W6, close to A's \APrim{}.
+Table~\ref{tab:expc} and Figure~\ref{fig:share} split this gain. Adding the
+raw split $P_k$, $D_k$ to the load (C1) helps on \ConeBBetter{} and
+\ConeRBetter{} instances, but by only \ConeB{} and \ConeR{}, inside
+$\delta_1$: the split alone recovers \ShareBFsplit{} and \ShareRFsplit{} of the
+gain, no more than the net-load history does (\ShareBFnet{} and \ShareRFnet{};
+C2, equivalent). Adding the two standardised deviations (C3) is the step that
+pays, by \CthreeB{} and \CthreeR{} on all 20 instances, and with them F2
+recovers all of the gain (shares \ShareBFdev{} and \ShareRFdev{}); the
+remaining features add nothing (C4). The pre-specified statement ``the split
+carries the gain'' required C1 to be better for both learners, so we do not
+make it. Because the sets are nested, the deviations were tested only on top of
+the split; we did not fit them without it.
+
+The two learners agree, and a simple reading fits the result, although we
+did not test it directly. At a given stop
+the models already know the expected $P_k$ and $D_k$, so the split differs
+from the deviations mainly in how stops are weighted: $P_k$ is dominated by
+large customers, whereas the mean standardised deviation weighs each customer
+by the inverse of its standard deviation. With a common factor acting through
+every customer's normal score, each served customer carries about the same
+information on the factor, and the mean standardised deviation is close to the
+posterior statistic of Section~\ref{sec:problem}. Shallow trees and a random
+feature layer apparently do not recover that statistic from $P_k$, $D_k$ and
+the other inputs. On this reading the driver's useful information is an
+estimate of the day's demand factors, and it pays to give it to the learner in
+that form. We did not run the ablation for \Full{}.
+
+\subsection{How the gain depends on the dependence}\label{sec:dose}
+
+\begin{table}[t]
+\TABLE{Independence world: each stop's training and test values permuted
+by its own seeded permutation, which keeps every marginal and removes all
+dependence between stops (experiment B design: 12 routes, 10 instances, one
+replicate; descriptive).\label{tab:indep}}
+{\scriptsize\input{tables/indep}}{}
+\end{table}
+
+\begin{table}[t]
+\TABLE{Experiment C across dependence worlds: $\bar\Delta^\Sigma$ (ratio of
+summed costs per instance, \%) with 95\% intervals ($n = 20$, descriptive).
+Positive: the first policy is cheaper. The first row is the breach rate on the
+test stream when the vehicle never hands off.\label{tab:worlds}}
+{\scriptsize\input{tables/worlds}}
+{F3: all features. W0--W9: separate delivery and pickup copulas with the
+stated $\rho$; WS: one copula over all deliveries and pickups. The last row
+uses the per-route form of Section~\ref{sec:protocol}.}
+\end{table}
+
+If the rich state pays because the load is not a sufficient statistic, its
+gain should vanish when stops are independent, grow with the dependence that
+the load hides, and the methods that assume independence should be as good as
+the learners when their assumption holds. Two designs test this: a permutation
+of the data of experiment B (its twelve-route subset, ten instances, one
+replicate) that removes all dependence, and
+experiment C's five dependence worlds.
+
+For the first, we permuted each stop's training and test values on twelve
+pre-selected routes with its own seeded permutation, which keeps every
+marginal and removes all dependence across stops, and trained and evaluated
+every method in the permuted world. There \Full{} is indistinguishable from
+\Baton{} (\BIndBaton{} \BIndBatonCI{}), from \Thr{} (\BIndThr{}
+\BIndThrCI{}) and from \Alpz{} (\BIndAlpz{} \BIndAlpzCI{}); all three
+intervals lie inside $\pm\delta$, and \Full{} still beats never handing off by
+\BIndNone{} (Table~\ref{tab:indep}). This test is descriptive (one replicate,
+ten instances), and \Thr{}'s own-model check, which compares its simulated
+and predicted costs in this world, failed on 7 of 62 development routes
+(Section~\ref{sec:limits}), so the agreement with \Thr{} should be read with
+that caveat.
+
+Experiment C varies the copula of the generator and keeps the marginals
+(Table~\ref{tab:worlds}). Its world W0 is the second independence test, on all
+20 instances, and it agrees with the first: \Boost{}-F3 and \Rlsm{}-F3 are
+slightly dearer than \Baton{} (\BoostRichWzero{} and \RlsmRichWzero{}),
+plausibly the price of fitting more features to the same paths, and \Thr{} is
+marginally cheaper than \Baton{}. As the correlation rises the gain
+of the rich state appears, \BoostRichWthree{} at $\rho = 0.3$ and
+\BoostRichWsix{} at 0.6 for \Boost{}, and does not grow further at 0.9
+(\BoostRichWnine{}; \Rlsm{} \RlsmRichWnine{}, with an interval that includes
+zero). We have no explanation for the drop of \Rlsm{} at 0.9; \Boost{} on the
+same features does not show it. The loss of the independence-based DP grows steadily with the
+correlation: \Baton{} against \Thr{} has $\bar\Delta^\Sigma = $
+\BatonThrWthree{}, \BatonThrWsix{} and \BatonThrWnine{} at $\rho = 0.3$, 0.6 and
+0.9. These summed-cost figures weight routes by cost and are smaller than the
+13\% of experiment B (Section~\ref{sec:published}), which weights every route
+equally and divides by \Baton{}'s cost; the direction is the same. A load-only learner never gains: \Boost{}-F0 is
+slightly dearer than \Baton{} in every world (\BoostLoadWsix{} in W6).
+
+The shared-copula world WS separates the gain of the rich state from the loss
+of the independence-based DP. A likely reading,
+which we did not test, is the following. Because the delivery
+and the pickup of every customer now move together, the factor partly cancels
+in the net increments $p_j - d_j$; the load behaves almost like a sum of
+independent terms, and \Thr{} is nearly as good as \Baton{}
+(\BatonThrWshared{}). The breach rate falls to \BreachWshared{}, from
+\BreachWsix{} in W6. The factor still scales both flows, and with them the
+spread of the remaining increments, so the policies that observe pickups and
+deliveries separately gain most here: \BoostRichWshared{} for \Boost{}-F3 and
+\RlsmRichWshared{} for \Rlsm{}-F3. If this reading is right, the rich state
+pays where the dependence moves what the load hides, and the
+independence-based methods lose where it moves what the load shows.
+
+\subsection{Against published methods}\label{sec:published}
 
 \begin{table}[t]
 \TABLE{Experiment B: \Full{} vs each published method on B's test stream
@@ -583,8 +805,10 @@ load. The loss is therefore not caused by the load-only state, which costs
 \Baton{} less than 1\% against \Full{}; it is caused by the estimator.
 \Baton{} fits its continuation value to realised costs, which absorbs the
 dependence between stops, while \Thr{} and \Alpz{} compute it from the
-marginals under an independence assumption that is false on these instances.
-The costs of \Thr{} and \Alpz{} differ by only \ThrAlpzGap{}, as expected of two
+marginals under an independence assumption that is false on these instances;
+the loss disappears in the permuted world (both methods) and in W0 (\Thr{}),
+and it grows with the
+correlation (Section~\ref{sec:dose}). The costs of \Thr{} and \Alpz{} differ by only \ThrAlpzGap{}, as expected of two
 solutions of the same DP on different grids.
 
 Our \Ppo{} adaptation is the one rich-state learner that falls short: against
@@ -593,42 +817,63 @@ and against \Baton{} \Ppo{} itself has $\bar\Delta = $ \BPpoVsBaton{}. Its
 tuning record shows the same pattern: on the six tuning routes every
 configuration was dearer than \Baton{}. A likely reason is that a policy
 gradient must locate the decision boundary through sampled actions, while
-regression and Q-learning use every realised cost directly; we did not test
-larger budgets or variance-reduction devices, so the result concerns this
-adaptation at this budget. Its median fit time, \PpoHours{} hours per route on
+regression and Q-learning use every realised cost directly. We did not try
+variance-reduction devices; a longer budget is tested below. Its median fit time, \PpoHours{} hours per route on
 the CPU, is about nine times that of \Full{} and more than two hundred times
 that of \Rlsm{} or \Dqn{}.
 
-\subsection{Mechanism: the independence world}\label{sec:indep}
+\Dos{}, which learns the stopping decision instead of a value, was cut from B
+and evaluated in C on its W6 test stream. It is equivalent
+to \Full{} (C7, \Cseven{}, Holm-adjusted 95\% interval \CsevenHolm{}), but
+\Full{} is cheaper on \CsevenBetter{} instances, so \Dos{} is slightly and
+immaterially dearer, as \Rlsm{} and \Dqn{} are in B; against \Baton{} it gains \CDosBaton{}
+\CDosBatonCI{}, against \Full{}'s \CFullBaton{} \CFullBatonCI{} on the same
+stream. It is a sixth rich-state learner within the margin.
 
-\begin{table}[t]
-\TABLE{Independence world: each stop's training and test values permuted
-by its own seeded permutation, which keeps every marginal and removes all
-dependence between stops (12 routes, 10 instances, one replicate;
-descriptive).\label{tab:indep}}
-{\scriptsize\input{tables/indep}}{}
-\end{table}
+In experiment C we trained our \Ppo{} adaptation three times longer (3.6
+times its source's episode count), and this did not close its gap. On B's
+twelve-route subset (ten instances, one replicate) of C's W6 test stream,
+\Ppo{}-long against \Full{} has
+$\bar\Delta = $ \PpoLongFull{} \PpoLongFullCI{}, dearer on every instance, and is not distinguishable
+from B's three-pass \Ppo{} (\PpoLongB{} \PpoLongBCI{}). Its median fit took
+\PpoLongHours{} hours of wall time per route.
 
-If the rich state pays because the load is not a sufficient statistic, its
-gain should vanish when stops are made independent, and the methods that
-assume independence should recover. We tested this on twelve pre-selected
-routes by permuting each stop's training and test values with its own seeded
-permutation, which keeps every marginal and removes all dependence across
-stops; every method was trained and evaluated in the permuted world. There
-\Full{} is indistinguishable from \Baton{} (\BIndBaton{} \BIndBatonCI{}), from
-\Thr{} (\BIndThr{} \BIndThrCI{}) and from \Alpz{} (\BIndAlpz{}
-\BIndAlpzCI{}); all three intervals lie inside $\pm\delta$, and \Full{} still
-beats never handing off by \BIndNone{} (Table~\ref{tab:indep}). The rich state
-has nothing to add when the load is sufficient, and the independence-based
-methods are as good as the learners when their assumption holds. This test is
-descriptive (one replicate, ten instances) and covers only the two endpoints,
-full dependence and none; it supports, but does not by itself prove, the
-attribution of Section~\ref{sec:results}. \Thr{}'s own-model check, which
-compares its simulated and predicted costs in this world, failed on 7 of 62
-development routes (Section~\ref{sec:limits}), so the agreement with \Thr{}
-should be read with that caveat.
+\subsection{A model-based comparator}\label{sec:cdp}
 
-\subsection{Variability and compute}
+Can a dynamic program with the same information and the right model class do
+as well as the learners? In W6, CDP is cheaper than \Baton{} by \Cfive{}
+\CfiveCI{}, on all 20 instances, and it is even slightly cheaper than
+\Full{} (C6: \Full{} vs CDP $\bar\Delta = $ \Csix{} \CsixCI{}, well inside
+$\delta$). In the summed form CDP gains on \Baton{} from
+\CdpBatonWthree{} at $\rho = 0.3$ to \CdpBatonWnine{} at 0.9, as much as or
+more than the rich-state learners, and it matches \Thr{} in W0 (\CdpThrWzero{}), where
+it reduces to it. Plugging in the true $\rho$ changes nothing (CDP-true vs CDP
+\CdpTrue{} \CdpTrueCI{}). Within these descriptive comparisons, a policy
+that knows the copula family and tracks the factor posterior does as well as
+the learners.
+
+The model-based route has two costs. First, CDP is mis-specified in WS, where
+its separate delivery and pickup factors cannot represent the shared one.
+There CDP against \Baton{} has $\bar\Delta^\Sigma = $ \CdpBatonWshared{},
+and against \Thr{} $\bar\Delta = $ \CdpThrWshared{} in the per-route form,
+while every rich-state learner gains.
+The regression policies assume nothing about the copula. Because CDP also
+failed its node check in WS, this loss may combine mis-specification with the
+interpolation bias described next; we cannot separate the two.
+Second, CDP failed its pre-specified node check in W3, W6 and WS (in W6 on 16
+of 62 routes; it passed in W0, and on 61 of 62 routes in W9). A diagnosis on
+development data located the cause in the factor interpolation, not in the
+code: the continuation cost is strongly convex in the factor, adjacent nodes
+can differ by a factor of three, and bilinear interpolation between nodes
+overstates the cost off the grid. At an on-grid node all failing routes pass,
+and four times as many Sobol draws did not materially help (5 of 16 routes
+then passed). CDP's tables are therefore biased upwards between nodes, which
+should push it towards handing off early; we did not measure its handoff
+timing. Its test cost is measured by simulation and is what
+Table~\ref{tab:expc} reports; following the pre-specified rule, C5 and C6 are
+descriptive.
+
+\subsection{Remaining gap, variability and compute}
 
 \begin{table}[t]
 \TABLE{Fit time per route and replicate at $10^5$ paths (seconds,
@@ -638,44 +883,67 @@ median and maximum over route-replicates).\label{tab:compute}}
 CPU. \Full{} is shown from A; its median in B is \FullMinutesB{} minutes.
 \Alpz{} solves an LP on a 401-point lattice; \Thr{} runs its recursion with all
 $10^5$ marginal samples on a 2{,}001-point grid. \Baton{} fits in about a
-second.}
+second. C rows are wall times under heavier sharing of the CPU than A and B.}
 \end{table}
+
+Finally, \Full{} closes only \GapShare{} \GapShareCI{} of the gap between
+\Baton{} and the clairvoyant policy in W6. Most of that gap is presumably the
+value of perfect foresight, which no policy based on the driver's information
+can recover, although some of it may be estimation error that a better policy
+could remove.
 
 Training noise is small: the mean over routes of the between-replicate
 standard deviation of a route's cost is \RepSdFull{} for \Full{},
 \RepSdBaton{} for \Baton{}, \RepSdRlsm{} for \Rlsm{}, \RepSdDqn{} for \Dqn{}
 and \RepSdPpo{} for \Ppo{}. The cheapest rich-state learners (\Boost{} and
 \Rlsm{} at well under a minute, \Dqn{} at about a minute and a half on a GPU)
-fit far faster than \Full{} (Table~\ref{tab:compute}).
+fit far faster than \Full{} (Table~\ref{tab:compute}). The C times are wall
+times on a machine shared by more parallel jobs (about 0.6 of a core per
+worker, roughly a third of the pilot's throughput), so they overstate the fit
+time of a single job.
 
 %% ==========================================================================
 \section{Discussion}\label{sec:discussion}
 
 \paragraph{State and estimator, not architecture.} Two lessons come out of
 the comparison. First, what the policy observes decides most of the gain: every
-learner we tried on the rich state reaches nearly the same cost, and no learner
-on the load beats the load-only DP. Second, how the continuation value is
+learner we tried on the rich state, six of them, reaches nearly the same cost,
+and no learner on the load beats \Baton{}; within the information, the
+standardised deviations do the work. Second, how the continuation value is
 estimated decides the losses: fitting it to realised costs is robust to the
 dependence structure, while computing it from marginals is exact only when
-stops are independent and costs about 13\% when they are not. The
-architecture is a distant third. For an operator this means recording what
-the driver already observes, how much was delivered and how much was picked
-up at each stop, and fitting the simplest regressor that uses it; boosted
-trees and randomized networks fit in under a minute per route.
+stops are independent. The architecture comes third. For an
+operator this means recording what the driver already observes, how much was
+delivered and how much was picked up at each stop, summarising it as
+deviations from the usual, and fitting the simplest regressor that uses it;
+boosted trees and randomized networks fit in under a minute per route.
 
 \paragraph{When the rich state pays.} Two conditions are needed: dependence
-across stops that the load hides (in the independence world the gain is zero),
-and enough data. The rich state stops losing at about \Crossover{} paths per
+across stops that the load hides, and enough data. The gain is absent for
+independent stops, appears at a correlation of 0.3, does not grow beyond 0.6,
+and is largest when the factor moves pickups and deliveries together. The rich state stops losing at about \Crossover{} paths per
 route and becomes a clear gain only with simulation-scale data. In practice
 those paths would come from a demand model fitted to history, which moves the
 problem to fitting the dependence structure well.
 
+\paragraph{Learning or modelling the dependence.} A dynamic program that is
+told the copula family and computes the factor posterior reaches the learners'
+cost, so the learners do not seem to find anything a correct model would miss.
+The difference is robustness: the same program loses 5\% when the copula has a
+different structure (where it also failed its numerical check), and its factor
+grid introduced an interpolation bias that its own node check exposed. These
+comparisons are descriptive. Regression on realised costs needs neither the
+model class nor a grid. Where the dependence structure is known and stable, a
+model-based policy is a transparent alternative; where it is not, the learners
+are the safer choice.
+
 \paragraph{Value-based learners and policy gradients.} Regression on realised
 costs and double Q-learning reach the same cost; our \Ppo{} adaptation does
-not, at a budget slightly above its source's. A two-action stopping problem
+not, at its source's budget or at 3.6 times it. A two-action stopping problem
 with known handoff prices favours value-based methods: the value of stopping is
 known exactly, so only one function has to be learned, while a policy-gradient
-method must find the boundary through sampled actions.
+method must find the boundary through sampled actions. We tested only our
+adaptation of one policy-gradient method.
 
 \paragraph{The reference policy.} \Baton{} remains a strong default. At large
 samples it matches the best policy in its information class (S7), it is better
@@ -689,21 +957,26 @@ there.
 We list what the design does not support. (i) We measure recourse cost only;
 we do not measure total route cost, of which recourse is one part, so the
 operational value of the gain depends on the share of recourse in a given
-operation. (ii) All results use one demand generator family on two instance
-classes of one benchmark. We did not vary the copula correlation, the
-coefficient of variation or the price ratio, and the independence world
-shows that the gain can vanish; how it scales with dependence is open. (iii)
-We did not run a model-based DP on an augmented state such as $(W_k, P_k,
-D_k)$ under a fitted dependence model, which would separate state and
-estimator further. (iv) \Dqn{} was trained for one pass over $8 \times 10^4$
+operation. (ii) All results use Gaussian copulas with gamma marginals on two
+instance classes of one benchmark. Experiment C varies the correlation and the
+copula structure, but not the marginals, the coefficient of variation or the
+price ratio, and other dependence families (non-Gaussian factor shocks,
+dependence across days) are untested. (iii) CDP, our model-based comparator,
+failed its node check in three of five worlds because of an interpolation bias
+between factor nodes; a finer or adaptive factor grid might lower its cost, and
+its contrasts are descriptive. CDP is also not the Bayes optimal policy,
+because each table treats the factors as known from the current stop on.
+(iv) \Dqn{} was trained for one pass over $8 \times 10^4$
 paths per route, far fewer realisations than the millions used in its line of
 work \citep{dastpak2026deep}; it matches \Full{} here, and a larger budget
 could only help it, but we did not test whether it would then beat \Full{}.
-\Ppo{} was trained at about its source's episode count and not beyond. Both
-deep methods replace their sources' graph encoders by a set encoder. (v) Deep
-optimal stopping was removed by a pre-specified compute cut after it had been
-tuned on development data, and experiment B used two training replicates
-instead of three. (vi) \Thr{} failed its own-model check on development data:
+\Ppo{} was trained at up to 3.6 times its source's episode count, on twelve
+routes and one replicate. Both deep methods replace their sources' graph
+encoders by a set encoder. (v) Deep optimal stopping was removed from B by a
+pre-specified compute cut and evaluated in C instead, against B's frozen
+\Full{} models; experiments B and C used two training replicates instead of
+three, and C's fit slightly exceeded its compute ceiling
+(Appendix~\ref{app:dev}). (vi) \Thr{} failed its own-model check on development data:
 on 7 of 62 routes its simulated cost left a band of four standard errors around
 its predicted value. On five of these routes the simulated cost was exactly
 zero on all development days, so the band had zero width; the other two
@@ -720,13 +993,18 @@ the code repository, not an external registry.
 For in-route handoff with stochastic pickups and deliveries, what a policy
 observes matters far more than how it learns. Regression on the rich state, by
 a transformer, a perceptron, boosted trees or randomized features, and double
-Q-learning all reach nearly the same cost, \APrim{} below the
-Longstaff--Schwartz policy on the load. Methods that compute the continuation
-value from marginals under independence lose about 13\% on correlated demand,
-and an independence-permuted world removes that loss. Future work should vary
-the dependence structure, add model-based policies on augmented states, and
-test whether the same lesson holds when standby vehicles are shared across
-routes or the route itself can change.
+Q-learning and deep optimal stopping all reach nearly the same cost, \APrim{}
+below the Longstaff--Schwartz policy on the load. The information that pays is
+most likely an estimate of the day's demand factors, carried by the
+standardised deviations of pickups and deliveries, and it pays only when the
+load hides dependence between stops. Methods that compute the continuation
+value from marginals under independence lose several percent on correlated
+demand, and nothing on independent stops. In descriptive comparisons, a
+dynamic program given the right copula family matches the learners but loses
+when the family is wrong. Future work should
+test other dependence families and real demand data, and whether the same
+lesson holds when standby vehicles are shared across routes or the route
+itself can change.
 
 \ACKNOWLEDGMENT{Blinded for peer review.}
 
@@ -797,6 +1075,17 @@ operator error in its final step; the code was unchanged. One analysis-only
 patch in A (the grid of the data-size curve) was registered by hash before A's
 test stream was opened by a learned policy. The \Baton{}-only pass on A's test
 stream is described in Section~\ref{sec:protocol}.
+
+In C, the fit took 73.4 hours against a pre-specified ceiling of 72, because
+\Ppo{}-long ran longer than its pilot projection (the machine was shared by
+more jobs than in the pilot, at about a third of its throughput); no cut was applied, since the
+remaining cut would have required refitting. The development node check of
+CDP was rerun with its per-route checks in parallel processes after a
+sequential run proved too slow; the functions and the results per route are
+unchanged. CDP's failure of that check was diagnosed as an approximation bias,
+not a coding error, so no bug repair was made and C5 and C6 became descriptive
+by the pre-specified rule. All of this was logged before C's test stream was
+read.
 
 \end{APPENDICES}
 

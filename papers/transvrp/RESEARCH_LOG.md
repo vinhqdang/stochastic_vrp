@@ -577,3 +577,22 @@ TEST_B FAMILY CLOSED: family=[alpz,rlsm,dqn,ppo] descriptive=[thr] dropped=[thr:
 FROZEN COMMIT (test_c): bb5840fd00c743884319b22294683a5d178adfae stages=[c_boost_F0_w0,c_boost_F0_w3,c_boost_F0_w6,c_boost_F0_w9,c_boost_F0_ws,c_boost_F0n_w6,c_boost_F1_w6,c_boost_F2_w6,c_boost_F3_w0,c_boost_F3_w3,c_boost_F3_w6,c_boost_F3_w9,c_boost_F3_ws,c_cdp_w0,c_cdp_w3,c_cdp_w6,c_cdp_w9,c_cdp_ws,c_cdptrue_w6,c_dos_w6,c_ladder_w0,c_ladder_w3,c_ladder_w6,c_ladder_w9,c_ladder_ws,c_ppolong_w6,c_rlsm_F0_w0,c_rlsm_F0_w3,c_rlsm_F0_w6,c_rlsm_F0_w9,c_rlsm_F0_ws,c_rlsm_F0n_w6,c_rlsm_F1_w6,c_rlsm_F2_w6,c_rlsm_F3_w0,c_rlsm_F3_w3,c_rlsm_F3_w6,c_rlsm_F3_w9,c_rlsm_F3_ws,c_thr_w0,c_thr_w3,c_thr_w6,c_thr_w9,c_thr_ws]
 FROZEN COMMIT (test_c): bf3edabd9857644c28ac4d301ea82063950715ff stages=[c_full_w6,c_ppob_w6]
 TEST_C FAMILY CLOSED: family=[C1-B,C1-R,C2-B,C2-R,C3-B,C3-R,C4-B,C4-R,C7] descriptive=[C5,C6] dropped=[cdp:g_cdp_node,cdp_true:g_cdp_node] references=[baton,ladder,ppo_b] fidelity_sha256=add9f752cec1af49a4cc0013a278a9e9fbf477a2b82757caf987a0061e5a208e manifests_sha256=a7d501b84a881ec54e5411c6fc4e5e242dc93ff3340607e393d5ade9b7d8bb7a code_sha256=cb9d59aa168e8ac4ce059bf0370f41e2ec8f46c8f630eda1ce47ea8b54573888 analysis_sha256=1e45f1bd50e32d7563596799a4e691da3e3a85e652e94d33445e03d306db4a58
+
+### 2026-11-30 05:20 GMT+7 — experiment C: test_c evaluated, analysis
+- test_c evaluation of all 46 stages ran from 2026-11-29 13:53 to 2026-11-30 05:10 (about
+  15.3 h, 16 workers, HEAD `9fa10d5`, no commit in between, no stage failed). Frozen commits
+  as in the FROZEN lines above.
+- `python -m transvrp.expc.analysis_c` → `code/results/expC/analysis_test_c/` (summary.md
+  plus CSVs). The table heading still says "11 contrasts"; Holm is taken over the 9 family
+  members (holm_k = 9), as the family line requires.
+- Family C (Holm over 9; positive = first arm cheaper, % of cost):
+  - C1 (F1 vs F0): BOOST +0.127, RLSM +0.130; both inside the ±0.25 margin → equivalent.
+  - C2 (F1 vs F0n): BOOST −0.073, RLSM −0.131; equivalent.
+  - C3 (F2 vs F1): BOOST +0.583, RLSM +0.550; Holm CIs above the margin → better.
+  - C4 (F3 vs F2): BOOST −0.009, RLSM +0.003; equivalent.
+  - C7 (FULL vs DOS): +0.222, Holm CI [−0.001, 0.445] inside ±0.7 → equivalent.
+- Descriptive: C5 CDP vs ladder +0.94; C6 FULL vs CDP −0.096 (CDP ahead of FULL in W6).
+  F2 carries the gain: share of the F0→F3 gain 1.01 (BOOST), 1.00 (RLSM). FULL closes 5.2%
+  of the BATON-to-oracle gap in W6. PPO-long on its subset is 1.26 behind FULL and not
+  distinguishable from B's PPO (+0.19, CI [−0.08, 0.45]). CDP-true vs CDP −0.003 (n.s.).
+  In WS, CDP loses heavily to BATON (−5.0) and to THR (−15.9).
