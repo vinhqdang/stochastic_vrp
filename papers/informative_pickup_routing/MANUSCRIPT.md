@@ -8,6 +8,10 @@ proves a sharp advance-information bound, and derives Benders cuts
 using only the joint score states of the visits selected by the current
 plan.
 
+The separate [two-epoch pilot](TWO_EPOCH_DISPATCH.md) studies lost standby
+capacity between waves and reports where its gains replicate across the
+road cases.
+
 ## Reproduction
 
 From this directory, use the shared repository environment with NumPy
