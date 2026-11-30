@@ -19,6 +19,8 @@ that change standby eligibility as well as information, with an exact
 corridor valuation and a quantile bound for general reachability.
 Its [road-network benchmark](ROAD_DISPATCH_BENCHMARK.md) compares fixed
 backups and two early-reordering policies under matched deadlines.
+The [search benchmark](DISPATCH_BOUNDS.md) measures the quantile bound
+against cheaper bounds on menus with three and four standby vehicles.
 The pilot below studies two early observations for a single
 dispatch decision.
 

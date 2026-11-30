@@ -53,6 +53,12 @@
   reordering across 144 simulated cases on saved road networks.
   Benefits from newly reachable standby vehicles occur on one of four
   plans. Their interaction with information changes sign with demand.
+- **Search benchmark** — The [general-network branch-and-bound](DISPATCH_BOUNDS.md)
+  compares quantile refinement with support and pooled-capacity bounds.
+  At a half-second budget it closes seven of eight road-derived cases,
+  compared with five for the baseline. The two added certificates
+  share the same Ho Chi Minh City 400-customer network. Refinement
+  can use more wall time on dense synthetic cases.
 - **Open questions** — Confirm publication novelty, check whether the
   interaction recurs under additional layouts and larger standby pools,
   and calibrate standby response times and costs.

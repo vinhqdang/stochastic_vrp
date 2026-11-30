@@ -6,10 +6,10 @@ from math import fsum, prod
 import numpy as np
 
 
-def standby_start_sites(distances, first_stops):
-    """Stage two standbys to minimize total nearest-site distance to original stops."""
+def standby_start_sites(distances, first_stops, count=2):
+    """Stage standbys to minimize total nearest-site distance to original stops."""
     return min(
-        combinations(sorted(set(first_stops)), 2),
+        combinations(sorted(set(first_stops)), count),
         key=lambda pair: fsum(min(distances[b, stop] for b in pair) for stop in first_stops),
     )
 
