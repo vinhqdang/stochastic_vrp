@@ -1,5 +1,7 @@
 # Informative Pickup Routing
 
+The [manuscript](informative_pickup_routing.pdf) develops the timed handoff model, the interaction theorem, and an exact selected-plan Benders method. See the [source and reproduction notes](MANUSCRIPT.md) for the paper and its evidence.
+
 The [fleet formulation](FLEET_MODEL.md) defines the joint routing and
 standby allocation problem for arbitrary fleets and gives a lower bound on
 the value of pooling information from independent routes. The
