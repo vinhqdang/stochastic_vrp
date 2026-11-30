@@ -1,0 +1,351 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,float,microtype}
+\usepackage[round,authoryear]{natbib}
+\usepackage{xcolor,pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[colorlinks=true,allcolors=blue!55!black]{hyperref}
+\hypersetup{
+  pdftitle={Informative Early Visits for Reachable Standby Dispatch},
+  pdfsubject={Stochastic vehicle routing and standby assignment},
+  pdfkeywords={vehicle routing, information relaxation, matching, Benders decomposition}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\MW}{\operatorname{mw}}
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\cost}{\operatorname{cost}}
+\DeclareMathOperator{\supp}{supp}
+\begin{document}
+\begin{center}
+{\LARGE Informative Early Visits for Reachable Standby Dispatch\par}
+\end{center}
+\vspace{0.5em}
+
+\begin{abstract}
+An early pickup reveals information about a route's remaining load and locates the vehicle for a possible handoff. We study fixed customer tours with a choice of first visit, a shared dispatch epoch, and standby vehicles that can reach only some handoff sites by a hard response deadline. The planner selects early visits before pickups are observed. The dispatcher then matches standbys to routes using posterior cost savings. In a timed example, the combined change in information and access pays for a detour even when either change alone would fail. We characterize the interaction through the cost of displacing an existing standby assignment. For arbitrary reachability, we prove that aligning the option scores on a common quantile within each route yields the strongest unpenalized advance-information lower bound over all independent route-block couplings of the option marginals. It supports a branch-and-bound algorithm with certified scenario truncation. We also derive exact Benders cuts from the selected plan’s score states, avoiding expansion of the joint states of its alternatives. In 540 settings on 15 road-network plans with simulated demand, informative reordering improves on prior-mean reordering in 38 settings. The six gains from opening standby edges come from one plan and disappear in a nominal service-window sensitivity. The computational study identifies regimes where selected-plan cuts reduce the cost of certification and where the expanded formulation remains competitive.
+\end{abstract}
+
+\noindent\textbf{Keywords} stochastic vehicle routing, value of information, standby dispatch, bipartite matching, information relaxation
+
+\section{Introduction}
+
+When a pickup vehicle learns that its remaining tour is likely to exceed capacity, a standby vehicle can take the remaining customers. The value of that intervention depends on which standby can reach the vehicle in time. The first customer can influence both decisions. Serving one customer early may give a useful indication of remaining pickup volumes, while serving another may put the operating vehicle within reach of a standby. A detour can therefore change both the information available to the dispatcher and the set of assignments the dispatcher may make.
+
+We isolate that choice in a two-stage problem. An operating route has a fixed customer set and a menu of feasible early visits. Each menu option specifies its primary-route cost, the distribution of its posterior standby saving, and the reachable standby vehicles. Once the selected first pickups are observed, a maximum-weight matching dispatches the standbys. This setting is appropriate for a single intervention before a set of planned tours continues. It also separates the value of early information from gains that could come from rebuilding the underlying tours.
+
+The main contributions are threefold. First, we prove that hard response limits can give a strict interval of travel premiums for which information and access together justify changing the first stop. We characterize the sign of their interaction using a threshold determined by competition for standby service. Second, we derive a sharp coupling result for an advance-information relaxation of arbitrary reachable matching. It requires only the marginal score law of each option. A certified search uses that bound, with a cheaper graph-aware bound and an optional conservative replacement of unresolved scenario rows. Third, we compare fixed and optimized visits on road geometries and distinguish policy savings from solver performance. We compare the search bounds under matched rules and add a scenario-expanded MILP as an exact computational reference. A corridor subcase also admits a polynomial valuation oracle for a fixed plan.
+
+\subsection{Related work}
+
+\citet{erera2009} study fixed routes with backup vehicles for stochastic vehicle routing with time constraints. They construct primary and backup routes and reassign customers in recourse. Our question is which early customer to visit when the visit affects the information and the deadline-feasible edges used to assign a standby to an unfinished route. \citet{florio2023} use Bayesian updates for correlated demands when valuing replenishment on a route. \citet{florio2022} allow partial route reoptimization in a stochastic-demand vehicle routing setting with restocking. These studies motivate local learning and limited route changes. Here the planner selects the observation location in advance and allocates a shared fleet after observing the selected signals.
+
+\citet{tan2026} study informative path planning with limited adaptivity for information acquisition and coverage. In our model, information has value through a subsequent operational matching, and the observation location can alter the matching graph. \citet{singla2018} studies costly probing for combinatorial problems, including matching on a given graph. The options here determine both what can be learned and which edges are available. More generally, \citet{goel2006} study stochastic programs in which decisions affect when uncertainty is revealed. In our two-stage setting, each route selects one observation and only the selected score enters dispatch. Independence across routes makes the cost of every fixed plan invariant to within-route coupling.
+
+Our lower bound uses the information-relaxation principle of \citet{brown2010} and a common-quantile construction associated with the Fr\'echet--Hoeffding bounds \citep{ruschendorf2017}. The new step is a matching identity that reduces the conditional gain of one entire route to a maximum of shifted option scores. This step makes the common-quantile extremum valid even when options have different edge sets and edge charges. Our decomposition uses the stochastic-programming approach of \citet{vanslyke1969} and extremal matching prices as in the assignment game \citep{shapley1971}. Its separation evaluates only joint states of the selected option on each route and integrates unselected options conditionally. The corridor result combines deterministic interval matching \citep{glover1967} with weighted matroid optimization \citep{edmonds1971} and a probability recursion for independently active routes.
+
+\section{Two-stage dispatch with selectable early visits}
+\label{sec:model}
+
+Let \(I=\{1,\ldots,n\}\) be a set of operating routes and \(J=\{1,\ldots,B\}\) a set of standby vehicles. The input menu \(A_i\) contains feasible options for route \(i\). An option \(a\) specifies a first visit that can be completed before a common dispatch epoch \(\tau\). The operating vehicle is then available at the handoff \(h_{ia}\). The residual customer sequence is fixed for that option. Hard service windows on the primary path can be screened during menu construction. Let \(s_b\) be the staging site for standby \(b\), let \(t(s_b,h_{ia})\) be the transfer travel time, and let \(\ell_{ia}\) be the latest admissible handoff time. In a deterministic travel model the eligibility set is
+\begin{equation}
+ E_{ia}=\{b\in J:\ \tau+t(s_b,h_{ia})\le \ell_{ia}
+                     \text{ and the standby continuation is feasible}\}.
+ \label{eq:eligibility}
+\end{equation}
+The benchmark uses a common response allowance \(r=\ell_{ia}-\tau\) and screens on the transfer time. In applications with customer windows on the continuation, those windows must also be certified in the edge screen. We take \(A_i\) and \(E_{ia}\) as input. Fleetwide timing interactions after this screen are outside the model.
+
+Let \(C^0_{ia}\) be the realized cost of completing option \(a\) without help, including the modeled route-specific fallback. A reference intervention costs \(C^1_{ia}\). The standby-specific intervention cost is \(C^1_{ia}+d_{iab}\) on eligible edges, for known \(d_{iab}\). A reference such as the same continuation driven from the depot is convenient for computing the adjustments. The expectation of \(C^0_{ia}\) is \(c_{ia}\). On choosing \(a\), the route observes \(S_{ia}\) by \(\tau\) and computes
+\[
+ Z_{ia}=\E[C^0_{ia}-C^1_{ia}\mid S_{ia}].
+\]
+We allow signed \(Z_{ia}\) and \(d_{iab}\), and assume all option scores are integrable. Across routes, the random quantities driving observations and cost differences are independent. In particular, selected scores have independent laws and another route's observation does not change an edge's posterior saving. Within each route, we need only the marginal law of each option's score. The dispatcher observes the selected signals. Each primary route can receive at most one standby, each standby can serve at most one route, and idling is free.
+
+For a matrix of weights \(W\) on a bipartite graph, \(\MW(W)\) is the maximum weight over partial matchings including the empty matching. Missing edges may be represented by zero weights after nonpositive edges are removed. Write \(R_{iab}(z)=\pos{z-d_{iab}}\) for \(b\in E_{ia}\) and \(R_{iab}(z)=0\) otherwise. For a nonanticipating choice \(a=(a_i)_{i\in I}\), conditioning on the observed signals gives
+\begin{equation}
+ V(a)= \sum_i c_{ia_i}
+            -\E\!\left[\MW\big((R_{ia_i b}(Z_{ia_i}))_{i,b}\big)\right],
+ \qquad
+ V^*=\min_{a\in\prod_i A_i} V(a).
+ \label{eq:model}
+\end{equation}
+To see this, the conditional cost of any matching equals the conditional cost of running all primary tours minus the sum of its edge savings. The former term is independent of the matching. The assignment that maximizes the savings is conditionally optimal, and the tower property gives \eqref{eq:model}. Randomizing the first-stage choice independently of the day cannot improve on the best deterministic option vector.
+
+The distribution of \(Z_{ia}\) captures information relevant to dispatch. For two signals about the same cost difference, a refinement in the sense of nested information gives a mean-preserving spread of the posterior saving. With eligibility and charges held fixed, the maximum of the matching objectives is convex in the route scores, so such a refinement weakly improves expected dispatch savings. Expanding eligibility while holding scores and charges fixed also weakly improves savings. Reordering generally changes both quantities and may raise \(c_{ia}\).
+
+\section{Information and access under competition}
+\label{sec:mechanism}
+
+Consider two operating routes and two standbys at positions \(0\) and \(10\). Both original handoffs are at \(0\). The first route can move its handoff to \(5\) by serving a different first customer. Its uninformative posterior score is \(6\). At the informative customer its score is \(-4\) or \(16\) with equal probability. The other route always offers a saving of \(6\). Eligible transfers have zero charge. A standby is eligible if the handoff lies within reach radius \(R\).
+
+The first route can follow \(0\to 0\to5\to5\to 0\), or \(0\to5\to0\to5\to0\) after reordering. The two customers at position \(5\) are distinct. One opens after the dispatch epoch and is last in both tours. For instance, with unit travel speed and zero service times the epoch can be at time \(5\), the late customer can open at time \(6\), and the other deadlines can be sufficiently late for both continuations. The graph screen then uses the standby time allowance \(R\). The original operating vehicle can wait at its first customer until dispatch, and the alternative reaches its first customer by dispatch. Reordering increases the travel distance by \(10\). Its travel premium is \(7\) at rate \(0.7\).
+
+For \(5\le R<10\), the original location can use only the standby at \(0\), whereas the moved route can use either. The expected savings of four dispatch configurations are shown in Table~\ref{tab:example}. The information-only and access-only configurations isolate changes in a planner's dispatch inputs. The original and the joint configurations correspond to the two actual tours.
+\begin{table}[htbp]
+\centering
+\caption{Expected standby savings for the timed corridor example with \(5\le R<10\). The travel premium for changing tours is \(7\).}
+\label{tab:example}
+\begin{tabular}{lrr}
+\toprule
+Dispatch configuration & Saving & Gain over original\\
+\midrule
+Original location and prior mean & 6 & 0\\
+Original location and refined signal & 11 & 5\\
+New location and prior mean & 12 & 6\\
+New location and refined signal & 14 & 8\\
+\bottomrule
+\end{tabular}
+\end{table}
+The joint gain exceeds the travel premium. Either isolated gain falls short of it. If \(R<5\), the moved route cannot receive a standby. If \(R\ge10\), both original routes can reach both standbys and the gain from reordering is \(2\). Thus changing the first visit is optimal precisely for \(5\le R<10\) in this instance. Holding this reach interval fixed, every travel premium in \((6,8)\) yields the strict joint profitability conclusion.
+
+The interaction of access and information is a different quantity. It compares the information gain at expanded access with the information gain at original access. The interaction in Table~\ref{tab:example} is \(2-5=-3\), despite the strict joint profitability of reordering. The following result characterizes the sign in the same two-route graph.
+
+\begin{proposition}[Interaction with standby competition]
+\label{prop:interaction}
+Suppose a route has an integrable refined score \(Z\) with mean \(\mu\ge0\). The other route has known saving \(u\ge0\) and can only use standby 1. Both routes originally access standby 1 and expanded access lets the uncertain route also use standby 2. Charges are zero. Write
+\[
+ K(t)=\E\pos{Z-t}-\pos{\mu-t}.
+\]
+The difference between information gains with expanded and original access is \(K(0)-K(u)\). It is nonpositive for \(0\le u\le\mu\), is nondecreasing for \(u\ge\mu\), and tends to \(K(0)\) as \(u\) tends to infinity. If \(\Pr(Z<0)>0\) and \(\mu>0\), the interaction is strictly negative at \(u=\mu\) and becomes strictly positive at sufficiently large \(u\).
+\end{proposition}
+
+\begin{proof}
+With original access the refined savings are \(u+\pos{Z-u}\), and the prior savings are \(u+\pos{\mu-u}\). With expanded access they are \(u+\pos{Z}\) and \(u+\mu\), respectively. Taking differences yields the formula. For \(t\le\mu\) the identity \(\pos{Z-t}=Z-t+\pos{t-Z}\) gives \(K(t)=\E\pos{t-Z}\), which is nondecreasing. If \(t>\mu\), \(K(t)=\E\pos{Z-t}\), which is nonincreasing and tends to zero by integrability. When \(\mu>0\) and negative scores have positive probability, \(\E\pos{\mu-Z}-\E\pos{-Z}\ge \mu\Pr(Z<0)>0\). Also \(K(0)>0\), which gives the eventual strict positivity.
+\end{proof}
+For the same tour at \(u=16\) the four savings in Table~\ref{tab:example} become \(16,16,22,24\). The information gain rises from zero to two when access expands. It still takes both changes to pay the premium of \(7\). When the competing route already wins at the shared standby in every outcome, information about the uncertain route is useful only if there is a second standby to act on it. Competition near the uncertain route's mean can instead make the observation more valuable at the shared standby. The sign criterion compares dispatch configurations directly. Our policy experiment separately reoptimizes the visit menus under an access ablation.
+
+The same idea gives an operational threshold in general matching graphs. Hold all other visits fixed, and condition on their realized posterior savings. Denote their best matching value by \(H\) and their value without standby \(b\) by \(H^{-b}\).
+
+\begin{proposition}[Opportunity cost of access]
+\label{prop:general_interaction}
+For an option with score \(Z\), charge \(d_b\) on each eligible edge and eligibility \(E\), put
+\[
+ T(E)=\min_{b\in E}\{d_b+H-H^{-b}\}.
+\]
+Use \(T(\varnothing)=+\infty\), with zero saving at that threshold. The incremental matching saving from including the route is \(\pos{Z-T(E)}\). If \(Z\) is independent of the other scores, the conditional value of observing the route instead of using its prior mean \(\mu\) is \(K(T(E))\) with \(K\) as in Proposition~\ref{prop:interaction}. If expanding \(E\) decreases the threshold and both thresholds lie at or above \(\mu\), the information gain weakly increases. If both thresholds lie at or below \(\mu\), it weakly decreases. When the thresholds straddle \(\mu\), the sign depends on the score law and both thresholds.
+\end{proposition}
+\begin{proof}
+A matching can omit the route, keeping value \(H\). Assigning it to \(b\) gives \(Z-d_b+H^{-b}\). Maximizing over these cases and subtracting \(H\) yields the first identity. Independence allows the same conditional mean \(\mu\) in every realization of the other scores. Taking the difference between the informed and prior gains gives \(K(T(E))\). The remaining statements follow from the monotonicity on either side of \(\mu\) proved in Proposition~\ref{prop:interaction}.
+\end{proof}
+
+The threshold includes travel and the opportunity cost of occupying the standby. For a fixed plan on the other routes, an option's contribution to expected cost is its primary cost minus \(\E\pos{Z-T(E)}\). This gives an exact comparison among first visits on that route. For multiple visit changes the thresholds can move together, which motivates joint optimization.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.78\textwidth,height=5.5cm,xmin=0,xmax=21,ymin=-3.6,ymax=2.65,
+  xlabel={Known saving on the competing route, \(u\)},
+  ylabel={Change in information value},
+  xtick={0,6,12,16,20},ytick={-3,-2,-1,0,1,2},
+  axis lines=left,tick align=outside,
+  ylabel style={align=center}
+]
+\addplot[gray,thin,dashed,domain=0:21] {0};
+\addplot[blue!60!black,very thick,mark=*,mark size=1.7pt]
+  coordinates {(0,0) (6,-3) (12,0) (16,2) (20,2)};
+\end{axis}
+\end{tikzpicture}
+\caption{Expanded access can increase or decrease the value of refining a score. The uncertain route has score \(-4\) or \(16\) with equal probability and prior mean \(6\). The curve shows \(K(0)-K(u)\).}
+\label{fig:interaction}
+\end{figure}
+
+\section{A sharp lower bound from advance information}
+\label{sec:bound}
+
+A node of a menu search restricts the choices to nonempty sets \(D_i\subseteq A_i\). For any coupling of the options within each route, take the route blocks to be independent. Under every such coupling the law of the selected scores for each fixed plan is the same, so the optimum of \eqref{eq:model} depends only on the individual option marginals. We use this freedom to tighten an advance-information relaxation.
+
+Let \(c_i^*=\min_{a\in D_i}c_{ia}\). In the relaxation, the planner sees all potential posterior scores \(Z_{ia}\) before selecting the visit plan and dispatch. The \(c_{ia}\) remain deterministic. The relaxation grants advance access to scores in the expected-cost optimization problem \eqref{eq:model}. Its value need not equal that of advance access to actual realized primary and intervention costs. Define
+\begin{equation}
+ W_{ib}(Z)=
+ \max\Bigl(0,\ \max_{\substack{a\in D_i\\b\in E_{ia}}}
+            \{Z_{ia}-d_{iab}+c_i^*-c_{ia}\}\Bigr).
+ \label{eq:envelope}
+\end{equation}
+The inner maximum is ignored if its index set is empty. For each realization, an unmatched route can take a cheapest option, and a route matched to \(b\) can take its best option for that edge. Since no route can take two standbys, these options are simultaneously feasible. The relaxed optimum is therefore
+\begin{equation}
+ L(Z)=\sum_i c_i^*-\E[\MW(W(Z))].
+ \label{eq:relaxation}
+\end{equation}
+The pointwise relaxed minimum is no greater than the cost expressed in \eqref{eq:model} for any fixed plan, which proves validity at the node.
+
+\begin{theorem}[Optimal coupling for the advance-information bound]
+\label{thm:coupling}
+Fix the marginal score law \(F_{ia}\) of every option. Over all couplings with independent route blocks and these marginals, the largest value of the lower bound \eqref{eq:relaxation} is attained by
+\[
+ Z_{ia}=F_{ia}^{-1}(U_i),\qquad U_i\overset{\rm iid}{\sim}\operatorname{Unif}(0,1),
+\]
+where \(F^{-1}\) is the generalized quantile function. The statement holds with arbitrary eligibility and deterministic edge charges.
+\end{theorem}
+
+\begin{proof}
+Fix a route \(i\) and all other envelope rows. Let \(H\) be the matching value without route \(i\), and let \(H^{-b}\) be the value also excluding standby \(b\). By partitioning matchings according to their use of route \(i\), the full value equals
+\[
+ H+\max\bigl(0,\ \max_{b\in J}\{W_{ib}+H^{-b}-H\}\bigr).
+\]
+Since \(H^{-b}\le H\), terms with \(W_{ib}=0\) can contribute at most zero. Substituting \eqref{eq:envelope} yields \(H+\max(0,\max_a\{Z_{ia}+\kappa_a\})\), where
+\[
+ \kappa_a=c_i^*-c_{ia}
+     +\max_{b\in E_{ia}}\{-d_{iab}+H^{-b}-H\}.
+\]
+Omit options with empty \(E_{ia}\). For \(s\ge0\), the conditional probability that the increment is at most \(s\) is
+\[
+ \Pr(Z_{ia}\le s-\kappa_a\ \text{for all included }a)
+ \ \le\ \min_a F_{ia}(s-\kappa_a).
+\]
+The conditional marginals equal the given marginals by route independence. Under the common-quantile coupling all the events on the left are lower intervals of the same uniform variable, which attain the upper bound on their intersection. This minimizes the increment in first-order stochastic order for every fixed set of other rows. If no options remain, the increment is zero for all couplings. Replace each independent block in turn by its common-quantile coupling and average over the other blocks. The expected matching value never increases, which proves the result.
+\end{proof}
+
+The proof uses a scalar maximum after conditioning on other routes. It therefore applies even if an option that is best for one standby is infeasible or expensive for another. If a common regime is observed by dispatch and costs and score laws can be specified conditional on that regime, the theorem extends by applying it conditionally, provided route blocks are independent within each regime. The original plan must remain fixed before the regime is observed, while the relaxation may observe it. The weighted average of the conditional bounds is valid and is sharp within the corresponding conditional coupling class.
+
+The result optimizes the coupling inside \eqref{eq:relaxation}. It permits an artificial dependence structure for options that are never observed together. Penalized information relaxations form a separate class. It gives a bound even if the actual early pickups on the same route have a different joint distribution.
+
+\section{Exact algorithms}
+\label{sec:algorithms}
+
+\subsection{Branch-and-bound with matching-aware refinement}
+\label{sec:bnb}
+
+With finite score laws, the cumulative probabilities of the options partition the unit interval on each route. Evaluating \eqref{eq:envelope} on those intervals and merging duplicate rows gives a finite distribution of independent weight rows. The positive-support graph places an edge wherever the corresponding row weight can be positive. Its connected components partition the matching. Within a component \(C\), let \(B_C\) be its number of standbys, \(\overline W_{ib}\) be the largest weight of an edge over its row law, and \(M_i=\max_b W_{ib}\). Two upper bounds on its expected matching value are
+\begin{equation}
+ \MW(\overline W_C), \qquad
+ \E\!\left[\sum_{k=1}^{\min(B_C,|I_C|)} M_{(k)}\right],
+ \label{eq:cheap}
+\end{equation}
+where \(M_{(k)}\) are the row maxima sorted in descending order. The first uses support maxima and preserves access. The second preserves the score laws and treats standbys as interchangeable within \(C\). Its expectation follows by integrating \(\E[\min(B_C,N_t)]\) over thresholds \(t\ge0\), where \(N_t\) counts independent row maxima above \(t\). The probabilities for this count, capped at \(B_C\), are obtained by adding Bernoulli variables in a finite recursion. Subtracting the sum of the componentwise minima in \eqref{eq:cheap} from \(\sum_i c_i^*\) gives a cheap valid lower bound.
+
+The refined bound estimates the expected matching of the envelope by exact scenario integration when feasible. When a component exceeds a scenario budget, it replaces some random rows by their coordinatewise support maxima. Every realized matching is weakly improved by those replacements, so this computation still gives an upper bound on expected saving. The implementation attempts to retain rows in decreasing order of summed score ranges across standbys. A component with one standby reduces to an expected maximum and can be valued directly from the row laws.
+
+The search initializes the incumbent with the better of the original and prior-mean plans. It processes nodes in increasing lower-bound order and branches on an unresolved route with the largest menu. It evaluates the cheap bound on children, inheriting any stronger parent bound. In the refined search, it tightens a node when it reaches the front of the queue, then reinserts it by the refined bound if it remains promising. It values complete plans exactly under the finite independent laws. At interruption, the lesser of the incumbent value and the smallest pending lower bound is a valid global lower bound. The implementation checks the target wall time between node operations. Exact plan evaluation or one refinement can delay the next budget check.
+
+\subsection{Scenario-expanded MILP}
+\label{sec:milp}
+
+The common quantiles also give an exact discrete scenario representation of \eqref{eq:model}. For each route, represent the \emph{unadjusted} option reward vectors \((R_{iab}(Z_{ia}))_{b\in J}\) jointly and merge intervals on which all these weights agree. Take the product of these route laws. Let \(\Omega\) denote the resulting scenarios, with probabilities \(p_\omega\) and weights \(r_{iab}^\omega\). The scenario selection variables \(y_{iab}^{\omega}\) only need to exist on positive edges. An exact deterministic equivalent is
+\begin{align}
+ \min\quad & \sum_{i,a} c_{ia}x_{ia}
+           -\sum_{\omega\in\Omega}p_\omega\sum_{i,a,b}r_{iab}^\omega y_{iab}^\omega
+           \label{eq:milp}\\
+ \text{subject to}\quad
+ & \sum_{a\in A_i} x_{ia}=1 && \forall i,\notag\\
+ & \sum_b y_{iab}^\omega\le x_{ia} && \forall i,a,\omega,\notag\\
+ & \sum_{i,a}y_{iab}^\omega\le1 && \forall b,\omega,\notag\\
+ & x_{ia}\in\{0,1\},\quad y_{iab}^\omega\ge0. && \notag
+\end{align}
+For a binary plan, the recourse in every scenario is a bipartite matching with an integral polytope. Hence the continuous recourse variables suffice. The full problem separates over the positive-support components of the union across options. Isolated routes simply take a cheapest option. Within a component the number of scenarios can still grow as the product of the marginal route-state counts.
+
+\subsection{Benders cuts from the selected plan}
+\label{sec:benders}
+
+We give an alternative to building the scenario-expanded problem. For a scenario with all option rewards \(r=(r_{iab})\), write \(H_r(x)\) for the maximum matching benefit for a binary visit plan \(x\). For any vector of standby capacity prices \(\beta\ge0\), weak duality gives
+\begin{equation}
+ H_r(x)\le \sum_b\beta_b+\sum_{i,a}x_{ia}
+                   \max\bigl(0,\max_b(r_{iab}-\beta_b)\bigr).
+ \label{eq:priced}
+\end{equation}
+At a selected plan \(\bar x\), a price vector yielding equality can be computed from the matching of the selected rows alone. Specifically, let \(H\) be its value and \(H^{-b}\) its value with standby \(b\) removed. Set \(\beta_b=H-H^{-b}\) for all \(b\) in the component.
+
+\begin{lemma}[Simultaneous capacity prices]
+\label{lem:prices}
+For a fixed nonnegative bipartite weight matrix, the vector \((H-H^{-b})_b\) is a vector of optimal standby capacity prices in the linear programming dual of optional matching.
+\end{lemma}
+
+\begin{proof}
+The matching dual minimizes \(\sum_i\alpha_i+\sum_b\beta_b\) over nonnegative prices with \(\alpha_i+\beta_b\ge r_{ib}\). Fix \(b\), replace its capacity by \(t\in[0,1]\), and denote the optimal primal value by \(H(t)\). At capacity one the feasible polytope is integral. Decompose any solution at capacity \(t\) into matchings of the capacity-one polytope. The total mass of matchings that use \(b\) is at most \(t\). Each such matching is worth at most \(H\), and the others are worth at most \(H^{-b}\). Conversely a mixture with masses \(t\) and \(1-t\) of optimal capacity-one and capacity-zero matchings is feasible at \(t\). Hence \(H(t)=H^{-b}+t(H-H^{-b})\). At any \(t_0\in(0,1)\) an optimal dual defines an affine upper bound on \(H(t)\) tight at \(t_0\). Its slope must be \(H-H^{-b}\), and it remains tight at \(t=1\). This gives an optimal dual with the claimed coordinate for \(b\). Weak duality evaluated at \(t=0\) also shows that no dual optimal at \(t=1\) can have a larger \(\beta_b\).
+
+For two optimal dual solutions \((\alpha,\beta)\) and \((\alpha',\beta')\) at capacity one, both \((\alpha\wedge\alpha',\beta\vee\beta')\) and \((\alpha\vee\alpha',\beta\wedge\beta')\) are feasible. Their objectives sum to the sum of the two original optimal objectives, so both are optimal. Repeated coordinatewise maximization on standby prices attains all the claimed coordinates simultaneously.
+\end{proof}
+
+Average \eqref{eq:priced} using the scenario-dependent prices computed at \(\bar x\). The result is a valid affine upper bound on expected recourse, tight at \(\bar x\). To calculate its coefficients, let \(\bar a_i\) be the selected option for route \(i\), and let \(T_i\) be its selected reward row. The price \(\beta(T)\) is a function only of \(T=(T_i)_i\). Independence of route blocks gives
+\begin{equation}
+ \begin{split}
+ \gamma&=\E_T\sum_b\beta_b(T),\\
+ \psi_{ia}(t_i,\beta)&=\E\!\left[
+   \max\bigl(0,\max_b(r_{iab}-\beta_b)\bigr)\mid T_i=t_i\right],\\
+ g_{ia}&=\E_T[\psi_{ia}(T_i,\beta(T))].
+ \end{split}
+ \label{eq:cut}
+\end{equation}
+The function \(\psi_{ia}\) integrates the alternative option row with prices held fixed. The conditional law of this row given all of \(T\) is its law given \(T_i\). The new cut is \(\theta\le\gamma+\sum_{i,a}g_{ia}x_{ia}\), where \(\theta\) represents expected recourse. To build it, one enumerates the product of selected-row supports and sums over one route's conditional alternative rows at a time. There is no product over the unselected alternatives. With \(m_i\) distinct selected rows and \(q_i\) distinct joint option rows, the outer scenario count is \(\prod_i m_i\), versus \(\prod_i q_i\) in \eqref{eq:milp}. For example, if every option has two possible scores, distinct option breakpoints can give \(q_i=1+|A_i|\), while \(m_i\le2\).
+
+The integer master contains the visit variables, a recourse variable on each solved component, a support-max bound on that variable, and the accumulated cuts. A violated cut rules out the current master's overestimate of recourse for that plan. With exact evaluations and exact masters, finite convergence follows because the master has finitely many binary plans and each evaluated plan has a tight cut. At interruption, the best evaluated plan and the master bound certify an interval for the optimum. The cost of the approach depends on the selected supports, the number of cuts, and the cost of solving the masters. In particular, each outer scenario uses up to \(B_C+1\) matching evaluations. The implementation uses the same matching routines as the node search and uses HiGHS for the master.
+
+\subsection{A polynomial valuation oracle on a corridor}
+
+In one dimension with common reach radius, sorting the handoff locations puts the intervals of reachable standby indices in nondecreasing order of both endpoints. Suppose scores are route-specific, so that any reachable standby offers the same saving for a given route and realization. A set of routes is independent if it can be matched to distinct standbys. These sets form a transversal matroid. The weight of an optimal matching equals the integral over positive thresholds of the rank of active routes. At each threshold rank is a cardinality problem with independent Bernoulli route inclusion. A pointer recursion computes its expectation in \(O(nB)\) time. For \(L\) distinct positive support levels, a fixed visit plan can thus be valued in \(O(nBL)\) operations after sorting and constructing its intervals. Appendix~\ref{app:corridor} gives the proof. The visit optimization can be done exactly by enumerating menus separately over union-eligibility components. The number of plans still grows exponentially with a component's route count in general.
+
+\section{Computational study}
+\label{sec:experiments}
+
+The experiments address two questions. First, when do informative first visits or additional standby edges reduce replayed cost? Second, when do the different algorithms certify the optimum of the same fitted problem? The economic comparisons hold dispatch capabilities fixed where possible. The computational comparisons hold objective, menus, standby reach, and input probability laws fixed.
+
+\subsection{Road-network replay}
+
+The instances use saved 100-customer primary plans and shortest-path road distances derived from OpenStreetMap. The initial cohort contains two plans each for Hanoi and Ho Chi Minh City. The additional cohort contains the remaining plan for each of those cities and three each for New York, Paris, and Shanghai. These are additional road geometries under the same simulation design. The case grid crosses each plan with two standby layouts, pickup multipliers \(1,1.4,1.8\), fees \(5,20\), and response allowances \(5,10,15\) minutes. There are two standbys in each policy replay. The distributed layout uses two original first stops that minimize the sum of distances from each original first stop to the closer standby. The depot--satellite layout fixes one standby at the depot. The other is chosen by the same distance criterion.
+
+The first stop must be served before the latest original first-stop completion over the fleet, using \(25\) km/h and two minutes of service. The menu includes the original and up to two qualifying alternatives with smallest closed-tour distance. Removing the selected first customer leaves the original relative order of all others. In the main experiment a standby is eligible if the travel time from its site to the handoff is within the response allowance. We separately test customer-window screens.
+
+Pickup volumes use plan-specific means, independent route draws, and a within-route Gaussian copula with latent correlation \(0.6\) and gamma marginals with coefficient of variation \(0.30\) before the volume multiplier and per-stop capacity cap. Primary and standby continuations use emergency depot unloading if the next pickup would exceed capacity. A planned intervention sends the primary vehicle back to the depot after the first service and assigns its suffix to an empty standby. Distance is priced at \(0.10\) per kilometer. The reference intervention has a fixed cost of \(8\) before the per-use fee. Emergency unloading adds a cost of \(50\), extra travel, and \(1.5\) per remaining customer starting at the affected stop. These values are model inputs in cost units. If \(j_{ia}\) is the first residual customer and \(D\) is the road distance matrix, the standby adjustment to the reference intervention is
+\[
+ d_{iab}=f+0.10\bigl[D(s_b,h_{ia})+D(h_{ia},j_{ia})-D(0,j_{ia})\bigr].
+\]
+
+We fit the two-state posterior score law of each option using \(4{,}096\) training days. The first pickup is classified by its side of the training median. The prior is the mean score. We evaluate fitted policies on \(4{,}096\) additional days with common draws across policies in each setting. Dispatch uses posterior estimates from training and replay costs use the realized pickups. Among the fitted options we solve each reorderer's planning problem exactly by enumeration, using the two-standby assignment kernel. The following benchmarks use the same customer tours, staging sites, deadlines, and costs.
+
+\begin{enumerate}
+\item \textbf{Fixed backups.} Keep the original visits and optimize a preassigned map of routes to reachable standbys. Each standby then chooses up to one route assigned to it using the observed scores.
+\item \textbf{Flexible dispatch at original stops.} Keep all first visits and match freely over reachable edges at dispatch.
+\item \textbf{Prior-mean reordering.} Optimize the first visits and a standby matching using prior scores. At dispatch, use the same posterior-based matching as the informative reorderer.
+\item \textbf{Informative reordering.} Optimize first visits using the expected value of posterior-based dispatch in \eqref{eq:model}.
+\end{enumerate}
+
+Fixed backups represent a preassignment policy for the present model. The backup-route construction and customer-level recourse of \citet{erera2009} solve a different optimization problem. Prior-mean reordering tests the benefit of planning for information while keeping access to that information at dispatch the same. The access ablation intersects every option's reachable set with the original visit's reachable set on that route. The restriction can retain or remove existing edges and prevents any new edge. We reoptimize both reorderers under that ablation. \emph{Access gain} is the ablated informative cost minus its full counterpart. \emph{Policy interaction} is the gain of informative over prior-mean reordering with full access minus the corresponding gain under ablation. Since visits are reoptimized, this contrast includes changes in which visit is selected. It can have a different sign from the fixed-configuration comparison in Section~\ref{sec:mechanism}.
+
+\input{manuscript_road_results.tex}
+
+\subsection{Matched-budget exact algorithms}
+
+We compare branch-and-bound with the cheap bound alone, branch-and-bound with common-quantile refinement, the selected-plan Benders method, and the scenario-expanded MILP. The two branch-and-bound methods share the same branching order, incumbent seeds, exact objective evaluator, and cheap bound. The refined method keeps at most \(1{,}024\) envelope scenarios per component when it needs to truncate. The Benders method evaluates up to \(65{,}536\) selected scenarios in a component. The expanded reference has an explicit limit of \(4{,}096\) scenarios per component and \(500{,}000\) recourse columns overall. Counts refer to positive edge rewards after identical states have been merged. The decomposition and the expanded reference factor over positive-support components before solving. The expanded reference and the Benders master use SciPy's HiGHS interface.
+
+The matched study contains eight synthetic menus with three options per route, and eight road cases combining four saved 200- or 400-customer plans with two response allowances. The road cases use the distributed layout, three standbys for 200 customers and four for 400 customers, pickup multiplier \(1.8\) and fee \(5\). The synthetic geometries sample perturbations of first-visit positions in a unit square. A subset uses more localized clusters of standby and route positions. The scores have two equiprobable states in these tests. For timing, each trial targets two seconds, is repeated three times, and methods rotate in order. We report the median wall time and the gap from its representative run. Python-side build time counts toward the limit. An atomic plan valuation, scenario integration batch, or solver call can overrun the target. Runs use Python 3.12, NumPy 2.5, and SciPy 1.18 on an AMD EPYC 9V74 machine with one OpenBLAS thread. Timing comparisons are conditional on these implementations.
+
+An additional stress test isolates the effect of different option breakpoints. Across four seeds at each of 8, 12, and 16 routes with four standbys, each synthetic geometry yields an aligned instance with low-outcome probability \(1/2\) for all options and a staggered instance with probabilities \(1/4,1/2,3/4\) within each route. For an option with mean \(\mu\), standard deviation \(\sigma\) and low probability \(p\), we use scores
+\[
+ \mu-\sigma\sqrt{(1-p)/p},\qquad
+ \mu+\sigma\sqrt{p/(1-p)}.
+\]
+The paired instances share costs, geometry, and the first two moments of every option score. Positivity and tail behavior may change as the support moves. We compare projected and full-product Benders separation with a common \(65{,}536\)-scenario cap per component. The expanded reference retains its \(4{,}096\)-scenario cap and its recourse column cap. All methods target one second. This tests how different breakpoints affect computation. It also exercises the conditional integration in \eqref{eq:cut} for alternative scores with different probabilities.
+
+\input{manuscript_solver_results.tex}
+
+\section{Discussion}
+
+The value of an informative stop depends on how the observation changes the action at dispatch. On a fixed route menu, eligibility determines which standby competes with other routes. Its displacement cost can move the dispatch threshold toward or away from the route's mean score. This yields access effects of either sign for the value of observing a pickup, even though greater access increases the set of feasible dispatches. The route-level threshold also explains why selecting a first visit by forecast accuracy or expected travel alone can misrank options.
+
+The algorithms target different sources of computational effort. Common quantiles tighten a precise information relaxation and preserve geometric feasibility in node bounds. They help when the remaining uncertainty is moderate and pooled standby capacity materially overstates feasible dispatch. The selected-plan Benders cuts exploit the difference between the states needed to evaluate a plan and those needed to expand every alternative jointly. For geographically sparse road cases, few rows have variable positive recourse, so the scenario-expanded reference can remain small even when the number of first-stage plans is large. Selected-plan separation can itself become expensive when many active routes have multiple selected states, and a tight node bound need not yield a better incumbent under a fixed wall time.
+
+The experiments use modeled transfers, prices, and pickup distributions. The inference from paired holdout days is conditional on those inputs and finitely many saved plans. The small number of gains attributable to new eligibility points to a need for observed standby location and dispatch records to estimate the field prevalence of this mechanism. The single epoch, fixed residual orders, and independent route blocks also matter. In a multiepoch operation, a standby's future opportunity cost would depend on later requests and prior assignments. Cross-route learning requires updating scores from signals across the fleet unless conditioning on an operationally available regime renders route blocks independent. Travel-time uncertainty at the handoff would require a choice of service reliability criterion or scenario-dependent eligibility. Those settings raise separate questions about when to choose the observation and which recourse commitments can be revised.
+
+\paragraph{Reproducibility.}
+Code, saved road plans, and recorded experiment outputs are available with the manuscript. The scripts verify matching kernels against a general assignment solver and compare both exact formulations and search bounds with exhaustive enumeration on small menus. The archived timing files record limits, statuses, objectives, and best bounds by instance. A separate window-screening experiment records results under nominal customer windows.
+
+\appendix
+\section{Proof of the corridor valuation oracle}
+\label{app:corridor}
+
+Let \(r_i\ge0\) be a fixed realization of the route rewards. The sets of routes that can be assigned to distinct standbys are the independent sets of a transversal matroid. Let \(A_t=\{i:r_i>t\}\). For a deterministic reward vector, the greedy algorithm for weighted matroids simultaneously achieves the rank of each strict threshold set at its insertion boundary. Indeed, the greedy set restricted to \(A_t\) is maximal independent in \(A_t\), so its cardinality is the rank of \(A_t\). Summing each selected weight as the integral of an indicator gives
+\[
+ \MW(W)=\int_0^\infty \operatorname{rank}(A_t)\,dt .
+\]
+Taking expectations and using the finite support reduces the integral to a sum over intervals between successive positive support levels.
+
+At a fixed threshold, the active set has independent Bernoulli indicators. Consider the nonempty intervals of reachable standbys in the sorted order of route locations. Both left and right endpoints are nondecreasing. For each active route, a greedy cardinality matching uses the earliest available standby in its interval, if one exists. To verify it, fix earlier assignments. If a maximum matching places the current route at \(q\) and the greedy position is \(p\le q\), move the current route to \(p\). If \(p\) was assigned to a later route, reassign that route to \(q\). Its interval contains \(q\) because its left endpoint is at most \(p\), and its right endpoint is no earlier than the current route's. If the current route was unmatched, replacing a later assignment at \(p\) preserves cardinality. If \(p\) was free, assigning the current route increases cardinality, contradicting maximality of the original cardinality. This proves that an optimal matching can share each successive greedy choice. An active route with no free eligible standby must be skipped.
+
+Maintain the probability that the scan pointer has each possible standby index. At an interval with left endpoint \(\ell\), replace the pointer by its maximum with \(\ell\), since earlier positions cannot serve a later interval. If the resulting index lies in the interval, an active route advances the pointer by one and contributes one to the cardinality. An inactive route keeps the pointer. If the index is beyond the right endpoint, the pointer stays. Independence gives the transition probabilities directly from the current route's score tail at threshold \(t\). The expected increment is its activation probability times the probability of an eligible pointer. Summing the increments computes the expected rank in \(O(nB)\) operations per threshold.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

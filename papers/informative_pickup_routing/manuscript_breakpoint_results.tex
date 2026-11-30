@@ -1,0 +1,23 @@
+\paragraph{Score-breakpoint stress test.}
+The number of states in the expanded model grows rapidly when the score breakpoints of mutually exclusive options differ. Table~\ref{tab:breakpoints} summarizes this comparison. We also compare with Benders separation over the full joint option-state product, keeping the pricing rule, master, and selected-scenario budget fixed.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Certificates in the score-breakpoint stress test. Each row contains four geometries. The final column gives the range of total component scenario counts for the expanded MILP before any cap.}
+\label{tab:breakpoints}
+\begin{tabular}{rlrrrl}
+\toprule
+Routes & Breakpoints & Selected & Full product & Expanded & Expanded scenarios\\
+\midrule
+8 & Aligned           & 4 & 4 & 4 & \(128\)--\(256\)\\
+8 & Staggered         & 4 & 2 & 0 & \(4{,}608\)--\(65{,}536\)\\
+12 & Aligned          & 3 & 3 & 1 & \(1{,}024\)--\(4{,}096\)\\
+12 & Staggered        & 2 & 0 & 0 & \(1.31\times10^5\)--\(1.26\times10^7\)\\
+16 & Aligned          & 2 & 2 & 0 & \(4{,}096\)--\(65{,}536\)\\
+16 & Staggered        & 1 & 0 & 0 & \(8.85\times10^5\)--\(4.29\times10^9\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Selected-plan and full-product separation certify the same nine aligned cases. With staggered breakpoints, selected-plan separation certifies seven of 12, compared with two for full-product separation. All twelve staggered cases exceed the expanded reference's component scenario cap. The Benders comparison holds that method's cap and cut construction fixed. The difference comes from conditioning on selected states, which can reduce both the cost of each cut and the number of outer scenarios subject to the cap. These gains are distinct from strengthening the mathematical cut, since full integration and conditional integration produce the same affine bound.

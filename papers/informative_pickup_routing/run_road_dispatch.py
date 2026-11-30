@@ -1,5 +1,6 @@
 """Compare information and reachability policies on matched City road instances."""
 
+import argparse
 import sys
 from itertools import product
 from math import isclose
@@ -48,20 +49,72 @@ def validate():
     wide_information_value = expected_cost((original, original), wide)
     wide_information_value -= expected_cost((more_precise, original), wide)
     assert isclose(narrow_information_value, 3) and isclose(wide_information_value, 0)
-    print("Two-standby evaluator matched general assignment on 480 draws and recovered the corridor example.")
+    competitor = RouteOption(0, Signal(((16, 1),), 0))
+    refined = RouteOption(0, moved.signal)
+    variants = ((original, narrow), (refined, narrow), (original, wide), (refined, wide))
+    assert [-expected_cost((option, competitor), edges) for option, edges in variants] == [
+        16, 16, 22, 24,
+    ]
+    class LowerEndpoint:
+        @staticmethod
+        def uniform(low, high):
+            return low
+
+    positions = np.arange(4) * 2
+    distance = abs(positions[:, None] - positions[None, :]) * 25 / 60
+    retained, slack = window_screen([(1, 2, 3)], [(1, 2, 3)], distance, 6, LowerEndpoint())
+    assert retained == [[0]] and isclose(slack[0][0], 4)
+    print("Two-standby evaluator matched general assignment on 480 draws.")
+    print("Recovered both interactions and checked the customer-window screen.")
 
 
-def transfer_charges(routes, candidates, distances, sites, deadline, fee, cost_per_km):
+def window_screen(routes, candidates, distances, cutoff, rng):
+    """Screen first visits and compute nominal latest departures from handoffs."""
+    times = distances * (60 / 25)
+    retained, departures = [], []
+    for route, choices in zip(routes, candidates):
+        nominal = {route[0]: times[0, route[0]]}
+        clock, previous = cutoff, route[0]
+        for j in route[1:]:
+            nominal[j] = clock + times[previous, j]
+            clock, previous = nominal[j] + 2, j
+        opening = {j: max(0, nominal[j] - rng.uniform(10, 30)) for j in route}
+        closing = {j: nominal[j] + rng.uniform(4, 18) for j in route}
+        indices, limits = [], []
+        for a, first in enumerate(choices):
+            service = max(times[0, first], opening[first])
+            if service > closing[first] or service + 2 > cutoff + 1e-9:
+                continue
+            latest, successor = np.inf, 0
+            for j in reversed([stop for stop in route if stop != first]):
+                latest = min(closing[j], latest - times[j, successor] - 2)
+                if latest < opening[j]:
+                    break
+                successor = j
+            else:
+                departure = latest - times[first, successor]
+                if departure >= cutoff - 1e-9:
+                    indices.append(a)
+                    limits.append(max(0, departure - cutoff))
+        assert indices and indices[0] == 0
+        retained.append(indices)
+        departures.append(limits)
+    return retained, departures
+
+
+def transfer_charges(routes, candidates, distances, sites, deadline, fee, cost_per_km,
+                     *, windows=None):
     """Price driving to the handoff and then to the first residual customer."""
     charges = []
-    for route, choices in zip(routes, candidates):
+    for i, (route, choices) in enumerate(zip(routes, candidates)):
         row = []
-        for first in choices:
+        for a, first in enumerate(choices):
+            limit = deadline if windows is None else min(deadline, windows[i][a])
             remaining = next((i for i in route if i != first), None)
             prices = []
             for origin in sites:
                 kilometers = distances[origin, first]
-                if remaining is None or kilometers * (60 / 25) > deadline:
+                if remaining is None or kilometers * (60 / 25) > limit + 1e-9:
                     prices.append(np.inf)
                 else:
                     extra = kilometers + distances[first, remaining] - distances[0, remaining]
@@ -103,14 +156,19 @@ def compare(menus, held_out, charges):
     ), sum(a != b for a, b in zip(informative, prior))
 
 
-def benchmark():
+def benchmark(*, additional=False, windowed=False):
     engine = Path(__file__).resolve().parents[2] / "svrpspd_wdro"
     sys.path.insert(0, str(engine))
     sys.path.insert(0, str(engine / "scripts"))
     from core.costs import LastMileCosts
 
     cost_per_km = LastMileCosts().c_km
-    plans = [f"{city}-100-{i}" for city in ("HANOI", "HCMC") for i in (1, 2)]
+    if additional:
+        plans = ["HANOI-100-3", "HCMC-100-3"] + [
+            f"{city}-100-{i}" for city in ("NYC", "PARIS", "SHANGHAI") for i in (1, 2, 3)
+        ]
+    else:
+        plans = [f"{city}-100-{i}" for city in ("HANOI", "HCMC") for i in (1, 2)]
     gains = {}
     print("Plan  Layout  Pickup  Fee  Deadline  Fixed-to-flexible  Flexible-to-prior  "
           "Prior-to-info  Access-ablation  Interaction  Changed")
@@ -128,21 +186,31 @@ def benchmark():
         }
         cutoff = max(distances[0, first] / 25 * 60 + 2 for first in first_stops)
         candidates = [early_candidates(route, distances, cutoff, alternatives=2) for route in routes]
+        if windowed:
+            indices, slack = window_screen(
+                routes, candidates, distances, cutoff, np.random.default_rng(831 + index),
+            )
+            candidates = [[row[a] for a in chosen] for row, chosen in zip(candidates, indices)]
+            print(f"Window screen {name}: retained {sum(map(len, candidates))} options")
         for volume in (1.0, 1.4, 1.8):
             menus, held_out = build_menus(
-                name, "City", engine, np.random.default_rng(3915 + index), volume, 0,
+                name, "City", engine, np.random.default_rng(3915 + index + 100 * additional), volume, 0,
                 alternatives=2,
             )
+            if windowed:
+                menus = [[row[a] for a in chosen] for row, chosen in zip(menus, indices)]
+                held_out = [[row[a] for a in chosen] for row, chosen in zip(held_out, indices)]
             for (layout, locations), fee, deadline in product(sites.items(), (5, 20), (5, 10, 15)):
                 charges = transfer_charges(
                     routes, candidates, distances, locations, deadline, fee, cost_per_km,
+                    windows=slack if windowed else None,
                 )
                 result, changed = compare(menus, held_out, charges)
                 gains.setdefault((layout, volume, fee, deadline), []).append(result)
                 print(f"{name} {layout} {volume:g} {fee} {deadline} "
                       + " ".join(f"{row.mean():.6f}" for row in result) + f" {changed}")
 
-    print("Summary: daily paired mean and 95% Monte Carlo margin over four plans")
+    print(f"Summary: daily paired mean and 95% Monte Carlo margin over {len(plans)} plans")
     for (layout, volume, fee, deadline), rows in sorted(gains.items()):
         days = np.mean(rows, axis=0)
         means = days.mean(axis=1)
@@ -155,5 +223,9 @@ def benchmark():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--additional", action="store_true", help="Run the 11 additional City plans")
+    parser.add_argument("--windowed", action="store_true", help="Screen customer service windows")
+    args = parser.parse_args()
     validate()
-    benchmark()
+    benchmark(additional=args.additional, windowed=args.windowed)

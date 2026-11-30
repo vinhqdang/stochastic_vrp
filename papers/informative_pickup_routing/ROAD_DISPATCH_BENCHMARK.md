@@ -129,8 +129,12 @@ standby, the information raises the expected maximum from 6 to 9.
 If the uncertain route can also use the second standby, both routes
 can receive service in every positive-score outcome. The information
 value falls to zero since the sum of their expected scores stays 12.
-Together with the [corridor construction](REACHABLE_DISPATCH.md),
-this establishes that the interaction can have either sign.
+The original corridor example also has a negative interaction of
+\(-3\). In that same example, increasing the competing route's known
+saving from 6 to 16 makes the four savings 16, 16, 22, and 24. The
+information gain then rises from 0 to 2 when access expands, giving a
+positive interaction. Both versions still require the joint change
+to cover the travel premium of 7.
 
 The road experiment establishes a localized economic effect under
 matched constraints. It uses road geometry with assumed placements,

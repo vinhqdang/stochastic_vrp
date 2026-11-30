@@ -1,0 +1,32 @@
+\paragraph{Matched-budget results.}
+Table~\ref{tab:solvers} reports completed cases and illustrates where the methods differ. Benders closes more cases than either node search on these menus. The expanded formulation closes all eight road cases as well. Their nominal numbers of plans can be as large as \(9.41\times10^{10}\), yet the largest total number of component scenarios is \(256\), because positive rewards are variable for relatively few rows. On these road cases, exact direct formulation can be computationally competitive with decomposition.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Exact solver comparison with a two-second target. The upper panel counts certificates. The lower panel gives representative absolute gaps. A dash indicates that the method had no evaluated incumbent or was stopped by a scenario cap.}
+\label{tab:solvers}
+\begin{tabular}{lrrrr}
+\toprule
+Case set & Cheap bound & Quantile bound & Benders & Expanded MILP\\
+\midrule
+Road certificates (of 8) & 5 & 7 & 8 & 8\\
+Synthetic certificates (of 8) & 4 & 4 & 6 & 4\\
+\midrule
+Mixed, 12 routes, seed 2 & 8.058 & 1.030 & 0 & 668.807\\
+Mixed, 16 routes, seed 2 & 9.302 & 10.201 & 1.550 & ---\\
+Mixed, 16 routes, seed 5 & 3.277 & 1.776 & 0 & ---\\
+Clustered, 18 routes & 2.310 & 4.855 & --- & ---\\
+Hanoi-400, 10 min & 1.244 & 1.272 & 0 & 0\\
+Ho Chi Minh City-400, 5 min & 0.513 & 0 & 0 & 0\\
+Ho Chi Minh City-400, 10 min & 0.001 & 0 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The two extra road certificates from quantile refinement occur on the same Ho Chi Minh City plan at two response allowances. A higher root lower bound can be offset by slower incumbent discovery within a time budget. In the 18-route clustered case, the node searches can still report an incumbent and bound using truncated envelope integration and exact valuation of individual plans. The selected-plan cut limit prevents Benders from evaluating its initial plan on that case, and the expanded reference also exceeds its limit. Thus the methods have complementary failure modes.
+
+\input{manuscript_breakpoint_results.tex}
+
+\paragraph{Numerical checks.}
+We validated the two-standby evaluator against general assignment on 480 simulated draws. The exact Benders and expanded formulations agree with exhaustive optima on 24 small problems, including cases with staggered score probabilities. The Benders cuts are tight at their generating plans and agree with joint-scenario separation on those checks. We verified their validity against all other plans in the same menus. Additional tests compare the branch-and-bound certificates, the corridor oracle, and its menu decomposition against independent enumeration on small cases. The computations use floating-point arithmetic and report a certificate at an absolute gap of at most \(10^{-6}\).

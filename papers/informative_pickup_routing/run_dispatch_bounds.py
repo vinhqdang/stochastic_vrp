@@ -3,7 +3,7 @@
 import argparse
 import sys
 from itertools import chain, product
-from math import fsum, isclose, prod
+from math import fsum, isclose, prod, sqrt
 from pathlib import Path
 from statistics import median
 from time import perf_counter
@@ -27,7 +27,7 @@ def independent_cost(options, charges):
     return fsum(option.cost for option in options) - expected
 
 
-def synthetic(size, standby, seed, *, clustered=False):
+def synthetic(size, standby, seed, *, clustered=False, heterogeneous=False):
     """Generate menus from points, response radius, and independent scores."""
     rng = np.random.default_rng(seed)
     if clustered:
@@ -44,13 +44,16 @@ def synthetic(size, standby, seed, *, clustered=False):
         distances = np.linalg.norm(positions[:, None, :] - sites[None, :, :], axis=2)
         primary = rng.uniform(8, 15)
         score = rng.uniform(4, 24)
-        menus.append(tuple(
-            RouteOption(
+        probabilities = (0.25, 0.5, 0.75) if heterogeneous else (0.5,) * len(positions)
+        options = []
+        for point, spread, p in zip(positions, rng.uniform(1, 17, len(positions)), probabilities):
+            low = score - spread * sqrt((1 - p) / p)
+            high = score + spread * sqrt(p / (1 - p))
+            options.append(RouteOption(
                 primary + np.linalg.norm(point - base) * 8 + rng.uniform(0, 2),
-                Signal(((score - spread, 0.5), (score + spread, 0.5)), 0),
-            )
-            for point, spread in zip(positions, rng.uniform(1, 17, len(positions)))
-        ))
+                Signal(((low, p), (high, 1 - p)), 0),
+            ))
+        menus.append(tuple(options))
         charges.append(np.where(distances <= radius, 4 + 8 * distances, np.inf))
     return DispatchMenus(menus, charges)
 

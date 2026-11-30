@@ -1,0 +1,35 @@
+\paragraph{Replay results.}
+Table~\ref{tab:road} reports counts of strict held-out gains across the parameter grid. Informative reordering improves on prior-mean reordering in 38 of the 540 settings and gives the same average cost in the rest. The improvements span six of the 15 plans and five cities. They occur only at fee \(5\) and pickup multipliers \(1.4\) or \(1.8\). Flexible matching at the original visits beats the optimized preassignment in only two settings, both from the same New York plan. Hence the sizable gains in a small subset of the settings concern changing visits or planning around information rather than flexibility at the original sites alone.
+
+\begin{table}[htbp]
+\centering
+\caption{Road-network replay. Entries count settings with a strict held-out mean cost reduction for the indicated contrast. The service-window variant repeats the initial cohort with additional nominal feasibility constraints.}
+\label{tab:road}
+\begin{tabular}{lrrrrr}
+\toprule
+Cohort & Plans & Settings & Flexibility & Information & New access\\
+\midrule
+Initial road plans & 4 & 144 & 0 & 18 & 6\\
+Additional road plans & 11 & 396 & 2 & 20 & 0\\
+Initial plans with customer windows & 4 & 144 & 0 & 9 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All six improvements from opening an edge occur on one Ho Chi Minh City plan. In the initial cohort, at multiplier \(1.8\), fee \(5\), and a five-minute response time with distributed standbys, informative reordering saves \(1.826\pm0.240\) cost units per fleet day over prior-mean reordering. Opening new edges contributes \(0.555\pm0.163\) units, while the policy interaction is \(-0.302\pm0.095\). At multiplier \(1.4\) with the same layout, fee, and time limit, the interaction is \(0.232\) units. Both groups pool four plans. The reported margins are \(1.96\) times the standard error of paired daily differences under the simulated demand and conditional on the fitted parameters. The six settings share the same road geometry and fitted demand model.
+
+\paragraph{Customer-window sensitivity.}
+On the four initial plans we add deterministic customer service windows around the nominal original schedule. Each opening precedes nominal service by a uniform draw between 10 and 30 minutes, with a floor of zero. The closing time follows nominal service by a uniform draw between 4 and 18 minutes. We filter the same candidate visits for first service by the epoch and for nominal suffix feasibility without emergency stops. With downstream service windows \([l_j,u_j]\) and service duration \(q_j\), a backward sweep sets the latest permissible start at \(j\) to
+\[
+ L_j=\min\{u_j,L_k-q_j-t(j,k)\}
+\]
+for successor \(k\), initializing at the final customer's closing time. If \(L_j<l_j\), the suffix is infeasible. Otherwise, subtracting travel from the handoff to the first suffix customer gives the latest departure time used in \eqref{eq:eligibility}. Primary tours depart the handoff at \(\tau\). Standbys depart it on arrival and must satisfy the nominal suffix limit as well as the common response allowance. The same replay cost model prices emergency exceptions.
+
+The screen leaves 47 options across the four plans. Informative reordering gains persist in nine of the 144 matched settings. The additional-edge gains disappear with the synthesized windows. The window draws are a sensitivity design. The windowed comparison certifies planned continuation schedules under the synthetic windows.
+
+\paragraph{Historical workload sensitivity.}
+We also replay workloads from LaDe-P \citep{wu2025}. The input contains \(27{,}127\) recorded morning pickups in a Jilin region selected by training volume. We aggregate completed pickups to daily counts by area and treat them as workload batches at the corresponding stops of hypothetical tours. For each training period, we select the 36 most active areas, build six angular groups with nearest-neighbor tours from a common centroid, and use projected straight-line distances. As in the road benchmark, we use two distributed standbys and set the epoch from the original first stops. Staging sites, routes, capacity, fee, and speeds are operational assumptions in this replay. The recorded event times identify morning workload; the simulated tours govern when the workload at a stop is observed. The chronology separates training from scoring.
+
+We use two expanding training windows, May through July and May through September, with successive holdouts in August--September and October. The median training correlation between per-route total counts is \(0.785\) and \(0.689\), respectively. Since independence is an approximation here, we compare independent-product planning with an alternative that evaluates each plan over the aligned empirical training days, keeping their dependence. Both variants use the same route-local posterior estimates at dispatch and the same realized workload days for evaluation. The fee grid is \(5,10,20\), the reach allowances are \(5,10,15\) minutes, and capacities are the rounded training median route load times \(0.85,1,1.15\).
+
+The two informative reorderers have equal held-out means throughout this grid. They improve over prior-mean planning in 30 configurations, lose in six, and tie in 18, with zero additional access gain. All six losses occur at the lowest capacity in the first holdout. The three deadline settings share the same outcome within each capacity--fee pair. These results demonstrate sensitivity to capacity and pricing when workload distributions are taken from a measured parcel dataset. The replay represents a single observed region under constructed service and standby operations.
