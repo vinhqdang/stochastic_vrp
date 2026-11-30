@@ -67,3 +67,25 @@
   declare generative-AI use under Elsevier policy (author's decision),
   dang2026baton volume/DOI once BATON is in press.
 - **Not yet submitted.** Freeze the manuscript once it is uploaded.
+
+## 30 November 2026 — internal-review revision (R1)
+
+- New experiments (all from `svrpspd_wdro/`, results in
+  `results/tempo_pool/r1_*.csv`, tables by `scripts/tempo_r1_tables.py`,
+  `scripts/tempo_r1_stats.py`, `scripts/tempo_r1_theory_table.py`):
+  - replay of 94 days of Divvy station pickups (`ev/replay.py`), with a
+    7-day block bootstrap and four orientations of the station map;
+  - asynchronous information with reporting delays;
+  - four further scenarios (history variance, history mean, spatial
+    field, correlated deliveries);
+  - baselines with estimated variances, ML variances, Bayes and
+    Thompson rules on all three families;
+  - Holm adjustment over 96 tests, non-inferiority, share intervals,
+    slope regression;
+  - in-model check of Theorem 1 (`theory_check.csv`, appendix table).
+- Key outcomes: EB beats per-vehicle learning in all 24 combinations in
+  point estimate, 12 after Holm; replay gain 1.0–1.8% on Dethloff under
+  all orientations, neutral on the other two families; the bound holds
+  in all 255 cases but is loose by ~10^3.
+- Manuscript 48 pages, abstract 248 words; package rebuilt with
+  `sh submission_cor/make_flat.sh`. **Still not submitted.**

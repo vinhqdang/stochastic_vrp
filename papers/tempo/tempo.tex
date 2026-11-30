@@ -61,9 +61,9 @@ and the policy that knows the day's factors, against 0.42 to 0.75 for
 per-vehicle learning. The saving over per-vehicle learning is up to 4\%
 of the fixed policy's cost and remains significant in 12 of 24
 combinations after a Holm adjustment over 96 tests. In a replay of 94
-days of recorded bike-share pickups it is 1.8\% on one family; on the
-other two pooling is within noise of per-vehicle learning, and zone
-pooling is cheaper on one. Reporting delays reduce
+days of recorded bike-share pickups it is 1.0 to 1.8\% on one family
+under four orientations of the station map; on the other two pooling
+is within noise of per-vehicle learning. Reporting delays reduce
 the gain, and averaging the action values over posterior samples gives
 no detectable improvement over the plug-in rule.
 \end{abstract}
@@ -1069,25 +1069,39 @@ Table~\ref{tab:divvy} reports the replay of the Divvy pickups. The
 fixed-to-known gap is 23, 13 and 3.2 per day on the three families
 (11, 11 and 5\% of the fixed cost). On Dethloff the EB rule closes 0.66
 of the gap, against 0.50 for per-vehicle learning and 0.59 for zone
-pooling, and it is significantly cheaper than both (by 1.8\% and 0.7\%
-of the fixed cost), although the rules it is compared with use
-variances computed on the replayed days and the EB rule uses the
-history, whose city-level variance is larger (median estimates of $s_c$ of
-0.39 to 0.44 by family, against 0.22 to 0.25 on the replayed days). On
-Salhi--Nagy all learning rules close 0.82 to 0.93 of the gap; zone
-pooling is the best and beats the EB rule by 0.7\%. On City the gap is
-small and the rules are within noise of each other, with per-vehicle
-learning ahead in point estimate (0.46 against 0.23). The ML and Bayes
-rules are within noise of the EB rule on all three families. The
-calibrated fixed policy is worse than the fixed policy on Dethloff and
-Salhi--Nagy (gap shares of $-0.81$ and $-0.78$). Because the ratios are
-normalised by the weekday means of the history, the mean log factor of
-the past days is slightly negative ($-0.06$ to $-0.09$), so this policy
-plans for a lighter day than the fixed one, while the replayed months
-are heavier than the history: a level set before the day cannot follow
-a change of regime that the day's own pickups reveal. On
-recorded variation, pooling thus helps where routes are short and is
-neutral elsewhere; it is not uniformly the best rule.
+pooling; its saving over per-vehicle learning is 1.8\% of the fixed cost
+with an interval that excludes zero, and its saving over zone pooling,
+0.7\%, has an interval that reaches zero. The rules it is compared with
+use variances computed on the replayed days, while the EB rule uses the
+history, whose city-level variance is larger (median estimates of $s_c$
+of 0.39 to 0.44 by family, against 0.22 to 0.25 on the replayed days).
+On Salhi--Nagy all learning rules close 0.82 to 0.93 of the gap; zone
+pooling is the best and is 0.7\% cheaper than the EB rule, with a lower
+interval end at zero. On City the gap is small and the rules are within
+noise of each other, with per-vehicle learning ahead in point estimate
+(0.46 against 0.23). The ML and Bayes rules are within noise of the EB
+rule on all three families. The calibrated fixed policy is worse than
+the fixed policy on Dethloff and Salhi--Nagy (gap shares of $-0.81$ and
+$-0.78$). Because the ratios are normalised by the weekday means of the
+history, the mean log factor of the past days is slightly negative
+($-0.06$ to $-0.09$), so this policy plans for a lighter day than the
+fixed one, while the replayed months are heavier than the history: a
+level set before the day cannot follow a change of regime that the
+day's own pickups reveal.
+
+Which part of Chicago an instance's zone replays depends on the
+orientation of the station map relative to the customers.
+Table~\ref{tab:orient} repeats the replay with the map rotated by
+$90^\circ$ and $180^\circ$ and mirrored. On Dethloff the EB rule is
+cheaper than per-vehicle learning under all four orientations (1.0 to
+1.8\% of the fixed cost, with intervals that exclude zero in three) and
+cheaper than zone pooling in point estimate under all four (0.5 to
+1.0\%, clear in one). On Salhi--Nagy and City the sign of both
+differences changes with the orientation and no interval excludes zero
+except the two already noted; the advantage of zone pooling on
+Salhi--Nagy does not recur under the other orientations. On recorded
+variation, pooling thus helps consistently where routes are short and
+is neutral elsewhere; it is not uniformly the best rule.
 
 \begin{table}[!htbp]
 \centering\footnotesize
@@ -1098,6 +1112,17 @@ unadjusted; bold excludes zero). Route, full and zone use variances
 estimated on the replayed days; EB and ML use the 120 past
 days.}\label{tab:divvy}
 \resizebox{\textwidth}{!}{\input{tables/r1_divvy}}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Replay under other orientations of the station map: share of
+the fixed-to-known gap closed and paired differences of the EB rule as
+a percentage of the fixed policy's cost (95\% intervals from the block
+bootstrap, unadjusted; bold excludes zero). ``original'' is the
+orientation of Table~\ref{tab:divvy}; the other runs use the fixed,
+route, full, zone, EB and known rules.}\label{tab:orient}
+\input{tables/r1_orient}
 \end{table}
 
 \subsection{Sensitivity}\label{sec:sens}
@@ -1256,9 +1281,11 @@ cost), although it remains clear there. When the history understates the variati
 of the day, zone pooling with the right variances is better. On 94
 replayed days of recorded bike-share pickups, whose variation has a
 seasonal shift, unequal zones and heavy tails that we did not design,
-pooling saves 1.8\% of the recourse cost on the Dethloff instances and
-is within noise of the other learning rules on the two other families,
-where one of them (zone pooling on Salhi--Nagy) is significantly better.
+pooling saves 1.8\% of the fixed policy's cost on the Dethloff instances and
+is within noise of the other learning rules on the two other families.
+The saving on Dethloff persists when the station map is rotated or
+mirrored; the differences on the other two families change sign with
+the orientation.
 
 The limits of the model are the directions for further work. The
 factors act on pickups only; deliveries, travel times and service
