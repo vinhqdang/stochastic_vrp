@@ -99,7 +99,7 @@ def main():
         r"\begin{tabular}{llrrrrrrrr}", r"\toprule",
         r" & & \multicolumn{2}{c}{Mean daily cost} & \multicolumn{6}{c}{Share of the gap closed} \\",
         r"\cmidrule(lr){3-4}\cmidrule(lr){5-10}",
-        r"Family & Scenario & Fixed & Known & Route & Full & Zone & Two-level & EB & MLE \\",
+        r"Family & Scenario & Fixed & Known & Route & Full & Zone & Two-level & EB & Ratio \\",
         r"\midrule"] + gap + [r"\end{tabular}", ""]))
     (OUT / "pairs.tex").write_text("\n".join([
         r"\begin{tabular}{llllll}", r"\toprule",

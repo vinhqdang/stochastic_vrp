@@ -278,7 +278,7 @@ def write_noninf_tex(path, recs, scenarios):
     idx = {(r["family"], r["scenario"], r["b"]): r for r in recs
            if r["a"] == "hier_eb"}
     header = ["Family", "Scenario"] + [
-        f"EB $-$ {'two-level' if x == 'hier' else x}" for x in NONINF_X]
+        f"EB $-$ {dict(hier='two-level', mle='ratio').get(x, x)}" for x in NONINF_X]
     rows_by_fam = []
     for fam in fams:
         rows = []

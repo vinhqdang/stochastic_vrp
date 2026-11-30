@@ -3,7 +3,7 @@ replay and asynchronous information.
 
 Usage (from svrpspd_wdro/):
     python scripts/tempo_r1_eval.py fam=Dethloff scen=mixed,zone [days=150]
-        [pols=...] [timing=lockstep|async] [lat=0.1] [rah=1] [workers=4]
+        [pols=...] [timing=lockstep|async] [lat=0.1] [rah=1] [orient=0..7] [workers=4]
         [n_inst=all] [tag=]
     python scripts/tempo_r1_eval.py fam=City scen=divvy ...      # replay
 
@@ -75,7 +75,7 @@ def _timing(fl, D, mode, lat):
     return Timing(times, lat * dur)
 
 
-def run_job(path, scen, days, pols, mode, lat, rah):
+def run_job(path, scen, days, pols, mode, lat, rah, orient=0):
     t0 = time.time()
     path = Path(path)
     fl = FleetPlan.from_instance(path)
@@ -89,7 +89,7 @@ def run_job(path, scen, days, pols, mode, lat, rah):
     if scen == "divvy":
         from ev.replay import ReplayInstance, load_divvy
         st = build_structure(fl, D)
-        rp = ReplayInstance(fl, D, st, load_divvy())
+        rp = ReplayInstance(fl, D, st, load_divvy(), orient=orient)
         est = _estimates(st, rp.history())
         s_c, s_z = rp.oracle_variances()
         day_iter = ((i, rp.day(t, rng_d)) for i, t in enumerate(rp.test_days()))
@@ -145,6 +145,7 @@ def main(kw):
     mode = kw.get("timing", "lockstep")
     lat = float(kw.get("lat", 0.0))
     rah = kw.get("rah", "0") == "1"
+    orient = int(kw.get("orient", 0))
     paths = [p for p in sorted((_W / "data" / fam).glob("*.vrpspd"))
              if (_W / "results" / "plans" / f"{p.stem}.json").exists()]
     if "n_inst" in kw:
@@ -155,7 +156,7 @@ def main(kw):
         f"lat={lat} rah={rah} jobs={len(jobs)} -> {out.name}")
     all_rows = []
     with ProcessPoolExecutor(workers) as ex:
-        futs = {ex.submit(run_job, p, s, days, pols, mode, lat, rah): (p, s)
+        futs = {ex.submit(run_job, p, s, days, pols, mode, lat, rah, orient): (p, s)
                 for p, s in jobs}
         for f in as_completed(futs):
             rows, secs = f.result()

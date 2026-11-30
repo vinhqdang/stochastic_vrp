@@ -146,3 +146,24 @@ def test_summary_keys_and_ranges(dd):
     assert all(v > 0 for v in s["zone_dev_sd"])
     assert 0 < s["n_stations_resid"] <= 458
     assert s["station_resid_logsd"] > 0
+
+
+def test_orientation_default_unchanged_and_changes_mapping():
+    import numpy as np
+    from pathlib import Path
+    from ev.fleet import FleetPlan, parse_instance
+    from ev.pooling import build_structure
+    from ev.replay import ReplayInstance, load_divvy
+    W = Path(__file__).resolve().parent.parent
+    p = next(q for q in sorted((W / "data" / "Dethloff").glob("*.vrpspd"))
+             if (W / "results" / "plans" / f"{q.stem}.json").exists())
+    fl = FleetPlan.from_instance(p)
+    D = parse_instance(p)[0]
+    st = build_structure(fl, D)
+    dd = load_divvy()
+    a = ReplayInstance(fl, D, st, dd)
+    b = ReplayInstance(fl, D, st, dd, orient=0)
+    c = ReplayInstance(fl, D, st, dd, orient=2)
+    assert np.array_equal(a.station, b.station)
+    assert not np.array_equal(a.station, c.station)
+    assert len(set(c.station)) == len(c.station)

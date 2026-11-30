@@ -189,7 +189,11 @@ class ReplayInstance:
     ``fl.routes`` (the order of ``st.zc`` and ``st.pb``).
     """
 
-    def __init__(self, fl, D, st, dd: DivvyData, n_hist: int = N_HIST_DEFAULT):
+    def __init__(self, fl, D, st, dd: DivvyData, n_hist: int = N_HIST_DEFAULT,
+                 orient: int = 0):
+        """orient in 0..7: the customer coordinates are rotated by
+        (orient % 4) * 90 degrees and mirrored if orient >= 4 before the
+        mapping to stations (the MDS orientation is arbitrary)."""
         self.fl = fl
         self.dd = dd
         self.n_hist = int(n_hist)
@@ -209,7 +213,13 @@ class ReplayInstance:
             raise ValueError("st.zc does not match the plan's customers")
         self.offsets = np.cumsum([0] + [rt.m for rt in fl.routes])
 
-        self.station = map_customers(mds_coords(D, self.customers), dd.xy)
+        xy = mds_coords(D, self.customers)
+        k = int(orient) % 4
+        c, s_ = [(1, 0), (0, 1), (-1, 0), (0, -1)][k]
+        xy = xy @ np.array([[c, s_], [-s_, c]], dtype=float)
+        if int(orient) >= 4:
+            xy = xy * np.array([1.0, -1.0])
+        self.station = map_customers(xy, dd.xy)
 
     # --- history and test split -------------------------------------
 

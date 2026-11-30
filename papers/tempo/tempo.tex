@@ -631,7 +631,8 @@ evidence acts, to first order, as one observation of $b_z$ with variance
 $c^2/n_z$. Writing $\Sigma = s_c^2\mathbf{1}\mathbf{1}^\top + s_z^2 I$
 and $\Lambda = \mathrm{diag}(n_z/c^2)$, the two-level posterior has
 error $[(\Sigma^{-1}+\Lambda)^{-1}]_{zz}$, which under this Gaussian
-approximation is the smallest of any rule that uses the same data. Pooling within the zone has error
+approximation is, in mean squared error and if the model is correct,
+the smallest of any rule that uses the same data. Pooling within the zone has error
 $(1/s^2 + n_z/c^2)^{-1}$ with $s^2 = s_c^2 + s_z^2$. Full pooling mixes
 the other zones' deviations into the estimate of $b_z$.
 
@@ -745,19 +746,20 @@ planning law); \emph{route} (posterior from the vehicle's own pickups,
 after \citealp{florio2023bayesian}); \emph{full} (one factor for the
 fleet); \emph{zone} (one factor per zone, no sharing between zones);
 \emph{two-level} (exact posterior of Section~\ref{sec:method} with the
-true $s_c$ and $s_z$); \emph{EB}, the TEMPO rule used in practice (the
-same posterior with $s_c$ and $s_z$ estimated from 60 past days of the
-same scenario); \emph{MLE} (each zone's ratio of observed to planned
-pickups, without a prior); and \emph{known} (the true factors of the
+true $s_c$ and $s_z$, an oracle variant); \emph{EB} (empirical Bayes),
+the TEMPO rule used in practice (the same posterior with $s_c$ and $s_z$
+estimated from 60 past days of the same scenario); \emph{ratio} (each
+zone's ratio of observed to planned pickups, without a prior); and \emph{known} (the true factors of the
 remaining stops). The known rule serves as a reference point. It acts
 greedily with respect to the library tables at the true factors, which
 is not the optimal policy for the day, so a learning rule can come
 close to it or, by chance, beat it. Route, full and zone use the prior
 $N(0, s_c^2 + s_z^2)$ on the log factor with the true variances, which
-gives them information that the EB rule has to estimate. Section~\ref{sec:baselines} removes this advantage and
-adds further rules: route, full and zone with the EB variances; ML
-(Section~\ref{sec:method}); the Bayes and Thompson decisions with the
-EB variances; and \emph{fixed (cal.)}, the library policy at the mean
+gives them information that the EB rule has to estimate.
+Section~\ref{sec:baselines} re-runs the comparison with estimated
+variances for these rules. It also adds the ML rule
+(Section~\ref{sec:method}), the Bayes and Thompson decisions with the
+EB variances, and \emph{fixed (cal.)}, the library policy at the mean
 factor of the past days, which uses the history but nothing from the
 day.
 
@@ -765,9 +767,9 @@ day.
 model the estimators assume, up to the departures above. To test the
 rules on variation whose structure we did not choose, we replay the
 daily pickups of the Divvy bike-share system of Chicago
-\citep{divvy2024data}: trips started at each of 458 stations on each day
-from 1 April to 31 October 2024, for the stations with at least one
-trip on 90\% of the days and at least 5 trips per day on average. A bike-share station is not a customer of a
+\citep{divvy2024data}: trips started at each station on each day from 1 April to 31 October
+2024, for the 458 stations (after filtering) with at least one trip on
+90\% of the days and at least 5 trips per day on average. A bike-share station is not a customer of a
 pickup and delivery service, but its daily count responds to the same
 kinds of causes (weather, weekday, local events) with the same mix of
 city-wide and local variation, and it is public. The first 120 days are
@@ -778,14 +780,16 @@ the weekday profile. Each customer of an instance is mapped to one
 station: both point sets are centred, scaled to unit root mean square
 radius, and matched greedily by nearest distance (the customer
 coordinates come from a multidimensional scaling of the distance
-matrix, so the orientation of the match is arbitrary; it changes which
-station a customer receives, not the statistics of the replay). On a
+matrix, so the orientation of the match is arbitrary; it decides which
+part of Chicago each zone of an instance replays, and
+Section~\ref{sec:replay} repeats the replay under other orientations). On a
 replayed day the pickup of customer $i$ is $\bar p_i \rho_{\sigma(i)t}$,
 with no further noise, and deliveries follow the planning law. The
 known rule uses the realised ratio of each zone, $\sum_i p_i / \sum_i
 \bar p_i$, and the rules that need true variances use moment estimates
-computed on the 94 replayed days, which favours them over the EB and ML
-rules, whose variances come from the 120 past days. The data differ
+computed on the 94 replayed days, so that their variances match the
+evaluated days, while the EB and ML rules estimate theirs from the 120
+past days. The data differ
 from the model in several ways. The daily city log factor has standard
 deviation 0.36 over the history but 0.22 over the replayed days, whose
 mean is 0.19 higher (summer against spring); it is autocorrelated from
@@ -806,7 +810,12 @@ include the variation between instances. For the main comparison
 fixed policy's mean cost in the same cell, the bootstrap uses 20\,000
 resamples, and significance is judged after a Holm adjustment over all
 96 tests of the table; elsewhere we report unadjusted intervals from
-2000 resamples, which should be read as descriptive. Tables are
+2000 resamples, which should be read as descriptive: in the text, a
+difference in these tables is called clear when its unadjusted interval
+excludes zero. In the replay all instances share the same 94 calendar
+days, whose levels are autocorrelated; its intervals therefore resample
+days in moving blocks of seven consecutive days common to all
+instances, together with the instances. Tables are
 produced by \texttt{scripts/tempo\_pool\_latex.py},
 \texttt{scripts/tempo\_r1\_stats.py} and \texttt{scripts/tempo\_r1\_tables.py}
 from the raw results.
@@ -844,8 +853,10 @@ because the known rule is not optimal.}\label{tab:gap}
 \caption{Paired differences in mean daily cost between the EB rule and
 other rules, as a percentage of the fixed policy's mean cost, with 95\%
 instance-clustered bootstrap intervals (20\,000 resamples). Negative
-values favour EB; bold marks differences significant at the 5\% level
-after a Holm adjustment over the 96 tests of the table.}\label{tab:pairs}
+values favour EB. The intervals are unadjusted; bold marks differences
+significant at the 5\% level after a Holm adjustment over the 96 tests
+of the table, so some unadjusted intervals that exclude zero are not
+bold.}\label{tab:pairs}
 \resizebox{\textwidth}{!}{\input{tables/pairs_holm}}
 \end{table}
 
@@ -880,9 +891,12 @@ of variation it is cheaper than zone pooling on Dethloff by 0.3 to
 mixed scenario; on Salhi--Nagy and City the difference from zone
 pooling is within noise in these scenarios. With a non-inferiority
 margin of 1\% of the fixed cost, the one-sided 95\% upper bound of the
-EB rule's excess over each of route, full, zone, two-level and MLE is
+EB rule's excess over each of route, full, zone, two-level and ratio is
 below the margin in all 120 comparisons
-(Table~\ref{tab:noninf} in the appendix). The MLE rule, which drops
+(Table~\ref{tab:noninf} in the appendix; unadjusted). The margin is
+larger than most differences between the EB and zone rules, so against
+zone pooling this check says only that the EB rule loses no more than
+1\%. The ratio rule, which drops
 the prior, closes less of the gap than zone pooling in every
 combination, and on City in the noise scenario it is worse than the
 fixed policy: with few pickups per zone the raw ratios are too variable
@@ -923,20 +937,22 @@ Table~\ref{tab:ext} reports the four scenarios that remove the
 conveniences of the main design. When the past days are less variable
 than the evaluated ones (history variance), the EB rule underestimates
 both variances, its prior is too tight, and zone pooling with the true
-variances beats it by 1.4\% and 2.0\% of the fixed cost on Dethloff and
-City; the EB rule still beats per-vehicle learning on Dethloff. A shift
+variances is cheaper by 1.4\% and 2.0\% of the fixed cost on Dethloff
+and City (intervals excluding zero); the EB rule is still cheaper than
+per-vehicle learning on Dethloff. A shift
 of the mean between history and day (history mean) is absorbed by the
-day's own evidence, and the EB rule is then significantly cheaper than per-vehicle
+day's own evidence, and the EB rule is then cheaper than per-vehicle
 learning on all three families (by 1.9 to 3.7\% of the fixed cost) and
-than zone pooling on Dethloff and City (0.7\% and 0.9\%). When the factor varies
+than zone pooling on Dethloff and City (0.7\% and 0.9\%), with
+intervals that exclude zero. When the factor varies
 continuously in space rather than by zone (spatial field), the zones of
-the estimators are an approximation, and the EB rule keeps a
-significant advantage over route and zone learning on Dethloff (2.3\%
-and 1.5\%) and is within noise of them on the other two families.
+the estimators are an approximation, and the EB rule keeps a clear
+advantage over route and zone learning on Dethloff (2.3\% and 1.5\%) and is within noise of them on the other two families.
 Correlated delivery factors, which no rule models, leave the ordering
 of the rules unchanged. The ML rule, with estimated variances and
 noise level, is within noise of the EB rule except in two City cells,
-one in each direction.
+one in each direction, and the Bayes rule is within noise of it in
+every cell.
 
 \begin{table}[!htbp]
 \centering\footnotesize
@@ -998,13 +1014,16 @@ depend on the timing. The pooling rules lose part of their advantage as
 the delay grows, because a vehicle's first decisions are taken before
 much evidence from the others has arrived: on Dethloff the EB rule's
 saving over per-vehicle learning falls from 2.1\% of the fixed cost
-without delay to 1.3\% and 0.9\% with the two delays, and it remains
-significant. On Salhi--Nagy it falls from 1.4\% to 1.1\% and 0.8\%; on
-City it is within noise at every delay. In the replay the pattern on
-Dethloff is the same (1.2\%, 0.9\% and 0.6\%), and on the other two
-families the rules remain within noise of each other. Even without delay, clock times reduce the
-EB rule's gap share on Dethloff from 0.71 (lockstep) to 0.65, since
-vehicles with long first legs decide later and the others earlier.
+without delay to 1.3\% and 0.9\% with the two delays, and its interval
+excludes zero at every delay. On Salhi--Nagy it falls from 1.4\% to
+1.1\% and 0.8\%; on City it is within noise at every delay. In the
+replay the point estimates on Dethloff follow the same pattern (1.2\%,
+0.9\% and 0.6\%), with an interval that excludes zero only without
+delay, and on the other two families the rules remain within noise of
+each other. Even without delay, clock times reduce the
+EB rule's gap share on Dethloff from 0.71 (lockstep) to 0.65,
+presumably because vehicles with short first legs now decide before
+the others have reported.
 Reporting after a handoff recovers little (0.58 against 0.57 on
 Dethloff).
 
@@ -1064,8 +1083,8 @@ as such.
 \paragraph{Learning by stop} Figure~\ref{fig:rmse} shows the root mean
 squared error of the decision factor $\hat a_{r,k}$, against the value
 computed from the true factors, at the $k$-th stop of a route. When one
-factor drives the city, full pooling and the EB rule coincide (the
-orange line lies under the yellow one) and their error at the first
+factor drives the city, full pooling and the EB rule coincide (their
+curves overlap) and their error at the first
 decision is about half that of per-vehicle learning, since the vehicle
 starts with the evidence the whole fleet has seen. When the zones are
 independent ($s_z = 0.3$), full pooling levels off at about 0.18
@@ -1113,10 +1132,10 @@ rule with the two-level rule that knows the variances, for histories of
 5 to 60 past days in the mixed scenario. No interval excludes zero,
 even with 5 days, and the point estimates are between $-0.25$ and
 $+0.22$ per day. The decision depends on the variances only through the
-prior in \eqref{eq:post}, which the pickups of the day soon dominate,
-which suggests that the rule does not need precise variances,
-although the intervals at $D = 5$ are wide (up to $+0.91$ per day) and
-cannot exclude a moderate loss.
+prior in \eqref{eq:post}, which the pickups of the day soon outweigh;
+this is consistent with the rule not needing precise variances,
+although the intervals at $D = 5$ reach $+0.91$ per day and cannot
+exclude a moderate loss.
 
 \begin{table}[t]
 \centering\footnotesize
@@ -1135,8 +1154,8 @@ $-1.20$ and $-2.25$ per day. On Salhi--Nagy it moves in the same
 direction and on City it is not monotone, both within noise; at $Z = 8$
 the point estimates are $-0.72$ and $-0.52$ with intervals that reach
 just above zero. With many small zones, a zone's own pickups are few, and
-the city level of the two-level model supplies the evidence that zone
-pooling lacks; on City with $Z = 8$ zone pooling closes no more of the
+the city level of the two-level model presumably supplies the evidence
+that zone pooling lacks; on City with $Z = 8$ zone pooling closes no more of the
 gap than per-vehicle learning (0.44 against 0.48). With $Z = 2$ the EB and
 zone rules are within noise everywhere.
 
@@ -1164,9 +1183,11 @@ to 0.71, except 0.18 under heavy tails) and on Salhi--Nagy (0.29 to
 0.67) and weak on City (0.02 to 0.33), where the gaps between rules are
 small (the whole fixed-to-known gap is 3.3 to 4.8 per day) and, with
 150 days, the excess cost of a rule is estimated with a noise that is
-large relative to these gaps. Rules with a smaller squared error at the
-decision stops thus tend to cost less, as the analysis suggests, but
-the error explains only part of the differences in cost.
+large relative to these gaps. The fixed policy, whose error is
+the largest, gives the regression much of its leverage. Rules with a
+smaller squared error at the decision stops thus tend to cost less,
+which is consistent with the analysis, but the error explains only part
+of the differences in cost.
 
 \begin{table}[t]
 \centering\footnotesize

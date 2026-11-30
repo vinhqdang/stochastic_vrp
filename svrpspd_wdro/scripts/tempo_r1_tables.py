@@ -3,7 +3,9 @@
 Every difference is a mean daily cost difference as a percentage of the
 fixed policy's mean cost in the cell, with a 95% instance-clustered
 bootstrap interval (B = 2000, seed SEED); bold marks intervals that exclude
-zero. Gap shares are (fixed - rule) / (fixed - known) of mean costs.
+zero (unadjusted). For the replay (Divvy rows), where all instances share the
+same calendar days, days are resampled in moving blocks of BLOCK = 7 common
+to all instances, to respect the day-to-day dependence. Gap shares are (fixed - rule) / (fixed - known) of mean costs.
 
 Usage (from svrpspd_wdro/): python scripts/tempo_r1_tables.py
 Writes papers/tempo/tables/r1_{divvy,async,ext,base}.tex and
@@ -31,6 +33,7 @@ SCN_TEX = {"city": "city", "mixed": "mixed", "zone": "zone", "drift": "drift",
            "histmean": "history mean", "gp": "spatial field",
            "pdcorr": "correlated delivery", "divvy": "Divvy"}
 MD = []
+BLOCK = 7  # days per block in the replay bootstrap
 
 
 def load(fam, tag):
@@ -43,16 +46,33 @@ def share(sub, pol):
     return (f - sub[f"cost_{pol}"].mean()) / (f - k)
 
 
-def diff_cell(sub, a, b, rng):
+def boot_block(M, rng, B=2000, L=BLOCK):
+    """Bootstrap for the replay, where all instances share the same calendar
+    days: resample instances, and resample days in moving blocks of L
+    consecutive days common to all instances (keeps day-to-day dependence)."""
+    n_i, n_d = M.shape
+    point = float(M.mean())
+    nb = -(-n_d // L)
+    stats = np.empty(B)
+    for k in range(B):
+        sel = rng.integers(0, n_i, n_i)
+        starts = rng.integers(0, n_d - L + 1, nb)
+        days = (starts[:, None] + np.arange(L)).ravel()[:n_d]
+        stats[k] = M[sel][:, days].mean()
+    lo, hi = np.percentile(stats, [2.5, 97.5])
+    return point, float(lo), float(hi)
+
+
+def diff_cell(sub, a, b, rng, block=False):
     M = _matrix(sub, f"cost_{a}") - _matrix(sub, f"cost_{b}")
-    pt, lo, hi = boot_ci(M, rng)
+    pt, lo, hi = (boot_block if block else boot_ci)(M, rng)
     s = 100.0 / sub.cost_fixed.mean()
     pt, lo, hi = pt * s, lo * s, hi * s
     t = f"{pt:+.1f} [{lo:+.1f}, {hi:+.1f}]".replace("-", "$-$").replace("+", "$+$")
     return (f"\\textbf{{{t}}}" if (hi < 0 or lo > 0) else t), (pt, lo, hi)
 
 
-def table(name, groups, share_pols, share_lab, diffs, diff_lab, first_lab):
+def table(name, groups, share_pols, share_lab, diffs, diff_lab, first_lab, block=lambda lab: False):
     """groups: list of (label_cells, sub) rows; label_cells: list of str."""
     rng = np.random.default_rng(SEED)
     ncol_lab = len(groups[0][0]) if groups else 1
@@ -66,7 +86,7 @@ def table(name, groups, share_pols, share_lab, diffs, diff_lab, first_lab):
         if sub is None or len(sub) == 0:
             continue
         cells = [f"{share(sub, p):.2f}" for p in share_pols]
-        dcs = [diff_cell(sub, "hier_eb", d, rng)[0] for d in diffs]
+        dcs = [diff_cell(sub, "hier_eb", d, rng, block(lab))[0] for d in diffs]
         shown = [l if (prev is None or i > 0 or l != prev[0]) else "" for i, l in enumerate(lab)]
         if prev is not None and lab[0] != prev[0]:
             lines.append(r"\midrule")
@@ -86,7 +106,8 @@ def main():
     table("divvy", g,
           ["route", "full", "zone", "hier_eb", "hier_ml", "hier_eb_bayes", "fixed_cal"],
           ["Route", "Full", "Zone", "EB", "ML", "Bayes", "Fixed (cal.)"],
-          ["route", "full", "zone"], ["route", "full", "zone"], ["Family"])
+          ["route", "zone", "hier_ml", "hier_eb_bayes"], ["route", "zone", "ML", "Bayes"], ["Family"],
+          block=lambda lab: True)
     # 2. asynchronous information
     g = []
     for src, tags in [("simulated", [("_async0", "0"), ("_async0.1", "0.1"), ("_async0.25", "0.25"),
@@ -97,7 +118,8 @@ def main():
             for tag, tl in tags:
                 g.append(([f"{src}, {ft}", tl], load(fam, tag)))
     table("async", g, ["route", "full", "zone", "hier_eb"], ["Route", "Full", "Zone", "EB"],
-          ["route", "zone"], ["route", "zone"], ["Days, family", "Latency"])
+          ["route", "zone"], ["route", "zone"], ["Days, family", "Latency"],
+          block=lambda lab: lab[0].startswith("Divvy"))
     # 3. new scenarios
     g = []
     for fam, ft in FAMS:
@@ -108,7 +130,8 @@ def main():
             g.append(([ft, SCN_TEX[s]], d[d.scenario == s]))
     table("ext", g, ["route", "full", "zone", "hier_eb", "hier_ml", "hier_eb_bayes"],
           ["Route", "Full", "Zone", "EB", "ML", "Bayes"],
-          ["route", "zone", "hier_ml"], ["route", "zone", "ML"], ["Family", "Scenario"])
+          ["route", "zone", "hier_ml", "hier_eb_bayes"], ["route", "zone", "ML", "Bayes"],
+          ["Family", "Scenario"])
     # 4. new baselines on the main scenarios
     g = []
     for fam, ft in FAMS:
@@ -119,7 +142,7 @@ def main():
             g.append(([ft, SCN_TEX[s]], d[d.scenario == s]))
     table("base", g, ["route_eb", "full_eb", "zone_eb", "hier_eb", "hier_ml", "hier_eb_bayes", "hier_eb_ts"],
           ["Route (EB)", "Full (EB)", "Zone (EB)", "EB", "ML", "Bayes", "Thompson"],
-          ["route_eb", "zone_eb", "hier_eb_bayes"], ["route (EB)", "zone (EB)", "Bayes"],
+          ["route_eb", "zone_eb", "hier_ml", "hier_eb_bayes"], ["route (EB)", "zone (EB)", "ML", "Bayes"],
           ["Family", "Scenario"])
     (RES / "r1_tables.md").write_text("# TEMPO revision tables\n" + "\n".join(MD) + "\n")
     print("wrote r1 tables")
