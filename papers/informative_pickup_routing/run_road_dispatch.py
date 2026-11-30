@@ -68,11 +68,11 @@ def validate():
     print("Recovered both interactions and checked the customer-window screen.")
 
 
-def window_screen(routes, candidates, distances, cutoff, rng):
-    """Screen first visits and compute nominal latest departures from handoffs."""
+def nominal_windows(routes, distances, cutoff, rng):
+    """Draw service windows around each original route's nominal schedule."""
     times = distances * (60 / 25)
-    retained, departures = [], []
-    for route, choices in zip(routes, candidates):
+    windows = []
+    for route in routes:
         nominal = {route[0]: times[0, route[0]]}
         clock, previous = cutoff, route[0]
         for j in route[1:]:
@@ -80,6 +80,17 @@ def window_screen(routes, candidates, distances, cutoff, rng):
             clock, previous = nominal[j] + 2, j
         opening = {j: max(0, nominal[j] - rng.uniform(10, 30)) for j in route}
         closing = {j: nominal[j] + rng.uniform(4, 18) for j in route}
+        windows.append((opening, closing))
+    return windows
+
+
+def window_screen(routes, candidates, distances, cutoff, rng=None, *, windows=None):
+    """Screen first visits and compute nominal latest departures from handoffs."""
+    times = distances * (60 / 25)
+    if windows is None:
+        windows = nominal_windows(routes, distances, cutoff, rng)
+    retained, departures = [], []
+    for route, choices, (opening, closing) in zip(routes, candidates, windows):
         indices, limits = [], []
         for a, first in enumerate(choices):
             service = max(times[0, first], opening[first])
@@ -103,13 +114,13 @@ def window_screen(routes, candidates, distances, cutoff, rng):
 
 
 def transfer_charges(routes, candidates, distances, sites, deadline, fee, cost_per_km,
-                     *, windows=None):
+                     *, windows=None, handoff_minutes=0):
     """Price driving to the handoff and then to the first residual customer."""
     charges = []
     for i, (route, choices) in enumerate(zip(routes, candidates)):
         row = []
         for a, first in enumerate(choices):
-            limit = deadline if windows is None else min(deadline, windows[i][a])
+            limit = deadline if windows is None else min(deadline, windows[i][a] - handoff_minutes)
             remaining = next((i for i in route if i != first), None)
             prices = []
             for origin in sites:

@@ -23,7 +23,7 @@ SHA256 = "ac5b9f76605b544bd19d79703d137c8656c5395dfaeeb297e3b10ea6b30c3eb1"
 YEAR = 2000
 
 
-def load_pickups(path, first_split):
+def pickup_regions(path, first_split, *, limit, minimum_areas=1):
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
         partial = path.with_suffix(".part")
@@ -35,6 +35,7 @@ def load_pickups(path, first_split):
             raise ValueError("The pickup archive does not match the published file checksum")
 
     arrivals, locations, training_regions = Counter(), {}, Counter()
+    training_areas = {}
     with path.open(newline="", encoding="utf-8-sig") as source:
         for row in csv.DictReader(source):
             time = row["pickup_time"]
@@ -57,11 +58,20 @@ def load_pickups(path, first_split):
                 locations[key] = day_label, lat, lon
             if day < first_split:
                 training_regions[region] += 1
-    region = training_regions.most_common(1)[0][0]
-    counts = {(day, area): count for (day, (r, area)), count in arrivals.items() if r == region}
-    coordinates = {area: location for (r, area), location in locations.items() if r == region}
+                training_areas.setdefault(region, set()).add(area)
+
+    eligible = [r for r, _ in training_regions.most_common()
+                if len(training_areas[r]) >= minimum_areas]
+    for region in eligible[:limit]:
+        counts = Counter({(day, area): count for (day, (r, area)), count in arrivals.items() if r == region})
+        coordinates = {area: location for (r, area), location in locations.items() if r == region}
+        yield region, counts, coordinates
+
+
+def load_pickups(path, first_split):
+    region, counts, coordinates = next(pickup_regions(path, first_split, limit=1))
     print(f"Region {region}: {sum(counts.values())} eligible pickups across {len(coordinates)} areas.")
-    return Counter(counts), coordinates
+    return counts, coordinates
 
 
 def main(path):

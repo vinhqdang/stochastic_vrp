@@ -33,6 +33,29 @@ python run_manuscript_experiments.py --suite breakpoints \
   --methods benders benders-full expanded --seconds 1 --output breakpoints.csv
 ```
 
+The operational study yields paired daily costs, emergency depot returns,
+and late service starts. Run it on the road plans and the public LaDe-P
+workloads with the same environments. Use an empty set of window flags for
+the tight profile, `--window-minutes 120` for the opening-width sensitivity,
+and `--window-minutes 120 --closing-buffer 30` for the shifted-window profile.
+
+```bash
+python run_operational_replay.py --suite city --output city_daily.csv
+python run_operational_replay.py --suite lade --csv /tmp/lade/pickup_jl.csv --output lade_daily.csv
+python summarize_operational_replay.py city_daily.csv city_cases.csv
+python summarize_operational_replay.py lade_daily.csv lade_cases.csv
+```
+
+The transfer-duration sensitivity adds `--handoff-minutes 2` to the
+shifted City command and to the tight and shifted LaDe-P commands.
+
+The `operational_*` files in [the archived results](manuscript_results/)
+contain the case means. Positive gain columns indicate reductions from
+the named comparator. The geographic blocked contrast compares against
+full dispatch at the geographic stage pair. The other contrasts compare
+against full dispatch at the fitted stage pair. Rows from a common
+geometry or holdout share demand days and are sensitivity settings.
+
 The [archived experiment outputs](manuscript_results/) record solved
 objectives, bounds, elapsed time, and recourse scenario counts for the
 expanded MILP. The road replay files provide per-setting paired cost
