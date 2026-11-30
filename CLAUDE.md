@@ -39,14 +39,14 @@ responses; the complete revision was submitted 8 November 2026 (git tag
 minor suggestions go into the proofs. Edit only for proof corrections
 (see its STATUS.md).
 
-### Paper 2 — TEMPO (papers/tempo/, REJECTED at Transportation Science Nov 2026 — REDESIGN)
+### Paper 2 — TEMPO (papers/tempo/, UNDER REVIEW at Computers & OR, submitted 2026-11-30)
 
 **Current version (Nov 2026):** `tempo.tex`, *Learning the day as a
 fleet: pooled demand evidence for recourse in VRPSPD*; TEMPO now expands
 to Team Evidence and Multilevel Pooling for Online recourse (two-level
 Bayesian day factors pooled across the fleet, BATON policy library).
-Target **Computers & Operations Research**; package in
-`papers/tempo/submission_cor/`. The e-process description below is the
+**Submitted to Computers & Operations Research on 2026-11-30** (package
+in `papers/tempo/submission_cor/`); **frozen while under review**. The e-process description below is the
 rejected TRSC version (`main.tex`).
 
 E-process (e-value) monitoring of a running routing plan under multiple
@@ -65,9 +65,8 @@ Rejected at TRSC (Nov 2026; reports in `papers/tempo/reviews/`). The
 redesign — explicit SVRPSPD + BATON recourse execution layer, a
 value-innovation e-process testing a decision-relevant composite null,
 fleet-level realised-cost comparisons against tuned periodic, continuous
-and cost-based triggers — is in `papers/tempo/REVISION_PLAN.md`. Open
-for edits; `main.tex` stays as the TRSC record, the new paper is
-`tempo.tex`. Next target: Transportation Research Part B (recommended).
+and cost-based triggers — is in `papers/tempo/REVISION_PLAN.md`. `main.tex` stays as the TRSC record;
+the submitted paper is `tempo.tex`.
 
 ### Paper 3 — CSoNet 2026 / JOCO combinatorial-scheduling paper
 ### (papers/csonet2026/, MAJOR REVISION at JOCO)
@@ -246,7 +245,8 @@ not peer reviewed) — see its `VERIFY_CITATIONS.md` before citing numbers.
   self-contained inside its own directory.
 - `papers/baton/` — C&OR manuscript (accepted; tables ONLY via its
   `make_tables.py`, never hand-edit `tables/*`).
-- `papers/tempo/` — paper 2 (TEMPO), rejected at TRSC; **ACTIVE redesign** (see above).
+- `papers/tempo/` — paper 2 (TEMPO), **under review at Computers & OR, frozen**
+  (submitted 2026-11-30; rejected earlier at TRSC, `main.tex` is that record).
 - `papers/csonet2026/` — paper 3, under **major revision** at JOCO
   (revised manuscript + response letter prepared 2026-10-05); edits
   only in service of the editor's/reviewers' requests.
@@ -269,9 +269,9 @@ not peer reviewed) — see its `VERIFY_CITATIONS.md` before citing numbers.
   paper's own `STATUS.md` before touching it; "frozen" is a per-paper
   state, not a repo-wide one, and a paper can move from editable to
   frozen mid-session the moment the author submits it. As of now
-  papers 1 (BATON, accepted; proof corrections only), 3, 7 (QUASAR, QIP), 8
+  papers 1 (BATON, accepted; proof corrections only), 2 (TEMPO, C&OR), 3, 7 (QUASAR, QIP), 8
   (RARECERT, Queueing Systems), 9 (SORTIE, EJOR) and 6 (PARCEL, AAMAS 2027) are closed to edits while
-  under review, paper 4 is abandoned, and papers 2 (TEMPO, redesign), 5 (ECLAIR) and 10
+  under review, paper 4 is abandoned, and papers 5 (ECLAIR) and 10
   (TRANSVRP) are the **open papers**.
   Manuscript files are named after the paper (`rarecert.tex`, `quasar.tex`,
   `eclair.tex`, `parcel.tex`), never `main.*`.

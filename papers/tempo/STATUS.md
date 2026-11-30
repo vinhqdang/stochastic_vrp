@@ -8,7 +8,11 @@
   `trsc_referee3_report.pdf`). Analysis and redesign plan:
   `REVISION_PLAN.md`. Next target: a journal of equivalent standing
   (recommended Transportation Research Part B), after the redesign.
-- **Policy:** OPEN for the redesign. The TRSC manuscript (`main.tex`)
+- **Current state (30 Nov 2026): SUBMITTED to Computers & Operations
+  Research** (`tempo.tex`, package `submission_cor/`). **FROZEN while
+  under review** — no edits except in response to the editor or
+  referees. See the last section below.
+- **Policy (TRSC era, superseded):** OPEN for the redesign. The TRSC manuscript (`main.tex`)
   is kept unchanged as the record of that submission; the new paper is
   written in `tempo.tex`. Every reference must be verified before
   submission (one non-existent reference reached the TRSC version).
@@ -88,4 +92,16 @@
   all orientations, neutral on the other two families; the bound holds
   in all 255 cases but is loose by ~10^3.
 - Manuscript 48 pages, abstract 248 words; package rebuilt with
-  `sh submission_cor/make_flat.sh`. **Still not submitted.**
+  `sh submission_cor/make_flat.sh`.
+
+## 30 November 2026 — submitted to Computers & Operations Research
+
+- Submitted by the author on 30 November 2026 through the Elsevier
+  portal: manuscript PDF, flat LaTeX ZIP, cover letter (updated to the
+  revised study), highlights, declaration of interests, two figures,
+  CRediT statement. Manuscript number: to be recorded when received.
+- Submitted version: commit at the head of `main` on 30 Nov 2026
+  (tag `tempo-cor-submitted`).
+- **Frozen while under review.** Edit only in response to the editor or
+  referees. Open item for the revision: BATON (`dang2026baton`)
+  volume/DOI once it is in press.
