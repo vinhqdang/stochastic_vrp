@@ -45,9 +45,8 @@ recourse in vehicle routing with simultaneous pickup and delivery}
 \begin{abstract}
 Pickup volumes on a delivery day often share a common cause, such as
 weather, so what one vehicle observes is informative for the rest of
-the fleet. Existing recourse
-policies for vehicle routing with stochastic demands either assume that
-the demand distribution is known or learn it from the vehicle's own
+the fleet. Existing recourse policies for vehicle routing with stochastic
+demands assume a known demand law or learn it from the vehicle's own
 observations. For vehicle routing with simultaneous pickup and delivery
 we propose TEMPO (Team Evidence and Multilevel Pooling for Online
 recourse), which pools the pickups observed by the whole fleet in a
@@ -55,17 +54,18 @@ two-level Bayesian model of city-wide and zone-level day factors whose
 variances are estimated from past days. Each vehicle chooses between
 continuing, handing its route to a standby vehicle and
 restocking, using a library of recourse policies indexed by
-the factor, so nothing is fitted during the day. On 73 instances from
+the factor. On 73 instances from
 three families and eight simulated scenarios, pooling closes on average
 0.70 to 0.89 of the gap between the policy fitted under the planning law
 and the policy that knows the day's factors, against 0.42 to 0.75 for
 per-vehicle learning. The saving over per-vehicle learning is up to 4\%
-of the recourse cost and remains significant in 12 of 24 combinations
-after a Holm adjustment over 96 tests. In a replay of 94 days of
-recorded bike-share pickups it is 1.8\% on one family and within noise
-on the other two. Reporting delays between vehicles reduce
-the gain without removing it, and averaging the action values over
-posterior samples gives no improvement over the plug-in rule.
+of the fixed policy's cost and remains significant in 12 of 24
+combinations after a Holm adjustment over 96 tests. In a replay of 94
+days of recorded bike-share pickups it is 1.8\% on one family; on the
+other two pooling is within noise of per-vehicle learning, and zone
+pooling is cheaper on one. Reporting delays reduce
+the gain, and averaging the action values over posterior samples gives
+no detectable improvement over the plug-in rule.
 \end{abstract}
 
 \begin{keyword}
@@ -328,6 +328,9 @@ $c$, $\kappa = 1/c^2$ & coefficient of variation and shape of the pickup noise \
 $\mathcal{A}$, $\pi_a$, $Q_a$ & factor grid; library policy; its action values \\
 $\hat a_{r,k}$ & decision factor of route $r$ at stop $k$ \\
 $D$ & number of past days used to estimate $s_c, s_z$ \\
+$n_z$ & number of pickups observed so far in zone $z$ \\
+$G$, $S$ & grid size of the posterior; number of posterior samples \\
+$\tau$ & reporting delay between vehicles (Section~\ref{sec:async}) \\
 $\ell$, $f$ & smoothness and margin constants of the library (Section~\ref{sec:theory}) \\
 \bottomrule
 \end{tabular}
@@ -1212,18 +1215,21 @@ variances closes on average 0.70 to 0.89 of the gap between the policy
 fitted under the planning law and the policy that knows the day's
 factors, against 0.42 to 0.75 for per-vehicle learning; after a Holm
 adjustment over 96 tests its advantage over per-vehicle learning is
-significant in 12 of 24 combinations, and it is non-inferior to every
-other learning rule, with a margin of 1\% of the recourse cost, in all
-of them. The two-level rule matches the better of full and zone-level
+significant in 12 of 24 combinations, and in these eight scenarios it
+is non-inferior to the route, full, zone, two-level and ratio rules,
+with a margin of 1\% of the fixed policy's cost, in all of them. The two-level rule matches the better of full and zone-level
 pooling at the two extremes of the variance structure, and averaging
 the action values over the posterior, rather than plugging in the
-posterior mean, changes little. The advantage is largest where routes
-are short, so that a vehicle learns little from its own customers
-before it must decide.
+posterior mean, changes little. The advantage is largest on the
+Dethloff instances, whose routes are short; a plausible reason is that
+a vehicle on a short route learns little from its own customers before
+it must decide, although these instances also differ from the others
+in size and number.
 
 The study also shows where the gain shrinks. When the vehicles learn
-of each other's pickups only after a delay, part of the benefit is lost,
-in proportion to the delay. When the history understates the variation
+of each other's pickups only after a delay, part of the benefit is lost
+as the delay grows (on Dethloff, from 2.1\% to 0.9\% of the fixed
+cost), although it remains clear there. When the history understates the variation
 of the day, zone pooling with the right variances is better. On 94
 replayed days of recorded bike-share pickups, whose variation has a
 seasonal shift, unequal zones and heavy tails that we did not design,

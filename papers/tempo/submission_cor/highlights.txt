@@ -1,5 +1,5 @@
 Vehicles of one fleet pool their pickup evidence about a shared day factor
 Two-level Bayesian model separates city-wide and zone-level demand shifts
 Pooling closes 0.70-0.89 of the learning gap; own-route learning 0.42-0.75
-Replay of recorded bike-share demand: gain on short routes, neutral elsewhere
+Replay of recorded bike-share demand: gain on one family, no gain on others
 Reporting delays shrink the gain; posterior-averaged decisions add little
