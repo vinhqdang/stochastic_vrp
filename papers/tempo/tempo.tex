@@ -627,6 +627,27 @@ and Theorem~\ref{thm:regret} does not bound the gap to it. Outside this
 setting the two are not ordered.
 \end{remark}
 
+\paragraph{Size of the constants} We computed the quantities of
+Theorem~\ref{thm:regret} on 16 instances (8 Dethloff, 4 Salhi--Nagy and
+4 city instances; 86 routes) by simulation in the model's own setting,
+with true factors 0.8, 1.0 and 1.3 and 2\,000 days per route and factor.
+For each route, $\ell$ is the largest slope of the action values in the
+factor over the library grid; $f$ is estimated as the largest ratio
+$\hat F(t)/t$ of the empirical distribution function of the margin over
+its quantiles from 5\% to 100\%; the rule $L$ is the posterior mean of
+the factor from the route's own pickups. Table~\ref{tab:theory} in the
+appendix summarises the results. The bound is at least the upper end of
+the 95\% interval of the simulated regret on all 255 route-factor
+combinations with decision stops. It is also loose: on the 79
+combinations whose regret interval lies above zero it exceeds the
+regret by a factor of 30 to about $3\times10^4$ (median 931), and
+it is typically about a thousand times the route's expected cost
+$J(\pi_a)$ itself. The looseness comes from $\ell$, a worst case over states
+and factor pairs that enters squared, and from the margin assumption,
+which charges every stop as if a wrong choice were likely. The theorem
+therefore explains why the squared error of the estimate at the
+decision stops drives the excess cost; it does not predict its size.
+
 \paragraph{Estimation error of the pooling rules} With $\kappa = 1/c^2$,
 one pickup carries Fisher information $\kappa$ about $b_{z}$, whatever
 its planned volume. With $n_z$ pickups observed in zone $z$, the zone's
@@ -972,23 +993,25 @@ variances of the evaluated days.}\label{tab:ext}
 In the main comparison the route, full and zone rules use the true
 variances, which the EB rule must estimate. Table~\ref{tab:base} gives
 them the EB variances instead and adds the ML, Bayes and Thompson rules.
-With estimated variances, per-vehicle learning closes less of the gap
-than with the true ones, and the EB rule's advantage over it is
-significant in all eight scenarios on Dethloff (1.8 to 4.0\% of the
-fixed cost) and in five of eight on Salhi--Nagy. The Bayes rule, which
-averages the library's action values over 32 joint posterior samples,
-is within noise of the plug-in EB rule in all but one cell (Dethloff,
-city scenario), where it is cheaper by 0.3\% of the fixed cost; the
-gain from a one-step lookahead under the posterior is therefore small
-here, which supports the plug-in rule as the default. Thompson sampling acts on one noisy sample
-and closes markedly less of the gap (0.28 to 0.78 on Dethloff, against
-0.61 to 0.90 for the EB rule): randomising the factor adds estimation
-error at the decision stops, which is what the analysis of
-Section~\ref{sec:theory} penalises. The ML and EB rules are within
-noise of each other. The calibrated fixed policy, which uses the mean
-of the past days and nothing from the day, is worse than the fixed
-policy whenever the day's level differs from the history's, as in the
-replay below.
+With estimated variances, per-vehicle learning closes about as much of
+the gap as with the true ones (gap shares within 0.05 of those in
+Table~\ref{tab:gap} in every scenario), so knowing the variances was
+not what held it back. The EB rule's advantage over it excludes zero in
+all eight scenarios on Dethloff (1.8 to 4.0\% of the fixed cost), in
+five of eight on Salhi--Nagy and in five of eight on City. The Bayes
+rule, which averages the library's action values over 32 joint
+posterior samples, is within noise of the plug-in EB rule in 23 of the
+24 cells; the exception is the city scenario on Dethloff, where it is
+cheaper by 0.3\% of the fixed cost. The gain from deciding under the
+whole posterior rather than at its mean is therefore small here, which
+supports the plug-in rule as the default. Thompson sampling acts on one
+posterior sample and closes markedly less of the gap (0.28 to 0.78 on
+Dethloff, 0.62 to 0.89 on Salhi--Nagy and 0.32 to 0.84 on City,
+against 0.61 to 0.90, 0.80 to 0.97 and 0.60 to 0.94 for the EB rule):
+the sampled factor adds error at the decision stops, which is what the
+analysis of Section~\ref{sec:theory} penalises. The ML and EB rules
+are within noise of each other in all but one cell, where the
+difference is 0.1\% of the fixed cost.
 
 \begin{table}[!htbp]
 \centering\footnotesize
@@ -1288,7 +1311,8 @@ rule's excess cost over each other learning rule, Table~\ref{tab:sharci}
 the gap shares of the EB and route rules with bootstrap intervals, and
 Table~\ref{tab:win} the fraction of instances on which the EB rule is
 cheaper than the route and zone rules. All refer to the eight main
-scenarios.
+scenarios. Table~\ref{tab:theory} gives the in-model check of
+Theorem~\ref{thm:regret} described in Section~\ref{sec:theory}.
 
 \begin{table}[!htbp]
 \centering\footnotesize
@@ -1312,6 +1336,18 @@ resample).}\label{tab:sharci}
 \caption{Fraction of instances on which the EB rule has a lower mean
 daily cost (number of instances in brackets).}\label{tab:win}
 \input{tables/winrate}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{In-model check of Theorem~\ref{thm:regret}. Rows: route and
+true factor ($0.8, 1.0, 1.3$), 2\,000 simulated days each. Medians over
+the rows with decision stops; regret is the simulated excess cost of
+the route's own posterior-mean rule over $\pi_a$. ``Regret $>0$'':
+rows whose 95\% interval lies above zero; ``Bound $\ge$ upper'': rows
+where the bound is at least the upper end of that interval; bound /
+regret over the rows with regret above zero.}\label{tab:theory}
+\resizebox{\textwidth}{!}{\input{tables/theory_check}}
 \end{table}
 
 \bibliographystyle{elsarticle-harv}

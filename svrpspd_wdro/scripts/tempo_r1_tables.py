@@ -8,7 +8,7 @@ same calendar days, days are resampled in moving blocks of BLOCK = 7 common
 to all instances, to respect the day-to-day dependence. Gap shares are (fixed - rule) / (fixed - known) of mean costs.
 
 Usage (from svrpspd_wdro/): python scripts/tempo_r1_tables.py
-Writes papers/tempo/tables/r1_{divvy,async,ext,base}.tex and
+Writes papers/tempo/tables/r1_{divvy,orient,async,ext,base}.tex and
 results/tempo_pool/r1_tables.md.
 """
 
@@ -107,6 +107,15 @@ def main():
           ["route", "full", "zone", "hier_eb", "hier_ml", "hier_eb_bayes", "fixed_cal"],
           ["Route", "Full", "Zone", "EB", "ML", "Bayes", "Fixed (cal.)"],
           ["route", "zone", "hier_ml", "hier_eb_bayes"], ["route", "zone", "ML", "Bayes"], ["Family"],
+          block=lambda lab: True)
+    # 1b. replay under other orientations of the station map
+    g = []
+    for fam, ft in FAMS:
+        for tag, tl in [("_divvy", "original"), ("_divvy_o1", "rotated $90^\\circ$"),
+                        ("_divvy_o2", "rotated $180^\\circ$"), ("_divvy_o4", "mirrored")]:
+            g.append(([ft, tl], load(fam, tag)))
+    table("orient", g, ["route", "full", "zone", "hier_eb"], ["Route", "Full", "Zone", "EB"],
+          ["route", "zone"], ["route", "zone"], ["Family", "Station map"],
           block=lambda lab: True)
     # 2. asynchronous information
     g = []
