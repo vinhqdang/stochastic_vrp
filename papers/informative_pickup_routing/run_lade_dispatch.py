@@ -15,7 +15,7 @@ from run_road_dispatch import transfer_charges
 from run_route_menus import build_route_options, early_candidates
 
 
-def select_aligned(menus, training, charges):
+def select_aligned(menus, training, charges, *, with_value=False):
     """Optimize over empirical joint posterior states, keeping training days intact."""
     def value(plan):
         scores = np.column_stack([row[a].predicted_saving for row, a in zip(training, plan)])
@@ -23,7 +23,8 @@ def select_aligned(menus, training, charges):
         _, gain = match_two(scores, transfer)
         return sum(menu[a].cost for menu, a in zip(menus, plan)) - gain.mean()
 
-    return min(product(*(range(len(menu)) for menu in menus)), key=value)
+    plan = min(product(*(range(len(menu)) for menu in menus)), key=value)
+    return (plan, value(plan)) if with_value else plan
 
 
 def replay(menus, training, holdout, charges):

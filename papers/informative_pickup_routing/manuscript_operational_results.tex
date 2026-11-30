@@ -1,0 +1,45 @@
+\subsection{Operating outcomes under appointment windows}
+\label{sec:operational}
+
+The previous comparison reoptimizes early visits when new edges are blocked. To identify what an additional edge does after the visits have been committed, we hold the first-stop plan, standby addresses, signal estimates, and eligible original edges fixed. We replay the same test day twice, once on the full graph and once with new edges masked. We also compare a deployable staging decision made before observing pickups. The operator chooses two standby addresses by minimizing fitted operating cost over site pairs and their early-visit menus. The benchmark picks two addresses by minimizing the distance from the original first stops to their nearest standby, then optimizes its visits. Both policies can stage at the same addresses and have the same two-vehicle budget. Stage establishment, depot-to-stage repositioning, and retainer costs are outside the comparison.
+
+For either stage pair, the early-visit menu contains the original first stop, any of the two shortest alternatives surviving the appointment screen, and the shortest remaining admissible alternative that opens an edge. The site candidate set is determined from the original first stops and the two shortest alternatives that survive the appointment screen. Candidate visits must finish their first service by \(\tau\) and admit a feasible nominal continuation. The standby must satisfy both the response allowance and the latest nominal departure from the chosen handoff. Site and visit selection use training inputs only. We enumerate the site pairs and solve the fitted visit problem within each pair. For historical workloads we preserve the alignment of training days across routes. The synthetic road study uses the independent fitted score laws.
+
+We record the cost used for planning, the number of emergency unloads, and the number of customer service starts past closing. A replay clock follows each realized continuation, waits at early arrivals, and inserts the same out-and-back depot detour priced by the cost model when a vehicle would run out of capacity. In the base replay a standby starts its continuation on arrival at the handoff with an empty vehicle. We retain the legacy emergency cost, which depends on the remaining stops. The replay clock directly supplies the late-stop counts. All admitted assignments meet the modeled response deadline at the prescribed travel times. Emergency exceptions can still delay downstream service.
+
+We use the 15 City road plans, with multipliers \(1.4\) and \(1.8\), and the ten LaDe-P Jilin regions with the most training-period morning pickups among regions with at least 36 training areas. The latter contain \(126{,}739\) recorded morning pickups before area filtering. We use the same chronological splits and constructed tours as in the historical sensitivity above, with capacity equal to the rounded product of the training median route load and a factor of \(0.85\) or \(1.0\), with a minimum of one. All cases use two standbys, response allowances of \(3,5,10\) minutes, and a fee of \(5\). These settings examine a low-fee regime with potential for capacity relief.
+
+We run three appointment profiles. The first follows the earlier tight nominal window design. The second retains those closing times and gives each stop a two-hour appointment window. Two hours is the median duration among the \(57{,}861\) positive recorded morning appointment widths in the selected LaDe-P regions during the initial training period. The third shifts both endpoints of these two-hour windows later by 30 minutes, creating more slack after the original schedule. It is a sensitivity to schedule slack. In all three profiles the road travel times, demand draws, standby response limits, and emergency rules are held fixed. The historical replay uses observed pickup counts, constructed tours and windows, and modeled travel and dispatch.
+
+\paragraph{An observed-workload case.}
+In LaDe-P region 110, the distance-based stage pair uses a newly reachable edge on 20 of 61 August--September holdout days at the five-minute response deadline. With the tight windows and median training capacity, enabling the edge saves \(13.44\) cost units per fleet day. It avoids 19 emergency returns and a net three late service starts across the 61 days. Cost is lower on 19 days, higher on one day, and equal on the other days. The \(0.85\) capacity setting yields the same contrasts. The two capacities share the same measured days and illustrate the same event pattern. This frozen-plan comparison attributes the modeled differences to the availability of additional assignments.
+
+\paragraph{Response slack and usable edges.}
+On the City plans with the fitted staging policy, the tight and opening-width profiles each offer at least one new edge in two of 90 settings. Both new-edge sets have zero positive fitted reward. Shifting the two-hour windows later changes the counts to 63 settings with a newly feasible edge and nine with a positive fitted reward on at least one new edge. The policy uses such edges in seven settings spanning Hanoi, Ho Chi Minh City, Paris, and Shanghai. With visits and staging held fixed in those settings, enabling new edges saves \(0.86\) cost units and \(0.10\) emergency returns per fleet day on average. It reduces late service starts in four settings and increases them in one. The latter can occur because the standby reaches the handoff after the primary could have continued. This reinforces the distinction between dispatch cost and service reliability. The same direct contrast with distance-based staging also detects an access gain on the New York plan.
+
+\paragraph{Staging and access.}
+Table~\ref{tab:operations} reports the gain from choosing stage locations and fitting the corresponding visits, relative to distance-based staging with fitted visits. It averages case means with equal weights. On LaDe-P under tight windows, mean savings are \(2.54\) units per fleet day, with \(5.85\) fewer emergency returns and \(13.96\) fewer late starts per 100 fleet days. The 96 positive cases and 18 negative ones are repeated settings across ten regions. Removing region 110 reduces the mean cost saving to \(0.021\) units per day. In that region, fitted staging relieves the bottleneck without dispatching on new edges. Under distance-based staging the five-minute edge intervention is valuable in one observed-workload holdout and has a smaller positive effect in October under the shifted appointments. The fitted historical policies use no new edges on any of the reported holdouts. The evidence shows that stage redesign and visit-induced access can substitute for each other in the replay.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Gains from fitted standby staging with visit reoptimization, relative to distance-based staging with visit reoptimization. Cost is per fleet day. Physical outcomes are reductions per 100 fleet days.}
+\label{tab:operations}
+\begin{tabular}{llrrrr}
+\toprule
+Workload & Appointment profile & Cost & Returns & Late starts & Cost wins/losses\\
+\midrule
+City draws & Tight & 0.177 & 0.88 & 2.40 & 18/0\\
+City draws & Earlier opening & 0.189 & 1.32 & 2.20 & 18/0\\
+City draws & Shifted & 0.131 & 1.32 & 0.19 & 25/0\\
+LaDe-P counts & Tight & 2.540 & 5.85 & 13.96 & 96/18\\
+LaDe-P counts & Earlier opening & 2.540 & 5.85 & 13.96 & 96/18\\
+LaDe-P counts & Shifted & 2.516 & 5.85 & 1.57 & 100/14\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Repeated thresholds, capacities, and appointment profiles are sensitivity settings. The availability of actual standby sites and actual service outcomes under either policy would require a deployment study. The observed-workload case supplies a mechanism check under measured demand and common realized days.
+
+\paragraph{Transfer duration.}
+We repeat the shifted City profile and the tight and shifted LaDe-P profiles with a two-minute load transfer. The response limit applies to standby arrival. The transfer must then finish before the latest nominal departure, and service is simulated from that later departure. All seven shifted City access cases retain their cost and emergency-return gains. The August--September access use in LaDe-P region 110 disappears under tight windows. In the shifted profile it retains the 19 avoided emergency returns and the \(13.44\)-unit cost gain at the five-minute response limit. The late-start reduction at that setting falls to zero with the transfer time included. This sensitivity isolates the schedule slack needed for the workload benefit to survive handling time.

@@ -70,14 +70,20 @@ def travel_cost(path, distances, per_km):
 def residual_cost(start, suffix, loads, pickups, distances, capacity, costs):
     """Serve a fixed suffix with emergency depot unloading as needed."""
     result = np.full(len(loads), travel_cost([start, *suffix, 0], distances, costs.c_km))
-    for index, stop in enumerate(suffix):
-        overflow = loads + pickups[stop] > capacity
+    for index, (stop, overflow) in enumerate(overloads(suffix, loads, pickups, capacity)):
         if overflow.any():
             detour = costs.c_km * (distances[stop, 0] + distances[0, stop])
             fee = costs.F_emg + costs.p_breach + costs.p_late * (len(suffix) - index)
             result[overflow] += detour + fee
-        loads = np.where(overflow, 0.0, loads) + pickups[stop]
     return result
+
+
+def overloads(suffix, loads, pickups, capacity):
+    """Yield each stop and its mask of days requiring a depot unload."""
+    for stop in suffix:
+        overflow = loads + pickups[stop] > capacity
+        yield stop, overflow
+        loads = np.where(overflow, 0.0, loads) + pickups[stop]
 
 
 @dataclass(frozen=True)
@@ -155,12 +161,21 @@ def load_saved_plan(name, source, engine):
     return plan, distance / scale, capacity
 
 
+def road_pickups(route, plan, capacity, samples, multiplier, random, *, cv, rho, distribution):
+    from dethloff_runner import sample_demands
+
+    means = np.asarray(plan["pbar"])[[0, *route]]
+    rows = multiplier * sample_demands(
+        means, len(means), 2 * samples, cv, distribution, random, rho=rho,
+    )
+    return {i: np.minimum(rows[:, offset], capacity) for offset, i in enumerate(route, 1)}
+
+
 def build_menus(
     name, source, engine, random, demand_multiplier, standby_fee, samples=4096,
     *, cv=0.30, rho=0.6, distribution="gamma", alternatives=4,
 ):
     from core.costs import LastMileCosts
-    from dethloff_runner import sample_demands
 
     plan, distances, capacity = load_saved_plan(name, source, engine)
     routes = plan["res"]["Det"]["plan"]
@@ -169,11 +184,10 @@ def build_menus(
     menus, held_out = [], []
     for route in routes:
         candidates = early_candidates(route, distances, cutoff, alternatives)
-        means = np.asarray(plan["pbar"])[[0, *route]]
-        rows = demand_multiplier * sample_demands(
-            means, len(means), 2 * samples, cv, distribution, random, rho=rho
+        pickups = road_pickups(
+            route, plan, capacity, samples, demand_multiplier, random,
+            cv=cv, rho=rho, distribution=distribution,
         )
-        pickups = {i: np.minimum(rows[:, offset], capacity) for offset, i in enumerate(route, 1)}
         menu, _, validation = build_route_options(
             route, candidates, pickups, distances, capacity, costs, samples
         )
