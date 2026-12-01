@@ -1,14 +1,16 @@
 # TRANSVRP — status
 
-- **Working title:** open (placeholder `TRANSVRP`). Transformer / LLM methods
-  for stochastic VRP (SVRPSPD) optimisation.
+- **Title:** *Recorded pickups and deliveries improve learned recourse in
+  stochastic vehicle routing* (single author, Quang-Vinh Dang).
+- **State:** **UNDER REVIEW at Transportation Research Part C, submitted
+  2026-12-01 — FROZEN.** Edit only in response to the editor or reviewers.
 - **Venue:** Transportation Research Part C: Emerging Technologies (decided
   2026-12-01; was Transportation Science, judged a stretch: modest effect, simulated
   demand only). Manuscript converted to Elsevier `elsarticle` (author names shown,
   `nontrue` anonymises); TS version tagged `transvrp-trsc-draft`. Submission files
   in `submission_trc/` (highlights, cover letter, CRediT). Own method section
   (rich-state regression, Proposition 1, Algorithm 1) added 2026-11-30.
-- **State:** **ACTIVE — experiments A, B and C complete (C: 2026-11-30); manuscript
+- **Experiments:** **A, B and C complete (C: 2026-11-30); manuscript
   `transvrp.tex` includes all three (reviewed by two agents, revised 2026-11-30).**
   - *Experiment C* (spec `EXPERIMENT_C.md` rev 2; F_C `bb5840fd`, M `b99da4c`, L
     `9fa10d5`, results `6695804`): family of 9 (C5/C6 descriptive: CDP failed
@@ -40,7 +42,8 @@
     time; 2 replicates; THR fails its own-model check (5 of 7 failures are SE = 0
     routes); DQN tuning noisy.
   - **BATON accepted at C&OR (24 Nov 2026)** — it can now be cited (in press).
-- **Freeze policy:** open for edits.
+- **Freeze policy:** frozen while under review (from 2026-12-01). Changes only
+  in response to the editor or reviewers, as a revision in a new folder.
 - **Seed paper:** Liu et al., OR-Transformer, arXiv 2609.01933v2 (full text
   read). Local copy in `refs_local/`.
 - **Separation from papers under review:** BATON (C&OR, r2) and TEMPO (TS) are
@@ -50,3 +53,14 @@
   files, instances and plans were copied into `code/` (provenance in
   `code/transvrp/baton/PROVENANCE.md`); nothing imports `svrpspd_wdro/`.
 - **Manuscript (decided 2026-11-25, venue changed 2026-12-01 to TR Part C):** single author (Quang-Vinh Dang), story "the state matters, the learner does not"; plan in `OUTLINE.md`.
+
+## Submission history
+
+| Date (GMT+7) | Venue | Event | Record |
+|---|---|---|---|
+| 2026-11-25 | Transportation Science | Manuscript drafted (INFORMS template); not submitted, venue judged a stretch | tag `transvrp-trsc-draft` |
+| 2026-12-01 | Transportation Research Part C | Converted to elsarticle, retargeted, reviewer-style pass | commits `46c3d73b`, `18dce462` |
+| 2026-12-01 ~10:50 | Transportation Research Part C | **Submitted** (manuscript 42 pp., cover letter, highlights, CRediT); title shortened before submission | commit `64977025`, tag `transvrp-trc-submitted`; files in `submission_trc/` |
+
+Open items at submission: `dang2026baton` cited as in press without DOI (add at
+revision); generative-AI declaration handled by the author on the portal.

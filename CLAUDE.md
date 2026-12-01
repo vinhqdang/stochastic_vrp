@@ -224,7 +224,7 @@ results with the papers under review; all code in `papers/sortie/code/`
 `papers/sortie/submission_ejor/`). **Frozen while under review** (see its
 STATUS.md). Report: `papers/sortie/REPORT.md`.
 
-### Paper 10 — TRANSVRP (papers/transvrp/, ACTIVE — study phase, opened 2026-11-15)
+### Paper 10 — TRANSVRP (papers/transvrp/, UNDER REVIEW at Transportation Research Part C, submitted 2026-12-01)
 
 Transformer / LLM methods for stochastic VRP (SVRPSPD), seeded by
 OR-Transformer (Liu et al., arXiv 2609.01933v2: permutation-equivariant
@@ -232,7 +232,7 @@ Transformer + pathwise gradients through a differentiable simulator, for
 stochastic joint replenishment). Candidate directions (amortised
 continuation value vs BATON; hybrid pathwise training; LLM heuristic design;
 LLM weight-space editing) and go/no-go tests are in `papers/transvrp/PROJECT.md`.
-Self-contained code in `papers/transvrp/code/` (copied BATON baseline, parity-tested); target Transportation Research Part C (elsarticle; submission files in `submission_trc/`). The weight-space
+Self-contained code in `papers/transvrp/code/` (copied BATON baseline, parity-tested); **submitted to Transportation Research Part C on 2026-12-01** (elsarticle; *Recorded pickups and deliveries improve learned recourse in stochastic vehicle routing*; package in `submission_trc/`, tag `transvrp-trc-submitted`); **frozen while under review**. The weight-space
 programming idea's primary source is an MIT CSAIL blog post (2026-11-02,
 not peer reviewed) — see its `VERIFY_CITATIONS.md` before citing numbers.
 
@@ -263,16 +263,15 @@ not peer reviewed) — see its `VERIFY_CITATIONS.md` before citing numbers.
 - `papers/parcel/` — paper 6 (PARCEL), **under review at AAMAS 2027
   (submission 106), manuscript frozen**; rebuttal in `rebuttal/`
   (see its STATUS.md). Self-contained.
-- `papers/transvrp/` — paper 10 (TRANSVRP), **ACTIVE and open for edits**;
-  study phase (see its STATUS.md).
+- `papers/transvrp/` — paper 10 (TRANSVRP), **under review at Transportation
+  Research Part C, frozen** (submitted 2026-12-01; see its STATUS.md).
 - **Parallel papers, independent review clocks** — always check each
   paper's own `STATUS.md` before touching it; "frozen" is a per-paper
   state, not a repo-wide one, and a paper can move from editable to
   frozen mid-session the moment the author submits it. As of now
   papers 1 (BATON, accepted; proof corrections only), 2 (TEMPO, C&OR), 3, 7 (QUASAR, QIP), 8
-  (RARECERT, Queueing Systems), 9 (SORTIE, EJOR) and 6 (PARCEL, AAMAS 2027) are closed to edits while
-  under review, paper 4 is abandoned, and papers 5 (ECLAIR) and 10
-  (TRANSVRP) are the **open papers**.
+  (RARECERT, Queueing Systems), 9 (SORTIE, EJOR), 10 (TRANSVRP, TR Part C) and 6 (PARCEL, AAMAS 2027) are closed to edits while
+  under review, paper 4 is abandoned, and paper 5 (ECLAIR) is the **open paper**.
   Manuscript files are named after the paper (`rarecert.tex`, `quasar.tex`,
   `eclair.tex`, `parcel.tex`), never `main.*`.
 - **Adding a new paper:** create `papers/<shortname>/` holding the
