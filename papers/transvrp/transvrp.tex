@@ -66,8 +66,9 @@
 
 \begin{frontmatter}
 
-\title{What the driver knows: state information, not the learner, drives
-learned recourse in vehicle routing with stochastic pickups and deliveries}
+\title{What the driver knows: state information, more than the learner,
+drives learned recourse in vehicle routing with stochastic pickups and
+deliveries}
 
 \ifanon
   \author{Anonymised for review}
@@ -88,25 +89,26 @@ rich-state regression, Longstaff--Schwartz backward induction on realised
 costs conditioned on the pickups and deliveries recorded so far and on their
 deviations from the usual, and show that under a factor model of demand these
 deviations approximate a sufficient statistic that the net load misses. In
-three pre-registered experiments on 62 routes of 20 benchmark instances,
+three pre-specified experiments on 62 routes of 20 benchmark instances,
 thirteen policies train on the same simulated paths and are tested on held-out
 days. With a transformer, the method lowers recourse cost by 0.82\% (95\% CI
-0.65 to 0.99) relative to the same regression on the net load; without the
+0.65 to 0.99) relative to the same backward induction on the net load; without the
 extra information the transformer gains nothing. Perceptrons, boosted trees,
 randomized networks, double deep Q-learning and deep optimal stopping on the
 rich state come within a pre-specified 0.7\% margin of it; proximal policy
 optimization does not. A
-feature ablation finds that adding two deviation features to the pickup and
-delivery totals recovers the whole gain, which is absent for independent stops
-and largest when pickups and deliveries share one factor. Two published methods that assume independent stops cost about
-13\% more. The state matters more than the learner: operators should record
+feature ablation with boosted trees and randomized networks finds that adding
+two deviation features to the pickup and delivery totals recovers the whole
+gain, which is absent for independent stops and largest when pickups and
+deliveries share one factor. Two published methods that assume independent
+stops cost about 13\% more per route. The state matters more than the learner: operators should record
 pickups and deliveries separately and fit a simple regressor to them.
 \end{abstract}
 
 \begin{keyword}
-stochastic vehicle routing \sep pickup and delivery \sep recourse \sep optimal
-stopping \sep approximate dynamic programming \sep reinforcement learning \sep regression
-Monte Carlo
+stochastic vehicle routing \sep pickup and delivery \sep real-time recourse
+\sep optimal stopping \sep deep reinforcement learning \sep regression Monte
+Carlo \sep telematics
 \end{keyword}
 
 \end{frontmatter}
@@ -125,8 +127,10 @@ emergency hire and late customers; handing off too early wastes the standby
 vehicle. The decision is an optimal-stopping problem along the route
 \citep{dang2026baton}. Handheld scanners and in-vehicle telematics now record
 every pickup and delivery as it happens, so the information for this decision
-is on board at no extra cost; the question is how a learned policy should use
-it.
+is on board at no extra cost. Electronic proof of delivery turns the choice of
+state into a data question for connected fleet operations: which of the
+recorded signals a real-time decision-support system should keep, and how a
+learned policy should use them.
 
 Many methods could make this decision: threshold dynamic programs
 \citep{yang2000stochastic, venkateshan2026note}, approximate linear programs
@@ -176,35 +180,38 @@ model-based dynamic program that knows the copula family reaches the learners'
 cost but loses heavily when that family is wrong (a descriptive result, since
 the program failed one of its numerical checks).
 
-Our contributions are as follows. (i) A method for in-route recourse,
+Our contributions are as follows. (i) Evidence, from thirteen policies trained
+on identical data, that in learned in-route recourse what the policy observes
+decides the gain and how the continuation value is estimated decides the
+losses, while the learner matters little. (ii) The method this implies,
 rich-state regression, with a sufficient-statistic argument for its state
 (Proposition~\ref{prop:suff}) and a light version, boosted trees on the load,
 the pickup and delivery totals and two deviation features, that fits in under
-a minute per route and recovers most of the transformer's gain. (ii) A controlled comparison
-of thirteen policies
-for in-route recourse on identical data, with decision rules fixed in advance,
+a minute per route and recovers most of the transformer's gain. (iii) A
+controlled comparison for in-route recourse on identical data, with decision rules fixed in advance,
 a held-out test stream per experiment, and Holm-adjusted inference at the
-instance level. (iii) An attribution of the improvement over the scalar policy
+instance level. (iv) An attribution of the improvement over the scalar policy
 to state information, through ablations that hold the learner fixed and
 learners that hold the state fixed, and a feature ablation that names the
-features carrying it, for two learners. (iv) A separation of two sources of loss that the
+features carrying it, for two learners. (v) A separation of two sources of loss that the
 literature conflates: a load-only state costs \Baton{} under 1\%, while
 computing the continuation value under an independence assumption costs
 several percent, growing with the correlation; independent stops remove the
-latter. (v) Dose--response evidence across five dependence structures, and a
+latter. (vi) Dose--response evidence across five dependence structures, and a
 model-based comparator that shows what a correct model buys and what a wrong
-one costs. (vi) A data-size curve showing where the rich state starts to pay,
+one costs. (vii) A data-size curve showing where the rich state starts to pay,
 and a protocol (development gates, model manifests, a family line hashed
 before the test stream is read) for comparisons of learned recourse.
 
-The scope is narrow: recourse cost on fixed routes, one family of
-demand generators (gamma marginals with Gaussian copulas, whose correlation and
-structure we vary) on the Dethloff instances, and published methods adapted to
-a two-action problem.
-Section~\ref{sec:limits} states what this does and does not license.
+We study a controlled setting, the benchmark instances and demand generator of
+\citet{dang2026baton} with the copula's correlation and structure varied, so
+that state and learner can be changed one at a time. We measure recourse cost
+on fixed routes and adapt published methods to a two-action problem.
+Section~\ref{sec:limits} discusses what this licenses and the transfer to
+recorded demand.
 
 %% ==========================================================================
-\section{Related Work}\label{sec:related}
+\section{Related work}\label{sec:related}
 
 \paragraph{Recourse in stochastic vehicle routing.} Since
 \citet{bertsimas1992vehicle}, the a priori route with recourse has been the
@@ -241,7 +248,27 @@ preprint extends the approach to outsourcing with a graph attention encoder
 \citep{dastpak2026deep}. \citet{kadyrov2025drl} train a graph-encoder policy
 with proximal policy optimization for dynamic routing under demand and traffic
 uncertainty, and \citet{akkerman2025comparison} compare neural and linear
-reinforcement-learning policies in dynamic routing. Surveys of learning for
+reinforcement-learning policies in dynamic routing.
+\citet{iklassov2023correlated} train a policy-gradient model for routing
+with correlated stochastic demands and report that it exploits the
+correlation; our question is which observed quantities let a policy do so.
+
+\paragraph{Learning for dynamic and stochastic routing.}
+\citet{hildebrandt2023opportunities} review reinforcement learning for
+stochastic dynamic vehicle routing from the operations research and the
+computer science perspectives. Deep Q-learning has been used
+for same-day delivery dispatching \citep{chen2022deepq}, and recent work in
+this journal applies deep reinforcement learning to dynamic routing with
+stochastic travel times \citep{chen2025dtsp, chen2026dvrsp}, to on-demand
+pickup and delivery \citep{zhang2023twostage} and to crowdsourced delivery
+with flexible load capacity \citep{ran2026crowdsourcing}. These studies
+compare a proposed learner, with its own state, against heuristics or
+earlier learners; they rarely hold the state fixed while changing the learner,
+or the reverse. \citet{accorsi2022guidelines} call for evaluation protocols
+that make such comparisons meaningful; our design follows that call with
+identical data, pre-specified contrasts and a held-out test stream.
+
+Surveys of learning for
 combinatorial and dynamic routing are \citet{bengio2021machine} and
 \citet{soeffker2022stochastic}; \citet{powell2011approximate} covers
 approximate dynamic programming.
@@ -309,7 +336,7 @@ specific to such dependence, and Section~\ref{sec:dose} removes or varies it
 on purpose.
 
 %% ==========================================================================
-\section{Rich-State Regression for In-Route Recourse}\label{sec:method}
+\section{Rich-state regression for in-route recourse}\label{sec:method}
 
 Our method keeps the estimator of \Baton{}, backward induction on realised
 costs, and changes what the estimator conditions on. The net load $W_k$ is the
@@ -488,7 +515,7 @@ all features. The light version fits in about 45 seconds per route on a CPU
 driver records anyway.
 
 %% ==========================================================================
-\section{Baselines and Published Methods}\label{sec:arms}
+\section{Baselines and published methods}\label{sec:arms}
 
 Table~\ref{tab:methods} lists the policies. All of them deploy through the
 same simulator and rule (hand off iff $\hat C_k > H_k$; for the policy
@@ -625,7 +652,7 @@ optimal policy. With independent stops it reduces to \Thr{}. CDP-true plugs in
 the generator's $\rho = 0.6$ instead of the estimates.
 
 %% ==========================================================================
-\section{Experimental Protocol}\label{sec:protocol}
+\section{Experimental protocol}\label{sec:protocol}
 
 \paragraph{Instances and routes.} We use the 20 Dethloff instances
 \citep{dethloff2001vehicle} of the classes CON3 and SCA3 (customers placed
@@ -650,6 +677,13 @@ learned model existed, one measurement script evaluated \Baton{} alone on A's
 test stream (no number from that pass is used); and the boosted-tree contrast
 of A was evaluated on the same test stream after the primary result, at a
 separately frozen commit, as the pre-registration prescribes for a win.
+
+\paragraph{Terminology.} We use the vocabulary of pre-specified studies. A
+\emph{family} is a set of contrasts tested together with a Holm adjustment; a
+\emph{gate} is a check on development data that a method must pass before it
+enters a family; the \emph{family line} is the hashed list of family members,
+fixed before the test stream is read; and the classes (win, equivalent,
+worse, inconclusive) are defined below.
 
 \paragraph{Unit of analysis and contrasts.} Routes of an instance share their
 days and demand factors, so the unit is the instance ($n = 20$). For a contrast
@@ -807,8 +841,9 @@ The advantage needs data (Figure~\ref{fig:curve}). With 100 paths per route
 \Full{} is worse than \Baton{} ($\bar\Delta = $ \ASone{}, S1). The two are
 equivalent at 500 paths (\AStwo{}) and the gain grows from there: \ASthree{}
 at 2{,}000, \ASfour{} at $10^4$ and \APrim{} at $10^5$. Under the
-pre-specified classes, the gains at 2{,}000 and $10^4$ paths are significant
-but smaller than $\delta$, and only the gain at $10^5$ is a win. A plausible
+pre-specified classes, the gain at 2{,}000 paths is significant but within
+$\pm\delta$ (equivalent), the gain at $10^4$ is inconclusive, and only the
+gain at $10^5$ is a win. A plausible
 reason for the small-sample loss is that the isotonic regressor's monotone
 shape regularises \Baton{} for free while the networks are unconstrained; we
 did not test this. An operator with a few hundred days of history per route
@@ -1083,7 +1118,8 @@ time of a single job.
 
 \paragraph{State and estimator, not architecture.} Two lessons come out of
 the comparison. First, what the policy observes decides most of the gain: every
-learner we tried on the rich state, six of them, reaches nearly the same cost,
+value-based learner we tried on the rich state, six of them, comes within the
+margin of the best,
 and no learner on the load beats \Baton{}; within the information, the
 standardised deviations do the work. Second, how the continuation value is
 estimated decides the losses: fitting it to realised costs is robust to the
@@ -1096,11 +1132,13 @@ boosted trees and randomized networks fit in under a minute per route.
 
 \paragraph{When the rich state pays.} Two conditions are needed: dependence
 across stops that the load hides, and enough data. The gain is absent for
-independent stops, appears at a correlation of 0.3, does not grow beyond 0.6,
-and is largest when the factor moves pickups and deliveries together. The rich state stops losing at about \Crossover{} paths per
+independent stops, appears at a correlation of 0.3, does not grow beyond 0.6
+for \Boost{}, and is largest when the factor moves pickups and deliveries together. The rich state stops losing at about \Crossover{} paths per
 route and becomes a clear gain only with simulation-scale data. In practice
-those paths would come from a demand model fitted to history, which moves the
-problem to fitting the dependence structure well.
+those paths would come from a demand model fitted to scanner logs, which
+moves the problem to fitting the dependence structure well; below about
+\Crossover{} recorded or simulated paths per route the scalar policy is
+preferable.
 
 \paragraph{Learning or modelling the dependence.} A dynamic program that is
 told the copula family and computes the factor posterior reaches the learners'
@@ -1125,7 +1163,9 @@ adaptation of one policy-gradient method.
 samples it matches the best policy in its information class (S7), it is better
 with little data, and it fits in about a second. The rich state is an upgrade
 worth about \APrim{} of recourse cost when the data and the dependence are
-there.
+there. Because recourse is a fraction of route cost, this is an upper bound on
+what richer data can add in our setting; the loss of about 13\% from an
+estimator that assumes independent stops is the larger operational risk.
 
 %% ==========================================================================
 \section{Limitations}\label{sec:limits}
@@ -1169,8 +1209,9 @@ the code repository, not an external registry.
 For in-route handoff with stochastic pickups and deliveries, what a policy
 observes matters far more than how it learns. Regression on the rich state, by
 a transformer, a perceptron, boosted trees or randomized features, and double
-Q-learning and deep optimal stopping all reach nearly the same cost, \APrim{}
-below the Longstaff--Schwartz policy on the load. The information that pays is
+Q-learning and deep optimal stopping all reach between 0.5\% and 0.85\% below
+the Longstaff--Schwartz policy on the load, within a pre-specified margin of
+one another. The information that pays is
 most likely an estimate of the day's demand factors, carried by the
 standardised deviations of pickups and deliveries, and it pays only when the
 load hides dependence between stops. Methods that compute the continuation
@@ -1194,7 +1235,7 @@ available in a public repository on acceptance.
 %% ==========================================================================
 \appendix
 
-\section{State Features}\label{app:features}
+\section{State features}\label{app:features}
 
 The global vector at stop $k$ has twelve entries: $W_k/B$; $\max_{j \le k}
 W_j/B$; $k/m$, $(m-k)/m$ and $m/22$; $H_k/E_0$ and $E_k/E_0$; $P_k/B$ and
@@ -1211,7 +1252,7 @@ All statistics are computed from the fitting paths and clipped to $[-5, 5]$.
 smallest standardised distance to the slack, its position, and the smallest
 remaining handoff price.
 
-\section{Adaptations of the Published Methods}\label{app:adapt}
+\section{Adaptations of the published methods}\label{app:adapt}
 
 \paragraph{\Thr{}.} Empirical marginals of the training paths instead of a
 parametric demand distribution; the common tie rule (hand off when the
@@ -1244,7 +1285,7 @@ stopping rule; initial handoff probability 0.05; value coefficient 0.5 and no
 advantage normalisation. The paper describes a value network and a GRU; the
 released code has no value network, and we follow the paper.
 
-\section{Protocol Deviations}\label{app:dev}
+\section{Protocol deviations}\label{app:dev}
 
 Deviations were logged with date and reason in the repository before the
 affected test stream was read. In B, the compute trigger applied three

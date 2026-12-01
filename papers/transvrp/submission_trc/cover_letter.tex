@@ -42,14 +42,16 @@ delivery, so the question is how a learned policy should use this information.
 We propose rich-state regression, a regression Monte Carlo policy conditioned
 on the recorded pickups and deliveries and on their deviations from the usual,
 and show that under a factor model of demand these deviations approximate a
-sufficient statistic that the net load misses. In three pre-registered
+sufficient statistic that the net load misses. In three pre-specified
 experiments, thirteen policies, among them recent published methods based on
 deep Q-learning, proximal policy optimization, randomized neural networks,
 deep optimal stopping and approximate linear programming, are trained on the
 same simulated paths and tested on the same held-out days. The rich state
-lowers recourse cost; six different learners on it reach the same cost; adding
+lowers recourse cost; six value-based learners on it come within a
+pre-specified 0.7\% margin of one another; adding
 two deviation features recovers the gain; and the gain disappears when stops are
-independent. Methods that assume independent stops cost about 13\% more. The
+independent. Methods that assume independent stops cost about 13\% more per
+route. The
 practical message for operators is to record pickups and deliveries separately
 and fit a simple regressor to them, which takes under a minute per route.
 

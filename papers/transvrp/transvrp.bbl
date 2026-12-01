@@ -1,4 +1,4 @@
-\begin{thebibliography}{44}
+\begin{thebibliography}{52}
 \expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
 \providecommand{\url}[1]{\texttt{#1}}
 \providecommand{\href}[2]{#2}
@@ -11,6 +11,15 @@
 \providecommand{\Pubmed}[1]{\href{pmid:#1}{\path{#1}}}
 \providecommand{\bibinfo}[2]{#2}
 \ifx\xfnm\relax \def\xfnm[#1]{\unskip,\space#1}\fi
+%Type = Article
+\bibitem[{Accorsi et~al.(2022)Accorsi, Lodi and Vigo}]{accorsi2022guidelines}
+\bibinfo{author}{Accorsi, L.}, \bibinfo{author}{Lodi, A.},
+  \bibinfo{author}{Vigo, D.}, \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{Guidelines for the computational testing of machine
+  learning approaches to vehicle routing problems}.
+\newblock \bibinfo{journal}{Operations Research Letters} \bibinfo{volume}{50},
+  \bibinfo{pages}{229--234}.
+\newblock \DOIprefix\doi{10.1016/j.orl.2022.01.018}.
 %Type = Article
 \bibitem[{Akkerman et~al.(2025)Akkerman, Mes and van
   Jaarsveld}]{akkerman2025comparison}
@@ -53,6 +62,35 @@
 \newblock \bibinfo{journal}{Operations Research} \bibinfo{volume}{40},
   \bibinfo{pages}{574--585}.
 \newblock \DOIprefix\doi{10.1287/opre.40.3.574}.
+%Type = Article
+\bibitem[{Chen et~al.(2025)Chen, Imdahl, Lai and Van~Woensel}]{chen2025dtsp}
+\bibinfo{author}{Chen, D.}, \bibinfo{author}{Imdahl, C.}, \bibinfo{author}{Lai,
+  D.}, \bibinfo{author}{Van~Woensel, T.}, \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{The dynamic traveling salesman problem with
+  time-dependent and stochastic travel times: A deep reinforcement learning
+  approach}.
+\newblock \bibinfo{journal}{Transportation Research Part C: Emerging
+  Technologies} \bibinfo{volume}{172}, \bibinfo{pages}{105022}.
+\newblock \DOIprefix\doi{10.1016/j.trc.2025.105022}.
+%Type = Article
+\bibitem[{Chen et~al.(2026)Chen, Imdahl, Lai and Van~Woensel}]{chen2026dvrsp}
+\bibinfo{author}{Chen, D.}, \bibinfo{author}{Imdahl, C.}, \bibinfo{author}{Lai,
+  D.}, \bibinfo{author}{Van~Woensel, T.}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{A reinforcement learning approach for the dynamic
+  vehicle routing and scheduling problem with stochastic request times and
+  time-dependent, stochastic travel times}.
+\newblock \bibinfo{journal}{Transportation Research Part C: Emerging
+  Technologies} \bibinfo{volume}{182}, \bibinfo{pages}{105387}.
+\newblock \DOIprefix\doi{10.1016/j.trc.2025.105387}.
+%Type = Article
+\bibitem[{Chen et~al.(2022)Chen, Ulmer and Thomas}]{chen2022deepq}
+\bibinfo{author}{Chen, X.}, \bibinfo{author}{Ulmer, M.W.},
+  \bibinfo{author}{Thomas, B.W.}, \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{Deep {Q}-learning for same-day delivery with vehicles
+  and drones}.
+\newblock \bibinfo{journal}{European Journal of Operational Research}
+  \bibinfo{volume}{298}, \bibinfo{pages}{939--952}.
+\newblock \DOIprefix\doi{10.1016/j.ejor.2021.06.021}.
 %Type = Article
 \bibitem[{Chernozhukov et~al.(2018)Chernozhukov, Chetverikov, Demirer, Duflo,
   Hansen, Newey and Robins}]{chernozhukov2018double}
@@ -156,6 +194,16 @@
   \bibinfo{volume}{3}, \bibinfo{pages}{31--77}.
 \newblock \DOIprefix\doi{10.3934/fmf.2023022}.
 %Type = Article
+\bibitem[{Hildebrandt et~al.(2023)Hildebrandt, Thomas and
+  Ulmer}]{hildebrandt2023opportunities}
+\bibinfo{author}{Hildebrandt, F.D.}, \bibinfo{author}{Thomas, B.W.},
+  \bibinfo{author}{Ulmer, M.W.}, \bibinfo{year}{2023}.
+\newblock \bibinfo{title}{Opportunities for reinforcement learning in
+  stochastic dynamic vehicle routing}.
+\newblock \bibinfo{journal}{Computers \& Operations Research}
+  \bibinfo{volume}{150}, \bibinfo{pages}{106071}.
+\newblock \DOIprefix\doi{10.1016/j.cor.2022.106071}.
+%Type = Article
 \bibitem[{Holm(1979)}]{holm1979simple}
 \bibinfo{author}{Holm, S.}, \bibinfo{year}{1979}.
 \newblock \bibinfo{title}{A simple sequentially rejective multiple test
@@ -171,6 +219,17 @@
 \newblock \bibinfo{journal}{European Journal of Operational Research}
   \bibinfo{volume}{321}, \bibinfo{pages}{107--122}.
 \newblock \DOIprefix\doi{10.1016/j.ejor.2024.09.007}.
+%Type = Article
+\bibitem[{Iklassov et~al.(2023)Iklassov, Sobirov, Solozabal and
+  Tak{\'a}{\v{c}}}]{iklassov2023correlated}
+\bibinfo{author}{Iklassov, Z.}, \bibinfo{author}{Sobirov, I.},
+  \bibinfo{author}{Solozabal, R.}, \bibinfo{author}{Tak{\'a}{\v{c}}, M.},
+  \bibinfo{year}{2023}.
+\newblock \bibinfo{title}{Reinforcement learning approach to stochastic vehicle
+  routing problem with correlated demands}.
+\newblock \bibinfo{journal}{IEEE Access} \bibinfo{volume}{11},
+  \bibinfo{pages}{87958--87969}.
+\newblock \DOIprefix\doi{10.1109/ACCESS.2023.3306076}.
 %Type = Article
 \bibitem[{Kadyrov et~al.(2025)Kadyrov, Azamov, Abdumajitov and
   Turan}]{kadyrov2025drl}
@@ -305,6 +364,17 @@
   of Dimensionality}.
 \newblock \bibinfo{publisher}{Wiley}.
 \newblock \DOIprefix\doi{10.1002/9781118029176}.
+%Type = Article
+\bibitem[{Ran et~al.(2026)Ran, Chen, Yen, Zhang and
+  Wahab}]{ran2026crowdsourcing}
+\bibinfo{author}{Ran, M.}, \bibinfo{author}{Chen, Y.}, \bibinfo{author}{Yen,
+  G.G.}, \bibinfo{author}{Zhang, Z.}, \bibinfo{author}{Wahab, M.I.M.},
+  \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{Solving dynamic crowdsourcing delivery problem
+  considering flexible load capacity with deep reinforcement learning}.
+\newblock \bibinfo{journal}{Transportation Research Part C: Emerging
+  Technologies} \bibinfo{volume}{190}, \bibinfo{pages}{105749}.
+\newblock \DOIprefix\doi{10.1016/j.trc.2026.105749}.
 %Type = Inproceedings
 \bibitem[{Reynal et~al.(2026)Reynal, Cappart, Desaulniers and
   Rousseau}]{reynal2026hybrid}
@@ -403,6 +473,16 @@
 \newblock \bibinfo{journal}{Transportation Science} \bibinfo{volume}{34},
   \bibinfo{pages}{99--112}.
 \newblock \DOIprefix\doi{10.1287/trsc.34.1.99.12278}.
+%Type = Article
+\bibitem[{Zhang et~al.(2023)Zhang, Li, Wang, Li and Lin}]{zhang2023twostage}
+\bibinfo{author}{Zhang, K.}, \bibinfo{author}{Li, M.}, \bibinfo{author}{Wang,
+  J.}, \bibinfo{author}{Li, Y.}, \bibinfo{author}{Lin, X.},
+  \bibinfo{year}{2023}.
+\newblock \bibinfo{title}{A two-stage learning-based method for large-scale
+  on-demand pickup and delivery services with soft time windows}.
+\newblock \bibinfo{journal}{Transportation Research Part C: Emerging
+  Technologies} \bibinfo{volume}{151}, \bibinfo{pages}{104122}.
+\newblock \DOIprefix\doi{10.1016/j.trc.2023.104122}.
 %Type = Article
 \bibitem[{Zhu et~al.(2026)Zhu, Adulyasak and Rousseau}]{zhu2026partial}
 \bibinfo{author}{Zhu, L.}, \bibinfo{author}{Adulyasak, Y.},
