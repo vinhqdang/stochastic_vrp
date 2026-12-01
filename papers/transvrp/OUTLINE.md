@@ -12,7 +12,7 @@ third person.
 
 ## Working title
 
-*What the driver knows: learned continuation values for in-route handoff in vehicle
+*(Current title: Recorded pickups and deliveries improve learned recourse in stochastic vehicle routing.) Earlier: What the driver knows: learned continuation values for in-route handoff in vehicle
 routing with stochastic pickups and deliveries*
 
 (Alternatives: "State, not learner: …"; "Does the learner matter? …")
