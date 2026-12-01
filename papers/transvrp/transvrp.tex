@@ -1,39 +1,53 @@
-%% TRANSVRP manuscript — INFORMS Transportation Science submission template
+%% TRANSVRP manuscript — Elsevier elsarticle, Transportation Research Part C
+%% Review copy carries author names (\anonfalse); \anontrue anonymises it.
 %% Build: python make_tables.py && pdflatex transvrp && bibtex transvrp && pdflatex transvrp && pdflatex transvrp
 %% Every result number in the text comes from numbers.tex and every table from
 %% tables/*.tex, both written by make_tables.py from the committed result files.
 %% Protocol facts (counts of routes, gate outcomes, tuning grids) come from
 %% RESEARCH_LOG.md and the pre-registrations EXPERIMENT_A.md / _B.md / _C.md.
 
-\documentclass[trsc,dblanonrev]{informs4}
-\usepackage{eqndefns-left}
-\RequirePackage{tgtermes}
-\RequirePackage{mathptmx}
-\RequirePackage{bm}
+\newif\ifanon
+\anonfalse
+
+\documentclass[preprint,authoryear,12pt]{elsarticle}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{setspace}
+\onehalfspacing
 \usepackage{booktabs}
 \usepackage{graphicx}
-\usepackage{amsmath}
+\usepackage{adjustbox}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
+\usepackage[colorlinks=true,allcolors=blue!50!black]{hyperref}
 
-\OneAndAHalfSpacedXII
+\newtheorem{proposition}{Proposition}
+\setlength{\emergencystretch}{3em}
 
-\usepackage{natbib}
- \bibpunct[, ]{(}{)}{,}{a}{}{,}%
- \def\bibfont{\footnotesize}%
- \def\bibsep{1pt plus 1pt minus 1pt}%
- \def\bibhang{24pt}%
- \def\newblock{\ }%
- \def\BIBand{and}%
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.66}
 
-\setlength\floatsep{10pt plus 4pt minus 4pt}
-\setlength\textfloatsep{12pt plus 4pt minus 4pt}
-\setlength\intextsep{10pt plus 4pt minus 4pt}
+% INFORMS-style float macros kept so the body and make_tables.py are unchanged:
+% \TABLE{caption}{body}{notes} and \FIGURE{body}{caption}{notes}
+\newcommand{\TABLE}[3]{\caption{#1}\centering
+  \adjustbox{max width=\linewidth}{#2}\par
+  \def\tmpnotes{#3}\ifx\tmpnotes\empty\else
+  \smallskip{\footnotesize\raggedright #3\par}\fi}
+\newcommand{\FIGURE}[3]{\centering #1\caption{#2}
+  \def\tmpnotes{#3}\ifx\tmpnotes\empty\else
+  {\footnotesize\raggedright #3\par}\fi}
 
-\EquationsNumberedThrough
-\TheoremsNumberedThrough
+\makeatletter
+\def\ps@pprintTitle{%
+  \let\@oddhead\@empty
+  \let\@evenhead\@empty
+  \def\@oddfoot{\footnotesize\itshape
+    Preprint submitted to \ifx\@journal\@empty Elsevier\else\@journal\fi}%
+  \let\@evenfoot\@oddfoot}
+\makeatother
 
-\MANUSCRIPTNO{TRSC-0000-2026.00}
+\journal{Transportation Research Part C: Emerging Technologies}
 
 \newcommand{\Full}{\textsc{Full}}
 \newcommand{\Scalar}{\textsc{Scalar}}
@@ -50,56 +64,53 @@
 
 \begin{document}
 
-\RUNAUTHOR{Anonymous}
+\begin{frontmatter}
 
-\RUNTITLE{What the Driver Knows}
+\title{What the driver knows: state information, not the learner, drives
+learned recourse in vehicle routing with stochastic pickups and deliveries}
 
-\TITLE{What the Driver Knows: State Information, Not the Learner, Drives
-Learned Recourse in Vehicle Routing with Stochastic Pickups and Deliveries}
+\ifanon
+  \author{Anonymised for review}
+\else
+  \author[buv]{Quang-Vinh Dang\corref{cor1}}
+  \ead{vinh.dq4@buv.edu.vn}
+  \address[buv]{British University Vietnam, Hung Yen, Vietnam}
+  \cortext[cor1]{Corresponding author.}
+\fi
 
-\ARTICLEAUTHORS{%
-\AUTHOR{Author names blinded for peer review}
-\AFF{Affiliations blinded for peer review}
-}
+\begin{abstract}
+A vehicle serving simultaneous pickups and deliveries must decide after each
+stop whether to continue or to hand the remaining stops to a standby vehicle
+before its load exceeds capacity. Deep reinforcement learning, transformers and
+regression Monte Carlo have all been proposed for such decisions, but they
+differ both in what the policy observes and in how it learns. We propose
+rich-state regression, Longstaff--Schwartz backward induction on realised
+costs conditioned on the pickups and deliveries recorded so far and on their
+deviations from the usual, and show that under a factor model of demand these
+deviations approximate a sufficient statistic that the net load misses. In
+three pre-registered experiments on 62 routes of 20 benchmark instances,
+thirteen policies train on the same simulated paths and are tested on held-out
+days. With a transformer, the method lowers recourse cost by 0.82\% (95\% CI
+0.65 to 0.99) relative to the same regression on the net load; without the
+extra information the transformer gains nothing. Perceptrons, boosted trees,
+randomized networks, double deep Q-learning and deep optimal stopping on the
+rich state come within a pre-specified 0.7\% margin of it; proximal policy
+optimization does not. A
+feature ablation finds that adding two deviation features to the pickup and
+delivery totals recovers the whole gain, which is absent for independent stops
+and largest when pickups and deliveries share one factor. Two published methods that assume independent stops cost about
+13\% more. The state matters more than the learner: operators should record
+pickups and deliveries separately and fit a simple regressor to them.
+\end{abstract}
 
-\ABSTRACT{%
-A vehicle on a planned route with simultaneous pickups and deliveries must
-decide after each stop whether to continue or to hand the remaining stops to
-a standby vehicle before its load exceeds capacity. This is an optimal-stopping
-problem, and many learning methods could solve it. We ask whether the state
-or the learner matters more. In three pre-specified experiments on 62 routes of
-20 Dethloff instances, all methods train on the same $10^5$ simulated paths per
-route and are tested on held-out days. We propose rich-state regression:
-Longstaff--Schwartz backward induction on realised costs, conditioned on the
-pickups and deliveries seen so far and on their deviations from the usual,
-which approximate the posterior of the day's demand factors. With a
-transformer it lowers recourse cost by 0.82\% (95\% CI 0.65 to 0.99) relative
-to the same regression on the net load, and the gain vanishes when the network
-sees only the load. On the rich state, a
-perceptron, boosted trees, randomized networks, double deep Q-learning and deep
-optimal stopping all come within 0.7\% of the transformer, a pre-specified
-margin set by the noise of refitting; the transformer is slightly but
-consistently cheaper. A feature ablation with two learners finds that the raw
-pickup and delivery totals recover only a fifth of the gain, and that adding
-their standardised deviations from historical means recovers all of it,
-consistent with the policy needing an estimate of the day's common demand
-factors. The gain is absent or slightly negative for independent stops,
-appears once stops are correlated and is largest when pickups and deliveries
-share one factor. Two published methods that compute the continuation value
-from per-stop marginals under independence are about 13\% dearer than the
-Longstaff--Schwartz policy, and their loss grows with the correlation. In a
-descriptive comparison, a dynamic program on a fitted copula model reaches the
-learners' cost when its copula family is right and is 5\% dearer than the
-Longstaff--Schwartz policy when it is not. Proximal policy optimization falls
-short even at 3.6 times its source's training budget. Operators should record
-pickups and deliveries separately, express them as deviations from the usual,
-and fit a simple regressor.}
+\begin{keyword}
+stochastic vehicle routing \sep pickup and delivery \sep recourse \sep optimal
+stopping \sep approximate dynamic programming \sep reinforcement learning \sep regression
+Monte Carlo
+\end{keyword}
 
-\KEYWORDS{stochastic vehicle routing; pickup and delivery; recourse; optimal
-stopping; approximate dynamic programming; reinforcement learning; regression
-Monte Carlo}
+\end{frontmatter}
 
-\maketitle
 
 %% ==========================================================================
 \section{Introduction}\label{sec:intro}
@@ -112,7 +123,10 @@ fleet can avoid an overflow by handing the rest of the route to a standby
 vehicle, at a known price, before the breach happens. Waiting too long costs an
 emergency hire and late customers; handing off too early wastes the standby
 vehicle. The decision is an optimal-stopping problem along the route
-\citep{dang2026baton}.
+\citep{dang2026baton}. Handheld scanners and in-vehicle telematics now record
+every pickup and delivery as it happens, so the information for this decision
+is on board at no extra cost; the question is how a learned policy should use
+it.
 
 Many methods could make this decision: threshold dynamic programs
 \citep{yang2000stochastic, venkateshan2026note}, approximate linear programs
@@ -336,7 +350,7 @@ $k$ is a function $C^\ast_k(W_k, S^d_k, S^p_k)$. If $\rho = 0$, it depends on
 $W_k$ only.
 \end{proposition}
 
-\proof{Proof.} Given $\mathcal F_k$, the law of the future increments
+\begin{proof} Given $\mathcal F_k$, the law of the future increments
 $(g_{k+1}, \dots, g_m)$ is a mixture over $(\zeta_d, \zeta_p)$ of independent
 laws, with mixing distribution \eqref{eq:post}; it therefore depends on
 $\mathcal F_k$ only through $(k, S^d_k, S^p_k)$. The next state $x^\ast_{k+1}$
@@ -346,8 +360,7 @@ on the path only through $W_k$ and the future increments. Hence
 $x^\ast_k$ is a sufficient statistic for the stopping problem and the value
 functions are functions of it \citep{peskir2006optimal}. With
 $\rho = 0$ the posterior does not move and $S^d_k$, $S^p_k$ drop out.
-\Halmos
-\endproof
+\end{proof}
 
 The load $W_k = P_k - D_k$ is one combination of the observations, and
 $S^d_k$, $S^p_k$ are two others; unless $\rho = 0$, $W_k$ cannot stand in for
@@ -1169,13 +1182,17 @@ test other dependence families and real demand data, and whether the same
 lesson holds when standby vehicles are shared across routes or the route
 itself can change.
 
-\ACKNOWLEDGMENT{Blinded for peer review.}
+\section*{Declaration of competing interest}
+The author declares no known competing financial interests or personal
+relationships that could have appeared to influence the work reported in this
+paper.
 
-\bibliographystyle{informs2014trsc}
-\bibliography{references}
+\section*{Data availability}
+All instances, code, pre-registrations and result files will be made
+available in a public repository on acceptance.
 
 %% ==========================================================================
-\begin{APPENDICES}
+\appendix
 
 \section{State Features}\label{app:features}
 
@@ -1250,6 +1267,9 @@ not a coding error, so no bug repair was made and C5 and C6 became descriptive
 by the pre-specified rule. All of this was logged before C's test stream was
 read.
 
-\end{APPENDICES}
+
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{references}
 
 \end{document}

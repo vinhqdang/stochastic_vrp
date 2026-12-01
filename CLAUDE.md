@@ -232,7 +232,7 @@ Transformer + pathwise gradients through a differentiable simulator, for
 stochastic joint replenishment). Candidate directions (amortised
 continuation value vs BATON; hybrid pathwise training; LLM heuristic design;
 LLM weight-space editing) and go/no-go tests are in `papers/transvrp/PROJECT.md`.
-Self-contained code in `papers/transvrp/code/` (copied BATON baseline, parity-tested); venue open. The weight-space
+Self-contained code in `papers/transvrp/code/` (copied BATON baseline, parity-tested); target Transportation Research Part C (elsarticle; submission files in `submission_trc/`). The weight-space
 programming idea's primary source is an MIT CSAIL blog post (2026-11-02,
 not peer reviewed) — see its `VERIFY_CITATIONS.md` before citing numbers.
 

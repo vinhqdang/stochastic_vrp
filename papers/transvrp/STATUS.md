@@ -2,7 +2,12 @@
 
 - **Working title:** open (placeholder `TRANSVRP`). Transformer / LLM methods
   for stochastic VRP (SVRPSPD) optimisation.
-- **Venue:** Transportation Science (decided 2026-11-25).
+- **Venue:** Transportation Research Part C: Emerging Technologies (decided
+  2026-12-01; was Transportation Science, judged a stretch: modest effect, simulated
+  demand only). Manuscript converted to Elsevier `elsarticle` (author names shown,
+  `nontrue` anonymises); TS version tagged `transvrp-trsc-draft`. Submission files
+  in `submission_trc/` (highlights, cover letter, CRediT). Own method section
+  (rich-state regression, Proposition 1, Algorithm 1) added 2026-11-30.
 - **State:** **ACTIVE — experiments A, B and C complete (C: 2026-11-30); manuscript
   `transvrp.tex` includes all three (reviewed by two agents, revised 2026-11-30).**
   - *Experiment C* (spec `EXPERIMENT_C.md` rev 2; F_C `bb5840fd`, M `b99da4c`, L
@@ -44,4 +49,4 @@
   behaviour. **Decided 2026-11-15 (author): self-contained.** The needed BATON
   files, instances and plans were copied into `code/` (provenance in
   `code/transvrp/baton/PROVENANCE.md`); nothing imports `svrpspd_wdro/`.
-- **Manuscript (decided 2026-11-25):** Transportation Science, single author (Quang-Vinh Dang), story "the state matters, the learner does not"; plan in `OUTLINE.md`.
+- **Manuscript (decided 2026-11-25, venue changed 2026-12-01 to TR Part C):** single author (Quang-Vinh Dang), story "the state matters, the learner does not"; plan in `OUTLINE.md`.

@@ -1,0 +1,69 @@
+%% Cover letter for the Transportation Research Part C submission.
+%% Build: pdflatex cover_letter
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage[colorlinks=true,allcolors=blue!50!black]{hyperref}
+\usepackage{parskip}
+\pagestyle{empty}
+
+\begin{document}
+
+\begin{flushright}
+Quang-Vinh Dang\\
+British University Vietnam\\
+Hung Yen, Vietnam\\
+\href{mailto:vinh.dq4@buv.edu.vn}{vinh.dq4@buv.edu.vn}\\[4pt]
+\today
+\end{flushright}
+
+\vspace{6pt}
+\noindent
+The Editor-in-Chief\\
+\emph{Transportation Research Part C: Emerging Technologies}
+
+\vspace{14pt}
+\noindent Dear Editor,
+
+Please consider the enclosed manuscript, \emph{``What the driver knows: state
+information, not the learner, drives learned recourse in vehicle routing with
+stochastic pickups and deliveries,''} for publication in \emph{Transportation
+Research Part C}.
+
+Learning-based methods for real-time routing decisions, from deep Q-learning
+and policy gradients to transformers, are usually proposed together with a new
+state representation, and evaluated on their own data. It is then impossible
+to tell whether an improvement comes from what the policy observes or from how
+it learns. The paper separates the two for a concrete operational decision: a
+vehicle with simultaneous pickups and deliveries must decide after each stop
+whether to hand the rest of its route to a standby vehicle before it
+overflows. Handheld scanners and telematics already record every pickup and
+delivery, so the question is how a learned policy should use this information.
+
+We propose rich-state regression, a regression Monte Carlo policy conditioned
+on the recorded pickups and deliveries and on their deviations from the usual,
+and show that under a factor model of demand these deviations approximate a
+sufficient statistic that the net load misses. In three pre-registered
+experiments, thirteen policies, among them recent published methods based on
+deep Q-learning, proximal policy optimization, randomized neural networks,
+deep optimal stopping and approximate linear programming, are trained on the
+same simulated paths and tested on the same held-out days. The rich state
+lowers recourse cost; six different learners on it reach the same cost; adding
+two deviation features recovers the gain; and the gain disappears when stops are
+independent. Methods that assume independent stops cost about 13\% more. The
+practical message for operators is to record pickups and deliveries separately
+and fit a simple regressor to them, which takes under a minute per route.
+
+We believe the paper fits the journal's interest in the use of new data
+sources and learning methods in transportation operations. The manuscript is
+original, has not been published, and is not under consideration elsewhere.
+An earlier paper by the author and co-authors on the underlying recourse problem, which does
+not study learned policies or state information, is cited as in press. There
+are no competing interests.
+
+Thank you for your consideration.
+
+\vspace{10pt}
+\noindent Sincerely,\\[4pt]
+Quang-Vinh Dang
+
+\end{document}

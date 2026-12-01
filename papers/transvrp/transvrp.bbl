@@ -1,270 +1,416 @@
 \begin{thebibliography}{44}
-\providecommand{\natexlab}[1]{#1}
+\expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
 \providecommand{\url}[1]{\texttt{#1}}
-\providecommand{\urlprefix}{URL }
-
-\bibitem[{Akkerman, Mes, \protect\BIBand{} van
-  Jaarsveld(2025)}]{akkerman2025comparison}
-Akkerman F, Mes M, van Jaarsveld W, 2025 \emph{A comparison of reinforcement
-  learning policies for dynamic vehicle routing problems with stochastic
-  customer requests}. \emph{Computers \& Industrial Engineering} 200:110747,
-  \urlprefix\url{http://dx.doi.org/10.1016/j.cie.2024.110747}.
-
-\bibitem[{Andersson, Avelin, \protect\BIBand{}
-  Olofsson(2026)}]{andersson2026effectiveness}
-Andersson K, Avelin B, Olofsson M, 2026 \emph{On the effectiveness of classical
-  regression methods for optimal switching problems}. arXiv:2506.15436v4
-  (preprint, not peer reviewed).
-
-\bibitem[{Becker, Cheridito, \protect\BIBand{} Jentzen(2019)}]{becker2019deep}
-Becker S, Cheridito P, Jentzen A, 2019 \emph{Deep optimal stopping}.
-  \emph{Journal of Machine Learning Research} 20(74):1--25.
-
-\bibitem[{Bengio, Lodi, \protect\BIBand{} Prouvost(2021)}]{bengio2021machine}
-Bengio Y, Lodi A, Prouvost A, 2021 \emph{Machine learning for combinatorial
-  optimization: A methodological tour d'horizon}. \emph{European Journal of
-  Operational Research} 290(2):405--421,
-  \urlprefix\url{http://dx.doi.org/10.1016/j.ejor.2020.07.063}.
-
+\providecommand{\href}[2]{#2}
+\providecommand{\path}[1]{#1}
+\providecommand{\DOIprefix}{doi:}
+\providecommand{\ArXivprefix}{arXiv:}
+\providecommand{\URLprefix}{URL: }
+\providecommand{\Pubmedprefix}{pmid:}
+\providecommand{\doi}[1]{\href{http://dx.doi.org/#1}{\path{#1}}}
+\providecommand{\Pubmed}[1]{\href{pmid:#1}{\path{#1}}}
+\providecommand{\bibinfo}[2]{#2}
+\ifx\xfnm\relax \def\xfnm[#1]{\unskip,\space#1}\fi
+%Type = Article
+\bibitem[{Akkerman et~al.(2025)Akkerman, Mes and van
+  Jaarsveld}]{akkerman2025comparison}
+\bibinfo{author}{Akkerman, F.}, \bibinfo{author}{Mes, M.}, \bibinfo{author}{van
+  Jaarsveld, W.}, \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{A comparison of reinforcement learning policies for
+  dynamic vehicle routing problems with stochastic customer requests}.
+\newblock \bibinfo{journal}{Computers \& Industrial Engineering}
+  \bibinfo{volume}{200}, \bibinfo{pages}{110747}.
+\newblock \DOIprefix\doi{10.1016/j.cie.2024.110747}.
+%Type = Misc
+\bibitem[{Andersson et~al.(2026)Andersson, Avelin and
+  Olofsson}]{andersson2026effectiveness}
+\bibinfo{author}{Andersson, K.}, \bibinfo{author}{Avelin, B.},
+  \bibinfo{author}{Olofsson, M.}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{On the effectiveness of classical regression methods
+  for optimal switching problems}.
+\newblock \bibinfo{howpublished}{arXiv:2506.15436v4 (preprint, not peer
+  reviewed)}.
+%Type = Article
+\bibitem[{Becker et~al.(2019)Becker, Cheridito and Jentzen}]{becker2019deep}
+\bibinfo{author}{Becker, S.}, \bibinfo{author}{Cheridito, P.},
+  \bibinfo{author}{Jentzen, A.}, \bibinfo{year}{2019}.
+\newblock \bibinfo{title}{Deep optimal stopping}.
+\newblock \bibinfo{journal}{Journal of Machine Learning Research}
+  \bibinfo{volume}{20}, \bibinfo{pages}{1--25}.
+%Type = Article
+\bibitem[{Bengio et~al.(2021)Bengio, Lodi and Prouvost}]{bengio2021machine}
+\bibinfo{author}{Bengio, Y.}, \bibinfo{author}{Lodi, A.},
+  \bibinfo{author}{Prouvost, A.}, \bibinfo{year}{2021}.
+\newblock \bibinfo{title}{Machine learning for combinatorial optimization: A
+  methodological tour d'horizon}.
+\newblock \bibinfo{journal}{European Journal of Operational Research}
+  \bibinfo{volume}{290}, \bibinfo{pages}{405--421}.
+\newblock \DOIprefix\doi{10.1016/j.ejor.2020.07.063}.
+%Type = Article
 \bibitem[{Bertsimas(1992)}]{bertsimas1992vehicle}
-Bertsimas DJ, 1992 \emph{A vehicle routing problem with stochastic demand}.
-  \emph{Operations Research} 40(3):574--585,
-  \urlprefix\url{http://dx.doi.org/10.1287/opre.40.3.574}.
-
+\bibinfo{author}{Bertsimas, D.J.}, \bibinfo{year}{1992}.
+\newblock \bibinfo{title}{A vehicle routing problem with stochastic demand}.
+\newblock \bibinfo{journal}{Operations Research} \bibinfo{volume}{40},
+  \bibinfo{pages}{574--585}.
+\newblock \DOIprefix\doi{10.1287/opre.40.3.574}.
+%Type = Article
 \bibitem[{Chernozhukov et~al.(2018)Chernozhukov, Chetverikov, Demirer, Duflo,
-  Hansen, Newey, \protect\BIBand{} Robins}]{chernozhukov2018double}
-Chernozhukov V, Chetverikov D, Demirer M, Duflo E, Hansen C, Newey W, Robins J,
-  2018 \emph{Double/debiased machine learning for treatment and structural
-  parameters}. \emph{The Econometrics Journal} 21(1):C1--C68,
-  \urlprefix\url{http://dx.doi.org/10.1111/ectj.12097}.
-
-\bibitem[{Dang, Vu, \protect\BIBand{} Nguyen(2026)}]{dang2026baton}
-Dang QV, Vu HV, Nguyen PS, 2026 \emph{Optimal-stopping recourse for vehicle
-  routing with simultaneous pickup, delivery, and stochastic demands}.
-  \emph{Computers \& Operations Research} Accepted 24 November 2026, in press.
-
-\bibitem[{Dastpak, Errico, \protect\BIBand{} Jabali(2023)}]{dastpak2023offline}
-Dastpak M, Errico F, Jabali O, 2023 \emph{Off-line approximate dynamic
-  programming for the vehicle routing problem with a highly variable customer
-  basis and stochastic demands}. \emph{Computers \& Operations Research}
-  159:106338, \urlprefix\url{http://dx.doi.org/10.1016/j.cor.2023.106338}.
-
-\bibitem[{Dastpak, Errico, \protect\BIBand{} Jabali(2026)}]{dastpak2026deep}
-Dastpak M, Errico F, Jabali O, 2026 \emph{A deep reinforcement learning
-  algorithm for the vehicle routing problem with stochastic demands and
-  outsourcing}. arXiv:2607.16875, doi:10.48550/arXiv.2607.16875 (preprint, not
-  peer reviewed).
-
+  Hansen, Newey and Robins}]{chernozhukov2018double}
+\bibinfo{author}{Chernozhukov, V.}, \bibinfo{author}{Chetverikov, D.},
+  \bibinfo{author}{Demirer, M.}, \bibinfo{author}{Duflo, E.},
+  \bibinfo{author}{Hansen, C.}, \bibinfo{author}{Newey, W.},
+  \bibinfo{author}{Robins, J.}, \bibinfo{year}{2018}.
+\newblock \bibinfo{title}{Double/debiased machine learning for treatment and
+  structural parameters}.
+\newblock \bibinfo{journal}{The Econometrics Journal} \bibinfo{volume}{21},
+  \bibinfo{pages}{C1--C68}.
+\newblock \DOIprefix\doi{10.1111/ectj.12097}.
+%Type = Article
+\bibitem[{Dang et~al.(2026)Dang, Vu and Nguyen}]{dang2026baton}
+\bibinfo{author}{Dang, Q.V.}, \bibinfo{author}{Vu, H.V.},
+  \bibinfo{author}{Nguyen, P.S.}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{Optimal-stopping recourse for vehicle routing with
+  simultaneous pickup, delivery, and stochastic demands}.
+\newblock \bibinfo{journal}{Computers \& Operations Research}
+  \bibinfo{note}{Accepted 24 November 2026, in press}.
+%Type = Article
+\bibitem[{Dastpak et~al.(2023)Dastpak, Errico and Jabali}]{dastpak2023offline}
+\bibinfo{author}{Dastpak, M.}, \bibinfo{author}{Errico, F.},
+  \bibinfo{author}{Jabali, O.}, \bibinfo{year}{2023}.
+\newblock \bibinfo{title}{Off-line approximate dynamic programming for the
+  vehicle routing problem with a highly variable customer basis and stochastic
+  demands}.
+\newblock \bibinfo{journal}{Computers \& Operations Research}
+  \bibinfo{volume}{159}, \bibinfo{pages}{106338}.
+\newblock \DOIprefix\doi{10.1016/j.cor.2023.106338}.
+%Type = Misc
+\bibitem[{Dastpak et~al.(2026)Dastpak, Errico and Jabali}]{dastpak2026deep}
+\bibinfo{author}{Dastpak, M.}, \bibinfo{author}{Errico, F.},
+  \bibinfo{author}{Jabali, O.}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{A deep reinforcement learning algorithm for the
+  vehicle routing problem with stochastic demands and outsourcing}.
+\newblock \bibinfo{howpublished}{arXiv:2607.16875,
+  doi:10.48550/arXiv.2607.16875 (preprint, not peer reviewed)}.
+%Type = Article
 \bibitem[{Dethloff(2001)}]{dethloff2001vehicle}
-Dethloff J, 2001 \emph{Vehicle routing and reverse logistics: The vehicle
-  routing problem with simultaneous delivery and pick-up}. \emph{OR Spektrum}
-  23(1):79--96, \urlprefix\url{http://dx.doi.org/10.1007/pl00013346}.
-
+\bibinfo{author}{Dethloff, J.}, \bibinfo{year}{2001}.
+\newblock \bibinfo{title}{Vehicle routing and reverse logistics: The vehicle
+  routing problem with simultaneous delivery and pick-up}.
+\newblock \bibinfo{journal}{OR Spektrum} \bibinfo{volume}{23},
+  \bibinfo{pages}{79--96}.
+\newblock \DOIprefix\doi{10.1007/pl00013346}.
+%Type = Article
 \bibitem[{Friedman(2001)}]{friedman2001greedy}
-Friedman JH, 2001 \emph{Greedy function approximation: A gradient boosting
-  machine.} \emph{The Annals of Statistics} 29(5):1189--1232,
-  \urlprefix\url{http://dx.doi.org/10.1214/aos/1013203451}.
-
-\bibitem[{Gendreau, Laporte, \protect\BIBand{}
-  Séguin(1996)}]{gendreau1996stochastic}
-Gendreau M, Laporte G, Séguin R, 1996 \emph{Stochastic vehicle routing}.
-  \emph{European Journal of Operational Research} 88(1):3--12,
-  \urlprefix\url{http://dx.doi.org/10.1016/0377-2217(95)00050-x}.
-
-\bibitem[{Gobbi, Manerba, \protect\BIBand{} Vocaturo(2026)}]{gobbi2026optional}
-Gobbi A, Manerba D, Vocaturo F, 2026 \emph{Incorporating stochastic optional
-  pickup demand in routing operations with divisible services for hub-and-spoke
-  e-commerce returns management systems}. \emph{Omega} 141:103510,
-  \urlprefix\url{http://dx.doi.org/10.1016/j.omega.2025.103510}.
-
-\bibitem[{Goodson, Thomas, \protect\BIBand{}
-  Ohlmann(2016)}]{goodson2016restocking}
-Goodson JC, Thomas BW, Ohlmann JW, 2016 \emph{Restocking-based rollout policies
-  for the vehicle routing problem with stochastic demand and duration limits}.
-  \emph{Transportation Science} 50(2):591--607,
-  \urlprefix\url{http://dx.doi.org/10.1287/trsc.2015.0591}.
-
-\bibitem[{Herrera et~al.(2024)Herrera, Krach, Ruyssen, \protect\BIBand{}
+\bibinfo{author}{Friedman, J.H.}, \bibinfo{year}{2001}.
+\newblock \bibinfo{title}{Greedy function approximation: A gradient boosting
+  machine.}
+\newblock \bibinfo{journal}{The Annals of Statistics} \bibinfo{volume}{29},
+  \bibinfo{pages}{1189--1232}.
+\newblock \DOIprefix\doi{10.1214/aos/1013203451}.
+%Type = Article
+\bibitem[{Gendreau et~al.(1996)Gendreau, Laporte and
+  Séguin}]{gendreau1996stochastic}
+\bibinfo{author}{Gendreau, M.}, \bibinfo{author}{Laporte, G.},
+  \bibinfo{author}{Séguin, R.}, \bibinfo{year}{1996}.
+\newblock \bibinfo{title}{Stochastic vehicle routing}.
+\newblock \bibinfo{journal}{European Journal of Operational Research}
+  \bibinfo{volume}{88}, \bibinfo{pages}{3--12}.
+\newblock \DOIprefix\doi{10.1016/0377-2217(95)00050-x}.
+%Type = Article
+\bibitem[{Gobbi et~al.(2026)Gobbi, Manerba and Vocaturo}]{gobbi2026optional}
+\bibinfo{author}{Gobbi, A.}, \bibinfo{author}{Manerba, D.},
+  \bibinfo{author}{Vocaturo, F.}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{Incorporating stochastic optional pickup demand in
+  routing operations with divisible services for hub-and-spoke e-commerce
+  returns management systems}.
+\newblock \bibinfo{journal}{Omega} \bibinfo{volume}{141},
+  \bibinfo{pages}{103510}.
+\newblock \DOIprefix\doi{10.1016/j.omega.2025.103510}.
+%Type = Article
+\bibitem[{Goodson et~al.(2016)Goodson, Thomas and
+  Ohlmann}]{goodson2016restocking}
+\bibinfo{author}{Goodson, J.C.}, \bibinfo{author}{Thomas, B.W.},
+  \bibinfo{author}{Ohlmann, J.W.}, \bibinfo{year}{2016}.
+\newblock \bibinfo{title}{Restocking-based rollout policies for the vehicle
+  routing problem with stochastic demand and duration limits}.
+\newblock \bibinfo{journal}{Transportation Science} \bibinfo{volume}{50},
+  \bibinfo{pages}{591--607}.
+\newblock \DOIprefix\doi{10.1287/trsc.2015.0591}.
+%Type = Inproceedings
+\bibitem[{van Hasselt et~al.(2016)van Hasselt, Guez and
+  Silver}]{vanhasselt2016deep}
+\bibinfo{author}{van Hasselt, H.}, \bibinfo{author}{Guez, A.},
+  \bibinfo{author}{Silver, D.}, \bibinfo{year}{2016}.
+\newblock \bibinfo{title}{Deep reinforcement learning with double
+  {Q}-learning}, in: \bibinfo{booktitle}{Proceedings of the Thirtieth AAAI
+  Conference on Artificial Intelligence}, pp. \bibinfo{pages}{2094--2100}.
+\newblock \DOIprefix\doi{10.1609/aaai.v30i1.10295}.
+%Type = Article
+\bibitem[{Herrera et~al.(2024)Herrera, Krach, Ruyssen and
   Teichmann}]{herrera2024optimal}
-Herrera C, Krach F, Ruyssen P, Teichmann J, 2024 \emph{Optimal stopping via
-  randomized neural networks}. \emph{Frontiers of Mathematical Finance}
-  3(1):31--77, \urlprefix\url{http://dx.doi.org/10.3934/fmf.2023022}.
-
+\bibinfo{author}{Herrera, C.}, \bibinfo{author}{Krach, F.},
+  \bibinfo{author}{Ruyssen, P.}, \bibinfo{author}{Teichmann, J.},
+  \bibinfo{year}{2024}.
+\newblock \bibinfo{title}{Optimal stopping via randomized neural networks}.
+\newblock \bibinfo{journal}{Frontiers of Mathematical Finance}
+  \bibinfo{volume}{3}, \bibinfo{pages}{31--77}.
+\newblock \DOIprefix\doi{10.3934/fmf.2023022}.
+%Type = Article
 \bibitem[{Holm(1979)}]{holm1979simple}
-Holm S, 1979 \emph{A simple sequentially rejective multiple test procedure}.
-  \emph{Scandinavian Journal of Statistics} 6(2):65--70.
-
-\bibitem[{Hoogendoorn \protect\BIBand{}
-  Spliet(2025)}]{hoogendoorn2025evaluation}
-Hoogendoorn Y, Spliet R, 2025 \emph{An evaluation of common modeling choices
-  for the vehicle routing problem with stochastic demands}. \emph{European
-  Journal of Operational Research} 321(1):107--122,
-  \urlprefix\url{http://dx.doi.org/10.1016/j.ejor.2024.09.007}.
-
-\bibitem[{Kadyrov et~al.(2025)Kadyrov, Azamov, Abdumajitov, \protect\BIBand{}
+\bibinfo{author}{Holm, S.}, \bibinfo{year}{1979}.
+\newblock \bibinfo{title}{A simple sequentially rejective multiple test
+  procedure}.
+\newblock \bibinfo{journal}{Scandinavian Journal of Statistics}
+  \bibinfo{volume}{6}, \bibinfo{pages}{65--70}.
+%Type = Article
+\bibitem[{Hoogendoorn and Spliet(2025)}]{hoogendoorn2025evaluation}
+\bibinfo{author}{Hoogendoorn, Y.}, \bibinfo{author}{Spliet, R.},
+  \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{An evaluation of common modeling choices for the
+  vehicle routing problem with stochastic demands}.
+\newblock \bibinfo{journal}{European Journal of Operational Research}
+  \bibinfo{volume}{321}, \bibinfo{pages}{107--122}.
+\newblock \DOIprefix\doi{10.1016/j.ejor.2024.09.007}.
+%Type = Article
+\bibitem[{Kadyrov et~al.(2025)Kadyrov, Azamov, Abdumajitov and
   Turan}]{kadyrov2025drl}
-Kadyrov S, Azamov A, Abdumajitov Y, Turan C, 2025 \emph{Deep reinforcement
-  learning for dynamic vehicle routing with demand and traffic uncertainty}.
-  \emph{Operations Research Perspectives} 15:100351,
-  \urlprefix\url{http://dx.doi.org/10.1016/j.orp.2025.100351}.
-
-\bibitem[{Kinable et~al.(2026)Kinable, Sluijk, Gendreau, Rei, \protect\BIBand{}
+\bibinfo{author}{Kadyrov, S.}, \bibinfo{author}{Azamov, A.},
+  \bibinfo{author}{Abdumajitov, Y.}, \bibinfo{author}{Turan, C.},
+  \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{Deep reinforcement learning for dynamic vehicle
+  routing with demand and traffic uncertainty}.
+\newblock \bibinfo{journal}{Operations Research Perspectives}
+  \bibinfo{volume}{15}, \bibinfo{pages}{100351}.
+\newblock \DOIprefix\doi{10.1016/j.orp.2025.100351}.
+%Type = Article
+\bibitem[{Kinable et~al.(2026)Kinable, Sluijk, Gendreau, Rei and
   Van~Woensel}]{kinable2026fair}
-Kinable J, Sluijk N, Gendreau M, Rei W, Van~Woensel T, 2026 \emph{Fair
-  stochastic vehicle routing with partial deliveries}. \emph{Transportation
-  Science} 60(2):264--283,
-  \urlprefix\url{http://dx.doi.org/10.1287/trsc.2024.0556}.
-
-\bibitem[{Kool, van Hoof, \protect\BIBand{} Welling(2019)}]{kool2019attention}
-Kool W, van Hoof H, Welling M, 2019 \emph{Attention, learn to solve routing
-  problems!} \emph{International Conference on Learning Representations
+\bibinfo{author}{Kinable, J.}, \bibinfo{author}{Sluijk, N.},
+  \bibinfo{author}{Gendreau, M.}, \bibinfo{author}{Rei, W.},
+  \bibinfo{author}{Van~Woensel, T.}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{Fair stochastic vehicle routing with partial
+  deliveries}.
+\newblock \bibinfo{journal}{Transportation Science} \bibinfo{volume}{60},
+  \bibinfo{pages}{264--283}.
+\newblock \DOIprefix\doi{10.1287/trsc.2024.0556}.
+%Type = Inproceedings
+\bibitem[{Kool et~al.(2019)Kool, van Hoof and Welling}]{kool2019attention}
+\bibinfo{author}{Kool, W.}, \bibinfo{author}{van Hoof, H.},
+  \bibinfo{author}{Welling, M.}, \bibinfo{year}{2019}.
+\newblock \bibinfo{title}{Attention, learn to solve routing problems!}, in:
+  \bibinfo{booktitle}{International Conference on Learning Representations
   (ICLR)}.
-
-\bibitem[{Kwon et~al.(2020)Kwon, Choo, Kim, Yoon, Gwon, \protect\BIBand{}
-  Min}]{kwon2020pomo}
-Kwon YD, Choo J, Kim B, Yoon I, Gwon Y, Min S, 2020 \emph{{POMO}: Policy
-  optimization with multiple optima for reinforcement learning}. \emph{Advances
-  in Neural Information Processing Systems}, volume~33.
-
-\bibitem[{Liu et~al.(2026)Liu, Simchi-Levi, Chen, Gao, \protect\BIBand{}
+%Type = Inproceedings
+\bibitem[{Kwon et~al.(2020)Kwon, Choo, Kim, Yoon, Gwon and Min}]{kwon2020pomo}
+\bibinfo{author}{Kwon, Y.D.}, \bibinfo{author}{Choo, J.}, \bibinfo{author}{Kim,
+  B.}, \bibinfo{author}{Yoon, I.}, \bibinfo{author}{Gwon, Y.},
+  \bibinfo{author}{Min, S.}, \bibinfo{year}{2020}.
+\newblock \bibinfo{title}{{POMO}: Policy optimization with multiple optima for
+  reinforcement learning}, in: \bibinfo{booktitle}{Advances in Neural
+  Information Processing Systems}.
+%Type = Misc
+\bibitem[{Liu et~al.(2026)Liu, Simchi-Levi, Chen, Gao and
   Zhang}]{liu2026ortransformer}
-Liu SD, Simchi-Levi D, Chen C, Gao C, Zhang S, 2026 \emph{{OR-Transformer}:
-  Scaling real-time decision-making to 1,000 items}. arXiv:2609.01933v2
-  (preprint, not peer reviewed).
-
-\bibitem[{Longstaff \protect\BIBand{} Schwartz(2001)}]{longstaff2001valuing}
-Longstaff FA, Schwartz ES, 2001 \emph{Valuing american options by simulation: A
-  simple least-squares approach}. \emph{Review of Financial Studies}
-  14(1):113--147, \urlprefix\url{http://dx.doi.org/10.1093/rfs/14.1.113}.
-
-\bibitem[{Louveaux \protect\BIBand{} Salazar-González(2009)}]{louveaux2009one}
-Louveaux F, Salazar-González JJ, 2009 \emph{On the one-commodity
-  pickup-and-delivery traveling salesman problem with stochastic demands}.
-  \emph{Mathematical Programming} 119(1):169--194,
-  \urlprefix\url{http://dx.doi.org/10.1007/s10107-008-0206-0}.
-
-\bibitem[{Louveaux \protect\BIBand{}
-  Salazar-González(2018)}]{louveaux2018exact}
-Louveaux FV, Salazar-González JJ, 2018 \emph{Exact approach for the vehicle
-  routing problem with stochastic demands and preventive returns}.
-  \emph{Transportation Science} 52(6):1463--1478,
-  \urlprefix\url{http://dx.doi.org/10.1287/trsc.2017.0780}.
-
+\bibinfo{author}{Liu, S.D.}, \bibinfo{author}{Simchi-Levi, D.},
+  \bibinfo{author}{Chen, C.}, \bibinfo{author}{Gao, C.},
+  \bibinfo{author}{Zhang, S.}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{{OR-Transformer}: Scaling real-time decision-making
+  to 1,000 items}.
+\newblock \bibinfo{howpublished}{arXiv:2609.01933v2 (preprint, not peer
+  reviewed)}.
+%Type = Article
+\bibitem[{Longstaff and Schwartz(2001)}]{longstaff2001valuing}
+\bibinfo{author}{Longstaff, F.A.}, \bibinfo{author}{Schwartz, E.S.},
+  \bibinfo{year}{2001}.
+\newblock \bibinfo{title}{Valuing american options by simulation: A simple
+  least-squares approach}.
+\newblock \bibinfo{journal}{Review of Financial Studies} \bibinfo{volume}{14},
+  \bibinfo{pages}{113--147}.
+\newblock \DOIprefix\doi{10.1093/rfs/14.1.113}.
+%Type = Article
+\bibitem[{Louveaux and Salazar-González(2009)}]{louveaux2009one}
+\bibinfo{author}{Louveaux, F.}, \bibinfo{author}{Salazar-González, J.J.},
+  \bibinfo{year}{2009}.
+\newblock \bibinfo{title}{On the one-commodity pickup-and-delivery traveling
+  salesman problem with stochastic demands}.
+\newblock \bibinfo{journal}{Mathematical Programming} \bibinfo{volume}{119},
+  \bibinfo{pages}{169--194}.
+\newblock \DOIprefix\doi{10.1007/s10107-008-0206-0}.
+%Type = Article
+\bibitem[{Louveaux and Salazar-González(2018)}]{louveaux2018exact}
+\bibinfo{author}{Louveaux, F.V.}, \bibinfo{author}{Salazar-González, J.J.},
+  \bibinfo{year}{2018}.
+\newblock \bibinfo{title}{Exact approach for the vehicle routing problem with
+  stochastic demands and preventive returns}.
+\newblock \bibinfo{journal}{Transportation Science} \bibinfo{volume}{52},
+  \bibinfo{pages}{1463--1478}.
+\newblock \DOIprefix\doi{10.1287/trsc.2017.0780}.
+%Type = Article
 \bibitem[{Mnih et~al.(2015)Mnih, Kavukcuoglu, Silver, Rusu, Veness, Bellemare,
   Graves, Riedmiller, Fidjeland, Ostrovski, Petersen, Beattie, Sadik,
-  Antonoglou, King, Kumaran, Wierstra, Legg, \protect\BIBand{}
-  Hassabis}]{mnih2015human}
-Mnih V, Kavukcuoglu K, Silver D, Rusu AA, Veness J, Bellemare MG, Graves A,
-  Riedmiller M, Fidjeland AK, Ostrovski G, Petersen S, Beattie C, Sadik A,
-  Antonoglou I, King H, Kumaran D, Wierstra D, Legg S, Hassabis D, 2015
-  \emph{Human-level control through deep reinforcement learning}. \emph{Nature}
-  518(7540):529--533, \urlprefix\url{http://dx.doi.org/10.1038/nature14236}.
-
-\bibitem[{Nazari et~al.(2018)Nazari, Oroojlooy, Snyder, \protect\BIBand{}
-  Tak{\'a}{\v c}}]{nazari2018reinforcement}
-Nazari M, Oroojlooy A, Snyder LV, Tak{\'a}{\v c} M, 2018 \emph{Reinforcement
-  learning for solving the vehicle routing problem}. \emph{Advances in Neural
-  Information Processing Systems}, volume~31.
-
-\bibitem[{Novoa \protect\BIBand{} Storer(2009)}]{novoa2009approximate}
-Novoa C, Storer R, 2009 \emph{An approximate dynamic programming approach for
-  the vehicle routing problem with stochastic demands}. \emph{European Journal
-  of Operational Research} 196(2):509--515,
-  \urlprefix\url{http://dx.doi.org/10.1016/j.ejor.2008.03.023}.
-
-\bibitem[{Oyola, Arntzen, \protect\BIBand{}
-  Woodruff(2018)}]{oyola2018stochastic}
-Oyola J, Arntzen H, Woodruff DL, 2018 \emph{The stochastic vehicle routing
-  problem, a literature review, part i: models}. \emph{EURO Journal on
-  Transportation and Logistics} 7(3):193--221,
-  \urlprefix\url{http://dx.doi.org/10.1007/s13676-016-0100-5}.
-
-\bibitem[{Peskir \protect\BIBand{} Shiryaev(2006)}]{peskir2006optimal}
-Peskir G, Shiryaev A, 2006 \emph{Optimal Stopping and Free-Boundary Problems}
-  (Basel: Birkh{\"a}user),
-  \urlprefix\url{http://dx.doi.org/10.1007/978-3-7643-7390-0}.
-
+  Antonoglou, King, Kumaran, Wierstra, Legg and Hassabis}]{mnih2015human}
+\bibinfo{author}{Mnih, V.}, \bibinfo{author}{Kavukcuoglu, K.},
+  \bibinfo{author}{Silver, D.}, \bibinfo{author}{Rusu, A.A.},
+  \bibinfo{author}{Veness, J.}, \bibinfo{author}{Bellemare, M.G.},
+  \bibinfo{author}{Graves, A.}, \bibinfo{author}{Riedmiller, M.},
+  \bibinfo{author}{Fidjeland, A.K.}, \bibinfo{author}{Ostrovski, G.},
+  \bibinfo{author}{Petersen, S.}, \bibinfo{author}{Beattie, C.},
+  \bibinfo{author}{Sadik, A.}, \bibinfo{author}{Antonoglou, I.},
+  \bibinfo{author}{King, H.}, \bibinfo{author}{Kumaran, D.},
+  \bibinfo{author}{Wierstra, D.}, \bibinfo{author}{Legg, S.},
+  \bibinfo{author}{Hassabis, D.}, \bibinfo{year}{2015}.
+\newblock \bibinfo{title}{Human-level control through deep reinforcement
+  learning}.
+\newblock \bibinfo{journal}{Nature} \bibinfo{volume}{518},
+  \bibinfo{pages}{529--533}.
+\newblock \DOIprefix\doi{10.1038/nature14236}.
+%Type = Inproceedings
+\bibitem[{Nazari et~al.(2018)Nazari, Oroojlooy, Snyder and Tak{\'a}{\v
+  c}}]{nazari2018reinforcement}
+\bibinfo{author}{Nazari, M.}, \bibinfo{author}{Oroojlooy, A.},
+  \bibinfo{author}{Snyder, L.V.}, \bibinfo{author}{Tak{\'a}{\v c}, M.},
+  \bibinfo{year}{2018}.
+\newblock \bibinfo{title}{Reinforcement learning for solving the vehicle
+  routing problem}, in: \bibinfo{booktitle}{Advances in Neural Information
+  Processing Systems}.
+%Type = Article
+\bibitem[{Novoa and Storer(2009)}]{novoa2009approximate}
+\bibinfo{author}{Novoa, C.}, \bibinfo{author}{Storer, R.},
+  \bibinfo{year}{2009}.
+\newblock \bibinfo{title}{An approximate dynamic programming approach for the
+  vehicle routing problem with stochastic demands}.
+\newblock \bibinfo{journal}{European Journal of Operational Research}
+  \bibinfo{volume}{196}, \bibinfo{pages}{509--515}.
+\newblock \DOIprefix\doi{10.1016/j.ejor.2008.03.023}.
+%Type = Article
+\bibitem[{Oyola et~al.(2018)Oyola, Arntzen and Woodruff}]{oyola2018stochastic}
+\bibinfo{author}{Oyola, J.}, \bibinfo{author}{Arntzen, H.},
+  \bibinfo{author}{Woodruff, D.L.}, \bibinfo{year}{2018}.
+\newblock \bibinfo{title}{The stochastic vehicle routing problem, a literature
+  review, part i: models}.
+\newblock \bibinfo{journal}{EURO Journal on Transportation and Logistics}
+  \bibinfo{volume}{7}, \bibinfo{pages}{193--221}.
+\newblock \DOIprefix\doi{10.1007/s13676-016-0100-5}.
+%Type = Book
+\bibitem[{Peskir and Shiryaev(2006)}]{peskir2006optimal}
+\bibinfo{author}{Peskir, G.}, \bibinfo{author}{Shiryaev, A.},
+  \bibinfo{year}{2006}.
+\newblock \bibinfo{title}{Optimal Stopping and Free-Boundary Problems}.
+\newblock \bibinfo{publisher}{Birkh{\"a}user}, \bibinfo{address}{Basel}.
+\newblock \DOIprefix\doi{10.1007/978-3-7643-7390-0}.
+%Type = Book
 \bibitem[{Powell(2011)}]{powell2011approximate}
-Powell WB, 2011 \emph{Approximate Dynamic Programming: Solving the Curses of
-  Dimensionality} (Wiley), ISBN 9781118029176,
-  \urlprefix\url{http://dx.doi.org/10.1002/9781118029176}.
-
-\bibitem[{Reynal et~al.(2026)Reynal, Cappart, Desaulniers, \protect\BIBand{}
+\bibinfo{author}{Powell, W.B.}, \bibinfo{year}{2011}.
+\newblock \bibinfo{title}{Approximate Dynamic Programming: Solving the Curses
+  of Dimensionality}.
+\newblock \bibinfo{publisher}{Wiley}.
+\newblock \DOIprefix\doi{10.1002/9781118029176}.
+%Type = Inproceedings
+\bibitem[{Reynal et~al.(2026)Reynal, Cappart, Desaulniers and
   Rousseau}]{reynal2026hybrid}
-Reynal G, Cappart Q, Desaulniers G, Rousseau LM, 2026 \emph{A hybrid
-  learning-based matheuristic to solve the vehicle routing problem
-  with stochastic demands}. \emph{Integration of Constraint Programming,
-  Artificial Intelligence, and Operations Research (CPAIOR 2026)}, 453--469,
-  Lecture Notes in Computer Science, ISBN 9783032272423,
-  \urlprefix\url{http://dx.doi.org/10.1007/978-3-032-27242-3_27}.
-
+\bibinfo{author}{Reynal, G.}, \bibinfo{author}{Cappart, Q.},
+  \bibinfo{author}{Desaulniers, G.}, \bibinfo{author}{Rousseau, L.M.},
+  \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{A hybrid learning-based matheuristic to solve
+  the vehicle routing problem with stochastic demands}, in:
+  \bibinfo{booktitle}{Integration of Constraint Programming, Artificial
+  Intelligence, and Operations Research (CPAIOR 2026)}, pp.
+  \bibinfo{pages}{453--469}.
+\newblock \DOIprefix\doi{10.1007/978-3-032-27242-3_27}.
+%Type = Article
 \bibitem[{Schuirmann(1987)}]{schuirmann1987comparison}
-Schuirmann DJ, 1987 \emph{A comparison of the two one-sided tests procedure and
+\bibinfo{author}{Schuirmann, D.J.}, \bibinfo{year}{1987}.
+\newblock \bibinfo{title}{A comparison of the two one-sided tests procedure and
   the power approach for assessing the equivalence of average bioavailability}.
-  \emph{Journal of Pharmacokinetics and Biopharmaceutics} 15(6):657--680,
-  \urlprefix\url{http://dx.doi.org/10.1007/bf01068419}.
-
-\bibitem[{Schulman et~al.(2017)Schulman, Wolski, Dhariwal, Radford,
-  \protect\BIBand{} Klimov}]{schulman2017proximal}
-Schulman J, Wolski F, Dhariwal P, Radford A, Klimov O, 2017 \emph{Proximal
-  policy optimization algorithms}. arXiv:1707.06347.
-
-\bibitem[{Secomandi \protect\BIBand{}
-  Margot(2009)}]{secomandi2009reoptimization}
-Secomandi N, Margot F, 2009 \emph{Reoptimization approaches for the
-  vehicle-routing problem with stochastic demands}. \emph{Operations Research}
-  57(1):214--230, \urlprefix\url{http://dx.doi.org/10.1287/opre.1080.0520}.
-
-\bibitem[{Soeffker, Ulmer, \protect\BIBand{}
-  Mattfeld(2022)}]{soeffker2022stochastic}
-Soeffker N, Ulmer MW, Mattfeld DC, 2022 \emph{Stochastic dynamic vehicle
-  routing in the light of prescriptive analytics: A review}. \emph{European
-  Journal of Operational Research} 298(3):801--820,
-  \urlprefix\url{http://dx.doi.org/10.1016/j.ejor.2021.07.014}.
-
-\bibitem[{Tsitsiklis \protect\BIBand{}
-  Van~Roy(2001)}]{tsitsiklis2001regression}
-Tsitsiklis J, Van~Roy B, 2001 \emph{Regression methods for pricing complex
-  american-style options}. \emph{IEEE Transactions on Neural Networks}
-  12(4):694--703, \urlprefix\url{http://dx.doi.org/10.1109/72.935083}.
-
-\bibitem[{van Hasselt, Guez, \protect\BIBand{}
-  Silver(2016)}]{vanhasselt2016deep}
-van Hasselt H, Guez A, Silver D, 2016 \emph{Deep reinforcement learning with
-  double {Q}-learning}. \emph{Proceedings of the Thirtieth AAAI Conference on
-  Artificial Intelligence}, 2094--2100,
-  \urlprefix\url{http://dx.doi.org/10.1609/aaai.v30i1.10295}.
-
+\newblock \bibinfo{journal}{Journal of Pharmacokinetics and Biopharmaceutics}
+  \bibinfo{volume}{15}, \bibinfo{pages}{657--680}.
+\newblock \DOIprefix\doi{10.1007/bf01068419}.
+%Type = Misc
+\bibitem[{Schulman et~al.(2017)Schulman, Wolski, Dhariwal, Radford and
+  Klimov}]{schulman2017proximal}
+\bibinfo{author}{Schulman, J.}, \bibinfo{author}{Wolski, F.},
+  \bibinfo{author}{Dhariwal, P.}, \bibinfo{author}{Radford, A.},
+  \bibinfo{author}{Klimov, O.}, \bibinfo{year}{2017}.
+\newblock \bibinfo{title}{Proximal policy optimization algorithms}.
+\newblock \bibinfo{howpublished}{arXiv:1707.06347}.
+%Type = Article
+\bibitem[{Secomandi and Margot(2009)}]{secomandi2009reoptimization}
+\bibinfo{author}{Secomandi, N.}, \bibinfo{author}{Margot, F.},
+  \bibinfo{year}{2009}.
+\newblock \bibinfo{title}{Reoptimization approaches for the vehicle-routing
+  problem with stochastic demands}.
+\newblock \bibinfo{journal}{Operations Research} \bibinfo{volume}{57},
+  \bibinfo{pages}{214--230}.
+\newblock \DOIprefix\doi{10.1287/opre.1080.0520}.
+%Type = Article
+\bibitem[{Soeffker et~al.(2022)Soeffker, Ulmer and
+  Mattfeld}]{soeffker2022stochastic}
+\bibinfo{author}{Soeffker, N.}, \bibinfo{author}{Ulmer, M.W.},
+  \bibinfo{author}{Mattfeld, D.C.}, \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{Stochastic dynamic vehicle routing in the light of
+  prescriptive analytics: A review}.
+\newblock \bibinfo{journal}{European Journal of Operational Research}
+  \bibinfo{volume}{298}, \bibinfo{pages}{801--820}.
+\newblock \DOIprefix\doi{10.1016/j.ejor.2021.07.014}.
+%Type = Article
+\bibitem[{Tsitsiklis and Van~Roy(2001)}]{tsitsiklis2001regression}
+\bibinfo{author}{Tsitsiklis, J.}, \bibinfo{author}{Van~Roy, B.},
+  \bibinfo{year}{2001}.
+\newblock \bibinfo{title}{Regression methods for pricing complex american-style
+  options}.
+\newblock \bibinfo{journal}{IEEE Transactions on Neural Networks}
+  \bibinfo{volume}{12}, \bibinfo{pages}{694--703}.
+\newblock \DOIprefix\doi{10.1109/72.935083}.
+%Type = Inproceedings
 \bibitem[{Vaswani et~al.(2017)Vaswani, Shazeer, Parmar, Uszkoreit, Jones,
-  Gomez, Kaiser, \protect\BIBand{} Polosukhin}]{vaswani2017attention}
-Vaswani A, Shazeer N, Parmar N, Uszkoreit J, Jones L, Gomez AN, Kaiser {\L},
-  Polosukhin I, 2017 \emph{Attention is all you need}. \emph{Advances in Neural
-  Information Processing Systems}, volume~30.
-
-\bibitem[{Venkateshan \protect\BIBand{} Mathur(2026)}]{venkateshan2026note}
-Venkateshan P, Mathur K, 2026 \emph{Note on stochastic vehicle routing with
-  delivery choice under recourse options}. \emph{Naval Research Logistics}
-  \urlprefix\url{http://dx.doi.org/10.1002/nav.70103}, published online 15
-  October 2026.
-
-\bibitem[{Wang, Li, \protect\BIBand{} Xiong(2025)}]{wang2025truckdrone}
-Wang F, Li H, Xiong H, 2025 \emph{Truck--drone routing problem with stochastic
-  demand}. \emph{European Journal of Operational Research} 322(3):854--869,
-  \urlprefix\url{http://dx.doi.org/10.1016/j.ejor.2024.11.036}.
-
+  Gomez, Kaiser and Polosukhin}]{vaswani2017attention}
+\bibinfo{author}{Vaswani, A.}, \bibinfo{author}{Shazeer, N.},
+  \bibinfo{author}{Parmar, N.}, \bibinfo{author}{Uszkoreit, J.},
+  \bibinfo{author}{Jones, L.}, \bibinfo{author}{Gomez, A.N.},
+  \bibinfo{author}{Kaiser, {\L}.}, \bibinfo{author}{Polosukhin, I.},
+  \bibinfo{year}{2017}.
+\newblock \bibinfo{title}{Attention is all you need}, in:
+  \bibinfo{booktitle}{Advances in Neural Information Processing Systems}.
+%Type = Article
+\bibitem[{Venkateshan and Mathur(2026)}]{venkateshan2026note}
+\bibinfo{author}{Venkateshan, P.}, \bibinfo{author}{Mathur, K.},
+  \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{Note on stochastic vehicle routing with delivery
+  choice under recourse options}.
+\newblock \bibinfo{journal}{Naval Research Logistics}
+  \DOIprefix\doi{10.1002/nav.70103}. \bibinfo{note}{published online 15 October
+  2026}.
+%Type = Article
+\bibitem[{Wang et~al.(2025)Wang, Li and Xiong}]{wang2025truckdrone}
+\bibinfo{author}{Wang, F.}, \bibinfo{author}{Li, H.}, \bibinfo{author}{Xiong,
+  H.}, \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{Truck--drone routing problem with stochastic demand}.
+\newblock \bibinfo{journal}{European Journal of Operational Research}
+  \bibinfo{volume}{322}, \bibinfo{pages}{854--869}.
+\newblock \DOIprefix\doi{10.1016/j.ejor.2024.11.036}.
+%Type = Article
 \bibitem[{Wilcoxon(1945)}]{wilcoxon1945individual}
-Wilcoxon F, 1945 \emph{Individual comparisons by ranking methods}.
-  \emph{Biometrics Bulletin} 1(6):80--83,
-  \urlprefix\url{http://dx.doi.org/10.2307/3001968}.
-
-\bibitem[{Yang, Mathur, \protect\BIBand{} Ballou(2000)}]{yang2000stochastic}
-Yang WH, Mathur K, Ballou RH, 2000 \emph{Stochastic vehicle routing problem
-  with restocking}. \emph{Transportation Science} 34(1):99--112,
-  \urlprefix\url{http://dx.doi.org/10.1287/trsc.34.1.99.12278}.
-
-\bibitem[{Zhu, Adulyasak, \protect\BIBand{} Rousseau(2026)}]{zhu2026partial}
-Zhu L, Adulyasak Y, Rousseau LM, 2026 \emph{Partial-outsourcing strategy for
-  the vehicle routing problem with stochastic demands}. \emph{Networks}
-  87(3):266--288, \urlprefix\url{http://dx.doi.org/10.1002/net.70024}.
+\bibinfo{author}{Wilcoxon, F.}, \bibinfo{year}{1945}.
+\newblock \bibinfo{title}{Individual comparisons by ranking methods}.
+\newblock \bibinfo{journal}{Biometrics Bulletin} \bibinfo{volume}{1},
+  \bibinfo{pages}{80--83}.
+\newblock \DOIprefix\doi{10.2307/3001968}.
+%Type = Article
+\bibitem[{Yang et~al.(2000)Yang, Mathur and Ballou}]{yang2000stochastic}
+\bibinfo{author}{Yang, W.H.}, \bibinfo{author}{Mathur, K.},
+  \bibinfo{author}{Ballou, R.H.}, \bibinfo{year}{2000}.
+\newblock \bibinfo{title}{Stochastic vehicle routing problem with restocking}.
+\newblock \bibinfo{journal}{Transportation Science} \bibinfo{volume}{34},
+  \bibinfo{pages}{99--112}.
+\newblock \DOIprefix\doi{10.1287/trsc.34.1.99.12278}.
+%Type = Article
+\bibitem[{Zhu et~al.(2026)Zhu, Adulyasak and Rousseau}]{zhu2026partial}
+\bibinfo{author}{Zhu, L.}, \bibinfo{author}{Adulyasak, Y.},
+  \bibinfo{author}{Rousseau, L.M.}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{Partial-outsourcing strategy for the vehicle routing
+  problem with stochastic demands}.
+\newblock \bibinfo{journal}{Networks} \bibinfo{volume}{87},
+  \bibinfo{pages}{266--288}.
+\newblock \DOIprefix\doi{10.1002/net.70024}.
 
 \end{thebibliography}
