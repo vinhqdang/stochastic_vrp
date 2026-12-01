@@ -9,6 +9,7 @@ import numpy as np
 
 from dispatch_benders import dispatch_cut, solve
 from dispatch_milp import option_rows
+from dispatch_profiles import profile_cut
 from run_dispatch_bounds import roads, synthetic
 
 
@@ -32,10 +33,18 @@ def verify():
             if candidate == plan:
                 assert isclose(primary - actual, recourse, abs_tol=1e-8)
             values.append(actual)
-        best, lower, _ = solve(model)
-        assert isclose(best, min(values), abs_tol=1e-7)
-        assert lower <= min(values) + 1e-7
-        assert best - lower <= 2e-6
+        for method in ("projected", "profile", "hybrid"):
+            best, lower, _ = solve(model, separator=method)
+            assert isclose(best, min(values), abs_tol=1e-7)
+            assert lower <= min(values) + 1e-7
+            assert best - lower <= 2e-6
+        grid = 0.25
+        upper, lower, _, incumbent = solve(model, separator="rounded", grid=grid, return_plan=True)
+        assert lower <= min(values) + 1e-7 <= upper + 2e-7
+        assert model.cost(incumbent) <= upper + 1e-7
+        assert upper - lower <= model.standbys * grid + 2e-6
+        assert profile_cut(laws, plan, deadline=0) is None
+        assert profile_cut(laws, plan, cell_limit=0) is None
     print("Selected-plan cuts are tight and valid on 24 exhaustive menus, with identical optima.")
 
 

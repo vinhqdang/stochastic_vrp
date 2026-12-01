@@ -38,6 +38,27 @@ python run_manuscript_experiments.py --suite breakpoints \
   --methods benders benders-full expanded --seconds 1 --output breakpoints.csv
 ```
 
+The solver-integration comparison runs projected, exact profile, and
+hybrid Benders against the expanded MILP. The continuous suite measures
+certificates for the original objective when only cut prices are rounded.
+Use one CPU per timed process, as in the archived runs.
+
+```bash
+for suite in matched breakpoints profiles; do
+  python run_manuscript_experiments.py --suite "$suite" --seconds 2 --repeats 3 \
+    --methods benders benders-profile benders-hybrid expanded --output "global_$suite.csv"
+done
+python run_manuscript_experiments.py --suite profiles --case grid4-24- --seconds 5 \
+  --methods benders-stream benders-hybrid --output global_stream.csv
+python run_manuscript_experiments.py --suite continuous --seconds 2 \
+  --methods benders benders-hybrid benders-rounded --output global_continuous.csv
+```
+
+The `global_*` archived files record the complete master results. For
+rounded Benders, the cost column is a certified upper bound on the
+original cost of its incumbent. The Python solver's `return_plan=True`
+option also returns the actual visits when an incumbent is available.
+
 The operational study yields paired daily costs, emergency depot returns,
 and late service starts. Run it on the road plans and the public LaDe-P
 workloads with the same environments. Use an empty set of window flags for

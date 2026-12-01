@@ -1,0 +1,103 @@
+\subsection{Profile separation in the integer master}
+\label{sec:global-profiles}
+
+We integrate exact profile separation into the integer Benders
+algorithm and compare four implementations. Projected Benders
+enumerates the selected-row product. Profile Benders computes the
+same standby-price cut through the algorithm in
+Theorem~\ref{thm:profile-separation}. Hybrid Benders uses projected
+enumeration for products with at most \(2{,}048\) states per
+component and uses profiles first otherwise whenever the component
+has at most four standbys. It can fall back to projected enumeration
+if the profile budget is exceeded and time remains. All three
+variants share components, the starting plan, the same integer
+master, and the price rule. The fourth method is the
+scenario-expanded MILP. The algorithms use original rewards in
+all cuts and evaluations.
+
+The projected enumeration limit is \(65{,}536\) states per
+component. A profile call permits \(8{,}192\) profiles per layer
+and two million entries for its transition or price tables.
+The MILP uses the scenario and edge caps described earlier.
+An interrupted separation contributes no cut. A previously
+evaluated feasible plan and the last master bound retain their
+validity. Tests on 24 small menus compare all Benders variants
+with exhaustive enumeration and check their certificates.
+The matched comparison uses a two-second wall-time target and the
+median run of three repeats with rotated method order. We bind
+all timed processes in a suite to one CPU with one OpenBLAS
+thread. A solver call or an atomic integration step can overrun
+the target.
+
+We include three suites. The first repeats the prior mixed,
+grouped, and road instances. The second repeats the aligned and
+staggered probability-breakpoint design. The third tests lower
+reward diversity with the same continuous geometries and cost
+construction as the mixed instance generator. It uses three seeds
+for each of five \((n,B)\) pairs, namely \((12,2),(24,2),(48,2),
+(24,3),(48,3)\). We round the generated scores and finite
+transfer charges to multiples of \(4\) or \(8\) to create the
+instance inputs, holding each geometry and its option costs
+fixed across the two versions. These are controlled reward
+alphabets. The computational certificates use those inputs
+exactly, so the comparison introduces no approximation between
+methods.
+
+Table~\ref{tab:global-profiles} reports the complete integer
+certificates. On the mixed suite, profile and hybrid Benders
+resolve the two additional synthetic cases \texttt{mixed-16-2}
+and \texttt{cluster-18} within the two-second target. All methods
+solve the eight road cases. The expanded MILP remains competitive
+there because their positive-reward scenarios are sparse. The
+largest improvement in certificate count occurs with repeated
+reward levels. In that suite hybrid Benders certifies 22 of 30
+cases, including seven with 48 routes, compared with six for
+projected Benders and zero for the capped expanded model. Gains
+in resource-limited cases depend on the attainable profile
+states and terminal prices rather than the nominal number of
+visit vectors alone. On payoff distributions with many more
+distinct levels, pure profile separation can spend more of the
+budget than projected Benders.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{End-to-end optimality certificates within the two-second-target comparison. Each number of certificates is based on a representative median-time run.}
+\label{tab:global-profiles}
+\begin{tabular}{lrrrrr}
+\toprule
+Suite & Cases & Projected & Profile & Hybrid & Expanded\\
+\midrule
+Mixed, grouped, and road & 16 & 14 & 16 & 16 & 12 \\
+Option breakpoints & 24 & 17 & 18 & 18 & 5 \\
+Repeated reward levels & 30 & 6 & 22 & 22 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As a cap sensitivity we revisit the six 24-route instances with
+reward step \(4\). Projected Benders streams the selected product
+in batches and uses a limit above every selected product in these
+instances. It certifies zero of six in a five-second target.
+Hybrid Benders certifies all six under the same target. Its
+slowest representative time is \(2.233\) seconds. The streamed
+method produces evaluated incumbents in two of six cases.
+Thus the profile advantage on these cases survives lifting
+the enumeration cap.
+
+We also compare projected, hybrid, and rounded Benders on the
+12 corresponding continuous-payoff instances with 24 or 48
+routes. The two-second comparison keeps the unrounded objective
+for all three methods. Rounded Benders uses a unit grid for
+computing prices. Its coefficients still use the original edge
+rewards, and its incumbent objective uses the anchor lower
+reward bound. A two- or three-unit gap is the finite-convergence
+certificate associated with this grid, according to fleet size.
+The rounded separator returns evaluated incumbents in all 12
+cases and reaches that gap in nine. The exact hybrid reaches
+the same gap in ten and certifies exact optima in six, while
+leaving one case without an evaluated incumbent. Projected
+enumeration hits its scenario cap before producing an evaluated
+incumbent on these instances. The rounded method can therefore
+provide a fallback on continuous rewards, with a tradeoff
+between state compression and certificate width.

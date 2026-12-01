@@ -8,6 +8,7 @@ from scipy.optimize import Bounds, LinearConstraint, milp
 
 from dispatch_bounds import assignment_value, matching_components, matching_values
 from dispatch_milp import option_rows
+from dispatch_profiles import profile_cut
 
 
 def dispatch_cut(laws, plan, scenario_limit, deadline=np.inf, *, projected=True):
@@ -59,7 +60,25 @@ def dispatch_cut(laws, plan, scenario_limit, deadline=np.inf, *, projected=True)
     return intercept, np.concatenate(coefficients), expected
 
 
-def solve_component(menus, laws, initial, deadline, scenario_limit, tolerance, projected):
+def separate(laws, plan, deadline, scenario_limit, projected, separator, grid):
+    if separator == "projected":
+        return dispatch_cut(laws, plan, scenario_limit, deadline, projected=projected)
+
+    selected_states = prod(len({state[a] for state, _ in law}) for law, a in zip(laws, plan))
+    standbys = len(laws[0][0][0][0])
+    if separator in ("profile", "rounded") or (
+        standbys <= 4 and selected_states > min(2048, scenario_limit)
+    ):
+        result = profile_cut(laws, plan, grid=grid, deadline=deadline, state_limit=8192, cell_limit=2_000_000)
+        if result is not None:
+            intercept, coefficients, lower_recourse, _, _ = result
+            return intercept, coefficients, lower_recourse
+        if separator in ("profile", "rounded"):
+            return None
+    return dispatch_cut(laws, plan, scenario_limit, deadline, projected=projected)
+
+
+def solve_component(menus, laws, initial, deadline, scenario_limit, tolerance, projected, separator, grid):
     lengths = [len(menu) for menu in menus]
     costs = [np.asarray([option.cost for option in menu]) for menu in menus]
     offsets = np.cumsum([0, *lengths])
@@ -77,16 +96,18 @@ def solve_component(menus, laws, initial, deadline, scenario_limit, tolerance, p
     upper_rows = [np.ones(len(menus))]
     best, lower, evaluations = np.inf, sum(min(row) for row in costs) - theta_limit, 0
     plan = initial
+    incumbent = None
     evaluated = set()
     while perf_counter() < deadline and plan not in evaluated:
-        cut = dispatch_cut(laws, plan, scenario_limit, deadline, projected=projected)
+        cut = separate(laws, plan, deadline, scenario_limit, projected, separator, grid)
         if cut is None:
             break
-        intercept, coefficients, recourse = cut
+        intercept, coefficients, lower_recourse = cut
         evaluated.add(plan)
         evaluations += 1
-        value = fsum(row[a] for row, a in zip(costs, plan)) - recourse
-        best = min(best, value)
+        value = fsum(row[a] for row, a in zip(costs, plan)) - lower_recourse
+        if value < best:
+            best, incumbent = value, plan
         if best <= lower + tolerance:
             break
         cuts.append(np.append(-coefficients, 1)[None, :])
@@ -113,11 +134,20 @@ def solve_component(menus, laws, initial, deadline, scenario_limit, tolerance, p
         if master.x is None or best <= lower + tolerance:
             break
         plan = tuple(int(master.x[lo:hi].argmax()) for lo, hi in zip(offsets, offsets[1:]))
-    return best, min(best, lower), evaluations
+    return best, min(best, lower), evaluations, incumbent
 
 
-def solve(model, *, time_limit=np.inf, scenario_limit=65_536, tolerance=1e-7, projected=True):
-    """Return an incumbent cost, lower bound, and count of generated cuts."""
+def solve(model, *, time_limit=np.inf, scenario_limit=65_536, tolerance=1e-7,
+          projected=True, separator="projected", grid=None, return_plan=False):
+    """Return cost bounds and cut count. Optionally append the incumbent choices."""
+    if separator not in ("projected", "profile", "hybrid", "rounded"):
+        raise ValueError("Unknown Benders separator")
+    if separator == "rounded" and (grid is None or not np.isfinite(grid) or grid <= 0):
+        raise ValueError("The rounded separator requires a positive finite grid")
+    if separator != "rounded" and grid is not None:
+        raise ValueError("A grid is available only with the rounded separator")
+    if separator != "projected" and not projected:
+        raise ValueError("Full-state enumeration applies only to the projected separator")
     deadline = perf_counter() + time_limit
     laws = [option_rows(menu, charge) for menu, charge in zip(model.menus, model.charges)]
     maxima = np.asarray([np.max([state for state, _ in law], axis=(0, 1)) for law in laws])
@@ -127,17 +157,27 @@ def solve(model, *, time_limit=np.inf, scenario_limit=65_536, tolerance=1e-7, pr
                        for i, menu in enumerate(model.menus) if i not in active)
     primary = model.prior_plan()
     cuts = 0
+    incumbent = list(primary)
+    complete_incumbent = True
     for routes, standbys in components:
         local_laws = [
             [(tuple(tuple(weights[b] for b in standbys) for weights in state), p)
              for state, p in laws[i]]
             for i in routes
         ]
-        cost, bound, count = solve_component(
+        cost, bound, count, local_plan = solve_component(
             [model.menus[i] for i in routes], local_laws, tuple(primary[i] for i in routes),
-            deadline, scenario_limit, tolerance / max(len(components), 1), projected,
+            deadline, scenario_limit, tolerance / max(len(components), 1), projected, separator, grid,
         )
         best += cost
         lower += bound
         cuts += count
+        if return_plan:
+            if local_plan is None:
+                complete_incumbent = False
+            else:
+                for i, a in zip(routes, local_plan):
+                    incumbent[i] = a
+    if return_plan:
+        return best, lower, cuts, tuple(incumbent) if complete_incumbent else None
     return best, lower, cuts

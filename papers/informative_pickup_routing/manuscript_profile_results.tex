@@ -69,6 +69,21 @@ The number of terminal price vectors is at most \((\lceil M/\delta\rceil+1)^B\).
 The rounded prices are nonnegative and \eqref{eq:priced} holds at the original option rewards for every nonnegative price vector. At the anchor, increasing rewards from their original values to their upward-rounded values can only increase the right side. At the rounded rewards that right side equals \(H^\uparrow(\bar x)\) by optimality of the capacity prices. Each matching uses at most \(B\) edges and rounding changes each edge by at most \(\delta\). Thus \(H^\uparrow(\bar x)-H(\bar x)\le B\delta\) pointwise. For a subset of \(k\) standbys, its rounded profile value is an integer multiple of \(\delta\) between zero and \(k\lceil M/\delta\rceil\delta\). Multiplying the coordinate bounds proves the state estimate. Removing one standby from a maximum matching loses at most the reward of its incident edge in that matching. Hence a rounded standby price is a grid multiple between zero and \(\lceil M/\delta\rceil\delta\). This proves the price-vector estimate.
 \end{proof}
 
+These brackets also certify a full integer master. For a
+component with \(B_C\) standbys, use the rounded cut globally
+and add the primary cost minus the anchor's lower reward bound
+to the incumbent candidates. If an optimal master revisits a
+plan it has already cut, the master objective is at least the
+primary cost minus that plan's cut value. The recorded
+incumbent is at most the primary cost minus that plan's lower
+reward bound. The optimality certificate then has width at
+most \(B_C\delta\). With no time or state cap, the number of
+binary plans is finite, so the master must either close the
+gap earlier or revisit an evaluated plan. Independent
+components give a combined width at most \(B\delta\).
+With a time or state cap, the incumbent and master bound
+still bracket the original optimum.
+
 For applications with rare high rewards, an additive certificate scaled by \(M\) can be loose. A relative variant rounds each positive selected reward upward on a geometric grid with ratio \(1+\varepsilon\), keeps zeros fixed, and uses the original option rewards for the cut. If \(m_0>0\) is the smallest positive selected reward, the grid can start at \(m_0\) and uses at most \(1+\lceil\log_{1+\varepsilon}(M/m_0)\rceil\) levels. The rounded matching is bounded by \((1+\varepsilon)H(\bar x)\) in every realization. The anchor certificate
 \[
  \frac{\E H^\uparrow(\bar x)}{1+\varepsilon}

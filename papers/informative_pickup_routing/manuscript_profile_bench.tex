@@ -13,14 +13,14 @@ Table~\ref{tab:profiles} illustrates the role of repeated rewards in the state b
 \toprule
 Routes & Standbys & Product size & Support & Seconds\\
 \midrule
-12 & 2 & \(2^{12}\) & 28 & 0.002\\
-48 & 2 & \(2^{48}\) & 44 & 0.013\\
-96 & 2 & \(2^{96}\) & 50 & 0.028\\
-12 & 3 & \(2^{12}\) & 106 & 0.006\\
-48 & 3 & \(2^{48}\) & 534 & 0.158\\
-96 & 3 & \(2^{96}\) & 777 & 0.580\\
+12 & 2 & \(2^{12}\) & 28 & 0.001 \\
+48 & 2 & \(2^{48}\) & 44 & 0.005 \\
+96 & 2 & \(2^{96}\) & 50 & 0.011 \\
+12 & 3 & \(2^{12}\) & 106 & 0.004 \\
+48 & 3 & \(2^{48}\) & 534 & 0.045 \\
+96 & 3 & \(2^{96}\) & 777 & 0.120 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-For a 12-route instance with route-specific reward scales and three standbys, the enumerated expected reward is \(7.227434\). Grids of widths \(0.5\), \(0.25\), and \(0.125\) give brackets \([6.4806,7.6798]\), \([6.8463,7.4510]\), and \([7.0240,7.3164]\), respectively. The corresponding largest supports are 139, 184, and 272. The bound of Proposition~\ref{prop:profile-rounding} controls each anchor bracket. The prototype is evaluated separately from the full integer masters of the preceding experiments. Its state count can grow rapidly with standby count and reward diversity.
+For a 12-route instance with route-specific reward scales and three standbys, the enumerated expected reward is \(7.227434\). Grids of widths \(0.5\), \(0.25\), and \(0.125\) give brackets \([6.4806,7.6798]\), \([6.8463,7.4510]\), and \([7.0240,7.3164]\), respectively. The corresponding largest supports are 139, 184, and 272. The bound of Proposition~\ref{prop:profile-rounding} controls each anchor bracket. Section~\ref{sec:global-profiles} evaluates the effect of replacing this separator inside the integer master. Its state count can grow rapidly with standby count and reward diversity.

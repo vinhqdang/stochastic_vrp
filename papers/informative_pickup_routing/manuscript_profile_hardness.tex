@@ -22,3 +22,94 @@ The corresponding expression with exponentials is \(f(s)=as-1+e^{-s}\) and has i
 \]
 lies above the cost of every exact partition and below the cost of every other subset, because \((n+1)\eta+\tfrac32\eta<1/(16W^2)\). All primary costs and probabilities have polynomial encodings. Adding a common unit to both primary costs on each route and \(n\) to the threshold allows all score laws to be realized with nonnegative intervention costs. The reduction then also holds under that convention.
 \end{proof}
+
+\begin{theorem}[Strong hardness with a variable standby count]
+\label{thm:strong-standby-hardness}
+When the standby count is part of the input, the cost-threshold
+decision problem is strongly NP-complete even if all primary costs agree,
+each option can use only one standby, the reward is binary, and each
+route has the same reward law for all its options. Unless
+\(\mathrm{P}=\mathrm{NP}\), there is no scheme polynomial in the
+input size and \(1/\varepsilon\) that always finds a plan with
+additive loss at most \(\varepsilon M\) on this class, where \(M\)
+is the largest edge reward. The same conclusion holds for a
+relative fully polynomial approximation scheme with nonnegative costs.
+\end{theorem}
+
+\begin{proof}
+For a fixed plan, let \(D_b\) contain the routes assigned to standby
+\(b\) by their visit options, and let \(q_i\) be the probability
+that route \(i\) has zero reward. The expected saving at \(b\) is
+\(1-\prod_{i\in D_b}q_i\). This gives a polynomial verifier using
+rational arithmetic.
+
+Reduce from strongly NP-complete \textsc{3-Partition}. Let the
+\(3B\) positive item sizes \(w_i\) sum to \(W=BT\), with
+\(T/4<w_i<T/2\). Create one route per item and one standby per bin.
+Each route has one single-edge option for every standby. Take all
+primary costs to be zero. Set \(q_i\) to a rational approximation of
+\(\exp(-w_i/W)\). Use a common denominator
+\(D=256(4B+1)W^2\), with \(|q_i-\exp(-w_i/W)|\le 1/D\), and compute
+\(a\) with the same denominator and \(|a-\exp(-1/B)|\le 1/D\).
+For instance, a rational Taylor approximation with error at most
+\(1/(4D)\) followed by rounding to the nearest grid point in
+\([0,1]\) gives these errors. The truncation degree and computation
+are polynomial in the input length. All numerators and denominators
+are polynomially bounded on the strongly NP-hard restriction.
+
+For a visit plan write \(s_b=\sum_{i\in D_b}w_i/W\). With the
+unapproximated probabilities, its cost is
+\(\sum_b \exp(-s_b)-B\). We have \(\sum_b s_b=1\).
+This expression is minimized at \(s_b=1/B\) for all \(b\).
+Since the second derivative of \(\exp(-s)\) on \([0,1]\) exceeds
+\(1/4\), Taylor's inequality about \(1/B\), summed over the
+standbys, yields
+\[
+ \sum_b \exp(-s_b)-B\exp(-1/B)
+ \ \ge\ \frac18\sum_b(s_b-1/B)^2.
+\]
+If an item assignment is unbalanced, at least one nonzero
+deviation has magnitude at least \(1/W\), so the right side is
+at least \(1/(8W^2)\). A balanced assignment places precisely
+three items in every bin by the size restrictions.
+
+Telescoping the products over all bins bounds the total cost
+error by \(3B/D\), and using \(Ba\) for \(B\exp(-1/B)\) adds at
+most \(B/D\) to the error. Thus the rational threshold
+\(Ba-B+1/(16W^2)\) strictly separates balanced and unbalanced
+plans. Adding a common unit to all primary costs and \(3B\) to
+the threshold also allows nonnegative intervention costs.
+The separation remains strict if a balanced optimum is replaced
+by a plan at most \(1/(32W^2)\) worse. Here \(M=1\), so choosing
+\(\varepsilon=1/(32W^2)\) would make the proposed fully polynomial
+scheme decide the strongly NP-hard restriction. In the shifted
+instance a plan's cost lies between \(2B\) and \(3B\). A
+multiplicative approximation ratio of
+\(1+1/(96BW^2)\) would therefore also suffice to decide the
+restriction.
+\end{proof}
+
+\begin{proposition}[Uniform probabilities within each standby]
+\label{prop:uniform-standby}
+Suppose each option serves at most one standby. For options that
+serve \(b\), let the reward be \(r_b\ge 0\) with probability
+\(1-q_b\) and zero otherwise, with \(q_b\) common to all routes
+that may use \(b\). Visit selection then reduces to a polynomial
+min-cost assignment, even with arbitrary primary costs and
+arbitrary eligible standby choices.
+\end{proposition}
+
+\begin{proof}
+The expected reward from \(k\) routes patronizing \(b\) is
+\(r_b(1-q_b^k)\). Its successive increments are
+\(r_b(1-q_b)q_b^{j-1}\) for \(j=1,\ldots,k\), in nonincreasing
+order. Give each standby \(n\) unit-capacity slots. For every
+route that can choose \(b\), give its arc to slot \(j\) the
+cheapest cost of a visit to \(b\) minus the corresponding reward
+increment. A route with a zero-reward option may also use an
+outside slot at its cost. Assign each route to one slot.
+A set of \(k\) routes assigned to \(b\) can occupy its first
+\(k\) slots in an optimum, because all those routes can use
+those slots and the increments are nonincreasing. Hence the
+slot objective agrees with the original expected cost.
+\end{proof}

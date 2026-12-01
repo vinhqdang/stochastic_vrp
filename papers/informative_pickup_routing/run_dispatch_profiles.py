@@ -49,6 +49,14 @@ def verify():
         for candidate in product((0, 1), repeat=len(laws)):
             saving = dispatch_cut(laws, candidate, scenario_limit=1000)[2]
             assert cut + sum(approx[2 * i + a] for i, a in enumerate(candidate)) >= saving - 1e-11
+    mixed = example(8, 3, 25)
+    mixed[-1] = tuple(
+        (tuple(tuple(w + 0.375 if w > 0 else 0 for w in option) for option in state), mass)
+        for state, mass in mixed[-1]
+    )
+    anchor = (0,) * len(mixed)
+    _, _, expected = dispatch_cut(mixed, anchor, scenario_limit=256)
+    assert isclose(profile_cut(mixed, anchor)[2], expected, abs_tol=1e-11)
     print("Exact cuts matched projected enumeration on 12 menus.")
     print("Rounded cuts bounded every feasible plan on the same 12 menus.")
 
