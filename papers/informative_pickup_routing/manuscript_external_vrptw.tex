@@ -1,0 +1,128 @@
+\subsection{Separating external route size from dispatch difficulty}
+\label{sec:external-vrptw}
+
+We test transfer to externally constructed route plans using the
+Gehring--Homberger VRPTW instances \citep{homberger2005}. We use all six
+spatial and time-window classes at sizes 200, 400, 800, and 1,000,
+taking replicate 1 within each class and size before evaluating
+any solver. Instance files and previously published solution tours
+come from the same pinned PyVRP benchmark archive
+\citep{pyvrp_vrptw_archive}. We preserve tour membership and relative
+order after the selected visit. We verify that every source solution
+covers its customers once, respects the nominal capacity and time
+windows, and reproduces the published distance under the one-decimal
+truncation convention. The source supplies stops, distances, service
+times, time windows, nominal quantities, and routes. The added
+pickup uncertainty, reserve fleet and economics are modeled.
+
+We test a depot-departure protocol and a protocol with an already
+served route prefix. In the departure protocol, a route contributes
+the interval between its earliest original first service completion
+and its latest departure from that stop consistent with the
+remaining service windows and depot closing. The checkpoint protocol
+uses the same calculation at every possible first stop of a residual
+tour after at least one original service. The fixed prefix is executed
+at its earliest feasible times with its nominal load. We choose the
+earliest epoch that maximizes the number of routes able to take part,
+and for each route use the longest compatible suffix. In both
+protocols, the reserve locations are chosen greedily to minimize
+nearest-site distance to the original handoffs in the eligible
+cohort, using original handoff sites as candidates.
+
+Two sensitivity designs examine a denser simultaneous request pool.
+The shared-hub design selects the epoch and reference site to
+maximize the number of routes whose nominal anchor handoffs that site
+could support by their deadlines. It preserves the published
+appointment times. Further staging sites are selected by nominal
+reachable coverage among candidate handoff addresses. The aligned
+design translates every route's calendar separately so the midpoint
+of its second-stop anchor interval falls at the same dispatch epoch.
+This retains within-route timing, customer service-window lengths,
+and the published customer sequence, while changing their alignment
+in calendar time.
+
+All protocols admit up to two feasible alternative first visits,
+chosen by shortest resulting route length. We verify the screened
+primary continuations independently by a forward service schedule.
+We consider two and four reserves, pricing a transfer with a fixed
+charge of \(5\) plus the change in standby path cost. Arrival and
+two time units of transfer must both fit the route's timing slack
+and the response allowance, which is \(40\) source time units in the
+first two protocols and \(80\) in the sensitivity designs. The
+primary must also be able to return by depot closing after a
+handoff. Fitted rewards use 2,048 independent training draws per
+route, with gamma draws before clipping and the same within-route copula as
+the City simulations. Mean pickups are scaled by \(1.15\) for
+the first two protocols and \(1.45\) for the sensitivity designs.
+Individual pickups are capped at the available primary capacity
+before the first visit. As in the City experiments, the nominal
+window screen and priced capacity exceptions are parts of the
+modeled recourse.
+
+The three Benders variants use the same master. Projected
+enumeration streams all selected states and has no product cap in
+this comparison. The expanded MILP allows up to 262,144 scenario
+states per component and 500,000 recourse columns in total. The
+three-second time target, median of three rotated trials, and
+resource limits apply to every case, including cases with only
+one usable visit.
+
+We also audit where the fitted inputs leave any first-stage
+decisions near potential standby conflicts. For a pair of
+options \(a\) and \(c\) on route \(i\), couple their rewards
+at common quantiles and write their nonnegative reward rows
+as \(R_{ia}\) and \(R_{ic}\). The largest loss in total matching
+benefit from replacing \(a\) by \(c\) in any realization is
+at most
+\[
+        D_{iac}=\max_b [R_{iab}-R_{icb}]_+.
+\]
+Indeed, use the same assignment on the other routes and, if
+necessary, drop route \(i\)'s assignment. Then \(a\) is strictly
+dominated whenever \(c_{ia}-c_{ic}>\E D_{iac}\). By
+within-route coupling invariance this comparison holds for any
+fixed plan on the other routes. The audit records routes with
+multiple choices before and after the test. It leaves the
+benchmarked solver inputs intact.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{External VRPTW benchmark and sensitivity designs. Each row
+contains 48 cases. The first three numeric columns are maxima across
+the row. The last column counts cases with a positive-reward route
+that retains multiple visit options after the dominance audit.}
+\label{tab:external-vrptw}
+\begin{tabular}{lrrrr}
+\toprule
+Protocol & Eligible routes & Component routes & Component states & Choice cases\\
+\midrule
+Depot departure         & 29  & 1  & 2      & 0\\
+In-service checkpoint   & 85  & 3  & 8      & 0\\
+Shared hub at peak load & 14  & 11 & 2,048  & 0\\
+Aligned route calendars & 100 & 7  & 128    & 2\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every method certifies every case within the three-second comparison.
+Table~\ref{tab:external-vrptw} separates nominal fleet participation
+from decision difficulty. The checkpoint cohort can contain 85 routes,
+yet its largest positive-reward component has three routes. The
+largest shared-hub component has 11 routes and 2,048 joint states.
+On the six shared-hub cases with that product, forced profile
+separation is \(2.4\)--\(4.3\) times as fast as projected enumeration
+and \(72.6\)--\(210.1\) times as fast as the MILP in the representative
+runs. Each of those six cases has just one visit vector, and every
+method solves them in under one second. The measured improvement is
+therefore for recourse valuation without competition among visit
+plans.
+
+Only the calendar-alignment sensitivity leaves multiple undominated
+visits on positive-reward routes. This occurs in two cases, each in a
+small positive-reward component. The fixed appointment designs supply
+external tests of feasibility and valuation. They provide little
+evidence about relative solver performance when many first-stage
+choices interact. In this problem the number of customers, or even
+the number of participating routes, can overstate the size of the
+coupled stochastic decision.

@@ -59,6 +59,26 @@ rounded Benders, the cost column is a certified upper bound on the
 original cost of its incumbent. The Python solver's `return_plan=True`
 option also returns the actual visits when an incumbent is available.
 
+The external VRPTW comparison reads public Gehring–Homberger instances
+and best-known routes from the [pinned PyVRP benchmark archive](https://github.com/PyVRP/Instances/tree/7474b068a8effa7f39448b241314b615c9271525/VRPTW).
+The runner caches untouched source files and records their hashes with the
+solver results. It checks nominal capacity, time windows, customer coverage,
+and published distance before constructing stochastic dispatch menus.
+
+```bash
+for protocol in departure checkpoint shared aligned; do
+  python run_external_vrptw.py --cache /tmp/gh_instances --protocol "$protocol" \
+    --output "external_vrptw_$protocol.csv"
+done
+```
+
+The `external_vrptw_*` archives retain every case, including cases with one
+visit vector. Each `undominated_active_multioption` count refers to routes
+with positive standby rewards and at least two options after the diagnostic
+dominance test. The solver runs use the original menu without that diagnostic
+pruning. In the aligned sensitivity, time-window widths remain unchanged and
+each route's calendar is translated to synchronize the epoch.
+
 The operational study yields paired daily costs, emergency depot returns,
 and late service starts. Run it on the road plans and the public LaDe-P
 workloads with the same environments. Use an empty set of window flags for

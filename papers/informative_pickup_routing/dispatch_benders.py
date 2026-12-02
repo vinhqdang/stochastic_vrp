@@ -33,7 +33,10 @@ def dispatch_cut(laws, plan, scenario_limit, deadline=np.inf, *, projected=True)
         if perf_counter() >= deadline:
             return None
         scenarios = np.arange(start, min(start + 1024, size))
-        indices = [scenarios // span % len(group) for group, span in zip(groups, spans)]
+        # Large products can have strides beyond NumPy's integer range.
+        last = int(scenarios[-1])
+        indices = [scenarios // span % len(group) if span <= last else np.zeros_like(scenarios)
+                   for group, span in zip(groups, spans)]
         chosen = np.stack([np.asarray([w for w, _, _ in group])[index]
                            for group, index in zip(groups, indices)], axis=1)
         masses = np.prod([np.asarray([p for _, p, _ in group])[index]

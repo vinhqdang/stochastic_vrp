@@ -115,14 +115,15 @@ def early_candidates(route, distances, cutoff, alternatives=4):
     return [route[0], *eligible[:alternatives]]
 
 
-def build_route_options(route, candidates, pickups, distances, capacity, costs, samples):
+def build_route_options(route, candidates, pickups, distances, capacity, costs, samples,
+                        *, start=0, initial_load=0):
     """Fit route options on the first draws and preserve day-aligned replay arrays."""
     menu, training, validation = [], [], []
     for first in candidates:
         suffix = [i for i in route if i != first]
-        prefix = travel_cost([0, first], distances, costs.c_km)
+        prefix = travel_cost([start, first], distances, costs.c_km)
         primary = prefix + residual_cost(
-            first, suffix, pickups[first], pickups, distances, capacity, costs
+            first, suffix, initial_load + pickups[first], pickups, distances, capacity, costs
         )
         alternate = np.zeros_like(primary)
         if suffix:

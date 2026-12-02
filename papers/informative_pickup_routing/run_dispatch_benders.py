@@ -4,6 +4,7 @@ import argparse
 from itertools import chain, product
 from math import isclose, prod
 from time import perf_counter
+from unittest.mock import patch
 
 import numpy as np
 
@@ -14,6 +15,10 @@ from run_dispatch_bounds import roads, synthetic
 
 
 def verify():
+    binary = (((((0.0,),), 0.5), (((1.0,),), 0.5)),) * 66
+    # Enter one bounded batch even though the mixed-radix product exceeds int64.
+    with patch("dispatch_benders.perf_counter", side_effect=(0.0, 2.0)):
+        assert dispatch_cut(binary, (0,) * 66, scenario_limit=np.inf, deadline=1) is None
     for seed in range(24):
         model = synthetic(3 + seed % 3, 2 + seed % 2, seed % 12 + 81,
                           heterogeneous=seed >= 12)
