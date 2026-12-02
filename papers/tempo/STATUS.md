@@ -8,10 +8,10 @@
   `trsc_referee3_report.pdf`). Analysis and redesign plan:
   `REVISION_PLAN.md`. Next target: a journal of equivalent standing
   (recommended Transportation Research Part B), after the redesign.
-- **Current state (30 Nov 2026): SUBMITTED to Computers & Operations
-  Research** (`tempo.tex`, package `submission_cor/`). **FROZEN while
-  under review** — no edits except in response to the editor or
-  referees. See the last section below.
+- **Current state (2 Dec 2026): DESK-REJECTED at Computers & Operations
+  Research for scope** (submitted 30 Nov 2026; editor advises a
+  transportation journal; `reviews/cor_decision_2026-12-02.md`). **OPEN**
+  for edits while the next venue is chosen.
 - **Policy (TRSC era, superseded):** OPEN for the redesign. The TRSC manuscript (`main.tex`)
   is kept unchanged as the record of that submission; the new paper is
   written in `tempo.tex`. Every reference must be verified before
@@ -105,3 +105,13 @@
 - **Frozen while under review.** Edit only in response to the editor or
   referees. Open item for the revision: BATON (`dang2026baton`)
   volume/DOI once it is in press.
+
+## 2 December 2026 — desk rejection at C&OR (scope)
+
+- The Editor-in-Chief rejected without review: not within C&OR's scope
+  (constructive algorithmic complexity and extensive numerics), with the
+  advice to target a transportation journal; explicitly no assessment of
+  merit. Letter: `reviews/cor_decision_2026-12-02.md`.
+- `submission_cor/` is kept as the record of that submission.
+- Next venue: to be chosen by the author. TRANSVRP (paper 10) is under
+  review at Transportation Research Part C, so prefer another journal.
