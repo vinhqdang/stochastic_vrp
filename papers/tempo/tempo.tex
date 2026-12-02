@@ -3,7 +3,7 @@
 %% Build: pdflatex tempo; bibtex tempo; pdflatex tempo; pdflatex tempo
 %% Tables in tables/*.tex come from svrpspd_wdro/scripts/tempo_pool_latex.py.
 \newif\ifanon
-\anonfalse
+\ifdefined\anonmode \anontrue \else \anonfalse \fi
 
 \documentclass[preprint,authoryear,12pt]{elsarticle}
 \usepackage{amsmath,amssymb,amsthm}
@@ -34,7 +34,7 @@
 recourse in vehicle routing with simultaneous pickup and delivery}
 
 \ifanon
-  \author{Anonymised for review}
+  \hypersetup{pdfauthor={}}
 \else
   \author{Quang-Vinh Dang\corref{cor1}}
   \ead{vinh.dq4@buv.edu.vn}
@@ -1302,6 +1302,15 @@ data are a proxy: a bike-share station is not a customer of a pickup
 and delivery service, and recorded pickup volumes from a logistics
 operator are needed to confirm the results.
 
+\ifanon
+\section*{Data availability}
+The instances, the code, the result files and the scripts that
+regenerate every table and figure will be made available in a public
+repository on acceptance; the link is withheld for anonymised review.
+The Divvy trip data are published by Lyft Bikes and Scooters under the
+Divvy Data License Agreement.
+
+\else
 \section*{Funding}
 This research did not receive any specific grant from funding agencies
 in the public, commercial, or not-for-profit sectors.
@@ -1322,6 +1331,8 @@ regenerate every table and figure are available at
 \nolinkurl{svrpspd_wdro/scripts/tempo_r1_*.py}). The Divvy trip data
 are published by Lyft Bikes and Scooters under the Divvy Data License
 Agreement; the repository holds the derived daily counts per station.
+
+\fi
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
 During the preparation of this work the author used generative AI tools

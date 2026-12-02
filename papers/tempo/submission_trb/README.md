@@ -1,21 +1,23 @@
 # TEMPO — Transportation Research Part B submission package (transferred from C&OR)
 
-Checked against the Elsevier guide for authors (single anonymised review;
-abstract <= 250 words; 1-7 keywords; 3-5 highlights <= 85 characters;
-Harvard references; figures as separate files; research data Option C).
+TR Part B uses double-anonymised review: the manuscript carries no author
+details; they are on the separate title page.
 
 | Portal item | File |
 |---|---|
-| Manuscript (PDF) | `TEMPO_TRB_manuscript.pdf` |
-| LaTeX source (flat, compiles as is) | `TEMPO_TRB_latex.zip` |
-| Highlights (editable, "highlights" in name) | `highlights.docx` (text: `highlights.txt`) |
-| Figures | `Figure_1.pdf` (RMSE by stop), `Figure_2.pdf` (s_z sweep) |
-| Declaration of competing interests (.docx) | `declaration_of_interests.docx` (or generate with the portal's declarations tool, "I have nothing to declare") |
 | Cover letter | `cover_letter.pdf` |
-| CRediT statement (single author, optional) | `credit_author_statement.pdf` |
-| Research data link | https://github.com/vinhqdang/stochastic_vrp |
+| Title page with author details | `title_page.pdf` (author, affiliation, e-mail, ORCID, funding, competing interests, CRediT, data link) |
+| Manuscript (anonymised) | `TEMPO_TRB_manuscript_anonymised.pdf` |
+| LaTeX source (anonymised, flat) | `TEMPO_TRB_latex_anonymised.zip` |
+| Highlights | `highlights.docx` |
+| Figures | `Figure_1.pdf`, `Figure_2.pdf` |
+| Declaration of competing interests | `declaration_of_interests.docx` |
 
-Rebuild everything from `papers/tempo/`: full LaTeX build of `tempo.tex`,
-then `sh submission_trb/make_flat.sh`.
+Anonymisation: `tempo.tex` has an `\ifanon` switch (author block, funding,
+competing interests and the repository link in the data statement). The
+anonymised source is produced by `anon_source.py`, which resolves every
+`\ifanon` block so the author's details are not in the uploaded source;
+the PDF author metadata is empty. BATON (Dang, Vu and Nguyen 2026) is
+cited in the third person.
 
-Single author: Quang-Vinh Dang (corresponding author).
+Rebuild from `papers/tempo/`: `sh submission_trb/make_flat.sh`.
