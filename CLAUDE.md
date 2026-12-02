@@ -39,7 +39,7 @@ responses; the complete revision was submitted 8 November 2026 (git tag
 minor suggestions go into the proofs. Edit only for proof corrections
 (see its STATUS.md).
 
-### Paper 2 — TEMPO (papers/tempo/, DESK-REJECTED at Computers & OR 2026-12-02 — choose a transportation journal)
+### Paper 2 — TEMPO (papers/tempo/, TRANSFERRED to Transportation Research Part B 2026-12-02)
 
 **Current version (Nov 2026):** `tempo.tex`, *Learning the day as a
 fleet: pooled demand evidence for recourse in VRPSPD*; TEMPO now expands
@@ -48,7 +48,8 @@ Bayesian day factors pooled across the fleet, BATON policy library).
 Submitted to Computers & Operations Research on 2026-11-30 (package in
 `papers/tempo/submission_cor/`); **desk-rejected for scope on 2026-12-02**
 (editor: target a transportation journal; `reviews/cor_decision_2026-12-02.md`).
-**Open for edits** while the next venue is chosen. The e-process description below is the
+The author accepted the transfer to **Transportation Research Part B** on
+2026-12-02 (package `papers/tempo/submission_trb/`); **frozen while under review**. The e-process description below is the
 rejected TRSC version (`main.tex`).
 
 E-process (e-value) monitoring of a running routing plan under multiple
@@ -247,8 +248,9 @@ not peer reviewed) — see its `VERIFY_CITATIONS.md` before citing numbers.
   self-contained inside its own directory.
 - `papers/baton/` — C&OR manuscript (accepted; tables ONLY via its
   `make_tables.py`, never hand-edit `tables/*`).
-- `papers/tempo/` — paper 2 (TEMPO), **open**: desk-rejected at Computers & OR
-  (2026-12-02, scope); rejected earlier at TRSC (`main.tex` is that record).
+- `papers/tempo/` — paper 2 (TEMPO), **under review at Transportation Research Part B,
+  frozen** (transferred from C&OR after a scope desk rejection, 2026-12-02;
+  rejected earlier at TRSC, `main.tex` is that record).
 - `papers/csonet2026/` — paper 3, under **major revision** at JOCO
   (revised manuscript + response letter prepared 2026-10-05); edits
   only in service of the editor's/reviewers' requests.
@@ -271,10 +273,9 @@ not peer reviewed) — see its `VERIFY_CITATIONS.md` before citing numbers.
   paper's own `STATUS.md` before touching it; "frozen" is a per-paper
   state, not a repo-wide one, and a paper can move from editable to
   frozen mid-session the moment the author submits it. As of now
-  papers 1 (BATON, accepted; proof corrections only), 3, 7 (QUASAR, QIP), 8
+  papers 1 (BATON, accepted; proof corrections only), 2 (TEMPO, TR Part B), 3, 7 (QUASAR, QIP), 8
   (RARECERT, Queueing Systems), 9 (SORTIE, EJOR), 10 (TRANSVRP, TR Part C) and 6 (PARCEL, AAMAS 2027) are closed to edits while
-  under review, paper 4 is abandoned, and papers 2 (TEMPO, choosing a venue) and 5 (ECLAIR)
-  are the **open papers**.
+  under review, paper 4 is abandoned, and paper 5 (ECLAIR) is the **open paper**.
   Manuscript files are named after the paper (`rarecert.tex`, `quasar.tex`,
   `eclair.tex`, `parcel.tex`), never `main.*`.
 - **Adding a new paper:** create `papers/<shortname>/` holding the

@@ -8,10 +8,10 @@
   `trsc_referee3_report.pdf`). Analysis and redesign plan:
   `REVISION_PLAN.md`. Next target: a journal of equivalent standing
   (recommended Transportation Research Part B), after the redesign.
-- **Current state (2 Dec 2026): DESK-REJECTED at Computers & Operations
-  Research for scope** (submitted 30 Nov 2026; editor advises a
-  transportation journal; `reviews/cor_decision_2026-12-02.md`). **OPEN**
-  for edits while the next venue is chosen.
+- **Current state (2 Dec 2026): TRANSFERRED to Transportation Research
+  Part B: Methodological** after a scope desk rejection at C&OR
+  (`reviews/cor_decision_2026-12-02.md`). Package `submission_trb/`.
+  **FROZEN while under review.**
 - **Policy (TRSC era, superseded):** OPEN for the redesign. The TRSC manuscript (`main.tex`)
   is kept unchanged as the record of that submission; the new paper is
   written in `tempo.tex`. Every reference must be verified before
@@ -115,3 +115,16 @@
 - `submission_cor/` is kept as the record of that submission.
 - Next venue: to be chosen by the author. TRANSVRP (paper 10) is under
   review at Transportation Research Part C, so prefer another journal.
+
+## 2 December 2026 — transferred to Transportation Research Part B
+
+- The author accepted the article transfer to *Transportation Research
+  Part B: Methodological*.
+- `submission_trb/`: manuscript with `\journal{Transportation Research
+  Part B: Methodological}` (text otherwise unchanged), cover letter
+  addressed to TR Part B (states the transfer and that BATON is accepted
+  in C&OR), highlights, declarations, figures, flat LaTeX ZIP
+  (`sh submission_trb/make_flat.sh`).
+- TRANSVRP (paper 10) is under review at TR Part C; TEMPO's cover letter
+  does not need to mention it (different journal, different method).
+- **Frozen while under review.** Manuscript number: to be recorded.
