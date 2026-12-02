@@ -635,8 +635,9 @@ For each route, $\ell$ is the largest slope of the action values in the
 factor over the library grid; $f$ is estimated as the largest ratio
 $\hat F(t)/t$ of the empirical distribution function of the margin over
 its quantiles from 5\% to 100\%; the rule $L$ is the posterior mean of
-the factor from the route's own pickups. Table~\ref{tab:theory} in the
-appendix summarises the results. The bound is at least the upper end of
+the factor from the route's own pickups. Figure~\ref{fig:theory}
+compares the bound with the simulated regret, and Table~\ref{tab:theory}
+in the appendix summarises the results. The bound is at least the upper end of
 the 95\% interval of the simulated regret on all 255 route-factor
 combinations with decision stops. It is also loose: on the 79
 combinations whose regret interval lies above zero it exceeds the
@@ -647,6 +648,12 @@ and factor pairs that enters squared, and from the margin assumption,
 which charges every stop as if a wrong choice were likely. The theorem
 therefore explains why the squared error of the estimate at the
 decision stops drives the excess cost; it does not predict its size.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/fig_theory}
+\caption{Bound of Theorem~\ref{thm:regret} against the simulated regret of the route's own posterior-mean rule, for the 79 route-factor combinations whose regret interval lies above zero (log scales; 2\,000 simulated days each). Dashed: bound equal to regret; dotted: 100 and 1000 times the regret.}\label{fig:theory}
+\end{figure}
 
 \paragraph{Estimation error of the pooling rules} With $\kappa = 1/c^2$,
 one pickup carries Fisher information $\kappa$ about $b_{z}$, whatever
@@ -711,7 +718,16 @@ customers, computed by $k$-means on a classical multidimensional scaling
 of the distance matrix (Euclidean for the two benchmark families, road
 distances for the city instances), with $Z = \min\{4, \max\{2, \lfloor K/2
 \rfloor\}\}$ zones. Zones cut across routes, so a vehicle may visit
-several of them. Table~\ref{tab:instances} summarises the instances.
+several of them: in the two plans of Figure~\ref{fig:map}, three of the
+six routes of a Hanoi instance and three of the four routes of a
+Dethloff instance visit more than one zone. Table~\ref{tab:instances}
+summarises the instances.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_map}
+\caption{Two plans and their zones. (a) City instance HANOI-100-1 (100 customers at shop locations, six routes, three zones), in longitude and latitude. (b) Dethloff instance CON3-0 (50 customers, four routes, two zones), drawn in the planar embedding of the distance matrix from which its zones are computed. Lines: planned routes; marker colour and shape: zone; star: depot.}\label{fig:map}
+\end{figure}
 
 \begin{table}[t]
 \centering\footnotesize
@@ -822,6 +838,13 @@ station coordinates the zone deviations have standard deviations of
 0.04 to 0.23, far from equal; and the station residuals have a log
 standard deviation of 0.31, close to the $c = 0.3$ the estimators
 assume, but with heavy tails on days of rain or events.
+Figure~\ref{fig:divvy} shows the stations and the daily factors.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_divvy}
+\caption{The Divvy data. (a) The 458 stations, in kilometres from their centre, with the four $k$-means zones used for the statistics in the text. (b) Daily log factor of the city (black) and of the four zones, relative to the weekday means of the 120 history days (shaded); the remaining 94 days are replayed.}\label{fig:divvy}
+\end{figure}
 
 \paragraph{Evaluation} Each instance and scenario is run for 150 days
 (94 in the replay), and all policies are evaluated on the same days
@@ -847,7 +870,8 @@ Table~\ref{tab:gap} reports the gap shares. Averaged over the eight
 scenarios, the EB rule closes 0.70, 0.89 and 0.78 of the gap on the
 Dethloff, Salhi--Nagy and City families, and learning from the vehicle's
 own pickups closes 0.42, 0.75 and 0.50. Table~\ref{tab:pairs} gives the
-paired differences as percentages of the fixed policy's cost. The EB
+paired differences as percentages of the fixed policy's cost, and
+Figure~\ref{fig:main} shows them with their intervals. The EB
 rule is cheaper than per-vehicle learning in point estimate in every
 one of the 24 family--scenario combinations. After the Holm adjustment
 over the 96 tests of the table, the difference remains significant in
@@ -880,6 +904,12 @@ of the table, so some unadjusted intervals that exclude zero are not
 bold.}\label{tab:pairs}
 \resizebox{\textwidth}{!}{\input{tables/pairs_holm}}
 \end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_main}
+\caption{Paired differences of the EB rule against per-vehicle (route), zone-level and full pooling, as a percentage of the fixed policy's cost, by family and scenario (points: means; bars: unadjusted 95\% instance-clustered bootstrap intervals). Negative values favour the EB rule.}\label{fig:main}
+\end{figure}
 
 \subsection{Choosing the level of pooling}
 
@@ -1032,7 +1062,7 @@ $\tau$ is 0, 0.1 or 0.25 times the median route duration. The mixed
 scenario and the replay are run with the fixed, route, full, zone, EB
 and known rules; with $\tau = 0.1$ we also let a route that has been
 handed off keep reporting the pickups collected by the standby vehicle.
-Table~\ref{tab:async} shows the result. Per-vehicle learning does not
+Table~\ref{tab:async} and Figure~\ref{fig:async} show the result. Per-vehicle learning does not
 depend on the timing. The pooling rules lose part of their advantage as
 the delay grows, because a vehicle's first decisions are taken before
 much evidence from the others has arrived: on Dethloff the EB rule's
@@ -1059,6 +1089,12 @@ policy's cost (95\% bootstrap intervals, unadjusted; bold excludes
 zero). ``report'': handed-off routes keep reporting.}\label{tab:async}
 \resizebox{\textwidth}{!}{\input{tables/r1_async}}
 \end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/fig_async}
+\caption{Saving of the EB rule over per-vehicle learning in the mixed scenario as the reporting delay grows (percentage of the fixed policy's cost; bars: unadjusted 95\% bootstrap intervals).}\label{fig:async}
+\end{figure}
 
 \subsection{Replay of recorded demand}\label{sec:replay}
 

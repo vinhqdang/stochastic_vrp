@@ -8,9 +8,9 @@ details; they are on the separate title page.
 | Cover letter | `cover_letter.pdf` |
 | Title page with author details | `title_page.pdf` (author, affiliation, e-mail, ORCID, funding, competing interests, CRediT, data link) |
 | Manuscript (anonymised) | `TEMPO_TRB_manuscript_anonymised.pdf` |
-| LaTeX source (anonymised) | `TEMPO_TRB_latex_anonymised.zip`: exactly one `tempo.tex` (tables and bibliography inlined) plus `fig_rmse.png`, `fig_sz.png` |
+| LaTeX source (anonymised) | `TEMPO_TRB_latex_anonymised.zip`: exactly one `tempo.tex` (tables and bibliography inlined) plus the seven `fig_*.png` figures |
 | Highlights | `highlights.docx` |
-| Figures | `Figure_1.png`, `Figure_2.png` (300 dpi) |
+| Figures | `Figure_1.png` … `Figure_7.png` (300 dpi, in the order of the paper) |
 | Declaration of competing interests | `declaration_of_interests.docx` |
 
 Anonymisation: `tempo.tex` has an `\ifanon` switch (author block, funding,
