@@ -14,6 +14,7 @@ from pathlib import Path
 
 src, bbl, dst = map(Path, sys.argv[1:4])
 s = src.read_text()
+s = re.sub(r"\A(%%.*\n)+", "", s)  # drop the header comments
 s = s.replace("\\newif\\ifanon\n\\ifdefined\\anonmode \\anontrue \\else \\anonfalse \\fi\n", "")
 pat = re.compile(r"^\\ifanon\n(.*?)^\\else\n.*?^\\fi\n", re.S | re.M)
 s, n = pat.subn(lambda m: m.group(1), s)
