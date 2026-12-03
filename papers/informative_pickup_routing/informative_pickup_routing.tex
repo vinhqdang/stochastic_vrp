@@ -37,7 +37,10 @@ and accounts for how often high prices can arise. It can certify
 optimality of a prior-mean plan without stochastic search.
 For remaining cases we give a deterministic additive scheme
 on bounded-width union eligibility graphs with heterogeneous standby
-charges. On 768 modeled settings built from published time-window
+charges. Common quantiles also minimize the paired plan
+difference in convex order, giving sample certificates whose
+sample requirement depends on the routes still able to change.
+On 768 modeled settings built from published time-window
 tours, exact search improves on the fitted prior plan in 39.
 The price certificate rules out improvement in 693 settings.
 The fitted improvements do not consistently persist on paired
@@ -117,6 +120,17 @@ also studied for stochastic matching and pricing
 compatibility and weighted local states, accounts separately for
 the primary cost, and uses exact conditional expectations to
 select the visits.
+
+Common random numbers reduce the variance of paired estimates
+for coordinatewise monotone simulations
+\citep{glasserman1992crn,sixta2026crn}, using rearrangement
+inequalities for distributions with given marginals
+\citep{tchen1980marginals}. We apply the argument to the
+dispatch contrast and combine it with the supporting-matching
+envelope. The resulting sample certificate relates the range
+and the number of candidate plans to the routes left by the
+screen. It complements sample-average optimization
+\citep{kleywegt2002saa}.
 
 \section{Two-stage dispatch with selectable early visits}
 \label{sec:model}
@@ -231,6 +245,8 @@ The threshold includes travel and the opportunity cost of occupying the standby.
 \input{manuscript_selection_width.tex}
 
 \input{manuscript_ex_ante.tex}
+
+\input{manuscript_paired_search.tex}
 
 \input{manuscript_appointment_evidence.tex}
 

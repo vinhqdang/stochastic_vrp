@@ -104,7 +104,8 @@ def matching_envelope(new, current, new_fees, current_fees, rivals):
     return best
 
 
-def _potential(model):
+def potential_edge_rewards(model):
+    """Maximum attainable reward for each route and standby over its menu."""
     return np.array([np.maximum(0, np.max(
         np.array([max(z for z, _ in a.signal.outcomes) for a in menu])[:, None] - fee, axis=0))
         for menu, fee in zip(model.menus, model.charges)])
@@ -112,7 +113,7 @@ def _potential(model):
 
 def price_caps(model):
     """Largest potential reward at each standby after omitting the focal route."""
-    potential = _potential(model)
+    potential = potential_edge_rewards(model)
     zeros = np.zeros((1, model.standbys))
     before = np.maximum.accumulate(np.vstack((zeros, potential)), axis=0)[:-1]
     after = np.maximum.accumulate(np.vstack((zeros, potential[::-1])), axis=0)[-2::-1]
@@ -155,7 +156,7 @@ def plan_gains(model, plan, *, probabilistic=False, compatible=False):
     if len(plan) != len(model.menus) or any(a not in allowed for a, allowed in zip(plan, model.options)):
         raise ValueError("Select one feasible option per route")
     laws = [option_rows(menu, fees) for menu, fees in zip(model.menus, model.charges)] if probabilistic else None
-    potential = _potential(model) if compatible else None
+    potential = potential_edge_rewards(model) if compatible else None
     bounds = []
     for i, (menu, fees, c, caps) in enumerate(zip(model.menus, model.charges, plan, price_caps(model))):
         rivals = None if potential is None else np.delete(potential, i, axis=0)

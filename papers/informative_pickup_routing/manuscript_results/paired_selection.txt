@@ -1,0 +1,6 @@
+Paired gain bands covered all 12 enumerated menus.
+Convex-order dominance matched 126 crossed independent couplings on 18 menus.
+routes,standbys,total_plans,retained_plans,changing_routes,actual_gain,lower,upper,seconds
+25,17,2^8,16,4,2.75000000,2.14965304,3.49097196,0.269720
+49,33,2^16,16,4,2.75000000,2.46996554,3.81128446,0.322439
+97,65,2^32,16,4,2.75000000,2.28246554,3.62378446,0.429880

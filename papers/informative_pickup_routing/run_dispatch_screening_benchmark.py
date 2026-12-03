@@ -13,7 +13,7 @@ from fleet_batches import Signal
 from route_menus import RouteOption
 
 
-def benchmark_model(groups, seed):
+def benchmark_model(groups, seed, ambiguous=0):
     random = np.random.default_rng(seed)
     standbys = 2 * groups + 1
     menus, charges = [], []
@@ -30,10 +30,15 @@ def benchmark_model(groups, seed):
 
     for g in range(groups):
         pair = [2 * g + 1, 2 * g + 2]
-        reward = ((10, 1),)
-        add(((0, reward, pair), (0.25, reward, [0])))
+        if g < ambiguous:
+            add(((0, ((5, 1),), pair), (0.25, ((0, 0.5), (24, 0.5)), [0])))
+        else:
+            reward = ((10, 1),)
+            add(((0, reward, pair), (0.25, reward, [0])))
         add(((0, ((0, 0.5), (int(random.integers(4, 10)), 0.5)), pair),))
         add(((0, ((0, 0.75), (int(random.integers(3, 7)), 0.25)), [0]),))
+    if ambiguous:
+        add(((0, ((8, 1),), [0]),))
     return DispatchMenus(menus, charges)
 
 

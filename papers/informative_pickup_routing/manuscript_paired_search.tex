@@ -1,0 +1,124 @@
+\subsection{Certified sampled gains after screening}
+\label{sec:paired-search}
+
+When the screen leaves a few routes with genuine alternatives,
+it is possible to estimate the gains from those alternatives
+without estimating the full cost of an already large fleet.
+Draw one independent uniform per route and apply it to all
+options on that route. An option shared by the two plans uses
+the same draw in both. This coupling preserves the law of
+every fixed plan. It also has an extremal property for the
+actual difference of two matching values.
+
+\begin{theorem}[Optimal coupling for paired plan comparisons]
+\label{thm:paired-coupling}
+Fix two plans \(a,c\), and two finite score laws for each route
+where their options differ. Among all couplings of their score
+laws with independent route blocks, using common quantiles
+minimizes the random paired cost improvement
+\(G_a=C(c)-C(a)+H_a-H_c\) in convex order. Here \(H_a,H_c\)
+are the realized maximum-weight dispatch rewards for the two
+plans. In particular it minimizes the variance and the essential
+support width of the paired improvement. The same construction
+works for every pair of fixed plans.
+\end{theorem}
+
+\begin{proof}
+Condition on the paired observations of every route except
+\(i\). As functions of the two focal scores, the matching
+values are nondecreasing functions \(f(x)\) and \(g(y)\).
+For \(x\le x'\), \(y\le y'\), the two aligned differences
+\(f(x)-g(y)\) and \(f(x')-g(y')\) lie between the two crossed
+differences \(f(x)-g(y')\) and \(f(x')-g(y)\), and the pairs
+have the same sum. Adding a common cost constant preserves
+these conditions. Thus the aligned pair has smaller sum
+under every convex test function. A finite transportation
+uncrossing puts the joint distribution on the common quantiles:
+whenever a crossing has positive mass, move the smaller of
+the two masses to the aligned pair with the same row and
+column marginals. Equivalently, align the lowest remaining
+score masses and proceed in increasing order. The conditional
+expectation of the convex test cannot increase. Independence
+keeps the focal marginal laws unchanged by the conditioning.
+Replace the route couplings in turn. The mean of \(G_a\) is the
+same under all couplings. Variance and support conclusions
+follow by testing with the square and with positive parts
+above or below fixed endpoints.
+\end{proof}
+
+The paired certificate combines this coupling with the price
+envelope. Retain the reference options and discard options with
+a strictly negative uniform gain bound from
+Theorem~\ref{thm:opportunity-screen}. At least one optimal plan
+remains, since a discarded choice can be replaced by its
+reference option regardless of all rival visits.
+For a retained alternative on route \(i\), let \(D^+_{ia}\)
+be the maximum nonnegative realized one-row gain over the
+coupled local states and the supporting-matching price set
+from the screening theorem. Define \(D^-_{ia}\) in the
+reverse direction. Compute these using deterministic rows at
+each local support state. They bound each direction of a
+realized reward change, uniformly over the other routes and
+their realized scores. Telescoping a paired plan comparison,
+the range of \(G_a\) is at most
+\[
+       W(a)=\sum_{i:a_i\ne c_i}(D^+_{ia}+D^-_{ia}).
+\]
+Fixed costs shift this range but leave its width unchanged.
+For any fixed price vector, the route contributions of the
+two scores are nondecreasing scalar functions. Common
+quantiles also minimize each directional essential
+supremum for these contributions. Indeed, a coupling with
+\(X-Y\le z\) almost surely implies
+\(Q_X(u)\le Q_Y(u)+z\) for the quantile functions. Taking the
+supremum over the compact price set preserves the conclusion.
+This uses continuity in prices and, here, finite score support.
+
+Let \(\mathcal P\) be the retained plan set. For \(m\) fresh
+independent coupled draws, let \(\widehat G_a\) be each paired
+sample mean. A union of the bounded-difference inequalities
+gives simultaneous radii
+\[
+     r(a)=W(a)\sqrt{\frac{\log(2|\mathcal P|/\delta)}{2m}}.
+\]
+The reference improvement is identically zero and can be
+excluded from the probability count. Return the plan with
+largest \(\widehat G_a-r(a)\) and report its lower bound and
+\(\max_{a\in\mathcal P}(\widehat G_a+r(a))\) as the upper
+bound on optimal improvement. The deterministic regret upper
+bound in \eqref{eq:total-opportunity} can tighten the latter.
+The difference between the reported bounds controls the
+suboptimality of the selected plan with probability at least
+\(1-\delta\), conditional on the given model. If at most \(k\)
+routes can change, and each edge reward is bounded by \(U\),
+the number of independent fleet replicates for additive error \(\epsilon\) is
+\(O(k^2U^2(k\log A+\log(1/\delta))/\epsilon^2)\), independent of
+the number of frozen routes. Assignment work on each draw
+still depends on fleet size. Purely fixed components cancel
+from the paired calculation. If enumeration is impractical,
+both bound objectives can be optimized by adding the
+corresponding separable route terms to a sampled matching
+formulation. The finite-sample probability here concerns
+simulation under the planning laws, separate from calibration
+of those laws.
+
+We verified both confidence bounds on 12 fully enumerated
+small menus, and checked the convex-order inequalities
+against 126 crossed independent couplings on 18 menus.
+To test positive gains without making the entire problem
+small, we change four groups in the connected screening
+family of Section~\ref{sec:appointment-evidence}. Keeping
+the original visit earns 5 at either dedicated standby.
+Paying 0.25 for the common standby earns 24 with probability
+one half and zero otherwise. There is also a fixed route
+earning 8 at the common standby. The prior plan retains all
+original visits. Changing \(j\) of the four profitable
+candidates gives an improvement of
+\(16(1-2^{-j})-5.25j\), so the optimal gain is 2.75 at
+\(j=1\). Screening leaves 16 plans for each total fleet size.
+On the largest case with 97 routes and \(2^{32}\) options
+for the complete plan, 4,096 paired draws give the selected
+change a lower gain bound of 2.28 and bound the best possible
+gain by 3.63, jointly at 95\% confidence. This is a controlled
+example with a profitable stochastic decision. It tests the
+certification procedure under known laws.

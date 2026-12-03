@@ -66,6 +66,7 @@ appointment panels use these commands.
 
 ```bash
 python run_dispatch_screening.py
+python run_dispatch_paired_search.py
 python run_dispatch_screening_benchmark.py > price_screening_runtime.csv
 
 for design in flexibility new-edge; do
