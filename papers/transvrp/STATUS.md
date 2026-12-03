@@ -2,8 +2,10 @@
 
 - **Title:** *Recorded pickups and deliveries improve learned recourse in
   stochastic vehicle routing* (single author, Quang-Vinh Dang).
-- **State:** **UNDER REVIEW at Transportation Research Part C, submitted
-  2026-12-01 — FROZEN.** Edit only in response to the editor or reviewers.
+- **State:** **REJECTED at prescreening by Transportation Research Part C
+  (2026-12-03; submitted 2026-12-01): not enough theoretical development or
+  emerging-technology implication for Part C; no merit assessment.** Letter in
+  `reviews/trc_decision_2026-12-03.md`. **OPEN** while the next venue is chosen.
 - **Venue:** Transportation Research Part C: Emerging Technologies (decided
   2026-12-01; was Transportation Science, judged a stretch: modest effect, simulated
   demand only). Manuscript converted to Elsevier `elsarticle` (author names shown,
