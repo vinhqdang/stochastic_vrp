@@ -1,0 +1,168 @@
+\subsection{Approximate visit selection on the union eligibility graph}
+\label{sec:selection-width}
+
+Treewidth can also control the difficulty of \emph{choosing} the
+visits. The graph needed for this result is the bipartite union
+graph on routes and standbys. It includes an edge whenever any
+option of the route can use that standby. The graph is formed
+before selecting visits and can differ substantially from any
+one selected plan's graph.
+
+\begin{theorem}[An additive scheme for visit selection]
+\label{thm:selection-width}
+Suppose the score laws have finite rational support and masses,
+and the costs and standby adjustments in \eqref{eq:model} are
+rational. Suppose every route has at
+most \(A\) options, and a tree decomposition of the union graph
+of width \(w\) is supplied. Let \(U\) be the largest positive
+edge reward over the input and \(N=n+B\). For \(0<\varepsilon<1\),
+a deterministic algorithm returns a plan of expected cost at most
+\(V^*+\varepsilon NU\). Its time is
+\(f(w,A,1/\varepsilon)\operatorname{poly}(L)\), where \(L\) is the
+input bit length including the decomposition. The exponent of the
+polynomial is independent of the parameters. The score support
+size enters through \(L\). Standby adjustments may vary by edge.
+\end{theorem}
+
+For arbitrary finite rational reward-vector laws on each option,
+the same guarantee holds with maximum support size as an additional
+parameter. The scalar score in \eqref{eq:model} permits removal of
+that parameter. The exact problem remains NP-hard when the union
+graph is a star by Theorem~\ref{thm:profile-hardness}.
+
+\begin{proof}
+If \(U=0\), choose the cheapest option on each route. Otherwise
+let \(\delta=\varepsilon U/4\). For each option with a nonempty
+eligible set, let \(d_{\min}\) be its smallest standby adjustment.
+Its edge rewards are \((s-e_b)_+\), where
+\(s=(Z-d_{\min})_+\in[0,U]\) and \(e_b=d_b-d_{\min}\ge0\).
+Use integer scores \(\lfloor s/\delta\rfloor\) and integer
+adjustments \(\lceil e_b/\delta\rceil\). Merging equal integer
+scores gives at most \(K=1+\lfloor U/\delta\rfloor\) states per
+option. An empty eligible set needs a single zero state. Each
+rounded edge reward, in original units, lies between its original
+value and that value minus \(2\delta\). Thus the rounded expected
+cost exceeds the original by at most \(2\delta\min(n,B)\),
+uniformly over plans. With explicit vector laws one can round
+each coordinate down and retain the original support bound.
+
+Use a rooted nice decomposition with empty root and leaves and
+one introduction per union edge. It can have \(M=O((w+1)^2N)\)
+nodes. To see this, first contract adjacent bags when one is
+contained in the other. In the resulting rooted tree every
+nonroot bag introduces a vertex absent from its parent, and
+running intersection makes these vertices distinct across such
+bags. Binarize joins, insert single-vertex transitions, and add
+one edge node for each of the at most \(O((w+1)^2N)\) distinct
+graph edges covered by these bags. Let \(k=w+1\).
+
+Fix a deterministic subplan. For an interior realization below a
+bag \(D\), write \(M_D(\sigma,S)\) for the maximum matching reward
+using its interior vertices and the bag subset \(S\subseteq D\).
+Here \(\sigma\) ranges over all tuples of reward states for the
+bag routes. All entries in this table use the same interior
+realization. Its value \(m_D=M_D(\sigma,\varnothing)\) is
+independent of \(\sigma\), since all bag vertices are excluded.
+The normalized joint table comprises the entries
+\[
+ h_D(\sigma,S)=M_D(\sigma,S)-m_D.
+\]
+Each entry belongs to \([0,|S|U]\), since deleting a vertex can
+remove at most one matched edge. Each entry is a multiple of
+\(\delta\). Consequently the number of possible joint tables per
+bag assignment is at most
+\[
+ D_0=(1+k\lfloor U/\delta\rfloor)^{2^kK^k}.
+\]
+When vector laws are given explicitly, \(K\) in this formula is
+the maximum size of a rounded vector law.
+
+The boundary summary stores a distribution over these joint
+tables and a scalar equal to the expected baseline \(m_D\) less
+the costs of all forgotten routes. At an introduced vertex, the
+table ignores that vertex until its incident edges are introduced.
+An introduced edge can be unused or be matched, using the entry
+with both endpoints removed. At a join, the child table draws
+are independent and both are evaluated at the same \(\sigma\).
+Maximize over disjoint allocations of available bag vertices to
+the two children and add their scalar baselines. At a forgotten
+vertex \(v\), obtain the new table by adding \(v\) to every
+available subset and subtracting the old singleton entry
+\(h_D(\sigma,\{v\})\). This singleton depends on the outcome of
+\(v\) if it is a route. It is independent of the outcomes of
+other bag routes, since they are absent. When forgetting a route,
+draw its outcome once from its selected law and restrict the
+joint table to that outcome. Add the expected singleton to the
+scalar and subtract the option cost if a route was forgotten.
+Each route's option is part of its bag label and labels agree at
+joins. By running intersection this fixes a single option globally,
+paid at its unique highest forget node.
+
+After each transition round the resulting distribution to masses
+that are multiples of \(1/Q\) on its existing support. Floor the
+masses in units of \(1/Q\), then distribute the remaining units
+to the largest fractional parts. The \(\ell_1\) error is at most
+\(D_0/Q\). The scalar is left exact. Among all records with the
+same bag option labels and rounded distribution keep only the one
+with the largest scalar. Every ancestor transformation uses only
+those labels and that distribution, and adds the scalar, so this
+pruning optimizes the rounded objective exactly.
+
+To bound its error, fix a plan and apply the rounding operations
+one at a time in postorder. At a newly rounded bag, condition on
+the realized exterior and the actual state tuple of its bag routes.
+The bag communicates with this exterior only through assignments
+of its vertices. The best combined reward, after the inside
+baseline is removed, has the form
+\begin{equation}
+ \max_{S\subseteq D}\{ h_D(\sigma,S)+g(D\setminus S)\},
+ \label{eq:width-gluing}
+\end{equation}
+where \(g\) is the best exterior reward with the indicated bag
+vertices available. This follows by splitting any matching into
+inside and outside edges and conversely combining matchings on
+disjoint bag subsets. At the postorder frontier, any maximal
+rounded subtree outside the current bag contributes its own
+random table and expected baseline to \(g\). Condition on those
+draws as part of the exterior. These subtrees sample only their
+own forgotten routes. Shared route outcomes enter as arguments
+of the boundary response functions, so those draws are
+independent of the current interior and of the shared outcomes.
+Normalized tables retained in a subtree have the matching-table
+entries of some interior realization, since transitions compose
+such tables and rounding introduces no new support. Baseline
+correlation with a table is immaterial in \eqref{eq:width-gluing}:
+the baseline adds the same amount for every choice of \(S\), and
+only its expectation is needed.
+
+Across possible draws of \(h_D\), expression
+\eqref{eq:width-gluing} lies between the exterior optimum
+\(\max_{S\subseteq D}g(D\setminus S)\) and that optimum plus
+\(kU\). A rounding step thus changes the expected objective by
+at most \(kU D_0/Q\), irrespective of the height of the bag or the
+cost of the rest of the plan. Sum over the \(M\) steps. With
+\(Q\ge 4MkD_0/(\varepsilon N)\) the uniform error is at most
+\(\varepsilon NU/4\). Optimizing the rounded surrogate can then
+lose at most twice this error plus the one-sided reward-grid loss.
+This is at most \(\varepsilon NU\).
+
+The same argument gives an instance-specific certificate for any
+chosen \(Q\). At each node take the largest, over the generated
+transitions, of the actual total variation of the probability
+update times its largest normalized table entry before rounding.
+Use zero for transitions without rounding. This bounds the local
+perturbation for every plan because all reachable signatures
+are represented, including those whose scalar was discarded.
+The sum over nodes gives a uniform error bound. Subtracting
+this error from the optimum surrogate cost gives a lower bound
+on the optimum with the same reward grid.
+
+Per bag there are at most \(A^k(Q+1)^{D_0}\) signatures. All
+operations, including pairing the child records, cost a function of
+\(w,A,1/\varepsilon\) per bag times a polynomial in the input bit
+length. Probability arithmetic has polynomial bit length: a
+rounded distribution has common denominator \(Q\), a transition
+uses at most two such distributions and one input law, and exact
+scalar updates add these expectations and route costs over the
+bag tree. Exact primary costs can be retained throughout.
+\end{proof}

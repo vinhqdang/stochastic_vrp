@@ -60,6 +60,24 @@ The exact expected cost of the fixed plan is the known baseline
 \(3m/2\) minus the expected matching reward. Hence the same barrier
 applies to exact fixed-plan cost evaluation.
 
+The degree-two tractability extends to routes that can reach
+arbitrarily many standbys, provided rewards are row-constant.
+View each standby with two eligible routes as an edge between
+the routes, and a standby with one as a loop. For independent
+route activations with probabilities \(p_i\), delete inactive
+route vertices and turn edges with one remaining endpoint into
+loops. Each resulting component that is a proper subset of an
+original connected component has a boundary loop, since some
+edge leads from it to an inactive vertex. Therefore the only
+tree components are original tree components on which every
+route is active. By \eqref{eq:bicircular-rank} with the sides
+reversed, the expected rank is
+\[
+ \sum_i p_i-\sum_{\text{original tree components }C}\ \prod_{i\in C}p_i .
+\]
+This includes isolated routes. For finite row-constant rewards,
+apply the formula at each positive reward threshold.
+
 This is an exact counting result. For at least one route in the all-fair binary case,
 conditioning on at least one active route makes the reward lie
 between \(1\) and \(B\). Sampling the conditional reward and

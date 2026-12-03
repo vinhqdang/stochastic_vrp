@@ -31,22 +31,22 @@ which standby vehicles can reach the operating vehicle before a
 deadline. We study selectable first visits on fixed tours, with
 recourse through maximum-weight matching. The cost of displacing
 an existing assignment determines when expanded access makes
-information more or less valuable. A common-quantile coupling
-gives the sharp unpenalized advance-information bound over
-independent route-block couplings of the option marginals. We establish
-a degree dichotomy for exact valuation of a fixed plan with fair
-binary rewards and two eligible standbys per route. Evaluation is
-elementary when each standby has degree at most two and
-\(\#\mathrm P\)-complete, after dyadic scaling, at degree three.
-Bounded standby-graph treewidth gives an exact valuation and cut
-oracle when each option has at most two eligible standbys with
-equal rewards. A second exact cut oracle uses profiles of
-the matching values on standby subsets and is polynomial for fixed
-standby count. Visit selection remains NP-hard with one standby.
-A hybrid profile solver certifies 22 of 30 controlled instances
-versus six for selected-scenario Benders. The public time-window
-instances expose a complementary regime with sparse dispatch
-components despite large customer sets.
+information more or less valuable. Visit selection is NP-hard even
+with one standby. We give a deterministic additive approximation
+scheme parameterized by the treewidth of the union eligibility
+graph and the maximum number of options per route. The scheme
+handles heterogeneous standby charges and arbitrary finite scalar
+score support. On unrestricted graphs a local-state relaxation
+gives a bound and a deterministic plan, retaining primary route
+costs in full and at least \(1-1/e\) of its fractional recourse
+reward. We also establish a sharp common-quantile advance-information
+bound and a degree dichotomy for exact fixed-plan valuation with
+fair binary rewards and two eligible standbys per route, which
+becomes \(\#\mathrm P\)-complete after scaling at maximum standby
+degree three. Experiments compare
+complete visit selection against scenario-expanded and Benders
+references and evaluate the cost of the proposed plans under
+central rematching.
 \end{abstract}
 
 \noindent\textbf{Keywords} stochastic vehicle routing, value of information, standby dispatch, bipartite matching, information relaxation
@@ -62,7 +62,15 @@ information and reachable standby assignments. We show when the
 combined change pays for a detour, and prove a sharp
 advance-information bound over within-route couplings. The
 computational contribution separates two sources of difficulty.
-Choosing visits is NP-hard even with one standby. With an
+Choosing visits is NP-hard even with one standby. Nevertheless,
+small treewidth of the union eligibility graph permits a
+deterministic additive approximation scheme for the whole
+first-stage problem, even with standby-specific transfer charges
+and large score supports. The algorithm keeps joint responses
+to all boundary observations and uses a local rounding bound
+that is independent of decomposition height. A local-state LP
+provides an unrestricted-graph reference with a deterministic
+plan, a lower cost bound, and a feasible proposal rule. With an
 unbounded fleet, evaluating a single fixed visit plan exactly
 is \(\#\mathrm P\)-hard even with fair binary rewards, two
 eligible standbys per route, and at most three incident routes
@@ -95,6 +103,20 @@ the first partial derivative of that polynomial at \((2,2)\).
 The ordinary evaluation at that point equals \(2^m\).
 Our reduction concerns the derivative in the sparse degree
 regime.
+
+Bounded-treewidth approximation is established for limited-memory
+influence diagrams with bounded state cardinality
+\citep{maua2012limited}. Our graph parameter is the union
+eligibility graph itself. Matching boundary responses yield an
+additive running time with an input-size exponent independent of
+width and precision. Scalar score compression removes a bound on
+input state cardinality despite standby-specific cost adjustments.
+The local-state LP uses the ex-ante and correlation-gap approach
+also studied for stochastic matching and pricing
+\citep{feng2024pricing}. Our application optimizes deadline-dependent
+compatibility and weighted local states, accounts separately for
+the primary cost, and uses exact conditional expectations to
+select the visits.
 
 \section{Two-stage dispatch with selectable early visits}
 \label{sec:model}
@@ -326,6 +348,10 @@ The integer master contains the visit variables, a recourse variable on each sol
 
 \input{manuscript_sparse_rank.tex}
 
+\input{manuscript_selection_width.tex}
+
+\input{manuscript_ex_ante.tex}
+
 \subsection{A polynomial valuation oracle on a corridor}
 
 In one dimension with common reach radius, sorting the handoff locations puts the intervals of reachable standby indices in nondecreasing order of both endpoints. Suppose scores are route-specific, so that any reachable standby offers the same saving for a given route and realization. A set of routes is independent if it can be matched to distinct standbys. These sets form a transversal matroid. The weight of an optimal matching equals the integral over positive thresholds of the rank of active routes. At each threshold rank is a cardinality problem with independent Bernoulli route inclusion. A pointer recursion computes its expectation in \(O(nB)\) time. For \(L\) distinct positive support levels, a fixed visit plan can thus be valued in \(O(nBL)\) operations after sorting and constructing its intervals. Appendix~\ref{app:corridor} gives the proof. The visit optimization can be done exactly by enumerating menus separately over union-eligibility components. The number of plans still grows exponentially with a component's route count in general.
@@ -384,13 +410,15 @@ The paired instances share costs, geometry, and the first two moments of every o
 
 \input{manuscript_sparse_rank_bench.tex}
 
+\input{manuscript_selection_bench.tex}
+
 \section{Discussion}
 
 The value of an informative stop depends on how the observation changes the action at dispatch. On a fixed route menu, eligibility determines which standby competes with other routes. Its displacement cost can move the dispatch threshold toward or away from the route's mean score. This yields access effects of either sign for the value of observing a pickup, even though greater access increases the set of feasible dispatches. The route-level threshold also explains why selecting a first visit by forecast accuracy or expected travel alone can misrank options.
 
 The algorithms target different sources of computational effort. Common quantiles tighten a precise information relaxation and preserve geometric feasibility in node bounds. They help when the remaining uncertainty is moderate and pooled standby capacity materially overstates feasible dispatch. The selected-plan Benders cuts exploit the difference between the states needed to evaluate a plan and those needed to expand every alternative jointly. For geographically sparse road cases, few rows have variable positive recourse, so the scenario-expanded reference can remain small even when the number of first-stage plans is large. The public appointment tours further separate recourse size from visit-selection difficulty. Their most demanding matching instances have a single visit vector, while most nominal menu alternatives have no consequential standby exposure. The profile oracle exploits matching equivalence among those selected states. Fixed standby count and repeated reward levels are particularly favorable. The complexity result concerns separation at a fixed plan. Menu selection is NP-complete even in the single-standby case, and the prototype's performance does not establish the speed of a complete master search. A tight node bound can also leave less time for incumbent discovery.
 
-The degree dichotomy shows that limiting each standby to three eligible routes still permits hard exact valuation. Bounded treewidth supplies a separate guarantee because the calculation can combine parts of the dispatch graph through small separators. This guarantee applies to options with at most two eligible standbys whose rewards agree within each option. The road replays use standby-specific transfer charges, so the applicability of this specialization to observed operations remains open.
+The degree dichotomy shows that limiting each standby to three eligible routes still permits hard exact valuation. For selection, the approximation scheme combines parts of the union graph through small separators while retaining standby-specific charges. Its guarantee is additive and scales with the number of vertices and the largest reward. The LP uses a different source of tractability by relaxing the finite-scenario capacity constraints to expected capacity. Its proposal guarantee preserves gross recourse rewards. Paid detours can eliminate net savings, even on a star, which makes the cost bound and central reevaluation important when interpreting a selected plan. On the controlled chains the LP and the width method return similar costs. Their advantage over the scenario formulations is the ability to return a plan and a bound at sizes where explicit scenario processing stalls.
 
 The experiments use modeled transfers, prices, and pickup distributions. The inference from paired holdout days is conditional on those inputs and finitely many saved plans. The frozen-plan replays connect new eligibility to fewer emergency trips in several road settings and an observed parcel-workload region. The gains depend on appointment slack and staging. Observed standby locations and dispatch records would help estimate the field prevalence of this mechanism and the cost of changing stage locations. The single epoch, fixed residual orders, and independent route blocks also matter. In a multiepoch operation, a standby's future opportunity cost would depend on later requests and prior assignments. Cross-route learning requires updating scores from signals across the fleet unless conditioning on an operationally available regime renders route blocks independent. Travel-time uncertainty at the handoff would require a choice of service reliability criterion or scenario-dependent eligibility. Those settings raise separate questions about when to choose the observation and which recourse commitments can be revised.
 

@@ -1,0 +1,114 @@
+\subsection{Complete visit selection with heterogeneous transfer costs}
+\label{sec:selection-bench}
+
+The width-based implementation propagates rational joint response
+tables and checks the shared outcome at a join. On ten small
+competitive menus, the exact version agrees with enumeration of
+all visit plans and all selected score outcomes. The same
+instances check the rounded surrogate and the corresponding
+a posteriori error bound. A branching test has a shared,
+random route on both branches, with an analytically known
+reference value. The ex-ante bounds
+are also compared with exhaustive solutions on a total of
+22 small menus.
+
+The first comparison uses chains of overlapping cycles with
+union width two. Each operating route has one cheaper option
+that reaches a single standby and an alternative that reaches
+both nearby standbys, pays a travel premium, and changes the
+distribution of the reward. The two reachable standby charges
+differ for the alternative. Two concurrent routes share each
+standby pair. The reach sets can be placed on a corridor with
+equally spaced standbys and a common response allowance
+between half and one full spacing. The instances themselves
+are controlled menus.
+
+At each size we run three seeds. The width method rounds
+probabilities with \(Q=12\), then independently evaluates the
+chosen plan exactly with the same decomposition. We report
+the larger of its rounding-based lower bound and the ex-ante
+lower bound. The proposal method selects a plan by the
+unrestricted-graph LP and uses the same exact reevaluation.
+The Benders reference uses selected-state separation with
+its hybrid fallback, a two-second budget, and no scenario
+cap. The expanded MILP uses the same budget and its reference
+size caps. Table~\ref{tab:selection-chain} gives the results.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Complete visit selection on width-two chains. Each cell gives
+the number of runs returning a finite incumbent out of three, median
+seconds, and the median upper-minus-lower bound among runs with an
+incumbent. The LP proposal and width plans use exact central
+rematching for these reported upper bounds.}
+\label{tab:selection-chain}
+\begin{tabular}{rcccc}
+\toprule
+Routes & Width & LP proposal & Benders & Expanded MILP\\
+\midrule
+8  & \(3,\ .069,\ 0.866\) & \(3,\ .006,\ 0.866\) & \(3,\ .059,\ 0\) & \(2,\ 1.671,\ 0\)\\
+16 & \(3,\ .279,\ 1.931\) & \(3,\ .009,\ 2.036\) & \(0,\ 2.033,\ {-}\) & \(0,\ .001,\ {-}\)\\
+24 & \(3,\ .425,\ 3.078\) & \(3,\ .010,\ 3.119\) & \(0,\ 2.021,\ {-}\) & \(0,\ .001,\ {-}\)\\
+40 & \(3,\ .915,\ 6.194\) & \(3,\ .019,\ 6.192\) & \(0,\ 2.057,\ {-}\) & \(0,\ .002,\ {-}\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Benders certifies all three eight-route instances and the
+expanded model certifies two. On the remaining nine instances,
+Benders does not finish its first cut within the time limit and
+the expanded formulation hits its scenario cap. Both new
+methods return a plan in all cases. The width method improves
+the proposal plan on six of the nine larger chains, with
+small gains and longer times. The LP supplies the tighter lower
+bound on these instances. Thus the experiment exhibits a
+scalability difference against the two scenario-based
+references and similar plan quality for the two new methods.
+
+The second comparison uses the geometric menu generator from
+the search experiments, with three options per route, unequal
+transfer charges, and no supplied decomposition. We solve
+each menu once using the LP, then compare its plan under
+central rematching with a default first visit and a prior-mean
+plan. After the policies are fixed, all three use the same
+4,096 independent local-state draws, using shared quantile
+uniforms across plans. A bounded-sample
+Hoeffding calculation gives three simultaneous one-sided
+bounds per instance: an upper bound on the chosen plan cost,
+and lower bounds on the two paired savings. For any plan the
+daily reward lies in \([0,\min(n,B)U_a]\), where \(U_a\) is the
+largest possible positive reward on the plan. The range of
+a paired difference is at most the sum of the two reward
+ranges. We use failure probability \(0.05/3\) per bound.
+The bounds are conditional on the fitted menu laws.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Geometric menus with no supplied decomposition. Planning time
+excludes the policy evaluation draws. The central cost and both savings
+columns are one-sided 95\% simultaneous bounds within each instance.
+Bounds are rounded outward. Positive savings favor the proposed plan.}
+\label{tab:selection-geo}
+\begin{tabular}{rrrrrrr}
+\toprule
+Routes & Standbys & Seconds & LP lower & Central cost upper & Default savings & Prior savings\\
+\midrule
+24  & 6  & 0.006 & 155.94 & 168.65  & 15.82  & 0.74\\
+48  & 12 & 0.016 & 284.99 & 303.51  & 29.57  & 23.01\\
+96  & 24 & 0.059 & 585.77 & 617.79  & 59.31  & 50.39\\
+160 & 40 & 0.200 & 978.29 & 1029.73 & 116.71 & 68.70\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The largest menu has \(3^{160}\) possible visit plans and the
+selected plan changes 97 of the default visits. The local
+proposal cost bound is 1254.10, whereas central rematching
+gives a sample mean of 988.86 and a one-sided upper cost
+bound about 51.43 above the LP lower bound. The evidence
+measures improvements under the stated
+synthetic laws. Its comparison with the published time-window
+tours elsewhere in the paper leaves open how often these
+degrees of standby competition arise in field operations.

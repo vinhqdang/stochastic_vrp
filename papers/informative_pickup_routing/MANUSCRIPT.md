@@ -15,6 +15,14 @@ standbys also admit a tight cut oracle. The archived runs cover the
 [counting reduction](manuscript_results/sparse_rank_reduction.txt) and
 [valuation and cut computations](manuscript_results/sparse_rank_treewidth.txt).
 
+The complete visit-selection results cover heterogeneous transfer
+charges. The width method takes a supplied nice decomposition of
+the union graph over all options. The proposal LP works without
+a decomposition and returns a deterministic visit plan. The
+[archived comparison](manuscript_results/complete_visit_selection.txt)
+records full selection, exact reevaluation on the width-two chains,
+and simulated central rematching on larger geometric menus.
+
 The separate [two-epoch pilot](TWO_EPOCH_DISPATCH.md) studies lost standby
 capacity between waves and reports where its gains replicate across the
 road cases.
@@ -36,6 +44,7 @@ python run_dispatch_benders.py
 python run_dispatch_profiles.py
 python run_dispatch_rank_hardness.py
 python run_dispatch_treewidth.py
+python run_dispatch_selection.py
 
 python run_road_dispatch.py > road_initial.txt
 python run_road_dispatch.py --additional > road_additional.txt
