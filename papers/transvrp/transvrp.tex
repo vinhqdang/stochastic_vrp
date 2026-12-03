@@ -1,4 +1,4 @@
-%% TRANSVRP manuscript — Elsevier elsarticle, Transportation Research Part C
+%% TRANSVRP manuscript — Elsevier elsarticle, Computers & Industrial Engineering
 %% Review copy carries author names (\anonfalse); \anontrue anonymises it.
 %% Build: python make_tables.py && pdflatex transvrp && bibtex transvrp && pdflatex transvrp && pdflatex transvrp
 %% Every result number in the text comes from numbers.tex and every table from
@@ -7,7 +7,7 @@
 %% RESEARCH_LOG.md and the pre-registrations EXPERIMENT_A.md / _B.md / _C.md.
 
 \newif\ifanon
-\anonfalse
+\ifdefined\anonmode \anontrue \else \anonfalse \fi
 
 \documentclass[preprint,authoryear,12pt]{elsarticle}
 
@@ -47,7 +47,7 @@
   \let\@evenfoot\@oddfoot}
 \makeatother
 
-\journal{Transportation Research Part C: Emerging Technologies}
+\journal{Computers \& Industrial Engineering}
 
 \newcommand{\Full}{\textsc{Full}}
 \newcommand{\Scalar}{\textsc{Scalar}}
@@ -70,7 +70,7 @@
 stochastic vehicle routing}
 
 \ifanon
-  \author{Anonymised for review}
+  \hypersetup{pdfauthor={}}
 \else
   \author[buv]{Quang-Vinh Dang\corref{cor1}}
   \ead{vinh.dq4@buv.edu.vn}
@@ -82,7 +82,7 @@ stochastic vehicle routing}
 A vehicle serving simultaneous pickups and deliveries must decide after each
 stop whether to continue or to hand the remaining stops to a standby vehicle
 before its load exceeds capacity. Deep reinforcement learning, transformers and
-regression Monte Carlo have all been proposed for such decisions, but they
+regression Monte Carlo have been proposed for such decisions, but they
 differ both in what the policy observes and in how it learns. We propose
 rich-state regression, Longstaff--Schwartz backward induction on realised
 costs conditioned on the pickups and deliveries recorded so far and on their
@@ -91,21 +91,19 @@ deviations approximate a sufficient statistic that the net load misses. In
 three pre-specified experiments on 62 routes of 20 benchmark instances,
 thirteen policies train on the same simulated paths and are tested on held-out
 days. With a transformer, the method lowers recourse cost by 0.82\% (95\% CI
-0.65 to 0.99) relative to the same backward induction on the net load; without the
-extra information the transformer gains nothing. Perceptrons, boosted trees,
-randomized networks, double deep Q-learning and deep optimal stopping on the
-rich state come within a pre-specified 0.7\% margin of it; proximal policy
-optimization does not. A
-feature ablation with boosted trees and randomized networks finds that adding
-two deviation features to the pickup and delivery totals recovers the whole
-gain, which is absent for independent stops and largest when pickups and
-deliveries share one factor. Two published methods that assume independent
-stops cost about 13\% more per route. The state matters more than the learner: operators should record
-pickups and deliveries separately and fit a simple regressor to them.
+0.65 to 0.99) relative to the same backward induction on the net load; without
+the extra information the transformer gains nothing. Five other
+learners on the rich state stay within a pre-specified 0.7\% margin;
+proximal policy optimization does not. A feature ablation finds that adding two
+deviation features to the pickup and delivery totals recovers the whole gain, which is absent for independent
+stops and largest when pickups and deliveries share one factor. Two published
+methods that assume independent stops cost about 13\% more per route. The
+state matters more than the learner: operators should record pickups and
+deliveries separately and fit a simple regressor to them.
 \end{abstract}
 
 \begin{keyword}
-stochastic vehicle routing \sep pickup and delivery \sep real-time recourse
+stochastic vehicle routing \sep simultaneous pickup-delivery \sep real-time recourse
 \sep optimal stopping \sep deep reinforcement learning \sep regression Monte
 Carlo \sep telematics
 \end{keyword}

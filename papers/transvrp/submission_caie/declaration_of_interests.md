@@ -1,0 +1,7 @@
+# Declaration of competing interests
+
+Manuscript: *Recorded pickups and deliveries improve learned recourse in stochastic vehicle routing*
+
+The author declares no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+Quang-Vinh Dang (British University Vietnam)

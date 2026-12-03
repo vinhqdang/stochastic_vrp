@@ -1,0 +1,7 @@
+Highlights
+
+- Rich-state regression conditions recourse on recorded pickups and deliveries
+- Deviation features approximate a sufficient statistic the net load misses
+- Six value-based learners on the rich state land within a 0.7% margin
+- The gain vanishes for independent stops and appears once demand is correlated
+- Baselines that assume independent stops cost about 13% more per route
