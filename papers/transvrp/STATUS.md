@@ -2,10 +2,11 @@
 
 - **Title:** *Recorded pickups and deliveries improve learned recourse in
   stochastic vehicle routing* (single author, Quang-Vinh Dang).
-- **State:** **REJECTED at prescreening by Transportation Research Part C
-  (2026-12-03; submitted 2026-12-01): not enough theoretical development or
-  emerging-technology implication for Part C; no merit assessment.** Letter in
-  `reviews/trc_decision_2026-12-03.md`. **OPEN** while the next venue is chosen.
+- **State:** **UNDER REVIEW at Computers & Industrial Engineering, submitted
+  2026-12-03 — FROZEN.** Edit only in response to the editor or reviewers.
+  Earlier: rejected at prescreening by Transportation Research Part C
+  (2026-12-03; submitted 2026-12-01; scope, no merit assessment; letter in
+  `reviews/trc_decision_2026-12-03.md`).
 - **Venue:** Transportation Research Part C: Emerging Technologies (decided
   2026-12-01; was Transportation Science, judged a stretch: modest effect, simulated
   demand only). Manuscript converted to Elsevier `elsarticle` (author names shown,
@@ -75,4 +76,7 @@ revision); generative-AI declaration handled by the author on the portal.
   (`figures/route.pdf`: sampled net-load paths of one route; `figures/dose.pdf`:
   saving over BATON by copula correlation; script `make_figs_extra.py`).
 - Package `submission_caie/` (see its README); author details only on the
-  title page. **Not yet submitted.**
+  title page. Declaration of generative-AI use added before submission.
+- **Submitted to Computers & Industrial Engineering on 3 December 2026** by
+  the author (manuscript PDF, title page, cover letter, highlights).
+  Manuscript number: to be recorded. **Frozen while under review.**
