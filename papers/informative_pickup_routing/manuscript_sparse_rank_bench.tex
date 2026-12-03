@@ -1,0 +1,58 @@
+\subsection{A treewidth oracle with a growing fleet}
+\label{sec:treewidth-compute}
+
+The prototype uses rational arithmetic and computes tight cuts
+with the pinned cyclicity dynamic programs in
+Section~\ref{sec:sparse-rank}. The augmentation identity in that
+section gives an equivalent separation calculation. On 24 small
+instances, its rank expectation agrees with explicit scenario
+enumeration using a bipartite assignment solver. Separate
+checks cover cycles formed at a join and isolated vertices.
+For the cut, every coefficient agrees with projected scenario
+enumeration on 12 small menus. These menus include unequal
+option supports, negatively associated option rewards, options
+with zero or one reachable standby, and a ladder with possible
+cycles. The augmentation identity also agrees with direct
+assignment on 60 instances with edge-specific rewards. The
+counting reduction is checked with exact arithmetic on small
+graphs, including degree padding, vertex splitting, and
+complete enumeration of two root-tag gadgets.
+
+Table~\ref{tab:rank-treewidth} uses width-two ladder graphs to
+keep structural width fixed while the standby count grows.
+There are independent fair activations and unit rewards in
+the rank experiment. In the cut experiment the selected
+options have two scalar rewards in their support. Alternative
+options can have different scalar rewards and different
+eligible pairs. The price intercept is positive in all three
+cut instances, so the reported times include genuinely
+stochastic capacity-price calculations. Each timing covers
+either one valuation or one complete tight cut. These are
+controlled separation experiments, with no integer master
+and no claim about end-to-end speed on routing instances.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Exact rational calculations with width-two anchor graphs.
+The price column is the cut intercept. Times are single-run wall
+times on one CPU.}
+\label{tab:rank-treewidth}
+\begin{tabular}{lrrrrrr}
+\toprule
+Task & Standbys & Routes & Product size & Reward & Price & Seconds\\
+\midrule
+Value & 64   & 94   & \(2^{94}\)   & 46.5252  & ---     & 0.009\\
+Value & 256  & 382  & \(2^{382}\)  & 188.9428 & ---     & 0.039\\
+Value & 1,024 & 1,534 & \(2^{1534}\) & 758.6131 & ---   & 0.243\\
+Cut   & 12   & 16   & \(2^{16}\)   & 11.9517  & 2.2302  & 0.190\\
+Cut   & 24   & 34   & \(2^{34}\)   & 25.3548  & 5.6746  & 1.437\\
+Cut   & 48   & 70   & \(2^{70}\)   & 52.1570  & 12.6100 & 8.541\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The road benchmarks elsewhere in the study use spatially
+varying transfer charges and measure the general profile-based
+solver. The ladder experiment measures scaling with fleet size
+at fixed standby-graph width and within each reward regime.

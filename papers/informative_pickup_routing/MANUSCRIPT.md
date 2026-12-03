@@ -8,6 +8,13 @@ proves a sharp advance-information bound, and derives Benders cuts
 using only the joint score states of the visits selected by the current
 plan.
 
+The exact valuation results separate hard cases with maximum standby
+degree three from elementary degree-two cases. For a given bounded-width
+standby decomposition, options with at most two equally rewarded eligible
+standbys also admit a tight cut oracle. The archived runs cover the
+[counting reduction](manuscript_results/sparse_rank_reduction.txt) and
+[valuation and cut computations](manuscript_results/sparse_rank_treewidth.txt).
+
 The separate [two-epoch pilot](TWO_EPOCH_DISPATCH.md) studies lost standby
 capacity between waves and reports where its gains replicate across the
 road cases.
@@ -27,6 +34,8 @@ python run_dispatch_bounds.py --seconds 0.5 --nodes 1000000 --repeats 3
 python run_dispatch_milp.py
 python run_dispatch_benders.py
 python run_dispatch_profiles.py
+python run_dispatch_rank_hardness.py
+python run_dispatch_treewidth.py
 
 python run_road_dispatch.py > road_initial.txt
 python run_road_dispatch.py --additional > road_additional.txt

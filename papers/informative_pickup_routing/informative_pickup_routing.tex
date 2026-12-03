@@ -26,7 +26,27 @@
 \vspace{0.5em}
 
 \begin{abstract}
-Choosing an early pickup determines what a dispatcher learns and which standby vehicles can reach the operating vehicle before a deadline. We study fixed customer tours with selectable first visits, a shared dispatch epoch, and recourse through maximum-weight matching. The cost of displacing an existing assignment determines when expanded access makes information more or less valuable. For arbitrary reachability, a common-quantile coupling yields the sharpest unpenalized advance-information bound over independent route-block couplings of the option marginals. We derive exact Benders cuts by grouping scenarios by their matching values for subsets of standbys. The resulting oracle has polynomial complexity for a fixed standby count, even though visit selection is NP-complete with one standby and strongly NP-complete when the standby count varies. Rounding gives valid cuts with an explicit anchor error and a certified additive approximation scheme for visit selection at fixed standby count. In an end-to-end comparison on 30 controlled reward-alphabet cases, the hybrid profile solver certifies 22 optima and selected-scenario Benders certifies six. The hybrid also certifies six optima on 12 continuous-reward cases. Externally published time-window tours expose a complementary regime in which large customer sets yield small reachable dispatch components. In a road-network replay, informative reordering improves on prior-mean reordering in 38 of 540 settings. A paired replay on measured parcel workloads identifies reductions in emergency returns under specific staging and appointment profiles.
+Choosing an early pickup determines what a dispatcher learns and
+which standby vehicles can reach the operating vehicle before a
+deadline. We study selectable first visits on fixed tours, with
+recourse through maximum-weight matching. The cost of displacing
+an existing assignment determines when expanded access makes
+information more or less valuable. A common-quantile coupling
+gives the sharp unpenalized advance-information bound over
+independent route-block couplings of the option marginals. We establish
+a degree dichotomy for exact valuation of a fixed plan with fair
+binary rewards and two eligible standbys per route. Evaluation is
+elementary when each standby has degree at most two and
+\(\#\mathrm P\)-complete, after dyadic scaling, at degree three.
+Bounded standby-graph treewidth gives an exact valuation and cut
+oracle when each option has at most two eligible standbys with
+equal rewards. A second exact cut oracle uses profiles of
+the matching values on standby subsets and is polynomial for fixed
+standby count. Visit selection remains NP-hard with one standby.
+A hybrid profile solver certifies 22 of 30 controlled instances
+versus six for selected-scenario Benders. The public time-window
+instances expose a complementary regime with sparse dispatch
+components despite large customer sets.
 \end{abstract}
 
 \noindent\textbf{Keywords} stochastic vehicle routing, value of information, standby dispatch, bipartite matching, information relaxation
@@ -37,7 +57,22 @@ When a pickup vehicle learns that its remaining tour is likely to exceed capacit
 
 We isolate that choice in a two-stage problem. An operating route has a fixed customer set and a menu of feasible early visits. Each menu option specifies its primary-route cost, the distribution of its posterior standby saving, and the reachable standby vehicles. Once the selected first pickups are observed, a maximum-weight matching dispatches the standbys. This setting is appropriate for a single intervention before a set of planned tours continues. It also separates the value of early information from gains that could come from rebuilding the underlying tours.
 
-The main contributions are threefold. First, we prove that hard response limits can give a strict interval of travel premiums for which information and access together justify changing the first stop. We characterize the sign of their interaction using a threshold determined by competition for standby service. Second, we derive a sharp coupling result for an advance-information relaxation of arbitrary reachable matching. It requires only the marginal score law of each option. A certified search uses that bound, with a cheaper graph-aware bound and an optional conservative replacement of unresolved scenario rows. We also prove that a fixed standby count permits polynomial-time computation of a tight Benders cut. A rounding result limits the error when reward levels are compressed. Choosing the first visits is NP-complete even with one standby. The variable-fleet result establishes strong hardness even when each option has one eligible standby and the same law as the other options on its route. The corresponding equal-cost subclass has a product form of submodular welfare \citep{vondrak2008}. Uniform probabilities within each standby give an exact slot assignment. Rounding the profile distribution gives a certified additive approximation scheme for menu selection at fixed standby count. Third, we compare fixed and optimized visits on road geometries and distinguish policy savings from solver performance. A frozen-plan replay isolates the effect of newly reachable assignments on emergency returns and late service. We compare the search methods under matched rules and add a scenario-expanded MILP as an exact computational reference. A corridor subcase also admits a polynomial valuation oracle for a fixed plan.
+We first characterize the interaction between the value of
+information and reachable standby assignments. We show when the
+combined change pays for a detour, and prove a sharp
+advance-information bound over within-route couplings. The
+computational contribution separates two sources of difficulty.
+Choosing visits is NP-hard even with one standby. With an
+unbounded fleet, evaluating a single fixed visit plan exactly
+is \(\#\mathrm P\)-hard even with fair binary rewards, two
+eligible standbys per route, and at most three incident routes
+per standby. At degree two it is elementary. We give structural
+algorithms for small standby count and small standby-graph
+treewidth. The treewidth result treats row-constant rewards
+and extends to tight Benders cut separation. Road and workload
+replays quantify the localized operating effects, and separate
+solver benchmarks measure both cut generation and complete
+master optimization.
 
 \subsection{Related work}
 
@@ -46,6 +81,20 @@ The main contributions are threefold. First, we prove that hard response limits 
 \citet{tan2026} study informative path planning with limited adaptivity for information acquisition and coverage. In our model, information has value through a subsequent operational matching, and the observation location can alter the matching graph. \citet{singla2018} studies costly probing for combinatorial problems, including matching on a given graph. The options here determine both what can be learned and which edges are available. More generally, \citet{goel2006} study stochastic programs in which decisions affect when uncertainty is revealed. In our two-stage setting, each route selects one observation and only the selected score enters dispatch. Independence across routes makes the cost of every fixed plan invariant to within-route coupling.
 
 Our lower bound uses the information-relaxation principle of \citet{brown2010} and a common-quantile construction associated with the Fr\'echet--Hoeffding bounds \citep{ruschendorf2017}. The new step is a matching identity that reduces the conditional gain of one entire route to a maximum of shifted option scores. This step makes the common-quantile extremum valid even when options have different edge sets and edge charges. Our decomposition uses the stochastic-programming approach of \citet{vanslyke1969} and extremal matching prices as in the assignment game \citep{shapley1971}. Its separation evaluates only joint states of the selected option on each route and integrates unselected options conditionally. The corridor result combines deterministic interval matching \citep{glover1967} with weighted matroid optimization \citep{edmonds1971} and a probability recursion for independently active routes.
+
+Under independent vertex availability, expected offline matching
+value appears as a benchmark for approximation and sparsification
+\citep{farhadi2022generalized,ahmadian2026independent}. Our exact
+counting result concerns the case where the random vertices are
+routes, each with two fixed eligible standbys, and the other
+side is fully available. The resulting rank is bicircular.
+\citet{gimenez2006bicircular} study exact evaluations of the
+Tutte polynomial of these matroids. For independent fair active
+edges, the scaled rank expectation equals \(2^m r(E)\) minus
+the first partial derivative of that polynomial at \((2,2)\).
+The ordinary evaluation at that point equals \(2^m\).
+Our reduction concerns the derivative in the sparse degree
+regime.
 
 \section{Two-stage dispatch with selectable early visits}
 \label{sec:model}
@@ -275,6 +324,8 @@ The integer master contains the visit variables, a recourse variable on each sol
 
 \input{manuscript_profile_results.tex}
 
+\input{manuscript_sparse_rank.tex}
+
 \subsection{A polynomial valuation oracle on a corridor}
 
 In one dimension with common reach radius, sorting the handoff locations puts the intervals of reachable standby indices in nondecreasing order of both endpoints. Suppose scores are route-specific, so that any reachable standby offers the same saving for a given route and realization. A set of routes is independent if it can be matched to distinct standbys. These sets form a transversal matroid. The weight of an optimal matching equals the integral over positive thresholds of the rank of active routes. At each threshold rank is a cardinality problem with independent Bernoulli route inclusion. A pointer recursion computes its expectation in \(O(nB)\) time. For \(L\) distinct positive support levels, a fixed visit plan can thus be valued in \(O(nBL)\) operations after sorting and constructing its intervals. Appendix~\ref{app:corridor} gives the proof. The visit optimization can be done exactly by enumerating menus separately over union-eligibility components. The number of plans still grows exponentially with a component's route count in general.
@@ -331,11 +382,15 @@ The paired instances share costs, geometry, and the first two moments of every o
 
 \input{manuscript_external_vrptw.tex}
 
+\input{manuscript_sparse_rank_bench.tex}
+
 \section{Discussion}
 
 The value of an informative stop depends on how the observation changes the action at dispatch. On a fixed route menu, eligibility determines which standby competes with other routes. Its displacement cost can move the dispatch threshold toward or away from the route's mean score. This yields access effects of either sign for the value of observing a pickup, even though greater access increases the set of feasible dispatches. The route-level threshold also explains why selecting a first visit by forecast accuracy or expected travel alone can misrank options.
 
 The algorithms target different sources of computational effort. Common quantiles tighten a precise information relaxation and preserve geometric feasibility in node bounds. They help when the remaining uncertainty is moderate and pooled standby capacity materially overstates feasible dispatch. The selected-plan Benders cuts exploit the difference between the states needed to evaluate a plan and those needed to expand every alternative jointly. For geographically sparse road cases, few rows have variable positive recourse, so the scenario-expanded reference can remain small even when the number of first-stage plans is large. The public appointment tours further separate recourse size from visit-selection difficulty. Their most demanding matching instances have a single visit vector, while most nominal menu alternatives have no consequential standby exposure. The profile oracle exploits matching equivalence among those selected states. Fixed standby count and repeated reward levels are particularly favorable. The complexity result concerns separation at a fixed plan. Menu selection is NP-complete even in the single-standby case, and the prototype's performance does not establish the speed of a complete master search. A tight node bound can also leave less time for incumbent discovery.
+
+The degree dichotomy shows that limiting each standby to three eligible routes still permits hard exact valuation. Bounded treewidth supplies a separate guarantee because the calculation can combine parts of the dispatch graph through small separators. This guarantee applies to options with at most two eligible standbys whose rewards agree within each option. The road replays use standby-specific transfer charges, so the applicability of this specialization to observed operations remains open.
 
 The experiments use modeled transfers, prices, and pickup distributions. The inference from paired holdout days is conditional on those inputs and finitely many saved plans. The frozen-plan replays connect new eligibility to fewer emergency trips in several road settings and an observed parcel-workload region. The gains depend on appointment slack and staging. Observed standby locations and dispatch records would help estimate the field prevalence of this mechanism and the cost of changing stage locations. The single epoch, fixed residual orders, and independent route blocks also matter. In a multiepoch operation, a standby's future opportunity cost would depend on later requests and prior assignments. Cross-route learning requires updating scores from signals across the fleet unless conditioning on an operationally available regime renders route blocks independent. Travel-time uncertainty at the handoff would require a choice of service reliability criterion or scenario-dependent eligibility. Those settings raise separate questions about when to choose the observation and which recourse commitments can be revised.
 
@@ -357,6 +412,8 @@ At a fixed threshold, the active set has independent Bernoulli indicators. Consi
 Maintain the probability that the scan pointer has each possible standby index. At an interval with left endpoint \(\ell\), replace the pointer by its maximum with \(\ell\), since earlier positions cannot serve a later interval. If the resulting index lies in the interval, an active route advances the pointer by one and contributes one to the cardinality. An inactive route keeps the pointer. If the index is beyond the right endpoint, the pointer stays. Independence gives the transition probabilities directly from the current route's score tail at threshold \(t\). The expected increment is its activation probability times the probability of an eligible pointer. Summing the increments computes the expected rank in \(O(nB)\) operations per threshold.
 
 \input{manuscript_profile_hardness.tex}
+
+\input{manuscript_sparse_rank_proof.tex}
 
 \bibliographystyle{plainnat}
 \bibliography{references}

@@ -1,0 +1,2 @@
+Exact arithmetic verified root-tag decoding on two expanded graphs.
+The radix reduction recovered all independent-set counts on ten graphs, including two with vertex splitting.

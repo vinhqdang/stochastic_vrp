@@ -1,0 +1,11 @@
+Exact rank matched assignment enumeration on 24 instances and passed join/forget checks.
+The augmentation identity matched direct assignment on 60 unequal-edge instances.
+Exact treewidth cuts matched every projected-cut coefficient on 12 menus.
+Ladder standbys rows probability_states expected_rank seconds
+64 94 2^94 46.52517812 0.009437
+256 382 2^382 188.94276054 0.038775
+1024 1534 2^1534 758.61309021 0.243175
+Ladder cut standbys rows selected_states expected_reward price_intercept seconds
+12 16 2^16 11.95172119 2.23016357 0.189813
+24 34 2^34 25.35477875 5.67462598 1.436759
+48 70 2^70 52.15704617 12.60995281 8.541131

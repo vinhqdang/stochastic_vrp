@@ -1,0 +1,196 @@
+\subsection{Exact valuation and separation on sparse standby graphs}
+\label{sec:sparse-rank}
+
+The preceding profile bound uses the standby count. We now examine
+what happens when the fleet grows while each route can reach only a
+few standbys. The hardness result concerns fixed-plan valuation and uses a singleton menu on every route. In this section a
+\emph{row-constant} option offers the same reward at each of its
+eligible standbys. A route with two eligible standbys corresponds
+to an edge of a graph on the standbys. A route with one corresponds
+to a loop. There is one graph edge per route. A route with no eligible
+standby contributes no recourse.
+
+For an active edge set \(A\), let \(r(A)\) be the maximum number of
+routes that can be assigned to distinct endpoints, and let \(t(A)\)
+be the number of tree components of the active graph, including
+isolated vertices. With \(B\) standby vertices,
+\begin{equation}
+ r(A)=B-t(A).
+ \label{eq:bicircular-rank}
+\end{equation}
+A tree on \(k\) vertices has \(k-1\) edges that can be assigned
+toward the leaves from a root. A connected cyclic component has a
+spanning unicycle. Assign its cycle edges cyclically and its
+remaining edges away from the cycle to fill all \(k\) standbys.
+The same reasoning permits a one-edge loop or a two-edge cycle
+from parallel edges. The feasible sets of routes in this graph
+are the independent sets of its bicircular matroid.
+
+\begin{theorem}[A degree dichotomy for exact dispatch valuation]
+\label{thm:sparse-rank-hard}
+Consider one fixed visit plan. Every route offers reward one with
+probability \(1/2\), and otherwise zero, independently across
+routes. The two eligible standbys of each route earn the same
+reward. The underlying graph on the standbys is simple.
+If every standby belongs to at most two eligible routes, the
+expected saving is half the number of routes. If every standby
+belongs to at most three eligible routes, computing the integer
+\(2^m \E r(A)\), where \(m\) is the number of routes, is
+\(\#\mathrm P\)-complete under polynomial-time metric reductions.
+\end{theorem}
+
+The degree-two formula follows because every active component is a
+path, a cycle, or an isolated vertex, so all active edges can be
+assigned. Appendix~\ref{app:sparse-rank-hard} proves the hardness in
+the degree-three case by a single exact evaluation at fair,
+independent edge probabilities. It also holds when the eligibility
+graph is specified by a common response deadline in an arbitrary
+shortest-path road network: represent every handoff as the route
+vertex in the bipartite incidence graph and give each incidence
+unit travel time. The common response allowance of one unit
+exposes exactly its two neighbors. For example, each primary can
+reach its handoff before the epoch, and its first residual appointment
+can be a zero-service visit at the handoff site with a window closing
+one unit after the epoch. This uses a general network metric.
+
+To realize the rewards in \eqref{eq:model}, set the standby charges
+to zero, take independent fair bits \(\xi_i\), and use
+\(S_i=\xi_i\), \(C_i^1=1\), and \(C_i^0=1+\xi_i\).
+The exact expected cost of the fixed plan is the known baseline
+\(3m/2\) minus the expected matching reward. Hence the same barrier
+applies to exact fixed-plan cost evaluation.
+
+This is an exact counting result. For at least one route in the all-fair binary case,
+conditioning on at least one active route makes the reward lie
+between \(1\) and \(B\). Sampling the conditional reward and
+multiplying by the known probability \(1-2^{-m}\) gives a
+randomized relative approximation with sample complexity
+polynomial in \(B\) and inverse accuracy. The counting result
+therefore explains why exact certificates face a structural
+barrier even when probabilistic estimation is available.
+
+The degree bound and treewidth of the standby graph play different
+roles. A supplied tree decomposition of small width yields exact
+valuation even with an arbitrarily large fleet.
+
+\begin{theorem}[Exact valuation with a bounded-width decomposition]
+\label{thm:standby-treewidth}
+Suppose the selected options have independent row-constant laws
+with finite rational support values and rational probabilities,
+and at most two eligible standbys each.
+Given a tree decomposition of width \(w\) of the standby graph,
+their expected maximum matching reward can be computed in
+\(2^{O(w\log(w+2))}\) times a polynomial in the input size.
+The number of threshold evaluations is at most the number of
+distinct positive reward levels.
+\end{theorem}
+
+\begin{proof}
+Threshold the rewards at each positive support value. By the
+weighted matroid rank identity used in Appendix~\ref{app:corridor},
+the maximum weighted matching is the integral of the active
+cardinality rank over thresholds. At each threshold edges are
+independent Bernoulli draws. By \eqref{eq:bicircular-rank}, it
+suffices to compute the expected number of tree components.
+
+Use a tree decomposition with edge introductions, and give
+each edge a unique introduction node. The state at a bag is
+the partition of its vertices into active connected components
+in the processed subgraph and one cyclicity flag per block.
+Maintain its probability mass and its unnormalized expected
+count of closed tree components. An introduced active edge
+joins two blocks or marks a single block cyclic. An inactive
+edge leaves the state unchanged. Forgetting the last bag
+vertex of a tree counts one closed tree. Isolated vertices
+are handled by the same rule.
+
+At a join, take the union of the two partitions. In each
+resulting block form the bipartite multigraph on the two
+children's component blocks, with one edge for every shared
+bag vertex. The merged component is cyclic exactly when a
+child component is cyclic or this incidence multigraph has
+a cycle. To see this, its cycle excess is the sum of the
+child cycle excesses plus the number of shared vertices
+minus the number of child blocks plus one. Distinct
+components in the interiors are disjoint. If the child
+probabilities and moments are \(p_1,p_2\) and \(T_1,T_2\),
+the newly merged state contributes \(p_1p_2\) and
+\(T_1p_2+p_1T_2\), since the sets of introduced edges are
+disjoint. Closing all bags gives the full expected tree count.
+
+A bag of \(w+1\) vertices has at most its Bell number times
+\(2^{w+1}\) states. Even a join enumerating pairs of states
+uses \(2^{O(w\log(w+2))}\) operations per bag. A common
+denominator for the state probabilities and moments is the
+product of the input denominators on the processed edges,
+so bit lengths are polynomial. Integrating over the finite
+threshold intervals proves the result.
+\end{proof}
+
+\paragraph{Transferring a valuation oracle to a tight cut.}
+For any fixed reward matrix \(R\), let \(H(R)\) be its matching
+value and \(H^{-b}(R)\) its value with standby \(b\) removed.
+If an auxiliary route with row \(u\) is appended to \(R\),
+then
+\begin{equation}
+ H(R\cup\{u\})-H(R)
+ =\max\{0,\max_b(u_b-[H(R)-H^{-b}(R)])\}.
+ \label{eq:clone-reward}
+\end{equation}
+The auxiliary route can be left unmatched, or it can use
+exactly one standby. Conditional on using \(b\), the original
+routes can attain \(H^{-b}(R)\). This proves the identity.
+
+The right side is the option coefficient integrand for the
+standby prices in \eqref{eq:cut}. The auxiliary row is an
+oracle query only. To evaluate an alternative of route \(i\),
+condition on a full local outcome of that route. Its selected
+row and the auxiliary row are then fixed and the other route
+laws retain their independence. Average these augmented
+valuations and subtract the unaugmented expectation. The cut
+intercept is the sum, over standbys, of the expected
+unaugmented value minus the expected value after deleting that
+standby. Thus the complete tight cut uses at most
+\(1+B+\sum_i q_i|A_i|\) calls to an exact valuation oracle
+that supports these modifications, where \(q_i\) is the
+size of route \(i\)'s joint option law.
+This algebraic transfer allows arbitrary edge-dependent
+rewards provided the oracle supports them.
+
+In the row-constant setting of Theorem~\ref{thm:standby-treewidth},
+deleting a standby only deletes incident edges or turns them
+into loops at their other endpoints. An auxiliary option
+has at most two eligible standbys. Adding one endpoint
+to every bag covers this new edge and increases the width
+by at most one. Therefore tight cut separation is
+fixed-parameter tractable in the treewidth of the anchor
+graph, even if alternative visits have other reachable
+standbys. This result concerns separation for a fixed
+generating plan. Exact visit selection remains NP-hard with a
+single standby.
+
+
+The implementation uses an equivalent threshold computation for
+the same cut. In the active graph at a threshold \(t\), removing
+standby \(b\) costs one unit of rank exactly when \(b\)'s component
+is cyclic. In a tree we can root the outward assignment at \(b\)
+and match every active edge to another standby. In a cyclic
+component the rank initially saturates the standbys, so deleting
+\(b\) loses exactly one assignment. Integrating this rank
+difference yields \(\beta_b\). Cyclicity at \(b\) is monotone
+as the threshold decreases, so, up to endpoints of intervals,
+\(\beta_b\ge t\) holds exactly when \(b\)'s threshold component
+is cyclic.
+
+For an option whose eligible set is \(E\ne\varnothing\) and
+current reward is \(r\), the coefficient integrand is therefore
+the integral up to \(r\) of the indicator that at least one
+standby in \(E\) is in a tree component. On each interval
+between distinct positive values of \emph{all} option rewards,
+condition on the anchor row's activity and whether the
+alternative reward reaches the threshold. Only the anchor
+edge is forced on or off. Pinning the alternative's standbys
+in the decomposition lets the final bag test whether all of
+them are cyclic. At most two vertices are pinned. This form
+reuses the component-state algorithm for the cut's conditional
+probabilities.

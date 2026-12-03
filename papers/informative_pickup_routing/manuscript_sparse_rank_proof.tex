@@ -1,0 +1,133 @@
+\section{The sparse expected-rank reduction}
+\label{app:sparse-rank-hard}
+
+We prove Theorem~\ref{thm:sparse-rank-hard}. The scaled expectation
+\(2^m\E r(A)\) counts the pairs \((A,k)\) with \(A\) an edge subset
+and \(1\le k\le r(A)\). Deterministic bipartite matching verifies
+each pair in polynomial time. This gives membership in
+\(\#\mathrm P\).
+
+\paragraph{A tree-component polynomial.}
+Start with a simple graph \(G\) on \(n\) vertices and maximum
+degree \(d\). We will recover its counts of independent sets.
+Join a new root \(s\) to every original vertex with an edge
+that is active with probability \(x\). Pad the degree of every
+original vertex in the conflict graph to \(d\) using private
+leaves. Original graph edges and padding edges are active with
+probability \(y\). Give every nonroot vertex, including padding
+leaves, one independent marker loop of activation probability
+\(q\). For now, denote the probability that \(s\) lies in a
+tree component by \(P_0(x,y,q)\).
+
+Put \(z=x/(1-x)\), \(w=1-y\), and \(t=1-q\). In
+\begin{equation}
+ (1+z)^n P_0\!\left(\frac{z}{1+z},1-w,1-t\right),
+ \label{eq:root-poly}
+\end{equation}
+the term \(z^k\) selects configurations with exactly \(k\)
+active root edges. The term \(t^k\) requires exactly \(k\)
+nonroot vertices in the root component, since all their
+marker loops must be absent and the markers outside that
+component integrate to one. The \(k\) original vertices
+joined by the active root edges already fill this quota.
+Consequently they are its entire vertex set aside from
+the root. Every conflict or padding edge touching this
+set \(U\) must be absent. An internal conflict edge would
+close a cycle and an outgoing edge would enlarge the
+component. The coefficient of \(z^k t^k\) is therefore
+\[
+ \sum_{\substack{U\subseteq V(G)\\|U|=k}}
+ w^{dk-|E_G(U)|}.
+\]
+Its coefficient of \(w^{dk}\) counts the independent sets
+of size \(k\).
+
+\paragraph{Reducing the standby degree.}
+Replace each vertex of this auxiliary graph by a path with
+one port for every incidence, including two distinct ports
+for each marker loop. Each old incidence attaches at its
+own port. Give the root path a free endpoint \(s'\) in
+addition to its incidence ports. Path connector edges are
+active independently with probability \(u\). Let
+\(P(x,y,q,u)\) be the probability that \(s'\) is in a tree
+component. When \(u=1\), contracting the connector trees
+preserves connectivity and the cycle excess of each
+component, so \(P(x,y,q,1)=P_0(x,y,q)\).
+Every port has degree at most three, and \(s'\) has
+degree at most one before the final construction.
+
+\paragraph{Encoding the polynomial with fair rows.}
+Let \(m_0\) be the number of edges in the split graph and
+\(d_j\) the number whose probability is the \(j\)-th variable,
+in order \(x,y,q,u\). Set \(a_j=\prod_{h<j}(d_h+1)\) and
+let \(R=2^{2m_0+4}\). Evaluate the polynomial at
+\(p_j=R^{-a_j}\). The monomials have distinct exponents
+\(\sum_j a_j k_j\) in \(R^{-1}\). The sum of the absolute
+values of the integer coefficients of \(P\) is at most
+\(3^{m_0}\). To see this, express the event as a sum over
+edge subsets of products of active factors \(p_j\) and
+inactive factors \(1-p_j\). Expanding and bounding the
+sum of absolute coefficients over all subsets gives
+\((1+2)^{m_0}\). Thus the signed radix digits can be
+recovered in increasing exponent order by rounding to the
+nearest integer and multiplying the residue by \(R\) at
+each step. At any step the contribution of the remaining
+digits is less than \(3^{m_0}/R<1/2\). All degrees,
+exponents, and bit lengths are polynomial since there are
+four variables.
+
+Replace an edge of probability \(R^{-a_j}\) by a path
+of \((2m_0+4)a_j\) independent fair edges with fresh
+internal vertices. It connects its endpoints precisely
+when the entire path is active, with the desired
+probability. Incomplete paths supply forest pieces and
+do not change whether the root component is a tree.
+Thus the root-tree event has probability equal to the
+radix evaluation. The resulting graph is simple, since
+different replacement paths have distinct interiors and
+length at least three. The degree bound is unchanged.
+
+\paragraph{One expected-rank evaluation.}
+Let the fair graph built so far have \(m\) edges and root-tree
+probability \(p\). Attach a new fair cycle of length
+\(\ell=m+3\) at \(s'\) with the other vertices new.
+The root degree is at most three. In any incomplete
+realization the tag edges contribute their active edge
+count to rank, since the tag pieces form trees that attach
+only at the root or are disjoint. A complete tag increases
+rank by \(\ell\) when the previous root component was a
+tree and by \(\ell-1\) otherwise. If \(H_0\) is the
+expected rank before adding the tag and \(H_1\) the
+expected rank after, then
+\[
+ H_1 = H_0+\ell/2-2^{-\ell}(1-p).
+\]
+An oracle for the scaled expected rank on the final fair
+graph gives \(H_1\) exactly. The integer
+\(\lceil 2^m(H_1-\ell/2)\rceil\) equals \(2^mH_0\):
+the correction has magnitude at most \(1/8\) in these
+units. The formula then recovers \(p\) exactly. Decode
+its radix digits, substitute \(u=1\), and apply
+\eqref{eq:root-poly} to obtain the independent-set counts.
+All the paths and the final cycle have polynomial length.
+Only one oracle invocation is used.
+
+For completeness, counting independent sets can serve as
+a \(\#\mathrm P\)-hard source under a one-call reduction.
+From a 3-CNF formula create one clique per clause, with
+one vertex for each satisfying assignment to the variables
+of that clause, and one two-vertex clique per variable.
+Add edges between inconsistent assignments in distinct
+cliques. An independent set of size equal to the total
+number of cliques supplies exactly one consistent choice
+from each and bijectively encodes a satisfying assignment.
+The number of independent sets of any specified size is
+recoverable from one unweighted count: replace each
+vertex by \(h\) independent clones and replace each
+edge by all adjacencies between its clone groups. The
+resulting count evaluates the original independence
+polynomial at \(2^h-1\). For \(h\) two larger than the
+number of original vertices, no coefficient carries
+into the next digit. The desired size coefficient is
+one digit. This composes with the single-query reduction
+above and completes the proof.
