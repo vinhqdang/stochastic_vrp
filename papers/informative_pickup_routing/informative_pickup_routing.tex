@@ -6,7 +6,7 @@
 \pgfplotsset{compat=1.18}
 \usepackage[colorlinks=true,allcolors=blue!55!black]{hyperref}
 \hypersetup{
-  pdftitle={Informative Early Visits for Reachable Standby Dispatch},
+  pdftitle={When Should a Route Change Its First Pickup?},
   pdfsubject={Stochastic vehicle routing and standby assignment},
   pdfkeywords={vehicle routing, information relaxation, matching, Benders decomposition}
 }
@@ -21,32 +21,31 @@
 \DeclareMathOperator{\supp}{supp}
 \begin{document}
 \begin{center}
-{\LARGE Informative Early Visits for Reachable Standby Dispatch\par}
+{\LARGE When Should a Route Change Its First Pickup?\\[0.25em] Screening Early Visits for Standby Dispatch\par}
 \end{center}
 \vspace{0.5em}
 
 \begin{abstract}
-Choosing an early pickup determines what a dispatcher learns and
-which standby vehicles can reach the operating vehicle before a
-deadline. We study selectable first visits on fixed tours, with
-recourse through maximum-weight matching. The cost of displacing
-an existing assignment determines when expanded access makes
-information more or less valuable. Visit selection is NP-hard even
-with one standby. We give a deterministic additive approximation
-scheme parameterized by the treewidth of the union eligibility
-graph and the maximum number of options per route. The scheme
-handles heterogeneous standby charges and arbitrary finite scalar
-score support. On unrestricted graphs a local-state relaxation
-gives a bound and a deterministic plan, retaining primary route
-costs in full and at least \(1-1/e\) of its fractional recourse
-reward. We also establish a sharp common-quantile advance-information
-bound and a degree dichotomy for exact fixed-plan valuation with
-fair binary rewards and two eligible standbys per route, which
-becomes \(\#\mathrm P\)-complete after scaling at maximum standby
-degree three. Experiments compare
-complete visit selection against scenario-expanded and Benders
-references and evaluate the cost of the proposed plans under
-central rematching.
+An early pickup determines what a dispatcher learns and which
+standby vehicles can reach the route before its next appointments.
+When does this justify changing the visit? We study fixed tours
+with selectable next pickups and subsequent maximum-weight dispatch.
+We derive polynomial-time bounds on switching gains using the
+prices of displaced standby assignments. The strongest bound
+enforces that one rival matching must support all positive prices
+and accounts for how often high prices can arise. It can certify
+optimality of a prior-mean plan without stochastic search.
+For remaining cases we give a deterministic additive scheme
+on bounded-width union eligibility graphs with heterogeneous standby
+charges. On 768 modeled settings built from published time-window
+tours, exact search improves on the fitted prior plan in 39.
+The price certificate rules out improvement in 693 settings.
+The fitted improvements do not consistently persist on paired
+holdout draws. A separate audit of logged parcel appointments and
+positions finds simultaneous geographic contention and newly
+available edges concentrated in a small part of the observed
+network. The results distinguish a feasible handoff from an
+economically useful change of visit.
 \end{abstract}
 
 \noindent\textbf{Keywords} stochastic vehicle routing, value of information, standby dispatch, bipartite matching, information relaxation
@@ -57,30 +56,31 @@ When a pickup vehicle learns that its remaining tour is likely to exceed capacit
 
 We isolate that choice in a two-stage problem. An operating route has a fixed customer set and a menu of feasible early visits. Each menu option specifies its primary-route cost, the distribution of its posterior standby saving, and the reachable standby vehicles. Once the selected first pickups are observed, a maximum-weight matching dispatches the standbys. This setting is appropriate for a single intervention before a set of planned tours continues. It also separates the value of early information from gains that could come from rebuilding the underlying tours.
 
-We first characterize the interaction between the value of
-information and reachable standby assignments. We show when the
-combined change pays for a detour, and prove a sharp
-advance-information bound over within-route couplings. The
-computational contribution separates two sources of difficulty.
-Choosing visits is NP-hard even with one standby. Nevertheless,
-small treewidth of the union eligibility graph permits a
-deterministic additive approximation scheme for the whole
-first-stage problem, even with standby-specific transfer charges
-and large score supports. The algorithm keeps joint responses
-to all boundary observations and uses a local rounding bound
-that is independent of decomposition height. A local-state LP
-provides an unrestricted-graph reference with a deterministic
-plan, a lower cost bound, and a feasible proposal rule. With an
-unbounded fleet, evaluating a single fixed visit plan exactly
-is \(\#\mathrm P\)-hard even with fair binary rewards, two
-eligible standbys per route, and at most three incident routes
-per standby. At degree two it is elementary. We give structural
-algorithms for small standby count and small standby-graph
-treewidth. The treewidth result treats row-constant rewards
-and extends to tight Benders cut separation. Road and workload
-replays quantify the localized operating effects, and separate
-solver benchmarks measure both cut generation and complete
-master optimization.
+We first characterize how expanding standby access can either
+raise or lower the value of an early observation. We then derive
+a screening rule that answers a planning question. Given a
+reference visit, what is the most a change could save across
+all possible choices of the other routes? The rule combines the
+standby deletion price with the option's posterior-value
+distribution. Distinct high prices require distinct rival
+assignments. The rule accounts for rare high-price events
+without a joint scenario expansion. Summing route-level bounds
+certifies how much the incumbent fleet plan could improve.
+
+For cases where the screen leaves room for a change, we give
+a bounded-width approximation scheme for complete visit
+selection and a local-state LP for unrestricted graphs. Exact
+selection is NP-hard even with one standby. The appendices
+give additional exact algorithms and hardness results.
+
+We apply the screen to a crossed panel of public time-window
+tours and calendar-preserving standby designs. We compare its
+decisions with exact search and test fitted plans on fresh
+pickup draws. We then use logged courier positions, accepted
+tasks and requested closing times to test how often newly
+available edges coincide with geometric competition. In the
+second test, requests for standby and their values remain
+unobserved.
 
 \subsection{Related work}
 
@@ -127,7 +127,7 @@ Let \(I=\{1,\ldots,n\}\) be a set of operating routes and \(J=\{1,\ldots,B\}\) a
                      \text{ and the standby continuation is feasible}\}.
  \label{eq:eligibility}
 \end{equation}
-The benchmark uses a common response allowance \(r=\ell_{ia}-\tau\) and screens on the transfer time. In applications with customer windows on the continuation, those windows must also be certified in the edge screen. We take \(A_i\) and \(E_{ia}\) as input. Fleetwide timing interactions after this screen are outside the model.
+The appointment benchmark imposes both a common response allowance and the option-specific deadline in \eqref{eq:eligibility}. Transfer time and handoff duration must fit both limits. The continuation is checked against its service windows. We take \(A_i\) and \(E_{ia}\) as input. Fleetwide timing interactions after this screen are outside the model.
 
 Let \(C^0_{ia}\) be the realized cost of completing option \(a\) without help, including the modeled route-specific fallback. A reference intervention costs \(C^1_{ia}\). The standby-specific intervention cost is \(C^1_{ia}+d_{iab}\) on eligible edges, for known \(d_{iab}\). A reference such as the same continuation driven from the depot is convenient for computing the adjustments. The expectation of \(C^0_{ia}\) is \(c_{ia}\). On choosing \(a\), the route observes \(S_{ia}\) by \(\tau\) and computes
 \[
@@ -186,7 +186,7 @@ The difference between information gains with expanded and original access is \(
 \begin{proof}
 With original access the refined savings are \(u+\pos{Z-u}\), and the prior savings are \(u+\pos{\mu-u}\). With expanded access they are \(u+\pos{Z}\) and \(u+\mu\), respectively. Taking differences yields the formula. For \(t\le\mu\) the identity \(\pos{Z-t}=Z-t+\pos{t-Z}\) gives \(K(t)=\E\pos{t-Z}\), which is nondecreasing. If \(t>\mu\), \(K(t)=\E\pos{Z-t}\), which is nonincreasing and tends to zero by integrability. When \(\mu>0\) and negative scores have positive probability, \(\E\pos{\mu-Z}-\E\pos{-Z}\ge \mu\Pr(Z<0)>0\). Also \(K(0)>0\), which gives the eventual strict positivity.
 \end{proof}
-For the same tour at \(u=16\) the four savings in Table~\ref{tab:example} become \(16,16,22,24\). The information gain rises from zero to two when access expands. It still takes both changes to pay the premium of \(7\). When the competing route already wins at the shared standby in every outcome, information about the uncertain route is useful only if there is a second standby to act on it. Competition near the uncertain route's mean can instead make the observation more valuable at the shared standby. The sign criterion compares dispatch configurations directly. Our policy experiment separately reoptimizes the visit menus under an access ablation.
+For the same tour at \(u=16\) the four savings in Table~\ref{tab:example} become \(16,16,22,24\). The information gain rises from zero to two when access expands. It still takes both changes to pay the premium of \(7\). When the competing route already wins at the shared standby in every outcome, information about the uncertain route is useful only if there is a second standby to act on it. Competition near the uncertain route's mean can instead make the observation more valuable at the shared standby. The sign criterion compares dispatch configurations directly. The appointment experiment separately removes newly reachable edges and rematches at the same selected visits.
 
 The same idea gives an operational threshold in general matching graphs. Hold all other visits fixed, and condition on their realized posterior savings. Denote their best matching value by \(H\) and their value without standby \(b\) by \(H^{-b}\).
 
@@ -224,6 +224,41 @@ The threshold includes travel and the opportunity cost of occupying the standby.
 \label{fig:interaction}
 \end{figure}
 
+\section{The value of changing a visit}
+\input{manuscript_opportunity_screen.tex}
+
+\section{Solving the remaining visit-selection problems}
+\input{manuscript_selection_width.tex}
+
+\input{manuscript_ex_ante.tex}
+
+\input{manuscript_appointment_evidence.tex}
+
+\section{Discussion}
+
+The value of an informative stop depends on how the observation changes the action at dispatch. On a fixed route menu, eligibility determines which standby competes with other routes. Its displacement cost can move the dispatch threshold toward or away from the route's mean score. This yields access effects of either sign for the value of observing a pickup, even though greater access increases the set of feasible dispatches. The route-level threshold also explains why selecting a first visit by forecast accuracy or expected travel alone can misrank options.
+
+In the calendar-preserving replay, additional feasible edges
+often leave the prior-mean plan optimal. The regret certificate
+identifies many such settings without solving for a new plan.
+The cases in which the price envelopes leave a large gap still
+require evaluation or search. The fit and the holdout can differ
+even when an exact optimizer finds a better fitted plan.
+
+The benefit estimates and the appointment audit answer
+different questions. The former are conditional on pickup laws,
+costs and reserve availability imposed on published tours.
+The latter uses recorded open tasks and positions to establish
+where alternative handoffs and physical contention can coexist
+under the stated response model. It does not observe the demand
+a standby handles, or the cost and feasibility of providing one.
+
+The experiments use modeled transfers, prices, and pickup distributions. The inference from paired holdout days is conditional on those inputs and finitely many saved plans. The frozen-plan replays connect new eligibility to fewer emergency trips in several road settings and an observed parcel-workload region. The gains depend on appointment slack and staging. Observed standby locations and dispatch records would help estimate the field prevalence of this mechanism and the cost of changing stage locations. The single epoch, fixed residual orders, and independent route blocks also matter. In a multiepoch operation, a standby's future opportunity cost would depend on later requests and prior assignments. Cross-route learning requires updating scores from signals across the fleet unless conditioning on an operationally available regime renders route blocks independent. Travel-time uncertainty at the handoff would require a choice of service reliability criterion or scenario-dependent eligibility. Those settings raise separate questions about when to choose the observation and which recourse commitments can be revised.
+
+\paragraph{Reproducibility.}
+Code, saved road plans, and recorded experiment outputs are available with the manuscript. The scripts verify matching kernels against a general assignment solver and compare both exact formulations and search bounds with exhaustive enumeration on small menus. The archived timing files record limits, statuses, objectives, and best bounds by instance. The operational experiment records paired effects under multiple appointment profiles and includes a chronological replay of public parcel pickup counts.
+
+\appendix
 \section{A sharp lower bound from advance information}
 \label{sec:bound}
 
@@ -348,15 +383,11 @@ The integer master contains the visit variables, a recourse variable on each sol
 
 \input{manuscript_sparse_rank.tex}
 
-\input{manuscript_selection_width.tex}
-
-\input{manuscript_ex_ante.tex}
-
 \subsection{A polynomial valuation oracle on a corridor}
 
 In one dimension with common reach radius, sorting the handoff locations puts the intervals of reachable standby indices in nondecreasing order of both endpoints. Suppose scores are route-specific, so that any reachable standby offers the same saving for a given route and realization. A set of routes is independent if it can be matched to distinct standbys. These sets form a transversal matroid. The weight of an optimal matching equals the integral over positive thresholds of the rank of active routes. At each threshold rank is a cardinality problem with independent Bernoulli route inclusion. A pointer recursion computes its expectation in \(O(nB)\) time. For \(L\) distinct positive support levels, a fixed visit plan can thus be valued in \(O(nBL)\) operations after sorting and constructing its intervals. Appendix~\ref{app:corridor} gives the proof. The visit optimization can be done exactly by enumerating menus separately over union-eligibility components. The number of plans still grows exponentially with a component's route count in general.
 
-\section{Computational study}
+\section{Additional computational experiments}
 \label{sec:experiments}
 
 The experiments address two questions. First, when do informative first visits or additional standby edges reduce replayed cost? Second, when do the different algorithms certify the optimum of the same fitted problem? The economic comparisons hold dispatch capabilities fixed where possible. The computational comparisons hold objective, menus, standby reach, and input probability laws fixed.
@@ -412,20 +443,6 @@ The paired instances share costs, geometry, and the first two moments of every o
 
 \input{manuscript_selection_bench.tex}
 
-\section{Discussion}
-
-The value of an informative stop depends on how the observation changes the action at dispatch. On a fixed route menu, eligibility determines which standby competes with other routes. Its displacement cost can move the dispatch threshold toward or away from the route's mean score. This yields access effects of either sign for the value of observing a pickup, even though greater access increases the set of feasible dispatches. The route-level threshold also explains why selecting a first visit by forecast accuracy or expected travel alone can misrank options.
-
-The algorithms target different sources of computational effort. Common quantiles tighten a precise information relaxation and preserve geometric feasibility in node bounds. They help when the remaining uncertainty is moderate and pooled standby capacity materially overstates feasible dispatch. The selected-plan Benders cuts exploit the difference between the states needed to evaluate a plan and those needed to expand every alternative jointly. For geographically sparse road cases, few rows have variable positive recourse, so the scenario-expanded reference can remain small even when the number of first-stage plans is large. The public appointment tours further separate recourse size from visit-selection difficulty. Their most demanding matching instances have a single visit vector, while most nominal menu alternatives have no consequential standby exposure. The profile oracle exploits matching equivalence among those selected states. Fixed standby count and repeated reward levels are particularly favorable. The complexity result concerns separation at a fixed plan. Menu selection is NP-complete even in the single-standby case, and the prototype's performance does not establish the speed of a complete master search. A tight node bound can also leave less time for incumbent discovery.
-
-The degree dichotomy shows that limiting each standby to three eligible routes still permits hard exact valuation. For selection, the approximation scheme combines parts of the union graph through small separators while retaining standby-specific charges. Its guarantee is additive and scales with the number of vertices and the largest reward. The LP uses a different source of tractability by relaxing the finite-scenario capacity constraints to expected capacity. Its proposal guarantee preserves gross recourse rewards. Paid detours can eliminate net savings, even on a star, which makes the cost bound and central reevaluation important when interpreting a selected plan. On the controlled chains the LP and the width method return similar costs. Their advantage over the scenario formulations is the ability to return a plan and a bound at sizes where explicit scenario processing stalls.
-
-The experiments use modeled transfers, prices, and pickup distributions. The inference from paired holdout days is conditional on those inputs and finitely many saved plans. The frozen-plan replays connect new eligibility to fewer emergency trips in several road settings and an observed parcel-workload region. The gains depend on appointment slack and staging. Observed standby locations and dispatch records would help estimate the field prevalence of this mechanism and the cost of changing stage locations. The single epoch, fixed residual orders, and independent route blocks also matter. In a multiepoch operation, a standby's future opportunity cost would depend on later requests and prior assignments. Cross-route learning requires updating scores from signals across the fleet unless conditioning on an operationally available regime renders route blocks independent. Travel-time uncertainty at the handoff would require a choice of service reliability criterion or scenario-dependent eligibility. Those settings raise separate questions about when to choose the observation and which recourse commitments can be revised.
-
-\paragraph{Reproducibility.}
-Code, saved road plans, and recorded experiment outputs are available with the manuscript. The scripts verify matching kernels against a general assignment solver and compare both exact formulations and search bounds with exhaustive enumeration on small menus. The archived timing files record limits, statuses, objectives, and best bounds by instance. The operational experiment records paired effects under multiple appointment profiles and includes a chronological replay of public parcel pickup counts.
-
-\appendix
 \section{Proof of the corridor valuation oracle}
 \label{app:corridor}
 

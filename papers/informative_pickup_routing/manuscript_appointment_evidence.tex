@@ -1,0 +1,242 @@
+\section{Who can benefit from changing the visit?}
+\label{sec:appointment-evidence}
+
+We test the screening result on published appointments and
+separately check whether the geometric conditions occur in
+parcel logs. The first test can compare policies under a fitted
+operating model. The second tests reach and competition using
+recorded appointments and predecision positions, without
+inferring standby assignments or savings from the logs.
+
+\subsection{Published tours and a fitted policy comparison}
+
+We use Gehring--Homberger tours from the pinned public archive
+\citep{homberger2005,pyvrp_vrptw_archive}. The panel has the six
+benchmark families at 200, 400, 800 and 1,000 customers and
+replicates 1 and 2. We retain the original window calendars
+and orders except for the chosen next visit. Original tour
+coverage, capacity, appointment feasibility, and published
+distance are verified as in Appendix~\ref{sec:external-vrptw}.
+The replay studies routes enrolled for a common handoff epoch.
+It excludes common prefix costs. It is not a comparison of
+total operating costs across different enrollment designs.
+
+To construct the menus, consider up to five fixed prefix lengths
+per route. At each prefix the three next stops are candidates
+for the first service after the prefix, followed by the
+remaining stops in their original order. Test 39 equally
+spaced interior epochs over the depot schedule. A candidate bay
+is the depot or an original anchor address. In the
+\emph{flexibility} design choose the epoch and reference bay
+that admit the most distinct routes with a feasible alternative
+and at least one reachable option. In the \emph{new-edge}
+design first maximize the number for which an alternative
+opens access to the reference bay. Both designs use geometry
+and published time windows before generating any pickup
+draws. Break ties deterministically and choose a single prefix
+per route. The remaining bays are selected by coverage.
+These designs were explored after the original calendar screen
+in the appendix found little useful choice. We cross both
+designs with both replicates to avoid attributing a replicate
+effect to the selection rule.
+
+We use two or four standbys at distinct sites, a response
+allowance of 80 source time units, and a two-unit transfer
+duration. Every primary continuation and every enabled standby
+continuation is checked again with a forward service schedule.
+The primary can also return to the depot by closing if it
+hands off the route. This screen concerns nominal operations.
+Replayed emergency depot unloading can still make customer
+service late. We count those starts separately, with modeled
+travel time and no added unloading dwell.
+
+For each timing design, cross standby count with volume
+multipliers \(1.15,1.45\) and additional transfer fees \(0,5\).
+Use the pickup, clipping and cost model from
+Appendix~\ref{sec:external-vrptw}, with 2,048 independent
+training draws and 2,048 separate holdout draws for each route.
+Prices and stochastic demand are modeled. At each tested policy
+the same posterior matching rule acts after pickups, so the
+prior-policy comparison isolates the first-stage use of
+information. The prior plan optimizes against mean scores.
+The fitted stochastic optimum is computed by branch-and-bound,
+and the LP plan is computed independently. Each replay uses
+paired holdout draws. We count positive means and negative means
+descriptively, since settings within a source tour share draws
+and design inputs.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Public appointments. Each row contains 192 modeled settings.
+The last four columns count settings where the prior-mean plan is
+certified optimal by each upper bound or by exact stochastic search.
+The access column requires a positive modeled reward on a newly
+reachable standby edge. The shortage column counts settings with
+at least one replay draw with more positive-reward requests than
+can be matched under the prior plan.}
+\label{tab:appointment-vrptw}
+\begin{tabular}{llrrrrrr}
+\toprule
+Design & Replicate & Access & Shortage & Row bound & Price box & Combined & Exact\\
+\midrule
+Flexibility & 1 & 4  & 39 & 184 & 184 & 184 & 187\\
+Flexibility & 2 & 24 & 50 & 152 & 156 & 161 & 173\\
+New edge    & 1 & 27 & 29 & 170 & 186 & 186 & 186\\
+New edge    & 2 & 68 & 42 & 130 & 149 & 162 & 183\\
+\midrule
+Total & & 123 & 160 & 636 & 675 & 693 & 729\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:appointment-vrptw} distinguishes the presence
+of a useful edge from the need to optimize the visit under
+uncertainty. The price bounds certify the prior plan in 693 of
+768 settings, 57 more than the row-state bound. They leave
+75 settings for search, including all 39 with a strictly better
+fitted plan. In the 123 settings with a positive modeled reward
+on a newly reachable edge, the row screen certifies 15 and the
+combined screen certifies 70. Exact search finds zero fitted
+gain from reordering in 98. The combined bound can remain loose
+on individual settings. The largest fitted improvement is 4.20
+cost units, whereas the largest combined bound is about 26.95. Exact search closes the displayed tolerance in all
+768 settings. On holdout draws the exact stochastic plan has
+a positive paired mean gain in 18 settings and a negative gain
+in 21. The LP plan improves in 20 and loses in 22. More
+reachable assignments can still matter materially: in the new-edge
+design, freezing the LP plan and disabling only the edges absent
+at the original visit reduces its held-out mean savings in 36
+settings and improves them in two. All assignments in that
+ablation use edges feasible at the selected visit. The contrast
+measures access conditional on the plan and proxy economics.
+
+\subsection{Logged parcel appointments and predecision positions}
+
+We use the Jilin pickup records from LaDe-P \citep{wu2025}.
+The six regions with most valid accepted orders in May--July
+define the panel. From August through October, take two snapshots
+per region-day, at 08:00 and 10:00 local time. Include tasks
+accepted and still pending at the snapshot with a future deadline.
+Use the courier assignment in the log, and only use a pickup GPS
+fix that was available by the snapshot and was taken within the
+preceding hour. No later orders or positions determine eligibility.
+These are retrospective evaluations of counterfactual menus,
+whose routes use the known tasks ordered by earliest due time
+with distance and acceptance-time ties. They do not replay the
+logged pickup order. A courier needs at least two pending
+tasks, a recent fix, and a nominally feasible original visit and
+continuation. One of the first three tasks may be visited
+before the common epoch 20 minutes later. The courier waits
+there until the epoch. Continue in the remaining due-date order.
+
+Travel times use local straight-line distances and an assumed
+speed of 25 km/h, with two minutes of service and two of
+transfer. Standbys are hypothetical, distinct bays selected
+from feasible addresses by greedily minimizing total distance to
+the nearest bay at the original stops. Bays are separated by at
+least 0.6 modeled travel minutes.
+We audit two and four standbys at response allowances of
+eight and fifteen minutes. One design enforces closing times
+and permits early service, as seen in the raw logs. A sensitivity
+enforces both opening and closing times and reconstructs the
+corresponding feasible menus and staging. Neither design
+observes standby schedules, vehicle load or transfers.
+The shortage statistic asks whether all geometrically reachable
+routes could receive a standby simultaneously. It is a
+property of the reach graph under hypothetical requests.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{LaDe appointment audit, 1,104 snapshots per design.
+Columns count snapshots with multiple feasible visits, an
+alternative adding an edge, and joint access and contention.
+The final column requires a newly opened edge, at least two
+distinct original neighborhoods, and a positive matching
+shortage if all routes reachable somewhere in their menus
+requested a standby.}
+\label{tab:appointment-lade}
+\begin{tabular}{llrrrr}
+\toprule
+Screen & Response & Standbys & Flexible & New edge & Joint event\\
+\midrule
+Closing only & 8  & 2 & 863 & 65 & 65\\
+Closing only & 8  & 4 & 863 & 91 & 71\\
+Closing only & 15 & 2 & 863 & 4  & 3\\
+Closing only & 15 & 4 & 863 & 14 & 13\\
+Both ends    & 8  & 2 & 542 & 48 & 47\\
+Both ends    & 8  & 4 & 542 & 71 & 60\\
+Both ends    & 15 & 2 & 542 & 4  & 3\\
+Both ends    & 15 & 4 & 542 & 9  & 8\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The 1,104 snapshot records include 6,691 courier occurrences
+with at least two pending tasks. Of these, 3,624 lack a recent
+position. The pending sets contain 52,813 task occurrences,
+and 13,750 were eventually picked before their requested
+opening. Table~\ref{tab:appointment-lade} shows that joint
+access and contention can occur under recorded appointments
+without changing their calendars. It is infrequent in this panel.
+Under both opening and closing times the 118 joint settings
+span 70 of 552 region-days, and 108 occur in one region.
+The settings reuse the same records across response and fleet
+sizes. The result depends strongly on the response allowance. With a
+longer allowance, an original visit can already reach a
+standby that would otherwise require moving the handoff.
+The audit does not measure the incidence of profitable
+reordering or use real dispatch outcomes to value the plans.
+
+\subsection{Screening time on competitive connected menus}
+
+The fitted public panel is easy for exact search, so it cannot
+establish a computational advantage. For a separate controlled
+test, each group has three routes. One route can keep its
+first stop and choose either of two dedicated standbys, or
+pay to use a common third standby. A second route competes
+stochastically for the dedicated pair, and a third competes
+for the common standby. All groups share the same common
+standby, so the union graph is connected. The two visit options
+of the first route earn the same reward before detour cost.
+The static box can price both dedicated standbys, whereas
+only one competing route can support a positive price on the
+pair. Hence the matching envelope certifies that the prior
+plan is optimal, while the box leaves possible gains. The
+ex-ante LP leaves a positive gap in every trial.
+
+Table~\ref{tab:screen-runtime} reports medians over three fixed
+seeds for each group count. The price calculation certifies a
+given prior plan without evaluating its total cost. The comparison gives that plan's exact cost
+to the Benders bound if it returns no incumbent. Benders
+streams selected states without a scenario cap. Branch-and-bound
+uses common quantiles and at most 1,024 envelope scenarios per
+component for the bound. Both search methods target two
+seconds. Atomic computations can overrun the time target.
+These are single-trial times per seed.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Certification on controlled connected menus. Each search
+entry reports certifications out of three and median wall seconds.
+The price envelope certifies all twelve trials.}
+\label{tab:screen-runtime}
+\begin{tabular}{rrrrcc}
+\toprule
+Routes & Standbys & Visit plans & Price seconds & Branch-and-bound & Benders\\
+\midrule
+12 & 9  & \(2^4\)  & 0.001 & \(3,\ 0.003\) & \(3,\ 0.033\)\\
+24 & 17 & \(2^8\)  & 0.002 & \(3,\ 0.067\) & \(0,\ 2.060\)\\
+48 & 33 & \(2^{16}\) & 0.005 & \(3,\ 0.516\) & \(0,\ 2.400\)\\
+96 & 65 & \(2^{32}\) & 0.010 & \(0,\ 2.012\) & \(0,\ 3.602\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The controlled comparison isolates an exploitable price
+substitution structure. It gives a case where screening can be
+valuable even on one large connected graph. The public panel
+answers a separate prevalence question about fitted gains under
+real appointment calendars.

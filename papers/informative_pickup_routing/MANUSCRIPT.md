@@ -1,4 +1,4 @@
-# Informative Early Visits for Reachable Standby Dispatch
+# When Should a Route Change Its First Pickup?
 
 Read the [PDF](informative_pickup_routing.pdf) or the [LaTeX source](informative_pickup_routing.tex).
 The paper studies a fixed set of operating tours whose early visits
@@ -7,6 +7,11 @@ It characterizes the interaction through standby displacement prices,
 proves a sharp advance-information bound, and derives Benders cuts
 using only the joint score states of the visits selected by the current
 plan.
+
+The price-envelope screen bounds the gain from changing a visit
+before stochastic search. The new main evidence uses published
+time-window tours and recorded LaDe appointments. The LaDe
+archive contains aggregate snapshot statistics.
 
 The exact valuation results separate hard cases with maximum standby
 degree three from elementary degree-two cases. For a given bounded-width
@@ -55,6 +60,29 @@ python run_manuscript_experiments.py --output matched.csv
 python run_manuscript_experiments.py --suite breakpoints \
   --methods benders benders-full expanded --seconds 1 --output breakpoints.csv
 ```
+
+The price-envelope verification, controlled runtime benchmark, and
+appointment panels use these commands.
+
+```bash
+python run_dispatch_screening.py
+python run_dispatch_screening_benchmark.py > price_screening_runtime.csv
+
+for design in flexibility new-edge; do
+  for replicate in 1 2; do
+    python run_vrptw_policy_panel.py --cache /tmp/gh_instances \
+      --target "$design" --replicate "$replicate" \
+      --output "appointment_vrptw_${design}_${replicate}.csv"
+  done
+done
+python run_lade_appointment_audit.py --csv /tmp/lade/pickup_jl.csv \
+  --output appointment_lade.csv
+```
+
+Use the same pinned Jilin file and checksum as the LaDe replay.
+The archive at the [LaDe dataset](https://huggingface.co/datasets/Cainiao-AI/LaDe)
+provides the underlying file. The experiment outputs are in
+[manuscript_results](manuscript_results/).
 
 The solver-integration comparison runs projected, exact profile, and
 hybrid Benders against the expanded MILP. The continuous suite measures
