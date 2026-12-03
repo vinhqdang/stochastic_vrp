@@ -330,7 +330,19 @@ pickup and delivery histories, which the driver observes, predict the
 remaining demand better than $W_k$ does. This is the
 information our method exploits (Section~\ref{sec:method}); the gain is
 specific to such dependence, and Section~\ref{sec:dose} removes or varies it
-on purpose.
+on purpose. Figure~\ref{fig:route} shows what this model does on one planned
+route: the expected net load stays near the slack, and whether a day breaches
+is decided by the realised deviations.
+
+\begin{figure}[t]
+\FIGURE{\includegraphics[width=0.62\textwidth]{figures/route.pdf}}
+{Net load relative to the slack, $W_k/B$, on 200 days sampled from the demand
+model of this section for the longest route (17 stops) of Dethloff instance
+CON3-0, with no recourse. Orange: days on which the load exceeds the slack at
+some stop (106 of 200); grey: days that complete; black: expected net load;
+dashed: the slack.\label{fig:route}}
+{}
+\end{figure}
 
 %% ==========================================================================
 \section{Rich-state regression for in-route recourse}\label{sec:method}
@@ -942,7 +954,17 @@ and predicted costs in this world, failed on 7 of 62 development routes
 that caveat.
 
 Experiment C varies the copula of the generator and keeps the marginals
-(Table~\ref{tab:worlds}). Its world W0 is the second independence test, on all
+(Table~\ref{tab:worlds} and Figure~\ref{fig:dose}).
+
+\begin{figure}[t]
+\FIGURE{\includegraphics[width=0.66\textwidth]{figures/dose.pdf}}
+{Experiment C: saving over \Baton{} ($\bar\Delta^\Sigma$, \%) by copula
+correlation, with 95\% intervals ($n = 20$, descriptive). WS: one copula over
+all deliveries and pickups ($\rho = 0.6$); CDP's value there lies below the
+plotted range and is printed.\label{fig:dose}}
+{}
+\end{figure}
+ Its world W0 is the second independence test, on all
 20 instances, and it agrees with the first: \Boost{}-F3 and \Rlsm{}-F3 are
 slightly dearer than \Baton{} (\BoostRichWzero{} and \RlsmRichWzero{}),
 plausibly the price of fitting more features to the same paths, and \Thr{} is

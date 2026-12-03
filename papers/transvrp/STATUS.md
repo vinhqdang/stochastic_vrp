@@ -66,3 +66,13 @@
 
 Open items at submission: `dang2026baton` cited as in press without DOI (add at
 revision); generative-AI declaration handled by the author on the portal.
+
+## 3 December 2026 — package for Computers & Industrial Engineering
+
+- Author chose *Computers & Industrial Engineering* (Elsevier, double-anonymised).
+- `transvrp.tex`: journal line, abstract cut to 248 words, keyword
+  "pickup and delivery" -> "simultaneous pickup-delivery", two new figures
+  (`figures/route.pdf`: sampled net-load paths of one route; `figures/dose.pdf`:
+  saving over BATON by copula correlation; script `make_figs_extra.py`).
+- Package `submission_caie/` (see its README); author details only on the
+  title page. **Not yet submitted.**
