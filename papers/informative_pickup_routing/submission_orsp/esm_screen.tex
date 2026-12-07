@@ -1,0 +1,180 @@
+\section{Computing the price envelopes and the paired range}\label{sec:price-algorithms}
+
+This section proves statement (ii) of Theorem~\ref{main-thm:opportunity-screen}: the envelopes \(g^{\rm box}_{ia}\) and \(g^{\rm mat}_{ia}\) are computed by Algorithms~S1 and~S2 below in polynomial time. It also gives the computation of the one-route bounds \(\varphi^\pm_{ia}\) of Lemma~\ref{main-lem:range}. The notation of Section~\ref{main-sec:price-classes} applies.
+
+\paragraph{Notation for one route.} Fix a route \(i\) and an alternative \(a\ne\rho_i\), and abbreviate \(\rho=\rho_i\), \(E_a=E_{ia}\), \(E_\rho=E_{i\rho}\), \(d^a_k=d_{iak}\), \(d^\rho_k=d_{i\rho k}\), \(\Delta c=c_{ia}-c_{i\rho}\), \(\Lambda_a=\Lambda_{ia}\), \(\Lambda_\rho=\Lambda_{i\rho}\), \(t_a=t_{ia}\) and \(t_\rho=t_{i\rho}\). The rivals are the routes \(j\in I\setminus\{i\}\), with caps \(\bar R_{jk}\) and \(\bar\beta_k=\max_j\bar R_{jk}\). Let \(\mathcal Z_a\) and \(\mathcal Z_\rho\) be the supports of the two scores and \(s=|\mathcal Z_a|+|\mathcal Z_\rho|\). With finite supports \(\Lambda_a\) and \(\Lambda_\rho\) are convex, nonincreasing and piecewise linear, with breakpoints in \(\mathcal Z_a\) and \(\mathcal Z_\rho\). The thresholds \(t_a(\beta)\) and \(t_\rho(\beta)\) are nondecreasing in \(\beta\). Hence \(\Psi=\Psi_{ia}\) is nonincreasing in \(t_a\) and nondecreasing in \(t_\rho\), and the following three cases are immediate.
+\begin{itemize}
+\item \(E_a=E_\rho=\varnothing\): \(\Psi\equiv-\Delta c\).
+\item \(E_\rho=\varnothing\ne E_a\): \(\Psi=\Lambda_a(t_a(\beta))-\Delta c\) is largest at \(\beta=0\), which lies in \(\mathcal B_i\) and in \(\mathcal P_i\). Both envelopes equal \(\Lambda_a(\min_kd^a_k)-\Delta c\).
+\item \(E_a=\varnothing\ne E_\rho\): \(\Psi=-\Lambda_\rho(t_\rho(\beta))-\Delta c\) is largest where \(t_\rho\) is largest. On the box this is \(\beta=\bar\beta\). On \(\mathcal P_i\) it is treated after Algorithm~S2.
+\end{itemize}
+From now on let \(E_a\ne\varnothing\ne E_\rho\), except where stated.
+
+\subsection{The price box}
+
+For \(b\in E_a\) and \(q\ge0\) let \(\beta^{b,q}\) have \(\beta_b=q\) and \(\beta_k=\bar\beta_k\) for \(k\ne b\). Put
+\[
+ u_b=\min\Bigl\{\bar\beta_b,\ \min_{k\in E_a\setminus\{b\}}(d^a_k+\bar\beta_k)-d^a_b\Bigr\},\qquad
+ \tau_b=\min_{k\in E_\rho\setminus\{b\}}(d^\rho_k+\bar\beta_k),
+\]
+with \(\tau_b=+\infty\) if the set is empty, and
+\begin{equation}
+ \chi_b(q)=\Lambda_a(d^a_b+q)-\Lambda_\rho(\theta_b(q))-\Delta c,\qquad
+ \theta_b(q)=\begin{cases}\min\{\tau_b,\ d^\rho_b+q\}&b\in E_\rho,\\ \tau_b&b\notin E_\rho.\end{cases}
+ \label{eq:phi-box}
+\end{equation}
+
+\begin{lemma}\label{lem:box-reduction}
+\(g^{\rm box}_{ia}=\max\{\chi_b(q):\ b\in E_a,\ u_b\ge0,\ 0\le q\le u_b\}\).
+\end{lemma}
+\begin{proof}
+If \(0\le q\le u_b\), then \(\beta^{b,q}\in\mathcal B_i\), and \(d^a_b+q\le d^a_k+\bar\beta_k\) for all \(k\in E_a\setminus\{b\}\), so \(t_a(\beta^{b,q})=d^a_b+q\) and \(t_\rho(\beta^{b,q})=\theta_b(q)\). Hence \(\Psi(\beta^{b,q})=\chi_b(q)\le g^{\rm box}_{ia}\). Conversely let \(\beta\in\mathcal B_i\), let \(b\) attain \(t_a(\beta)\), and put \(q=\beta_b\). Then \(d^a_b+q\le d^a_k+\beta_k\le d^a_k+\bar\beta_k\) for \(k\in E_a\setminus\{b\}\), and \(q\le\bar\beta_b\), so \(0\le q\le u_b\). The vector \(\beta^{b,q}\) is at least \(\beta\) in every coordinate, so \(t_a(\beta^{b,q})=t_a(\beta)\) and \(t_\rho(\beta^{b,q})\ge t_\rho(\beta)\), which gives \(\Psi(\beta^{b,q})\ge\Psi(\beta)\).
+\end{proof}
+
+\paragraph{Algorithm S1 (price box).}
+\begin{enumerate}
+\item Handle the three trivial cases above (for \(E_a=\varnothing\ne E_\rho\) evaluate \(\Psi(\bar\beta)\)).
+\item For every \(b\in E_a\) compute \(u_b\) and \(\tau_b\), and skip \(b\) if \(u_b<0\).
+\item Form the candidate set \(\mathcal Q^{\rm box}_b=\{0,u_b\}\cup\{z-d^a_b:z\in\mathcal Z_a\}\cup\{z'-d^\rho_b:z'\in\mathcal Z_\rho\}\cup\{\tau_b-d^\rho_b\}\), the last two groups only if \(b\in E_\rho\) and \(\tau_b<\infty\), and keep the elements in \([0,u_b]\).
+\item Evaluate \(\chi_b\) on \(\mathcal Q^{\rm box}_b\). Return the largest value over \(b\) and \(q\).
+\end{enumerate}
+
+\emph{Correctness and cost.} On \([0,u_b]\) the function \(\chi_b\) is continuous and piecewise linear, because \(\Lambda_a(d^a_b+q)\) has breakpoints where \(d^a_b+q\in\mathcal Z_a\), and \(\Lambda_\rho(\theta_b(q))\) has breakpoints where \(\theta_b(q)\in\mathcal Z_\rho\) or where the two terms of \(\theta_b\) swap, that is, at \(q=\tau_b-d^\rho_b\). A continuous piecewise linear function on an interval attains its maximum at an end point or a breakpoint, so Lemma~\ref{lem:box-reduction} proves correctness. With sorted supports and prefix sums each evaluation takes \(O(\log s)\), so the cost is \(O(B(s+1)\log s)\) after sorting, where \(B=|J|\).
+
+\subsection{The supporting-matching set}
+
+For a partial injection \(\sigma\) from a set \(\operatorname{dom}\sigma\subseteq J\) of standbys into the rivals put \(P_\sigma=\{\beta\ge0:\ \beta_k=0\ (k\notin\operatorname{dom}\sigma),\ \beta_k\le\bar R_{\sigma(k)k}\ (k\in\operatorname{dom}\sigma)\}\), a box. Then \(\mathcal P_i=\bigcup_\sigma P_\sigma\), a finite union of boxes, and \(\mathcal P_i\) is closed under coordinatewise decreases.
+
+Fix \(b\in E_a\). Put \(\varpi_k=d^a_k-d^a_b\) for \(k\in E_a\setminus\{b\}\) and \(t_{\rm lo}=\min_{k\in E_\rho}d^\rho_k\). For \(q\ge0\) and \(t\in\mathbb R\) define the minimal price vector \(\ell=\ell^b(q,t)\) by \(\ell_b=q\) and, for \(k\ne b\),
+\[
+ \ell_k=\max\bigl(\{0\}\cup\{q-\varpi_k\ \text{if}\ k\in E_a\}\cup\{t-d^\rho_k\ \text{if}\ k\in E_\rho\}\bigr).
+\]
+Let
+\begin{align*}
+ F_b&=\bigl\{(q,t):\ q\ge0,\ t\ge t_{\rm lo},\ \ell^b(q,t)\in\mathcal P_i,\ \text{and}\ t\le d^\rho_b+q\ \text{if}\ b\in E_\rho\bigr\},\\
+ \psi_b(q,t)&=\Lambda_a(d^a_b+q)-\Lambda_\rho(t)-\Delta c .
+\end{align*}
+
+\begin{lemma}\label{lem:mat-reduction}
+\(g^{\rm mat}_{ia}=\max\{\psi_b(q,t):\ b\in E_a,\ (q,t)\in F_b\}\).
+\end{lemma}
+\begin{proof}
+Let \((q,t)\in F_b\) and \(\beta=\ell^b(q,t)\in\mathcal P_i\). For \(k\in E_a\setminus\{b\}\), \(d^a_k+\beta_k\ge d^a_k+q-\varpi_k=d^a_b+q\), so \(t_a(\beta)=d^a_b+q\). For \(k\in E_\rho\setminus\{b\}\), \(d^\rho_k+\beta_k\ge t\), and if \(b\in E_\rho\) then \(d^\rho_b+q\ge t\) by the last constraint, so \(t_\rho(\beta)\ge t\). Since \(\Lambda_\rho\) is nonincreasing, \(\Psi(\beta)\ge\psi_b(q,t)\), and so \(g^{\rm mat}_{ia}\ge\psi_b(q,t)\).
+
+Conversely let \(\beta^*\in\mathcal P_i\) maximize \(\Psi\). Let \(b\) attain \(t_a(\beta^*)\), and put \(q=\beta^*_b\) and \(t=t_\rho(\beta^*)\), which is finite and at least \(t_{\rm lo}\). Then \(\beta^*_k\ge q-\varpi_k\) for \(k\in E_a\setminus\{b\}\) because \(b\) attains the minimum, and \(\beta^*_k\ge t-d^\rho_k\) for \(k\in E_\rho\) by the definition of \(t_\rho\). Thus \(\ell^b(q,t)\le\beta^*\), and \(\ell^b(q,t)\in\mathcal P_i\) because \(\mathcal P_i\) is closed under decreases. If \(b\in E_\rho\), then \(t\le d^\rho_b+\beta^*_b=d^\rho_b+q\). Hence \((q,t)\in F_b\), and \(\psi_b(q,t)=\Psi(\beta^*)\).
+\end{proof}
+
+\paragraph{Structure of \(F_b\).} Write \(\ell^b(q,t)\in P_\sigma\) out in coordinates. The constraints on \(k\) are \(\ell_k\le\bar R_{\sigma(k)k}\) for \(k\in\operatorname{dom}\sigma\) and \(\ell_k=0\) otherwise; for \(k=b\) they read \(q\le\bar R_{\sigma(b)b}\), or \(q=0\) if \(b\notin\operatorname{dom}\sigma\). Because \(\ell_k\) is a maximum of terms that each involve only \(q\) or only \(t\), the constraints separate: \(\ell^b(q,t)\in P_\sigma\) if and only if \(q\le A_\sigma\) and \(t\le B_\sigma\), where
+\[
+ A_\sigma=\min\Bigl(\{\bar R_{\sigma(b)b}\text{ or }0\}\cup\{\varpi_k+\bar R_{\sigma(k)k}:k\in\operatorname{dom}\sigma\}\cup\{\varpi_k:k\notin\operatorname{dom}\sigma\}\Bigr),
+\]
+\[
+ B_\sigma=\min\Bigl(\{d^\rho_k+\bar R_{\sigma(k)k}:k\in\operatorname{dom}\sigma\}\cup\{d^\rho_k:k\notin\operatorname{dom}\sigma\}\Bigr),
+\]
+with the minima in \(A_\sigma\) over \(k\in E_a\setminus\{b\}\) and in \(B_\sigma\) over \(k\in E_\rho\setminus\{b\}\), \(B_\sigma=+\infty\) if that set is empty, and the first element of \(A_\sigma\) equal to \(\bar R_{\sigma(b)b}\) if \(b\in\operatorname{dom}\sigma\) and to \(0\) otherwise. Hence
+\[
+ F_b=\bigcup_\sigma F_\sigma,\qquad F_\sigma=\{(q,t):\ 0\le q\le A_\sigma,\ t_{\rm lo}\le t\le B_\sigma,\ t\le d^\rho_b+q\ \text{if}\ b\in E_\rho\}.
+\]
+Each \(A_\sigma\) belongs to \(\mathcal A_b=\{0\}\cup\{\bar R_{jb}\}\cup\{\varpi_k,\ \varpi_k+\bar R_{jk}\}\), and each finite \(B_\sigma\) to \(\mathcal T=\{t_{\rm lo}\}\cup\{d^\rho_k,\ d^\rho_k+\bar R_{jk}:k\in E_\rho,\ j\ne i\}\), where \(j\) runs over the rivals. Two consequences follow. (a) For fixed \(q\), the set of feasible \(t\) is an interval \([t_{\rm lo},t^M(q)]\) (or empty), with \(t^M(q)=\max\{B_\sigma:A_\sigma\ge q\}\), because every coordinate of \(\ell^b\) is nondecreasing in \(t\) and \(\mathcal P_i\) is closed under decreases. In particular \(t^M(q)\in\mathcal T\), or \(t^M(q)=+\infty\) if \(E_\rho\subseteq\{b\}\). (b) Feasibility of \((q,\tau)\) is a bipartite matching test: the left vertices are the standbys \(k\) with \(\ell^b_k(q,\tau)>0\), the right vertices are the rivals, and \(k\) is joined to \(j\) if \(\bar R_{jk}\ge\ell^b_k(q,\tau)\). The pair is feasible if and only if a matching saturates the left vertices.
+
+\paragraph{Algorithm S2 (supporting matchings).}
+\begin{enumerate}
+\item Handle the trivial cases (for \(E_a=\varnothing\ne E_\rho\) see below).
+\item Compute \(t_{\rm lo}\) and the sorted set \(\mathcal T\).
+\item For every \(b\in E_a\) form
+\[
+ \mathcal Q^{\rm mat}_b=\mathcal A_b\cup\{z-d^a_b:z\in\mathcal Z_a\}\cup\{\tau-d^\rho_b:\tau\in\mathcal T\cup\mathcal Z_\rho\},
+\]
+the last group only if \(b\in E_\rho\), and keep the elements \(q\ge0\).
+\item For every \(q\in\mathcal Q^{\rm mat}_b\): if \((q,t_{\rm lo})\) fails the matching test, skip \(q\). Otherwise find by binary search over the sorted set \(\mathcal T\) the largest \(\tau\in\mathcal T\) such that \((q,\tau)\) passes the test (feasibility is monotone in \(\tau\) by (a)); set \(t^M=+\infty\) if \(E_\rho\subseteq\{b\}\). Put \(\bar t=\min\{t^M,\ d^\rho_b+q\}\) if \(b\in E_\rho\) and \(\bar t=t^M\) otherwise, and record \(\psi_b(q,\bar t)\).
+\item Return the largest recorded value.
+\end{enumerate}
+
+\begin{lemma}\label{lem:mat-candidates}
+Algorithm~S2 returns \(g^{\rm mat}_{ia}\) when \(E_a\ne\varnothing\ne E_\rho\).
+\end{lemma}
+\begin{proof}
+Every recorded pair \((q,\bar t)\) lies in \(F_b\), because \(\bar t\) is feasible by (a), is at least \(t_{\rm lo}\), and satisfies the diagonal constraint. So the returned value is at most \(g^{\rm mat}_{ia}\) by Lemma~\ref{lem:mat-reduction}. For the converse let \((q^\circ,t^\circ)\) maximize \(\psi_b\) over \(F_b\) for the best \(b\), say with \((q^\circ,t^\circ)\in F_\sigma\). The function \(\psi_b(q,t)=f(q)+g(t)\) with \(f(q)=\Lambda_a(d^a_b+q)-\Delta c\) nonincreasing and \(g(t)=-\Lambda_\rho(t)\) nondecreasing. For \(q\in[0,A_\sigma]\) the pair \((q,t'(q))\), with \(t'(q)=\min\{B_\sigma,d^\rho_b+q\}\) (just \(B_\sigma\) if \(b\notin E_\rho\)), lies in \(F_\sigma\) and \(t'(q)\ge t^\circ\) whenever \((q,t^\circ)\in F_\sigma\), so it suffices to maximize \(h(q)=f(q)+g(t'(q))\) over \([0,A_\sigma]\). Put \(q_1=B_\sigma-d^\rho_b\). For \(q\ge\max(q_1,0)\) the function \(h\) equals \(f(q)+g(B_\sigma)\), which is nonincreasing, and on \([0,\min\{A_\sigma,\max(q_1,0)\}]\) it is continuous and piecewise linear with breakpoints in \(\{z-d^a_b\}\cup\{z'-d^\rho_b\}\). If \(b\notin E_\rho\), then \(h\) is nonincreasing and \(q=0\) is optimal. Hence a maximizer \(q^*\) of \(h\) exists in \(\{0,A_\sigma,q_1\}\cup\{z-d^a_b\}\cup\{z'-d^\rho_b\}\subseteq\mathcal Q^{\rm mat}_b\), since \(A_\sigma\in\mathcal A_b\) and \(B_\sigma\in\mathcal T\). At this \(q^*\le A_\sigma\) the algorithm records a value \(\psi_b(q^*,\bar t)\) with \(\bar t\ge t'(q^*)\) because \(t^M(q^*)\ge B_\sigma\), and monotonicity of \(g\) gives \(\psi_b(q^*,\bar t)\ge h(q^*)\ge\psi_b(q^\circ,t^\circ)\).
+\end{proof}
+
+\emph{The case \(E_a=\varnothing\ne E_\rho\) on \(\mathcal P_i\).} Here only \(t\) remains. Put \(\ell_k(t)=\max\{0,t-d^\rho_k\}\) for \(k\in E_\rho\). As in Lemma~\ref{lem:mat-reduction}, \(\max_{\mathcal P_i}t_\rho\) is the largest \(t\) with \(\ell(t)\in\mathcal P_i\). The set of such \(t\) is a half line \((-\infty,t^M]\) with \(t^M\in\mathcal T\), by the same separation argument. Binary search over \(\mathcal T\) with the matching test finds \(t^M\), and the envelope is \(-\Lambda_\rho(t^M)-\Delta c\).
+
+\paragraph{Running time.} We have \(|E_a|\le B\), \(|\mathcal T|\le1+B(n-1)+B\) and \(|\mathcal Q^{\rm mat}_b|=O(Bn+s)\). Each matching test is a bipartite matching on at most \(B\) left and \(n-1\) right vertices and at most \(B(n-1)\) edges, which takes \(O(Bn\sqrt{n+B})\) time with the Hopcroft--Karp algorithm. With the binary search, Algorithm~S2 takes \(O\bigl(B(Bn+s)\log(Bn)\cdot Bn\sqrt{n+B}\bigr)\) time, polynomial in the input size. This proves statement (ii) of Theorem~\ref{main-thm:opportunity-screen}.
+
+\subsection{The one-route bounds \texorpdfstring{\(\varphi^\pm\)}{phi-plus-minus}}
+
+For a state \(s\) of the coupled pair of scores \((z^a_s,z^\rho_s)\) apply Algorithm~S2 with the point-mass laws \(Z_{ia}\equiv z^a_s\) and \(Z_{i\rho}\equiv z^\rho_s\) and \(\Delta c=0\). Then \(\Lambda_a(t)=[z^a_s-t]_+\), \(\Lambda_\rho(t)=[z^\rho_s-t]_+\), and the output is \(\max_{\beta\in\mathcal P_i}\psi_{ias}(\beta)\). Exchanging the roles of \(a\) and \(\rho_i\) gives \(\max_{\beta\in\mathcal P_i}(-\psi_{ias}(\beta))\). Taking the maximum over the at most \(s\) states and with \(0\) gives \(\varphi^+_{ia}\) and \(\varphi^-_{ia}\) in time \(s\) times the cost of Algorithm~S2. Replacing \(\mathcal P_i\) by \(\mathcal B_i\) and Algorithm~S2 by Algorithm~S1 gives larger values that still satisfy Lemma~\ref{main-lem:range} and are cheaper to compute.
+
+\section{Sharpness of the envelopes and the row-state comparison}\label{sec:sharpness-proof}
+
+\paragraph{Proof of statement (iv) of Theorem~\ref{main-thm:opportunity-screen}.} Let \(\beta^*\in\mathcal P_i\) with injection \(\sigma\). For each \(b\) with \(\beta^*_b>0\) give rival \(\sigma(b)\) a chosen option that has one score state, with reward \(\beta^*_b\) at \(b\) and zero elsewhere, and give every other rival a chosen option with zero rewards. Add to each rival \(j\) and standby \(b\) an unchosen option with a single state of reward \(\bar R_{jb}\) at \(b\), which realizes the caps and does not affect the chosen plan. The rivals' maximum matching uses the edges \((\sigma(b),b)\) and has value \(\sum_b\beta^*_b\). Removing \(b\) removes exactly its edge, so \(H-H^{-b}=\beta^*_b\) for every \(b\). Route \(i\) is unchanged, so the gain is \(\Psi_{ia}(\beta^*)\) by \eqref{main-eq:gain-identity}. Maximizing over \(\beta^*\) gives \(g^{\rm mat}_{ia}\). For the box use one dedicated rival for each standby \(b\), with the chosen option of reward \(\beta^*_b\) and an unchosen option of reward \(\bar\beta_b\); then every \(\beta^*\in\mathcal B_i\) occurs.
+
+\paragraph{The box envelope never exceeds the row-state bound.} Fix \(\beta\ge0\). For \(b\in J\) we have \([[Z-d_{iab}]_+-\beta_b]_+=[Z-d_{iab}-\beta_b]_+\), so \(\Lambda_{ia}(t_{ia}(\beta))=\E\max_b[R_{iab}-\beta_b]_+\) under any coupling of the two scores. The map \(x\mapsto[x-\beta_b]_+\) is nondecreasing and 1-Lipschitz. Let \(b^\circ\) attain \(\max_b[R_{iab}-\beta_b]_+\). Then
+\[
+ \max_b[R_{iab}-\beta_b]_+-\max_b[R_{i\rho_ib}-\beta_b]_+\ \le\ [R_{iab^\circ}-\beta_{b^\circ}]_+-[R_{i\rho_ib^\circ}-\beta_{b^\circ}]_+\ \le\ \max_b[R_{iab}-R_{i\rho_ib}]_+ .
+\]
+Taking expectations under the common-quantile coupling gives \(\Psi_{ia}(\beta)\le g^{\rm row}_{ia}\) for every \(\beta\ge0\), hence \(g^{\rm box}_{ia}\le g^{\rm row}_{ia}\).
+
+\section{Refinements of the price screen}\label{sec:refinements}
+
+This section gives the refinements of Section~\ref{main-sec:screen} that are only summarized in the article. The notation of Section~\ref{main-sec:price-classes} applies.
+
+\paragraph{Accounting for rare high prices.} Let \(E^\cup=E_{ia}\cup E_{i\rho_i}\), the only standbys whose prices enter \(\Psi_{ia}\). Couple all options of each rival \(j\) at common quantiles of one uniform variable \(\xi_j\), independently across rivals. This coupling preserves the law of every fixed rival plan. Set \(X_j=\max_{a'\in A_j,\,b\in E^\cup}R_{ja'b}\) under this coupling, and \(\Theta=\max_{j\ne i}X_j\). For any deterministic choice of the rival options and every outcome, the edge that supports \(\beta_b\) has reward at most \(X_j\le\Theta\), so \(\beta_b\le\min\{\bar\beta_b,\Theta\}\) for \(b\in E^\cup\). Let \(\Phi(v)=\max\{\Psi_{ia}(\beta):0\le\beta\le v\}\), the box envelope with caps \(v\), which is nondecreasing in \(v\). Then
+\[
+ g^{\rm prob}_{ia}=\E\bigl[\Phi(\min\{\bar\beta,\Theta\})\bigr]
+\]
+is a valid gain bound, at least as tight as \(g^{\rm box}_{ia}\). Compute it by sweeping the distinct values of \(\Theta\), using \(\Pr(\Theta\le\theta)=\prod_{j\ne i}\Pr(X_j\le\theta)\), where each \(X_j\) has a law found by merging the breakpoints of its option distribution functions. The sweep is polynomial and avoids a product over rival scenarios. The same argument applies to the supporting-matching envelope, with the cap matrix \(\min\{\bar R_{jb},\theta\}\) at \(\Theta=\theta\), and gives a bound that is at least as tight.
+
+\paragraph{When score laws are unavailable.} Suppose only a mean and a finite range are known for each option score. The stop-loss transform is bounded below by the transform of the mean (Jensen's inequality). It is bounded above by the transform of the two-point law on the endpoints with that mean, because the chord of the positive-part function dominates the function on the range. Using the upper transform for the alternative, the lower transform for the reference, and rival caps computed from the ranges gives a conservative gain bound without fitting the whole score law.
+
+\paragraph{Finite-sample bounds from route outcomes.} The same formula can be used with confidence bounds on its inputs. Suppose a fixed option has a finite signal alphabet \(\{1,\ldots,\nu\}\) and that \(m\) independent draws of its signal \(S\) and its realized gross saving \(Y=C^0-C^1\) are available. Fix the signal categories before drawing the calibration sample, or learn them from a separate pilot. Let \(Y\in[y_-,y_+]\) be a known bound. The score is the conditional mean of \(Y\) given \(S\), so its stop-loss transform is
+\[
+ \Lambda(t)=\max_{Q\subseteq\{1,\ldots,\nu\}}\E[(Y-t){\bf1}_{\{S\in Q\}}],
+ \qquad
+ \widehat\Lambda(t)=\sum_s
+  \left[\frac{1}{m}\sum_{\ell:S_\ell=s}(Y_\ell-t)\right]_+ ,
+\]
+the maximum choosing the signal states with positive conditional surplus. Let \(d_{\min}\) be the smallest eligible charge. For prices \(\beta\ge0\) only \(t\in[d_{\min},y_+]\) need be considered, since the transform is zero above \(y_+\); if \(d_{\min}\ge y_+\) no estimation is needed. Put \(\varrho_Y=\max(0,y_+-d_{\min})-\min(0,y_--y_+)\), which bounds the range of \((Y-t){\bf1}_{\{S\in Q\}}\) at either endpoint. For a fixed \(Q\) the empirical error is affine in \(t\), so its largest absolute value on the interval occurs at an endpoint. Hoeffding's inequality at the two endpoints and a union bound over the subsets give
+\[
+ \Pr\!\left\{\sup_{t\ge d_{\min}}|\widehat\Lambda(t)-\Lambda(t)|
+ > \varrho_Y\sqrt{\frac{\log(2^{\nu+2}/\eta)}{2m}}\right\}\le\eta .
+\]
+The empirical transform uses \(\nu\) terms and does not enumerate subsets. For independent draws of bounded primary costs use the ordinary sample-mean bound. A union bound over options gives simultaneous radii \(e_{ia}\) for the sum of the transform and primary-cost errors; no independence between the estimators of different options is required. Add \(e_{ia}+e_{i\rho_i}\) to the estimated directional box or supporting-matching bound, using known physical caps for the rival prices. The probability-tier bound would need confidence control for its tier masses. On the simultaneous event the bounds hold for any reference plan chosen from the data. This extension concerns a fixed signal alphabet and the true conditional-value dispatch rule; the fitted certificates and the payoff replays in the article use separate roles for their data.
+
+\paragraph{Uncertain eligibility and charges.} Uncertain fixed travel or service parameters can also be bracketed. Suppose each option has a set of guaranteed standbys and a set of possibly eligible standbys, with its true set between them. To upper-bound the gain, use the possible edges for the new visit and for all rival caps, and the guaranteed edges for the reference visit. At the true price vector the new visit's surplus increases and the reference surplus decreases under these substitutions, and the true rival matching still supports the prices under the upper caps. If charges are also uncertain, use their lower bounds for the new visit and the rival caps, and their upper bounds for the reference visit. The argument concerns fixed but uncertain eligibility, with the same independence of route scores as in the main model.
+
+\section{Proof of the paired-coupling theorem}\label{sec:paired-proof}
+
+This section proves Theorem~\ref{main-thm:paired-coupling}. The notation of Section~\ref{main-sec:paired-search} applies.
+
+\begin{proof}[Proof of Theorem~\ref{main-thm:paired-coupling}]
+Condition on the paired observations of every route except
+\(i\). As functions of the two focal scores, the matching
+values are nondecreasing functions \(f(x)\) and \(g(y)\).
+For \(x\le x'\), \(y\le y'\), the two aligned differences
+\(f(x)-g(y)\) and \(f(x')-g(y')\) lie between the two crossed
+differences \(f(x)-g(y')\) and \(f(x')-g(y)\), and the pairs
+have the same sum. Adding a common cost constant preserves
+these conditions. Thus the aligned pair has smaller sum
+under every convex test function. A finite transportation
+uncrossing puts the joint distribution on the common quantiles:
+whenever a crossing has positive mass, move the smaller of
+the two masses to the aligned pair with the same row and
+column marginals. Equivalently, align the lowest remaining
+score masses and proceed in increasing order. The conditional
+expectation of the convex test cannot increase. Independence
+keeps the focal marginal laws unchanged by the conditioning.
+Replace the route couplings in turn. The mean of \(G_a\) is the
+same under all couplings. Variance and support conclusions
+follow by testing with the square and with positive parts
+above or below fixed endpoints.
+\end{proof}
+
+\section{Proof of the range lemma}\label{sec:range-proof}
+
+The notation of Section~\ref{main-sec:paired-search} applies.
+
+\begin{proof}[Proof of Lemma~\ref{main-lem:range}]
+List \(S(a)=\{i_1,\ldots,i_r\}\) and let \(x^q\) be the plan that uses \(a\) on \(i_1,\ldots,i_q\) and \(\rho\) elsewhere. Then
+\(G_a=\sum_{i\in S(a)}(c_{i\rho_i}-c_{ia_i})+\sum_{q=1}^r\bigl[\MW(x^q)-\MW(x^{q-1})\bigr]\), where \(\MW(x)\) is the matching value of the realized rewards of plan \(x\). Plans \(x^{q-1}\) and \(x^q\) differ only on route \(i=i_q\), and the realized rows of all other routes are the same in both. With these rows, the matching value of the other routes is \(H\) and without standby \(b\) it is \(H^{-b}\), and for a row \(w\) of route \(i\) the matching value is \(H+\max_b[w_b-\beta_b]_+\) with \(\beta_b=H-H^{-b}\), as in the proof of Proposition~\ref{main-prop:general_interaction}. The two plans therefore differ by \(\psi_{ias}(\beta)\), where \(s\) is the state of route \(i\) at its draw. The other routes use deterministic options, so \(\beta\in\mathcal P_i\) by Lemma~\ref{main-lem:price-classes}. Hence the increment lies in \([-\varphi^-_{ia},\varphi^+_{ia}]\). Summing over \(q\) proves the claim.
+\end{proof}

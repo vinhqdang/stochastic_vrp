@@ -1,6 +1,6 @@
-\section{Proof and sharpness for the proposal}\label{sec:ex-ante-proof}
+\section{Proof, certified gap and limits of the proposal}\label{sec:ex-ante-proof}
 
-This section proves Theorem~\ref{main-thm:ex-ante} and gives the two sharpness statements. The notation of Section~\ref{main-sec:ex-ante} applies.
+This section proves Theorem~\ref{main-thm:ex-ante} and shows what its guarantee does and does not say: the certified gap, the examples showing that the factor \(1-1/e\) on the recourse reward cannot be improved relative to \(R_f\), and the example showing that no multiplicative guarantee on net savings holds for the unscaled linear program. The notation of Section~\ref{main-sec:ex-ante} applies, with \(V^{\rm LP}=C_f-R_f\) for the optimal value of the linear program and \(V_{\rm rd}\) for the expected cost of the rounded rule.
 
 \begin{proof}
 First mix the route choices independently according to \(x\).
@@ -21,8 +21,11 @@ proposal from \(i\) to \(b\) worth at least \(t\), and let
 \end{equation}
 Integrating thresholds and summing over standbys gives expected
 reward at least \(\alpha R_f\). The expected primary cost is
-exactly \(C_f\). The inequality uses the standard correlation-gap
-calculation for choosing the best independent arrival.
+exactly \(C_f\). The first inequality in \eqref{eq:ex-ante-layer}
+is \(1-u\le e^{-u}\) applied to each factor. The second holds because
+\(\ell\mapsto1-e^{-\ell}\) is concave, equals \(0\) at \(0\) and
+\(\alpha\) at \(1\), and therefore lies above the chord \(\alpha\ell\)
+on \([0,1]\).
 
 Now fix each route's option in turn by conditional expectation.
 Use the exact product in \eqref{eq:ex-ante-layer} to evaluate
@@ -31,18 +34,38 @@ routes already fixed, use their conditional proposal law. For
 unfixed routes, use their mixture law. With one route under
 consideration the current conditional objective is a weighted
 average of the objectives after fixing its option. Choosing the
-best supported option never increases expected cost. Only the
+best supported option never increases expected cost. This is
+valid because the expected reward of the proposal rule, written with
+the exact product in \eqref{eq:ex-ante-layer}, is affine in the
+distribution of the option of any one route when the others are
+held fixed, so the mixture value is the average of the values after
+fixing the option. Only the
 conditional proposal rule remains randomized. All calculations
 use polynomially many rational products and sums. Maximum-weight
-matching at dispatch can only improve this rule. The same argument
-starts from any feasible fractional solution. Minimizing the
-scaled objective compares its value to the feasible marginals of
-\(a^*\) and proves the final inequality.
+matching at dispatch can only improve this rule. This proves
+\(V(\hat a)\le V_{\rm rd}\le C_f-\alpha R_f\); the lower bound
+\(V^{\rm LP}\le V^*\) was shown in the article.
+
+The same argument starts from any feasible fractional solution
+\((x,y)\) and gives \(V(\hat a)\le C_x-\alpha R_x\), where \(C_x\) and \(R_x\) are its cost and reward. Take
+an optimal solution of the program with objective \(C-\gamma R\),
+where \(0\le\gamma\le\alpha\). Since \(R_x\ge0\),
+\(C_x-\alpha R_x\le C_x-\gamma R_x\), which is at most the objective of the feasible
+masses induced by any plan \(a'\) and an optimal recourse
+policy for it, namely \(C(a')-\gamma H(a')\). This proves the final inequality.
 \end{proof}
 
+\paragraph{The certified gap.} Combining \(V^{\rm LP}\le V^*\) with
+\(V(\hat a)\le V_{\rm rd}\le C_f-\alpha R_f\) gives
+\[
+ V(\hat a)-V^*\ \le\ V_{\rm rd}-V^{\rm LP}\ \le\ (C_f-\alpha R_f)-(C_f-R_f)=(1-\alpha)R_f=R_f/e .
+\]
+The gap is additive and is computed from the linear program. It is not an
+approximation ratio: \(V^*\) is a net cost, primary cost less recourse
+savings, and can be close to zero while \(R_f\) is large.
+
 The factor concerns recourse rewards. Primary costs are retained
-in full. The gap between the lower and upper costs from the
-unscaled LP is at most \((1-\alpha)R_f\). This rounding rule has no
+in full. The rounding rule has no
 positive multiplicative guarantee on net savings for the unscaled
 LP. To see this, give each of \(m>1\) routes a free inactive option
 and a paid option that rewards one with probability \(1/m\) at a
@@ -69,11 +92,11 @@ Use zero when \(m_b(t)=0\). This bound retains the threshold
 loads and is sharper for small competition sets. The prototype
 uses the full product for the final policy bound.
 
-\paragraph{Two sharpness statements.}
+\paragraph{Two limits.}
 With one standby and \(m\) independently active unit-reward
 routes, each active with probability \(1/m\), the LP reward is
-one. The true reward is \(1-(1-1/m)^m\), so the LP reward factor
-is sharp. There is also an operational limit for a single
+one. The true reward is \(1-(1-1/m)^m\), which tends to \(\alpha\), so the factor \(\alpha\) on the LP reward
+cannot be improved when the reward is compared with \(R_f\). There is also an operational limit for a single
 proposal when more than one standby is available. Let \(B\) standbys
 be eligible for every route. Take \(B^2\) routes and an independent
 unit-reward state of probability \(p=1/B\) on each route, with zero

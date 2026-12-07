@@ -29,13 +29,13 @@ The interaction of access and information is a different quantity. It compares t
 \label{prop:interaction}
 Suppose a route has an integrable refined score \(Z\) with mean \(\mu\ge0\). The other route has known saving \(u\ge0\) and can only use standby 1. Both routes originally access standby 1 and expanded access lets the uncertain route also use standby 2. Charges are zero. Write
 \[
- K(t)=\E\pos{Z-t}-\pos{\mu-t}.
+ \Gamma(t)=\E\pos{Z-t}-\pos{\mu-t}.
 \]
-The difference between information gains with expanded and original access is \(K(0)-K(u)\). It is nonpositive for \(0\le u\le\mu\), is nondecreasing for \(u\ge\mu\), and tends to \(K(0)\) as \(u\) tends to infinity. If \(\Pr(Z<0)>0\) and \(\mu>0\), the interaction is strictly negative at \(u=\mu\) and becomes strictly positive at sufficiently large \(u\).
+The difference between information gains with expanded and original access is \(\Gamma(0)-\Gamma(u)\). It is nonpositive for \(0\le u\le\mu\), is nondecreasing for \(u\ge\mu\), and tends to \(\Gamma(0)\) as \(u\) tends to infinity. If \(\Pr(Z<0)>0\) and \(\mu>0\), the interaction is strictly negative at \(u=\mu\) and becomes strictly positive at sufficiently large \(u\).
 \end{proposition}
 
 \begin{proof}
-With original access the refined savings are \(u+\pos{Z-u}\), and the prior savings are \(u+\pos{\mu-u}\). With expanded access they are \(u+\pos{Z}\) and \(u+\mu\), respectively. Taking differences yields the formula. For \(t\le\mu\) the identity \(\pos{Z-t}=Z-t+\pos{t-Z}\) gives \(K(t)=\E\pos{t-Z}\), which is nondecreasing. If \(t>\mu\), \(K(t)=\E\pos{Z-t}\), which is nonincreasing and tends to zero by integrability. When \(\mu>0\) and negative scores have positive probability, \(\E\pos{\mu-Z}-\E\pos{-Z}\ge \mu\Pr(Z<0)>0\). Also \(K(0)>0\), which gives the eventual strict positivity.
+With original access the refined savings are \(u+\pos{Z-u}\), and the prior savings are \(u+\pos{\mu-u}\). With expanded access they are \(u+\pos{Z}\) and \(u+\mu\), respectively. Taking differences yields the formula. For \(t\le\mu\) the identity \(\pos{Z-t}=Z-t+\pos{t-Z}\) gives \(\Gamma(t)=\E\pos{t-Z}\), which is nondecreasing. If \(t>\mu\), \(\Gamma(t)=\E\pos{Z-t}\), which is nonincreasing and tends to zero by integrability. When \(\mu>0\) and negative scores have positive probability, \(\E\pos{\mu-Z}-\E\pos{-Z}\ge \mu\Pr(Z<0)>0\). Also \(\Gamma(0)>0\), which gives the eventual strict positivity.
 \end{proof}
 For the same tour at \(u=16\) the four savings in Table~\ref{tab:example} become \(16,16,22,24\). The information gain rises from zero to two when access expands. It still takes both changes to pay the premium of \(7\). When the competing route already wins at the shared standby in every outcome, information about the uncertain route is useful only if there is a second standby to act on it. Competition near the uncertain route's mean can instead make the observation more valuable at the shared standby. The sign criterion compares dispatch configurations directly. The modelled replays in Online Resource~1 separately remove newly reachable edges and rematch at the same selected visits.
 
@@ -47,10 +47,10 @@ For an option with score \(Z\), charge \(d_b\) on each eligible edge and eligibi
 \[
  T(E)=\min_{b\in E}\{d_b+H-H^{-b}\}.
 \]
-Use \(T(\varnothing)=+\infty\), with zero saving at that threshold. The incremental matching saving from including the route is \(\pos{Z-T(E)}\). If \(Z\) is independent of the other scores, the conditional value of observing the route instead of using its prior mean \(\mu\) is \(K(T(E))\) with \(K\) as in Proposition~\ref{prop:interaction}. If expanding \(E\) decreases the threshold and both thresholds lie at or above \(\mu\), the information gain weakly increases. If both thresholds lie at or below \(\mu\), it weakly decreases. When the thresholds straddle \(\mu\), the sign depends on the score law and both thresholds.
+Use \(T(\varnothing)=+\infty\), with zero saving at that threshold. The incremental matching saving from including the route is \(\pos{Z-T(E)}\). If \(Z\) is independent of the other scores, the conditional value of observing the route instead of using its prior mean \(\mu\) is \(\Gamma(T(E))\) with \(\Gamma\) as in Proposition~\ref{prop:interaction}. If expanding \(E\) decreases the threshold and both thresholds lie at or above \(\mu\), the information gain weakly increases. If both thresholds lie at or below \(\mu\), it weakly decreases. When the thresholds straddle \(\mu\), the sign depends on the score law and both thresholds. All these statements are conditional on the realized scores of the other routes, which fix \(H\) and \(H^{-b}\). The unconditional gain is the expectation of \(\Gamma(T(E))\) over those scores, and it has a definite sign only if the threshold conditions hold almost surely.
 \end{proposition}
 \begin{proof}
-A matching can omit the route, keeping value \(H\). Assigning it to \(b\) gives \(Z-d_b+H^{-b}\). Maximizing over these cases and subtracting \(H\) yields the first identity. Independence allows the same conditional mean \(\mu\) in every realization of the other scores. Taking the difference between the informed and prior gains gives \(K(T(E))\). The remaining statements follow from the monotonicity on either side of \(\mu\) proved in Proposition~\ref{prop:interaction}.
+A matching can omit the route, keeping value \(H\). Assigning it to \(b\) gives \(Z-d_b+H^{-b}\). Maximizing over these cases and subtracting \(H\) yields the first identity. Independence allows the same conditional mean \(\mu\) in every realization of the other scores. Taking the difference between the informed and prior gains gives \(\Gamma(T(E))\). The remaining statements follow from the monotonicity on either side of \(\mu\) proved in Proposition~\ref{prop:interaction}.
 \end{proof}
 
 The threshold includes travel and the opportunity cost of occupying the standby. For a fixed plan on the other routes, an option's contribution to expected cost is its primary cost minus \(\E\pos{Z-T(E)}\). This gives an exact comparison among first visits on that route. For multiple visit changes the thresholds can move together, which motivates joint optimization.
@@ -71,6 +71,6 @@ The threshold includes travel and the opportunity cost of occupying the standby.
   coordinates {(0,0) (6,-3) (12,0) (16,2) (20,2)};
 \end{axis}
 \end{tikzpicture}
-\caption{Expanded access can increase or decrease the value of refining a score. The uncertain route has score \(-4\) or \(16\) with equal probability and prior mean \(6\). The curve shows \(K(0)-K(u)\)}
+\caption{Expanded access can increase or decrease the value of refining a score. The uncertain route has score \(-4\) or \(16\) with equal probability and prior mean \(6\). The curve shows \(\Gamma(0)-\Gamma(u)\)}
 \label{fig:interaction}
 \end{figure}

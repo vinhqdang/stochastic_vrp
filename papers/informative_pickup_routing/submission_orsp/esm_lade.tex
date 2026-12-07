@@ -22,7 +22,7 @@ Table~\ref{tab:fc-calib} reports the coverage of the central 80\% and 90\% inter
 
 \subsection{Workload replays}\label{sec:fc-workload}
 
-Table~\ref{tab:fc-screen} gives the screen on the fitted dispatch model of each of the 120 settings per city, for the tight appointment profile and for the profile with shifted opening and a closing buffer. The tight profile is the one in Table~\ref{main-tab:lade-screen}. The staging columns compare the fitted staging with a distance-based staging, and the Jilin rows equal the archived runs. A built-in check that the exact regret never exceeds the certificate holds in every setting of every row. Table~\ref{tab:fc-dispatch} gives the replay in the busiest region of each city with 54 settings, in which informative reordering is compared with prior-mean planning on holdout weeks. The gain from access alone is positive in none of the 270 settings.
+Table~\ref{tab:fc-screen} gives the screen on the fitted dispatch model of each of the 120 settings per city, for the tight appointment profile and for the profile with shifted opening and a closing buffer. The tight profile is the one in Table~\ref{main-tab:lade-screen}. The staging columns compare the fitted staging with a distance-based staging, and the Jilin rows equal the archived runs. A built-in check that the exact regret never exceeds the certificate holds in every setting of every row. Table~\ref{tab:fc-dispatch} gives the replay in the busiest region of each city with 54 settings, in which informative reordering is compared with prior-mean planning on the holdout days. The gain from access alone is positive in none of the 270 settings.
 
 \begin{table}[htbp]
 \centering
@@ -35,7 +35,7 @@ Table~\ref{tab:fc-screen} gives the screen on the fitted dispatch model of each 
 \begin{table}[htbp]
 \centering
 \footnotesize
-\caption{Replay of recorded morning counts in the busiest region of each city (54 settings). Better, worse, same: settings in which informative reordering has a positive, negative or zero mean gain over prior-mean planning on holdout weeks. Access gain: settings in which the gain from access alone is positive.}
+\caption{Replay of recorded morning counts in the busiest region of each city (54 settings). Better, worse, same: settings in which informative reordering has a positive, negative or zero mean gain over prior-mean planning on the holdout days of the split (absolute tolerance \(10^{-9}\); the archived output also lists the number of positive seven-day means, which these counts do not use). Access gain: settings in which the gain from access alone is positive.}
 \label{tab:fc-dispatch}
 \input{tab_esm_dispatch}
 \end{table}

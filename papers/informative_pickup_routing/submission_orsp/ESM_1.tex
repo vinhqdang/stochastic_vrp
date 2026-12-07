@@ -20,6 +20,8 @@
 \AtBeginDocument{%
   \renewcommand{\thetheorem}{S\arabic{theorem}}%
   \renewcommand{\theHtheorem}{S\arabic{theorem}}%
+  \renewcommand{\thelemma}{S\arabic{lemma}}%
+  \renewcommand{\theHlemma}{S\arabic{lemma}}%
   \theoremstyle{plain}%
 }
 \hypersetup{pdftitle={Online Resource 1: When does an early parcel pickup pay?}}
@@ -36,11 +38,12 @@ E-mail: vinh.dq4@buv.edu.vn
 \end{center}
 \vspace{1em}
 
-\noindent This Online Resource accompanies the article. It contains the algorithms, proofs and computational experiments that support Sections~\ref{main-sec:data}, \ref{main-sec:search} and~\ref{main-sec:appointment-evidence} of the article. Sections, equations, theorems and tables are numbered with the prefix S; a bare number refers to the article. Statements that are proved in the article are not repeated here.
+\noindent This Online Resource accompanies the article. It contains the algorithms, proofs and computational experiments that support Sections~\ref{main-sec:data}, \ref{main-sec:screen}, \ref{main-sec:search} and~\ref{main-sec:appointment-evidence} of the article. Sections, equations, theorems and tables are numbered with the prefix S; a bare number refers to the article. Statements that are proved in the article are not repeated here.
 
 \tableofcontents
 \bigskip
 
+\input{esm_screen}
 \input{esm_exact}
 \input{esm_hardness}
 \input{esm_exante}

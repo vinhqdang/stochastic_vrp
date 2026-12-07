@@ -22,7 +22,7 @@ The corresponding expression with exponentials is \(f(s)=as-1+e^{-s}\) and has i
 \[
  \frac32\tilde a-1+\frac{1}{16W^2}
 \]
-lies above the cost of every exact partition and below the cost of every other subset, because \((n+1)\eta+\tfrac32\eta<1/(16W^2)\). All primary costs and probabilities have polynomial encodings. Adding a common unit to both primary costs on each route and \(n\) to the threshold allows all score laws to be realized with nonnegative intervention costs. The reduction then also holds under that convention.
+lies above the cost of every exact partition and below the cost of every other subset, because \((n+1)\eta+\tfrac32\eta<1/(16W^2)\). All primary costs and probabilities have polynomial encodings. Adding one unit to the primary cost of both options on each route raises the cost of every plan by exactly \(n\), so adding \(n\) to the threshold preserves the equivalence. This shift allows all score laws to be realized with nonnegative intervention costs, and the reduction then also holds under that convention. The reduction uses only a trade-off between a primary cost and a probability of reward and does not exploit the information structure, so the hardness comes from selecting among options and not from learning.
 \end{proof}
 
 \begin{theorem}[Strong hardness with a variable standby count]
@@ -33,7 +33,7 @@ each option can use only one standby, the reward is binary, and each
 route has the same reward law for all its options. Unless
 \(\mathrm{P}=\mathrm{NP}\), there is no scheme polynomial in the
 input size and \(1/\varepsilon\) that always finds a plan with
-additive loss at most \(\varepsilon M\) on this class, where \(M\)
+additive loss at most \(\varepsilon R_{\max}\) on this class, where \(R_{\max}\)
 is the largest edge reward. The same conclusion holds for a
 relative fully polynomial approximation scheme with nonnegative costs.
 \end{theorem}
@@ -46,8 +46,8 @@ that route \(i\) has zero reward. The expected saving at \(b\) is
 rational arithmetic.
 
 Reduce from strongly NP-complete \textsc{3-Partition}. Let the
-\(3B\) positive item sizes \(w_i\) sum to \(W=BT\), with
-\(T/4<w_i<T/2\). Create one route per item and one standby per bin.
+\(3B\) positive item sizes \(w_i\) sum to \(W=B\vartheta\), with
+\(\vartheta/4<w_i<\vartheta/2\). Create one route per item and one standby per bin.
 Each route has one single-edge option for every standby. Take all
 primary costs to be zero. Set \(q_i\) to a rational approximation of
 \(\exp(-w_i/W)\). Use a common denominator
@@ -82,7 +82,7 @@ most \(B/D\) to the error. Thus the rational threshold
 plans. Adding a common unit to all primary costs and \(3B\) to
 the threshold also allows nonnegative intervention costs.
 The separation remains strict if a balanced optimum is replaced
-by a plan at most \(1/(32W^2)\) worse. Here \(M=1\), so choosing
+by a plan at most \(1/(32W^2)\) worse. Here \(R_{\max}=1\), so choosing
 \(\varepsilon=1/(32W^2)\) would make the proposed fully polynomial
 scheme decide the strongly NP-hard restriction. In the shifted
 instance a plan's cost lies between \(2B\) and \(3B\). A

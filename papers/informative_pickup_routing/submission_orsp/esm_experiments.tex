@@ -48,9 +48,9 @@ All six improvements from opening an edge occur on one Ho Chi Minh City plan. In
 \paragraph{Customer-window sensitivity.}
 On the four initial plans we add deterministic customer service windows around the nominal original schedule. Each opening precedes nominal service by a uniform draw between 10 and 30 minutes, with a floor of zero. The closing time follows nominal service by a uniform draw between 4 and 18 minutes. We filter the same candidate visits for first service by the epoch and for nominal suffix feasibility without emergency stops. With downstream service windows \([l_j,u_j]\) and service duration \(q_j\), a backward sweep sets the latest permissible start at \(j\) to
 \[
- L_j=\min\{u_j,L_k-q_j-t(j,k)\}
+ \lambda_j=\min\{u_j,\lambda_k-q_j-t(j,k)\}
 \]
-for successor \(k\), initializing at the final customer's closing time. If \(L_j<l_j\), the suffix is infeasible. Otherwise, subtracting travel from the handoff to the first suffix customer gives the latest departure time used in \eqref{main-eq:eligibility}. Primary tours depart the handoff at \(\tau\). Standbys depart it on arrival and must satisfy the nominal suffix limit as well as the common response allowance. The same replay cost model prices emergency exceptions.
+for successor \(k\), initializing at the final customer's closing time. If \(\lambda_j<l_j\), the suffix is infeasible. Otherwise, subtracting travel from the handoff to the first suffix customer gives the latest departure time used in \eqref{main-eq:eligibility}. Primary tours depart the handoff at \(\tau\). Standbys depart it on arrival and must satisfy the nominal suffix limit as well as the common response allowance. The same replay cost model prices emergency exceptions.
 
 The screen leaves 47 options across the four plans. Informative reordering gains persist in nine of the 144 matched settings. The additional-edge gains disappear with the synthesized windows. The window draws are a sensitivity design. The windowed comparison certifies planned continuation schedules under the synthetic windows.
 
@@ -329,6 +329,8 @@ truncation convention. The source supplies stops, distances, service
 times, time windows, nominal quantities, and routes. The added
 pickup uncertainty, reserve fleet and economics are modeled.
 
+\paragraph{Counting positive and negative paired gains.} In the 768-setting appointment panel of the article, the sign of a mean paired gain is determined with an absolute tolerance of \(10^{-9}\) cost units: a gain counts as positive if it exceeds \(10^{-9}\) and as negative if it is below \(-10^{-9}\), and the same counts result with a tolerance of \(10^{-12}\). With this tolerance the linear-program plan improves on the prior-mean plan in 20 settings and loses in 22, and the exact stochastic plan improves in 18 and loses in 21. Without a tolerance, that is, counting every strictly positive value, the linear-program plan improves in 21 settings. The additional setting (RC1\_2\_1) has a mean gain of \(1.5\times10^{-15}\), which is rounding error. The counts for the exact plan do not change.
+
 We test a depot-departure protocol and a protocol with an already
 served route prefix. In the departure protocol, a route contributes
 the interval between its earliest original first service completion
@@ -383,17 +385,18 @@ one usable visit.
 
 We also audit where the fitted inputs leave any first-stage
 decisions near potential standby conflicts. For a pair of
-options \(a\) and \(c\) on route \(i\), couple their rewards
+options \(a\) and \(\rho_i\) on route \(i\), couple their rewards
 at common quantiles and write their nonnegative reward rows
-as \(R_{ia}\) and \(R_{ic}\). The largest loss in total matching
-benefit from replacing \(a\) by \(c\) in any realization is
+as \(R_{ia}\) and \(R_{i\rho_i}\). The largest loss in total matching
+benefit from replacing \(a\) by \(\rho_i\) in any realization is
 at most
 \[
-        D_{iac}=\max_b [R_{iab}-R_{icb}]_+.
+        D^{\rm row}_{ia}=\max_b [R_{iab}-R_{i\rho_ib}]_+.
 \]
-Indeed, use the same assignment on the other routes and, if
-necessary, drop route \(i\)'s assignment. Then \(a\) is strictly
-dominated whenever \(c_{ia}-c_{ic}>\E D_{iac}\). By
+Indeed, use the same assignment on the other routes and re-price
+the edge of route \(i\). Then \(a\) is strictly
+dominated whenever \(c_{ia}-c_{i\rho_i}>\E D^{\rm row}_{ia}\), which is the row-state bound
+\(g^{\rm row}_{ia}<0\) of Section~\ref{main-sec:price-classes}. By
 within-route coupling invariance this comparison holds for any
 fixed plan on the other routes. The audit records routes with
 multiple choices before and after the test. It leaves the
@@ -581,7 +584,7 @@ uniforms across plans. A bounded-sample
 Hoeffding calculation gives three simultaneous one-sided
 bounds per instance: an upper bound on the chosen plan cost,
 and lower bounds on the two paired savings. For any plan the
-daily reward lies in \([0,\min(n,B)U_a]\), where \(U_a\) is the
+daily reward lies in \([0,\min(n,B)R_{\max,a}]\), where \(R_{\max,a}\) is the
 largest possible positive reward on the plan. The range of
 a paired difference is at most the sum of the two reward
 ranges. We use failure probability \(0.05/3\) per bound.

@@ -2,7 +2,7 @@
 
 \subsection{Setting and notation}
 
-Consider a set of operating routes, each with a fixed customer set and a menu of feasible next pickups. The dispatcher observes the pickup volumes at the selected first stops, and a shared pool of standby vehicles can then take over the remaining stops of routes that would otherwise overflow. Table~\ref{tab:notation} lists the notation used in the main text. The model is stated precisely below.
+Consider a set of operating routes, each with a fixed customer set and a menu of feasible next pickups. The dispatcher observes the pickup volumes at the selected first stops, and a shared pool of standby vehicles can then take over the remaining stops of routes that would otherwise overflow. Table~\ref{tab:notation} lists the notation used in the main text. A symbol that appears only inside one proof is defined there. The model is stated precisely below.
 
 \begin{table}[htbp]
 \caption{Notation used in the main text}\label{tab:notation}
@@ -23,8 +23,15 @@ Symbol & Meaning\\
 \(R_{iab}(z)\) & Edge reward \(\pos{z-d_{iab}}\) for \(b\in E_{ia}\)\\
 \(\MW(\cdot)\) & Maximum weight of a partial matching\\
 \(V(a),\ V^*\) & Expected cost of visit plan \(a\); optimal expected cost\\
-\(\beta_b,\ U_b,\ W_{jb}\) & Standby price; price cap; largest reward of rival \(j\) at \(b\)\\
-\(g_{ia}\) & Upper bound on the gain from replacing the reference option by \(a\)\\
+\(\rho=(\rho_i)\) & Reference plan (for instance the prior-mean plan), \(\rho_i\in A_i\)\\
+\(T(E),\ \Gamma(t)\) & Dispatch threshold for eligibility set \(E\); value of observing a score instead of its mean at threshold \(t\) (Propositions~\ref{prop:interaction}, \ref{prop:general_interaction})\\
+\(\Lambda_{ia}(t)\) & Stop-loss transform \(\E[(Z_{ia}-t)_+]\)\\
+\(\beta_b\) & Deletion price of standby \(b\), \(H-H^{-b}\), for the best matching values \(H\), \(H^{-b}\) of the other routes with and without \(b\)\\
+\(\bar R_{jb},\ \bar\beta_b\) & Largest reward of rival \(j\) at \(b\) over its options; price cap \(\max_j\bar R_{jb}\). \(\mathcal B_i,\mathcal P_i\) are the price box and the supporting-matching set (Section~\ref{sec:screen})\\
+\(g_{ia}\) & Valid upper bound on the gain from replacing \(\rho_i\) by \(a\), for all choices on the other routes\\
+\(\Omega,\ \Omega_{ib}\) & A weight matrix; the advance-information envelope row \eqref{eq:envelope}\\
+\(V^{\rm AI},V^{\rm LP},V_{\rm rd}\) & Advance-information bound; linear-program bound; cost of the rounded proposal (Section~\ref{sec:search})\\
+\(G_a,\Delta(a),\varphi^{\pm}_{ia}\) & Paired improvement of plan \(a\) over \(\rho\); bound on its range; one-route bounds on the reward change (Section~\ref{sec:paired-search})\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -45,7 +52,7 @@ Let \(C^0_{ia}\) be the realized cost of completing option \(a\) without help, i
 \]
 We allow signed \(Z_{ia}\) and \(d_{iab}\), and assume all option scores are integrable. Across routes, the random quantities driving observations and cost differences are independent. In particular, selected scores have independent laws and another route's observation does not change an edge's posterior saving. Within each route, we need only the marginal law of each option's score. The dispatcher observes the selected signals. Each primary route can receive at most one standby, each standby can serve at most one route, and idling is free.
 
-For a matrix of weights \(W\) on a bipartite graph, \(\MW(W)\) is the maximum weight over partial matchings including the empty matching. Missing edges may be represented by zero weights after nonpositive edges are removed. Write \(R_{iab}(z)=\pos{z-d_{iab}}\) for \(b\in E_{ia}\) and \(R_{iab}(z)=0\) otherwise. For a nonanticipating choice \(a=(a_i)_{i\in I}\), conditioning on the observed signals gives
+For a matrix of weights \(\Omega\) on a bipartite graph, \(\MW(\Omega)\) is the maximum weight over partial matchings including the empty matching. Missing edges may be represented by zero weights after nonpositive edges are removed. Write \(R_{iab}(z)=\pos{z-d_{iab}}\) for \(b\in E_{ia}\) and \(R_{iab}(z)=0\) otherwise. For a nonanticipating choice \(a=(a_i)_{i\in I}\), conditioning on the observed signals gives
 \begin{equation}
  V(a)= \sum_i c_{ia_i}
             -\E\!\left[\MW\big((R_{ia_i b}(Z_{ia_i}))_{i,b}\big)\right],

@@ -11,7 +11,7 @@ collection*. Single author. The working manuscript one directory up (`informativ
 | `ipr_orsp.tex` | Main article: front matter, abstract, keywords, Statements and Declarations, bibliography |
 | `sec_intro.tex`, `sec_model.tex`, `sec_data.tex`, `sec_mechanism.tex`, `sec_screen.tex`, `sec_search.tex`, `sec_evidence.tex`, `sec_insights.tex`, `sec_discussion.tex` | Sections 1-9 of the article (`\input` by `ipr_orsp.tex`) |
 | `ESM_1.tex` | Online Resource 1 (compiles to `ESM_1.pdf`) |
-| `esm_exact.tex`, `esm_hardness.tex`, `esm_exante.tex`, `esm_experiments.tex` | Sections S1-S4 of Online Resource 1 |
+| `esm_screen.tex`, `esm_exact.tex`, `esm_hardness.tex`, `esm_exante.tex`, `esm_experiments.tex`, `esm_lade.tex` | Sections S1-S10 of Online Resource 1 (`esm_screen.tex`: algorithms and proofs for Theorems 3 and 7, S1-S5) |
 | `title_page.tex` | Title page (author, affiliation, e-mail, ORCID, acknowledgements: none) |
 | `references.bib` | Bibliography (published works and data citations only) |
 | `preamble_common.tex` | Macros shared by both documents, including the `\todophase` marker |
@@ -33,8 +33,8 @@ as "S2" and so on, and the Online Resource cites article equations), so each is 
 
 ## Page counts (2026-12-07 build)
 
-Article: 29 pages in total; main text 25 pages, Statements and Declarations on page 26, references on pages 27-29.
-Online Resource 1: 30 pages.
+Article: 32 pages in total; the text ends on page 30, with the Statements and Declarations starting on page 30 and the references on pages 31-32. The text before the declarations is about 29 pages.
+Online Resource 1: 41 pages (build after the proof revision of 2026-12-07; Sections S1-S5 are new).
 
 ## What moved where
 
@@ -43,11 +43,11 @@ Online Resource 1: 30 pages.
 | Introduction, related work | Rewritten around the last-mile collection problem (Section 1); related work shortened, 9 references added; technical related work (Tutte polynomial, treewidth, Benders) moved to Online Resource S1 |
 | Model, Prop. 1 (interaction), Prop. 2, Table 1 example, Fig. 1 | Sections 2 and 4, text unchanged apart from a notation table and the section heading |
 | New | Section 3 "From appointment logs to the screen" |
-| Price-envelope screen, regret certificate, finite-sample bounds | Section 5 (text unchanged) |
-| Appendix A sharp advance-information bound and optimal coupling | Section 6.2 (text unchanged) |
+| Price-envelope screen, regret certificate | Section 5, rewritten 2026-12-07 (explicit price classes, Lemma 1, sharpness statement); algorithms and proofs in S1-S2; refinements (probability tier, finite-sample bounds, uncertain eligibility) in S3 |
+| Advance-information bound and optimal coupling | Section 6.2 (the bound is optimal within the relaxation class, not tight to the optimum; example added) |
 | NP-hardness | Statement (Theorem 4) in Section 6.1; proof, strong hardness and the uniform-probability polynomial case in Online Resource S2 |
 | Local-state LP and rounding theorem | Statement in Section 6.4; proof and sharpness in S3 |
-| Paired-sample certificate | Section 6.5 (text unchanged) |
+| Paired-sample certificate | Section 6.5, rewritten 2026-12-07 (explicit one-route bounds, range lemma, sample-size derivation); proofs in S4-S5 |
 | LaDe appointment audit | Section 7.1 (lead evidence; construction details shortened, see Section 3) |
 | Published-tour (Gehring-Homberger) panel, controlled connected menus | Sections 7.2 and 7.3 (robustness) |
 | Road-network replay, operating outcomes, staging, historical workload replay | Online Resource S4.1-S4.2; summarised in Section 7.4 |

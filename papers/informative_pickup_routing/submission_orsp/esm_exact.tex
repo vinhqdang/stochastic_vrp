@@ -7,13 +7,13 @@ This section collects the algorithms and structural results that support Section
 \subsection{Branch-and-bound with matching-aware refinement}
 \label{sec:bnb}
 
-With finite score laws, the cumulative probabilities of the options partition the unit interval on each route. Evaluating \eqref{main-eq:envelope} on those intervals and merging duplicate rows gives a finite distribution of independent weight rows. The positive-support graph places an edge wherever the corresponding row weight can be positive. Its connected components partition the matching. Within a component \(C\), let \(B_C\) be its number of standbys, \(\overline W_{ib}\) be the largest weight of an edge over its row law, and \(M_i=\max_b W_{ib}\). Two upper bounds on its expected matching value are
+With finite score laws, the cumulative probabilities of the options partition the unit interval on each route. Evaluating \eqref{main-eq:envelope} on those intervals and merging duplicate rows gives a finite distribution of independent weight rows. The positive-support graph places an edge wherever the corresponding row weight can be positive. Its connected components partition the matching. Within a component \(C\), let \(B_C\) be its number of standbys, \(\overline\Omega_{ib}\) be the largest weight of an edge over its row law, and \(M_i=\max_b \Omega_{ib}\). Two upper bounds on its expected matching value are
 \begin{equation}
- \MW(\overline W_C), \qquad
+ \MW(\overline\Omega_C), \qquad
  \E\!\left[\sum_{k=1}^{\min(B_C,|I_C|)} M_{(k)}\right],
  \label{eq:cheap}
 \end{equation}
-where \(M_{(k)}\) are the row maxima sorted in descending order. The first uses support maxima and preserves access. The second preserves the score laws and treats standbys as interchangeable within \(C\). Its expectation follows by integrating \(\E[\min(B_C,N_t)]\) over thresholds \(t\ge0\), where \(N_t\) counts independent row maxima above \(t\). The probabilities for this count, capped at \(B_C\), are obtained by adding Bernoulli variables in a finite recursion. Subtracting the sum of the componentwise minima in \eqref{eq:cheap} from \(\sum_i c_i^*\) gives a cheap valid lower bound.
+where \(M_{(k)}\) are the row maxima sorted in descending order. The first uses support maxima and preserves access. The second preserves the score laws and treats standbys as interchangeable within \(C\). Its expectation follows by integrating \(\E[\min(B_C,N_t)]\) over thresholds \(t\ge0\), where \(N_t\) counts independent row maxima above \(t\). The probabilities for this count, capped at \(B_C\), are obtained by adding Bernoulli variables in a finite recursion. Subtracting the sum of the componentwise minima in \eqref{eq:cheap} from \(\sum_i \underline c_i\) gives a cheap valid lower bound.
 
 The refined bound estimates the expected matching of the envelope by exact scenario integration when feasible. When a component exceeds a scenario budget, it replaces some random rows by their coordinatewise support maxima. Every realized matching is weakly improved by those replacements, so this computation still gives an upper bound on expected saving. The implementation attempts to retain rows in decreasing order of summed score ranges across standbys. A component with one standby reduces to an expected maximum and can be valued directly from the row laws.
 
@@ -22,10 +22,10 @@ The search initializes the incumbent with the better of the original and prior-m
 \subsection{Scenario-expanded MILP}
 \label{sec:milp}
 
-The common quantiles also give an exact discrete scenario representation of \eqref{main-eq:model}. For each route, represent the \emph{unadjusted} option reward vectors \((R_{iab}(Z_{ia}))_{b\in J}\) jointly and merge intervals on which all these weights agree. Take the product of these route laws. Let \(\Omega\) denote the resulting scenarios, with probabilities \(p_\omega\) and weights \(r_{iab}^\omega\). The scenario selection variables \(y_{iab}^{\omega}\) only need to exist on positive edges. An exact deterministic equivalent is
+The common quantiles also give an exact discrete scenario representation of \eqref{main-eq:model}. For each route, represent the \emph{unadjusted} option reward vectors \((R_{iab}(Z_{ia}))_{b\in J}\) jointly and merge intervals on which all these weights agree. Take the product of these route laws. Let \(\mathcal K\) denote the resulting scenarios, with probabilities \(p_\omega\) and weights \(r_{iab}^\omega\). The scenario selection variables \(y_{iab}^{\omega}\) only need to exist on positive edges. An exact deterministic equivalent is
 \begin{align}
  \min\quad & \sum_{i,a} c_{ia}x_{ia}
-           -\sum_{\omega\in\Omega}p_\omega\sum_{i,a,b}r_{iab}^\omega y_{iab}^\omega
+           -\sum_{\omega\in\mathcal K}p_\omega\sum_{i,a,b}r_{iab}^\omega y_{iab}^\omega
            \label{eq:milp}\\
  \text{subject to}\quad
  & \sum_{a\in A_i} x_{ia}=1 && \forall i,\notag\\
@@ -57,17 +57,17 @@ The matching dual minimizes \(\sum_i\alpha_i+\sum_b\beta_b\) over nonnegative pr
 For two optimal dual solutions \((\alpha,\beta)\) and \((\alpha',\beta')\) at capacity one, both \((\alpha\wedge\alpha',\beta\vee\beta')\) and \((\alpha\vee\alpha',\beta\wedge\beta')\) are feasible. Their objectives sum to the sum of the two original optimal objectives, so both are optimal. Repeated coordinatewise maximization on standby prices attains all the claimed coordinates simultaneously.
 \end{proof}
 
-Average \eqref{eq:priced} using the scenario-dependent prices computed at \(\bar x\). The result is a valid affine upper bound on expected recourse, tight at \(\bar x\). To calculate its coefficients, let \(\bar a_i\) be the selected option for route \(i\), and let \(T_i\) be its selected reward row. The price \(\beta(T)\) is a function only of \(T=(T_i)_i\). Independence of route blocks gives
+Average \eqref{eq:priced} using the scenario-dependent prices computed at \(\bar x\). The result is a valid affine upper bound on expected recourse, tight at \(\bar x\). To calculate its coefficients, let \(\bar a_i\) be the selected option for route \(i\), and let \(\Xi_i\) be its selected reward row. The price \(\beta(\Xi)\) is a function only of \(\Xi=(\Xi_i)_i\). Independence of route blocks gives
 \begin{equation}
  \begin{split}
- \gamma&=\E_T\sum_b\beta_b(T),\\
- \psi_{ia}(t_i,\beta)&=\E\!\left[
-   \max\bigl(0,\max_b(r_{iab}-\beta_b)\bigr)\mid T_i=t_i\right],\\
- g_{ia}&=\E_T[\psi_{ia}(T_i,\beta(T))].
+ \upsilon_0&=\E_\Xi\sum_b\beta_b(\Xi),\\
+ \zeta_{ia}(\xi_i,\beta)&=\E\!\left[
+   \max\bigl(0,\max_b(r_{iab}-\beta_b)\bigr)\mid \Xi_i=\xi_i\right],\\
+ \upsilon_{ia}&=\E_\Xi[\zeta_{ia}(\Xi_i,\beta(\Xi))].
  \end{split}
  \label{eq:cut}
 \end{equation}
-The function \(\psi_{ia}\) integrates the alternative option row with prices held fixed. The conditional law of this row given all of \(T\) is its law given \(T_i\). The new cut is \(\theta\le\gamma+\sum_{i,a}g_{ia}x_{ia}\), where \(\theta\) represents expected recourse. To build it, one enumerates the product of selected-row supports and sums over one route's conditional alternative rows at a time. There is no product over the unselected alternatives. With \(m_i\) distinct selected rows and \(q_i\) distinct joint option rows, the outer scenario count is \(\prod_i m_i\), versus \(\prod_i q_i\) in \eqref{eq:milp}. For example, if every option has two possible scores, distinct option breakpoints can give \(q_i=1+|A_i|\), while \(m_i\le2\).
+The function \(\zeta_{ia}\) integrates the alternative option row with prices held fixed. The conditional law of this row given all of \(\Xi\) is its law given \(\Xi_i\). The new cut is \(\theta\le\upsilon_0+\sum_{i,a}\upsilon_{ia}x_{ia}\), where \(\theta\) represents expected recourse. To build it, one enumerates the product of selected-row supports and sums over one route's conditional alternative rows at a time. There is no product over the unselected alternatives. With \(m_i\) distinct selected rows and \(q_i\) distinct joint option rows, the outer scenario count is \(\prod_i m_i\), versus \(\prod_i q_i\) in \eqref{eq:milp}. For example, if every option has two possible scores, distinct option breakpoints can give \(q_i=1+|A_i|\), while \(m_i\le2\).
 
 The integer master contains the visit variables, a recourse variable on each solved component, a support-max bound on that variable, and the accumulated cuts. A violated cut rules out the current master's overestimate of recourse for that plan. With exact evaluations and exact masters, finite convergence follows because the master has finitely many binary plans and each evaluated plan has a tight cut. At interruption, the best evaluated plan and the master bound certify an interval for the optimum. The cost of the approach depends on the selected supports, the number of cuts, and the cost of solving the masters. In particular, each outer scenario uses up to \(B_C+1\) matching evaluations. The implementation uses the same matching routines as the node search and uses HiGHS for the master.
 
@@ -116,30 +116,30 @@ For a full local state \(r_i=(r_{iab})_{a,b}\), put \(w=(r_{i\bar a_i b})_b\). T
  \pi_i(\beta\mid w)=\sum_h p_{i-1}(h)F_i(\mathcal T_w(h),\beta).
 \]
 The formula uses prefix and suffix draws independent of the entire local state. Local states with the same selected row share the same conditional distribution of prices. Their alternative option rewards can differ. We therefore weight the payoff
-\(\max(0,\max_b(r_{iab}-\beta_b))\) by \(\pi_i(\beta\mid w)\) and the mass of \(r_i\). Summing gives \(g_{ia}\) in \eqref{eq:cut} and preserves the within-route dependence.
+\(\max(0,\max_b(r_{iab}-\beta_b))\) by \(\pi_i(\beta\mid w)\) and the mass of \(r_i\). Summing gives \(\upsilon_{ia}\) in \eqref{eq:cut} and preserves the within-route dependence.
 
 The backward pass and the conditional weights cost \(O(PQK)\). Applying them to the original rewards of all options costs \(O(KB\sum_i q_i|A_i|)\). With rational inputs, each profile value is a sum of at most \(B\) input weights. Probabilities can be represented over the product of per-route common denominators. All these rational quantities have bit length polynomial in the explicit input size, including the expectations after summation. This gives polynomial bit complexity for fixed \(B\).
 \end{proof}
 
-The forward pass alone also computes the sharp advance-information bound in Theorem~\ref{main-thm:coupling}. In that application the independent rows are the envelopes from \eqref{main-eq:envelope} and only the value at \(J\) is needed.
+The forward pass alone also computes the advance-information bound of Theorem~\ref{main-thm:coupling}, which uses the best coupling within the relaxation. In that application the independent rows are the envelopes from \eqref{main-eq:envelope} and only the value at \(J\) is needed.
 
 The matched subsets also give an explicit tradeoff between computation and certificate precision. Fix a grid width \(\delta>0\). Round each selected edge reward upward to its smallest grid multiple when computing profiles and their prices. Evaluate the cut coefficients on the original option rewards at those prices.
 
 \begin{proposition}[A globally valid rounded cut]
 \label{prop:profile-rounding}
-Let \(U_\delta(\bar x)\) be the rounded-price cut evaluated at its generating plan \(\bar x\). Let \(H(\bar x)\) and \(H^\uparrow(\bar x)\) be the random matching values for the original and rounded selected rows. Then
+Let \(\Upsilon_\delta(\bar x)\) be the rounded-price cut evaluated at its generating plan \(\bar x\). Let \(H(\bar x)\) and \(H^\uparrow(\bar x)\) be the random matching values for the original and rounded selected rows. Then
 \[
  \max(0,\E H^\uparrow(\bar x)-B\delta)\ \le\
  \E H(\bar x)\ \le\
- U_\delta(\bar x)\ \le\ \E H^\uparrow(\bar x).
+ \Upsilon_\delta(\bar x)\ \le\ \E H^\uparrow(\bar x).
 \]
-The cut bounds expected recourse from above at every plan. If the selected rewards are at most \(M\), the number of profile states per subfleet is at most
-\(\prod_{k=1}^{B}(k\lceil M/\delta\rceil+1)^{\binom{B}{k}}\).
-The number of terminal price vectors is at most \((\lceil M/\delta\rceil+1)^B\). Taking \(\delta=\varepsilon M/B\) for \(M>0\) gives a certificate of width at most \(\varepsilon M\), with the state bound depending only on \(B\) and \(\varepsilon\).
+The cut bounds expected recourse from above at every plan. If the selected rewards are at most \(R_{\max}\), the number of profile states per subfleet is at most
+\(\prod_{k=1}^{B}(k\lceil R_{\max}/\delta\rceil+1)^{\binom{B}{k}}\).
+The number of terminal price vectors is at most \((\lceil R_{\max}/\delta\rceil+1)^B\). Taking \(\delta=\varepsilon R_{\max}/B\) for \(R_{\max}>0\) gives a certificate of width at most \(\varepsilon R_{\max}\), with the state bound depending only on \(B\) and \(\varepsilon\).
 \end{proposition}
 
 \begin{proof}
-The rounded prices are nonnegative and \eqref{eq:priced} holds at the original option rewards for every nonnegative price vector. At the anchor, increasing rewards from their original values to their upward-rounded values can only increase the right side. At the rounded rewards that right side equals \(H^\uparrow(\bar x)\) by optimality of the capacity prices. Each matching uses at most \(B\) edges and rounding changes each edge by at most \(\delta\). Thus \(H^\uparrow(\bar x)-H(\bar x)\le B\delta\) pointwise. For a subset of \(k\) standbys, its rounded profile value is an integer multiple of \(\delta\) between zero and \(k\lceil M/\delta\rceil\delta\). Multiplying the coordinate bounds proves the state estimate. Removing one standby from a maximum matching loses at most the reward of its incident edge in that matching. Hence a rounded standby price is a grid multiple between zero and \(\lceil M/\delta\rceil\delta\). This proves the price-vector estimate.
+The rounded prices are nonnegative and \eqref{eq:priced} holds at the original option rewards for every nonnegative price vector. At the anchor, increasing rewards from their original values to their upward-rounded values can only increase the right side. At the rounded rewards that right side equals \(H^\uparrow(\bar x)\) by optimality of the capacity prices. Each matching uses at most \(B\) edges and rounding changes each edge by at most \(\delta\). Thus \(H^\uparrow(\bar x)-H(\bar x)\le B\delta\) pointwise. For a subset of \(k\) standbys, its rounded profile value is an integer multiple of \(\delta\) between zero and \(k\lceil R_{\max}/\delta\rceil\delta\). Multiplying the coordinate bounds proves the state estimate. Removing one standby from a maximum matching loses at most the reward of its incident edge in that matching. Hence a rounded standby price is a grid multiple between zero and \(\lceil R_{\max}/\delta\rceil\delta\). This proves the price-vector estimate.
 \end{proof}
 
 These brackets also certify a full integer master. For a
@@ -157,10 +157,10 @@ components give a combined width at most \(B\delta\).
 With a time or state cap, the incumbent and master bound
 still bracket the original optimum.
 
-For applications with rare high rewards, an additive certificate scaled by \(M\) can be loose. A relative variant rounds each positive selected reward upward on a geometric grid with ratio \(1+\varepsilon\), keeps zeros fixed, and uses the original option rewards for the cut. If \(m_0>0\) is the smallest positive selected reward, the grid can start at \(m_0\) and uses at most \(1+\lceil\log_{1+\varepsilon}(M/m_0)\rceil\) levels. The rounded matching is bounded by \((1+\varepsilon)H(\bar x)\) in every realization. The anchor certificate
+For applications with rare high rewards, an additive certificate scaled by \(R_{\max}\) can be loose. A relative variant rounds each positive selected reward upward on a geometric grid with ratio \(1+\varepsilon\), keeps zeros fixed, and uses the original option rewards for the cut. If \(m_0>0\) is the smallest positive selected reward, the grid can start at \(m_0\) and uses at most \(1+\lceil\log_{1+\varepsilon}(R_{\max}/m_0)\rceil\) levels. The rounded matching is bounded by \((1+\varepsilon)H(\bar x)\) in every realization. The anchor certificate
 \[
  \frac{\E H^\uparrow(\bar x)}{1+\varepsilon}
- \ \le\ \E H(\bar x)\ \le\ U(\bar x)\ \le\ \E H^\uparrow(\bar x)
+ \ \le\ \E H(\bar x)\ \le\ \Upsilon(\bar x)\ \le\ \E H^\uparrow(\bar x)
 \]
 then has width at most \(\varepsilon\E H(\bar x)\). Theorem~\ref{thm:profile-separation} bounds the arithmetic work using the number of grid levels. If no selected reward is positive, the exact generating matching value is zero.
 
@@ -168,24 +168,24 @@ A fixed number of standbys therefore permits exact polynomial separation and an 
 
 \begin{theorem}[Certified additive approximation of visit selection]
 \label{thm:menu-approx}
-Suppose that the number \(B\) of standbys is fixed, the nonnegative edge rewards of all options are bounded by \(M\), and the costs, rewards, and probabilities of the finite option laws are rational inputs. For any rational \(\varepsilon\in(0,1]\), there is an algorithm that returns a visit plan \(x_\varepsilon\) and a bound \(L_\varepsilon\) with
+Suppose that the number \(B\) of standbys is fixed, the nonnegative edge rewards of all options are bounded by \(R_{\max}\), and the costs, rewards, and probabilities of the finite option laws are rational inputs. For any rational \(\varepsilon\in(0,1]\), there is an algorithm that returns a visit plan \(x_\varepsilon\) and a bound \(\underline V_\varepsilon\) with
 \[
- L_\varepsilon \le V^* \le V(x_\varepsilon) \le L_\varepsilon+\varepsilon M .
+ \underline V_\varepsilon \le V^* \le V(x_\varepsilon) \le \underline V_\varepsilon+\varepsilon R_{\max} .
 \]
 Its running time is polynomial in the explicit input size for fixed \(B\) and \(\varepsilon\). On a fixed finite alphabet of edge rewards after normalization, the running time is polynomial in the input size and \(1/\varepsilon\) for fixed \(B\).
 \end{theorem}
 
 \begin{proof}
-If \(M=0\), choose the least-cost option on every route. Otherwise divide rewards by \(M\) and round them downward on a uniform grid of width \(\varepsilon/(2B)\). Any matching uses at most \(B\) edges, so the maximum matching reward in original units decreases by at most \(\varepsilon M/2\). Use the finite profile space \(\mathcal H\) of grid vectors whose coordinate for each \(k\)-element standby subset lies in the range from zero to \(k\) times the largest rounded reward. Let \(P_0=|\mathcal H|\). This space is closed under \eqref{eq:profile-update}, and its cardinality depends only on \(B\) and \(\varepsilon\) by the coordinate bound in Proposition~\ref{prop:profile-rounding}.
+If \(R_{\max}=0\), choose the least-cost option on every route. Otherwise divide rewards by \(R_{\max}\) and round them downward on a uniform grid of width \(\varepsilon/(2B)\). Any matching uses at most \(B\) edges, so the maximum matching reward in original units decreases by at most \(\varepsilon R_{\max}/2\). Use the finite profile space \(\mathcal H\) of grid vectors whose coordinate for each \(k\)-element standby subset lies in the range from zero to \(k\) times the largest rounded reward. Let \(P_0=|\mathcal H|\). This space is closed under \eqref{eq:profile-update}, and its cardinality depends only on \(B\) and \(\varepsilon\) by the coordinate bound in Proposition~\ref{prop:profile-rounding}.
 
-For any sequence of visit choices, the profile distribution can be propagated by \eqref{eq:profile-update}. Each visit option defines a linear Markov transition on the profile law. Approximate the law after each route by rounding its masses downward to multiples of \(\gamma=\varepsilon/(2BnP_0)\). This gives a nonnegative distribution with total mass at most one. It is coordinatewise dominated by the true distribution under the rounded rewards since transition entries are nonnegative. The transition conserves total mass before the next rounding step. Hence the cumulative mass loss is at most \(nP_0\gamma\). The missing contribution to the expected matching value in original units is at most \(BMnP_0\gamma=\varepsilon M/2\).
+For any sequence of visit choices, the profile distribution can be propagated by \eqref{eq:profile-update}. Each visit option defines a linear Markov transition on the profile law. Approximate the law after each route by rounding its masses downward to multiples of \(\varsigma=\varepsilon/(2BnP_0)\). This gives a nonnegative distribution with total mass at most one. It is coordinatewise dominated by the true distribution under the rounded rewards since transition entries are nonnegative. The transition conserves total mass before the next rounding step. Hence the cumulative mass loss is at most \(nP_0\varsigma\). The missing contribution to the expected matching value in original units is at most \(BR_{\max}nP_0\varsigma=\varepsilon R_{\max}/2\).
 
-Process all routes by dynamic programming with the discretized distribution as the state. Start from unit mass on the empty profile. At each step take all visit options on that route, apply their respective profile transitions, and round the resulting distribution. For each state retain the path with the least accumulated primary cost, since all subsequent transitions depend only on the state and the remaining choices. At the end minimize the accumulated primary cost minus the approximate expected reward. There are at most \((1+\lfloor 1/\gamma\rfloor)^{P_0}\) states at each step. The transition arithmetic, comparisons, and rounding use rational numbers of polynomial bit length.
+Process all routes by dynamic programming with the discretized distribution as the state. Start from unit mass on the empty profile. At each step take all visit options on that route, apply their respective profile transitions, and round the resulting distribution. For each state retain the path with the least accumulated primary cost, since all subsequent transitions depend only on the state and the remaining choices. At the end minimize the accumulated primary cost minus the approximate expected reward. There are at most \((1+\lfloor 1/\varsigma\rfloor)^{P_0}\) states at each step. The transition arithmetic, comparisons, and rounding use rational numbers of polynomial bit length.
 
-For every plan, its surrogate cost lies between its true cost and its true cost plus \(\varepsilon M\). Thus the minimum surrogate cost \(\widehat V\) satisfies \(V(x_\varepsilon)\le\widehat V\le V^*+\varepsilon M\). Use \(L_\varepsilon=\widehat V-\varepsilon M\). For a fixed normalized reward alphabet, use the exact profiles without rounding rewards. For a \(k\)-element subset, allow all sums of \(k\) rewards from the normalized alphabet and zero. This space is closed under \eqref{eq:profile-update}, so \(P_0\) can be chosen independently of \(\varepsilon\). The same bound on the number of states is then polynomial in \(1/\varepsilon\).
+For every plan, its surrogate cost lies between its true cost and its true cost plus \(\varepsilon R_{\max}\). Thus the minimum surrogate cost \(\widehat V\) satisfies \(V(x_\varepsilon)\le\widehat V\le V^*+\varepsilon R_{\max}\). Use \(\underline V_\varepsilon=\widehat V-\varepsilon R_{\max}\). For a fixed normalized reward alphabet, use the exact profiles without rounding rewards. For a \(k\)-element subset, allow all sums of \(k\) rewards from the normalized alphabet and zero. This space is closed under \eqref{eq:profile-update}, so \(P_0\) can be chosen independently of \(\varepsilon\). The same bound on the number of states is then polynomial in \(1/\varepsilon\).
 \end{proof}
 
-The distribution-state algorithm gives a worst-case approximation guarantee. Its exponent depends on the number of profiles, so the computational study focuses on separation at a fixed plan.
+The distribution-state algorithm is a classification result and not a practical algorithm: it shows that visit selection is polynomial for fixed \(B\) and \(\varepsilon\), but the exponent grows with the number \(P_0\) of profiles. The computational study therefore focuses on separation at a fixed plan.
 
 
 \subsection{Exact valuation and separation on sparse standby graphs}
@@ -547,7 +547,7 @@ In one dimension with common reach radius, sorting the handoff locations puts th
 
 Let \(r_i\ge0\) be a fixed realization of the route rewards. The sets of routes that can be assigned to distinct standbys are the independent sets of a transversal matroid. Let \(A_t=\{i:r_i>t\}\). For a deterministic reward vector, the greedy algorithm for weighted matroids simultaneously achieves the rank of each strict threshold set at its insertion boundary. Indeed, the greedy set restricted to \(A_t\) is maximal independent in \(A_t\), so its cardinality is the rank of \(A_t\). Summing each selected weight as the integral of an indicator gives
 \[
- \MW(W)=\int_0^\infty \operatorname{rank}(A_t)\,dt .
+ \MW(\Omega)=\int_0^\infty \operatorname{rank}(A_t)\,dt .
 \]
 Taking expectations and using the finite support reduces the integral to a sum over intervals between successive positive support levels.
 
@@ -571,14 +571,14 @@ Suppose the score laws have finite rational support and masses,
 and the costs and standby adjustments in \eqref{main-eq:model} are
 rational. Suppose every route has at
 most \(A\) options, and a tree decomposition of the union graph
-of width \(w\) is supplied. Let \(U\) be the largest positive
+of width \(w\) is supplied. Let \(R_{\max}\) be the largest positive
 edge reward over the input and \(N=n+B\). For \(0<\varepsilon<1\),
 a deterministic algorithm returns a plan of expected cost at most
 \(V^*+\varepsilon NU\). Its time is
-\(f(w,A,1/\varepsilon)\operatorname{poly}(L)\), where \(L\) is the
+\(f(w,A,1/\varepsilon)\operatorname{poly}(N_{\rm bit})\), where \(N_{\rm bit}\) is the
 input bit length including the decomposition. The exponent of the
 polynomial is independent of the parameters. The score support
-size enters through \(L\). Standby adjustments may vary by edge.
+size enters through \(N_{\rm bit}\). Standby adjustments may vary by edge.
 \end{theorem}
 
 For arbitrary finite rational reward-vector laws on each option,
@@ -588,14 +588,14 @@ that parameter. The exact problem remains NP-hard when the union
 graph is a star by Theorem~\ref{thm:profile-hardness}.
 
 \begin{proof}
-If \(U=0\), choose the cheapest option on each route. Otherwise
-let \(\delta=\varepsilon U/4\). For each option with a nonempty
+If \(R_{\max}=0\), choose the cheapest option on each route. Otherwise
+let \(\delta=\varepsilon R_{\max}/4\). For each option with a nonempty
 eligible set, let \(d_{\min}\) be its smallest standby adjustment.
 Its edge rewards are \((s-e_b)_+\), where
-\(s=(Z-d_{\min})_+\in[0,U]\) and \(e_b=d_b-d_{\min}\ge0\).
+\(s=(Z-d_{\min})_+\in[0,R_{\max}]\) and \(e_b=d_b-d_{\min}\ge0\).
 Use integer scores \(\lfloor s/\delta\rfloor\) and integer
 adjustments \(\lceil e_b/\delta\rceil\). Merging equal integer
-scores gives at most \(K=1+\lfloor U/\delta\rfloor\) states per
+scores gives at most \(K=1+\lfloor R_{\max}/\delta\rfloor\) states per
 option. An empty eligible set needs a single zero state. Each
 rounded edge reward, in original units, lies between its original
 value and that value minus \(2\delta\). Thus the rounded expected
@@ -624,12 +624,12 @@ The normalized joint table comprises the entries
 \[
  h_D(\sigma,S)=M_D(\sigma,S)-m_D.
 \]
-Each entry belongs to \([0,|S|U]\), since deleting a vertex can
+Each entry belongs to \([0,|S|R_{\max}]\), since deleting a vertex can
 remove at most one matched edge. Each entry is a multiple of
 \(\delta\). Consequently the number of possible joint tables per
 bag assignment is at most
 \[
- D_0=(1+k\lfloor U/\delta\rfloor)^{2^kK^k}.
+ D_0=(1+k\lfloor R_{\max}/\delta\rfloor)^{2^kK^k}.
 \]
 When vector laws are given explicitly, \(K\) in this formula is
 the maximum size of a rounded vector law.
