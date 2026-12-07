@@ -239,6 +239,18 @@ Self-contained code in `papers/transvrp/code/` (copied BATON baseline, parity-te
 programming idea's primary source is an MIT CSAIL blog post (2026-11-02,
 not peer reviewed) — see its `VERIFY_CITATIONS.md` before citing numbers.
 
+### Paper 11 — PICKCAST (papers/pickcast/, ACTIVE — planning, opened 2026-12-07)
+
+Courier tours that deliver and collect parcels with pickup volumes predicted
+from recorded operations (LaDe, Cainiao; Hugging Face, pinned commit).
+Contextual weighted-SAA (Bertsimas–Kallus) weights feed a CVaR gate on the
+peak of the two-way load; chronological replay on several cities. Target:
+**OR Spectrum special issue "Data-Driven Optimization", deadline
+2026-12-31** (call in `CFP.md`; practical problem required, real data a
+plus, prediction methodology out of scope). Spec, go/no-go tests and
+separation from TEMPO/TRANSVRP/informative pickup routing:
+`papers/pickcast/PROJECT.md`. Code self-contained in `papers/pickcast/code/`.
+
 ## Layout
 
 - `svrpspd_wdro/` — the shared engine + all experiment scripts (see its
@@ -270,13 +282,15 @@ not peer reviewed) — see its `VERIFY_CITATIONS.md` before citing numbers.
 - `papers/transvrp/` — paper 10 (TRANSVRP), **under review at Computers & Industrial
   Engineering, frozen** (submitted 2026-12-03; rejected earlier at TR Part C
   prescreening; see its STATUS.md).
+- `papers/pickcast/` — paper 11 (PICKCAST), **active, planning** (OR Spectrum SI,
+  deadline 2026-12-31).
 - **Parallel papers, independent review clocks** — always check each
   paper's own `STATUS.md` before touching it; "frozen" is a per-paper
   state, not a repo-wide one, and a paper can move from editable to
   frozen mid-session the moment the author submits it. As of now
   papers 1 (BATON, accepted; proof corrections only), 2 (TEMPO, TR Part B), 3, 7 (QUASAR, QIP), 8
   (RARECERT, Queueing Systems), 9 (SORTIE, EJOR), 10 (TRANSVRP, CAIE) and 6 (PARCEL, AAMAS 2027) are closed to edits while
-  under review, paper 4 is abandoned, and paper 5 (ECLAIR) is the **open paper**.
+  under review, paper 4 is abandoned, and papers 5 (ECLAIR) and 11 (PICKCAST) are **open**.
   Manuscript files are named after the paper (`rarecert.tex`, `quasar.tex`,
   `eclair.tex`, `parcel.tex`), never `main.*`.
 - **Adding a new paper:** create `papers/<shortname>/` holding the
