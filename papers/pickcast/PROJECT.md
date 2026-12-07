@@ -304,3 +304,22 @@ scenarios per trip, with common random numbers across arms.
   The last one bears on the structural question in §2.
 
 **Decision date:** 18 December 2026.
+
+## 11. Finding after G3 (2026-12-07): LaDe does not link pickups to deliveries
+
+- **The ids do not link.** `courier_id`, `region_id` and `aoi_id` are numbered independently in the
+  pickup and delivery files of the CSV release.
+  - Checked independently: for the 496 sh and 458 hz courier ids present in both files, the median
+    pickup and delivery locations of the "same" courier are 20.6 km and 20.3 km apart.
+  - A random re-pairing gives 20.5 km and 19.8 km.
+  - Only 1.6–2% of the "same" couriers are within 2 km of themselves.
+- **The trajectory release** (`data_with_trajectory_20s`, 31 days, hashed ids) has **zero** couriers
+  in both files in sh, hz and cq.
+- **Consequence.** The courier-day pairing of Amendment 1 joins different couriers, so no recorded
+  tour in LaDe both delivers and collects. G3 (`code/results/g3/`) is therefore an evaluation on
+  synthetic pairings. It also **failed** on its own rule: 1 of 3 cities on raw geometry, 0 of 3
+  aligned. The saving against own-history SAA was +3.3% (sh), +0.9% (hz) and +0.4% (cq).
+- **Still valid:** G2. It uses the pickup side only: contextual weights forecast a pickup courier's
+  daily total better than SAA in sh and hz.
+- The simultaneous pickup-delivery framing cannot be supported with recorded LaDe operations. The
+  next step is the author's decision.
