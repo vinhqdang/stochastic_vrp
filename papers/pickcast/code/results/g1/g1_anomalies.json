@@ -1,0 +1,137 @@
+{
+  "sh": {
+    "pickup": {
+      "rows": 1424406,
+      "n_ds": 177,
+      "missing_key_fields": {},
+      "missing_times": {
+        "pickup_gps_time": 441333,
+        "accept_gps_time": 654425
+      },
+      "cross_day_accept": 60711,
+      "accept_before_ds": 60711,
+      "accept_after_ds": 0,
+      "event_cross_day": 0,
+      "duplicate_order_id": 0
+    },
+    "delivery": {
+      "rows": 1483864,
+      "n_ds": 184,
+      "missing_key_fields": {},
+      "missing_times": {},
+      "cross_day_accept": 0,
+      "accept_before_ds": 0,
+      "accept_after_ds": 0,
+      "event_cross_day": 6174,
+      "duplicate_order_id": 0
+    }
+  },
+  "hz": {
+    "pickup": {
+      "rows": 2130456,
+      "n_ds": 184,
+      "missing_key_fields": {},
+      "missing_times": {
+        "pickup_gps_time": 747022,
+        "accept_gps_time": 1086734
+      },
+      "cross_day_accept": 104101,
+      "accept_before_ds": 104101,
+      "accept_after_ds": 0,
+      "event_cross_day": 0,
+      "duplicate_order_id": 0
+    },
+    "delivery": {
+      "rows": 1861600,
+      "n_ds": 184,
+      "missing_key_fields": {},
+      "missing_times": {},
+      "cross_day_accept": 3,
+      "accept_before_ds": 0,
+      "accept_after_ds": 3,
+      "event_cross_day": 14815,
+      "duplicate_order_id": 0
+    }
+  },
+  "cq": {
+    "pickup": {
+      "rows": 1172703,
+      "n_ds": 184,
+      "missing_key_fields": {},
+      "missing_times": {
+        "pickup_gps_time": 322742,
+        "accept_gps_time": 547340
+      },
+      "cross_day_accept": 45951,
+      "accept_before_ds": 45951,
+      "accept_after_ds": 0,
+      "event_cross_day": 0,
+      "duplicate_order_id": 0
+    },
+    "delivery": {
+      "rows": 931351,
+      "n_ds": 184,
+      "missing_key_fields": {},
+      "missing_times": {},
+      "cross_day_accept": 13,
+      "accept_before_ds": 0,
+      "accept_after_ds": 13,
+      "event_cross_day": 41197,
+      "duplicate_order_id": 0
+    }
+  },
+  "jl": {
+    "pickup": {
+      "rows": 261801,
+      "n_ds": 184,
+      "missing_key_fields": {},
+      "missing_times": {
+        "pickup_gps_time": 42053,
+        "accept_gps_time": 81832
+      },
+      "cross_day_accept": 7696,
+      "accept_before_ds": 7696,
+      "accept_after_ds": 0,
+      "event_cross_day": 0,
+      "duplicate_order_id": 0
+    },
+    "delivery": {
+      "rows": 31415,
+      "n_ds": 163,
+      "missing_key_fields": {},
+      "missing_times": {},
+      "cross_day_accept": 0,
+      "accept_before_ds": 0,
+      "accept_after_ds": 0,
+      "event_cross_day": 19,
+      "duplicate_order_id": 0
+    }
+  },
+  "yt": {
+    "pickup": {
+      "rows": 1146781,
+      "n_ds": 184,
+      "missing_key_fields": {},
+      "missing_times": {
+        "pickup_gps_time": 239712,
+        "accept_gps_time": 412040
+      },
+      "cross_day_accept": 52941,
+      "accept_before_ds": 52941,
+      "accept_after_ds": 0,
+      "event_cross_day": 0,
+      "duplicate_order_id": 0
+    },
+    "delivery": {
+      "rows": 206431,
+      "n_ds": 184,
+      "missing_key_fields": {},
+      "missing_times": {},
+      "cross_day_accept": 0,
+      "accept_before_ds": 0,
+      "accept_after_ds": 0,
+      "event_cross_day": 2987,
+      "duplicate_order_id": 0
+    }
+  }
+}

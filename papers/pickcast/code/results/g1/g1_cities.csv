@@ -1,0 +1,6 @@
+city,regions_pickup,regions_delivery,regions_with_both_days,regions_ge_120,city_passes,both_days_median,both_days_p25,both_days_p75,both_days_max,courier_days_overlap,couriers_overlap,region_id_shared
+sh,30,52,9,9,False,153.0,148.0,154.0,161,2826,241,9
+hz,31,51,9,9,False,184.0,183.0,184.0,184,2971,242,9
+cq,30,48,1,1,False,178.0,178.0,178.0,178,2107,151,1
+jl,15,4,0,0,False,0.0,0.0,0.0,0,34,3,0
+yt,30,17,4,4,False,181.0,176.5,184.0,184,607,27,4

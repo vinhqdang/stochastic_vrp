@@ -16,3 +16,4 @@
 | Date (GMT+7) | Event |
 |---|---|
 | 2026-12-07 | Folder opened for the OR Spectrum call. LaDe access and courier-level overlap checked (`PROJECT.md` §3). |
+| 2026-12-07 | Code modules M1-M4 (`code/pickcast/`: data loader with SHA-256 pins, region-day instances, leakage guard, G1 CLI) with 19 tests. G1 run on all five cities: **FAIL** (0 of 5 cities reach 10 regions with >= 120 both-days; sh and hz have 9, yt 4, cq 1, jl 0). Region sets of the two files barely overlap. See `code/results/g1/g1_summary.md`. |
