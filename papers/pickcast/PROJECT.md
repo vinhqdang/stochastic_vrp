@@ -210,3 +210,97 @@ pickup routing*, so dropping it strengthens the separation in §6.
 - **Pass:** the best contextual arm, (iii) or (iv), improves on the better of (i) and (ii) by at
   least 5% at q = 0.9, with CI95 excluding 0, in at least 2 of the 3 cities. The best arm is chosen
   on the first half of the test days and judged on the second half.
+
+## 10. Amendment 2 (2026-12-07, after G2): multi-trip days and the G3 protocol
+
+**G2 outcome** (`code/results/g2/g2_summary.md`):
+- PASS in sh (+23.1%, CI95 [+3.8, +32.7]) and hz (+38.5%, CI95 [+7.6, +59.9]).
+- FAIL in cq (+6.3%, CI95 [−14.6, +31.5]).
+- The best contextual arm was the random-forest weights in all three cities. kNN was worse than
+  uniform SAA everywhere.
+- **Caveat:** only 9–15 couriers per city had at least 20 training days.
+
+**Model correction.** Delivery `accept_time` in LaDe is spread over 08:00–20:00 (sh: about 1%
+before 08:00). Couriers reload at the station several times a day, so a single morning tour is the
+wrong model. From here on **the decision unit is a trip**.
+
+**Trips.**
+- For a courier-day, sort delivery accept times. A new trip starts when the gap between consecutive
+  accepts exceeds 45 minutes.
+- **Departure time** t_k is the last accept of wave k plus 10 minutes.
+- **Trip window** is [t_k, t_{k+1}). The last window ends at 21:00.
+- **Deliveries** of trip k are the wave-k parcels, by AOI. They are known at t_k.
+- **Pickups** of trip k are the courier's pickups with `pickup_time` in the window, by AOI. They
+  are realised in the replay.
+- Report the trip-count distribution and the sensitivity to gaps of 30 and 60 minutes.
+
+**Information at departure.** All of the following go through the leakage guard with the cutoff at
+t_k, not 08:00:
+- booked pickups of the window (accepted before t_k);
+- pickups already made today;
+- the G2 features;
+- trip index, window length and start hour.
+
+**Conditional distribution of the trip pickup total T.** The arms, unchanged from G2:
+- own SAA;
+- pooled SAA;
+- RF weights;
+- GB point forecast;
+- GB with residual quantiles.
+
+They are trained on historical trips, with weekly refit.
+
+**Scenarios.** The total T_s minus the booked count is allocated across AOIs by a multinomial
+draw. The draw uses the courier's training AOI frequencies; booked AOIs are fixed. There are 200
+scenarios per trip, with common random numbers across arms.
+
+**Plan (the decision).**
+- A visiting sequence over three AOI sets:
+  - the delivery AOIs;
+  - the booked-pickup AOIs;
+  - candidate pickup AOIs: the courier's most frequent AOIs, covering 80% of its training pickups.
+- **Optional planned station visits:** the plan may include returns to the station to unload
+  pickups.
+- **Planning objective:** expected realised cost over the weighted scenarios. Every arm uses the
+  same local search (relocate, 2-opt, and insert or remove a station visit) and the same time
+  budget.
+
+**Execution rule (identical for all arms).**
+- Visit the AOIs in planned order.
+- Skip a candidate AOI that has no realised pickups.
+- Insert pickups at AOIs off the plan at the cheapest position.
+- If the load would exceed Q, return to the station and come back. The cost is the detour plus a
+  fixed handling cost h.
+
+**Costs.**
+- Travel in km (haversine × 1.3).
+- h = the cost of 2 km. Sensitivity: 1 km and 5 km.
+- Capacity Q in parcels, per city: the 80th percentile of max(deliveries, pickups) per trip over
+  training trips. Sensitivity: the 60th and 90th percentiles.
+
+**Arms compared on realised cost.**
+- (a) **Point plan:** GB mean forecast, deterministic.
+- (b) **Uniform SAA:** the better of own and pooled, chosen on the first half of the test days.
+- (c) **Contextual RF weights (ours).**
+- (d) **Quantile buffer:** a deterministic plan with capacity Q minus the conditional 0.9 quantile
+  from RF.
+- (e) **Oracle:** knows the realised pickups.
+
+**Eligibility.** Couriers with at least 10 training days. Report how many couriers are excluded.
+
+**Test and pass rule.**
+- Metric: the paired difference of realised cost per courier-day, (c) against the best of
+  (a), (b) and (d).
+- Arm choices are made on the first half of the test days and judged on the second half.
+- CI95 by a cluster bootstrap over couriers, with Holm correction over the three comparisons.
+- **Pass:** at least 1% saving with the Holm-adjusted CI excluding 0, in at least 2 of sh, hz and
+  cq, at the primary (Q, h).
+- Also report:
+  - the gap to the oracle;
+  - the overflow frequency;
+  - the sensitivity grid;
+  - the share of trips where the plans of (c) and (d) differ.
+
+  The last one bears on the structural question in §2.
+
+**Decision date:** 18 December 2026.
