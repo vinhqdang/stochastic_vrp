@@ -116,8 +116,8 @@ Not a contribution, because the call excludes it: a new forecasting model. Off-t
 
 | Test | Pass condition | If it fails |
 |---|---|---|
-| **G1 data** | ≥ 3 cities with ≥ 10 regions, each with ≥ 120 days having both deliveries and pickups | Use courier-days only, or drop to fewer cities and say so |
-| **G2 predictability** | Contextual weights beat uniform SAA on held-out pinball loss (q = 0.9) of the region-day pickup total by ≥ 5% in ≥ 2 cities | Context carries no signal: the paper becomes "SAA is enough", which is weak for this call → stop or pivot |
+| **G1 data** | ≥ 3 cities with ≥ 10 regions, each with ≥ 120 days having both deliveries and pickups | **FAILED 2026-12-07** (sh 9, hz 9, yt 4, cq 1, jl 0); design amended, see §9 |
+| **G2 predictability** | Contextual weights beat uniform SAA on held-out pinball loss (q = 0.9) of the **courier-day** pickup total by ≥ 5% in ≥ 2 of sh, hz, cq (protocol in §9) | Context carries no signal: the paper becomes "SAA is enough", which is weak for this call → stop or pivot |
 | **G3 decision value** | Contextual peak gate cuts realised cost against the best of (a), (b) and (d) by ≥ 1%, CI95 excluding 0, in ≥ 2 cities | If only (d) ≈ (c), the structural result explains it; publishable only with the theory, so decide on 18 December |
 | **G4 leakage** | No feature uses a record whose `accept_time` is after the planning cut-off | Must pass; no exceptions |
 
@@ -163,3 +163,50 @@ three-sentence summary, once G2 passes.
   12 December.
 - **Time.** 24 days. Cut the scope first in this order: drop Shanghai, drop the BATON recourse
   arm, keep the return-to-station rule.
+
+## 9. Amendment 1 (2026-12-07, after G1): courier-day design
+
+**Disclosure.** G1 failed at the bar fixed before the data were examined
+(`code/results/g1/g1_summary.md`). The pickup and delivery files of LaDe were sampled from mostly
+different regions: only 23 regions in four cities appear in both, but each such region covers
+148–184 days. The real courier-day overlap is much larger than the planning estimate taken from
+Yantai alone. The design below was chosen **after** seeing these counts; the paper says so.
+
+**Main experiment: recorded courier-days.**
+- **Instances:** cities sh, hz and cq. Each instance is a courier-day present in both files:
+  2,826 in sh, 2,971 in hz and 2,107 in cq, from 634 couriers.
+- **Deliveries:** the courier's delivery records of that day, aggregated by AOI. They are known in
+  the morning.
+- **Pickups:** the courier's pickup records of that day, aggregated by AOI. They are realised in
+  the replay.
+- **Tours:** these are tours that actually took place. Only the visiting order and the capacity
+  are modelled.
+
+**Robustness experiment.** The 23 region series (sh 9, hz 9, yt 4, cq 1), about 3,900
+region-days, use the region-day builder that already exists.
+
+**Jilin** is dropped (0 usable regions, 34 courier-days). It is also the city used by *informative
+pickup routing*, so dropping it strengthens the separation in §6.
+
+**G2 protocol (fixed before running).**
+- **Target:** a courier's pickup total on day d. Report per-AOI counts descriptively.
+- **Arms:**
+  - (i) uniform SAA over the courier's own past days;
+  - (ii) uniform SAA pooled over all couriers of the city;
+  - (iii) kNN weights;
+  - (iv) random-forest leaf weights (Bertsimas & Kallus);
+  - (v) a gradient-boosting point forecast plus empirical residual quantile.
+- **Context**, all built through the leakage guard with cutoff 08:00 on day d:
+  - the courier's booked-before-cutoff pickups on d;
+  - lagged totals at 1 and 7 days and a 14-day mean;
+  - the weekday class (day index mod 7);
+  - the courier's AOI-type mix;
+  - the delivery count of day d (known in the morning).
+- **Split:** rolling origin. The first 60% of a city's day indices are training; the rest are test,
+  with weekly refit.
+- **Couriers:** only those with ≥ 20 training days enter the test. The count of couriers excluded
+  is reported.
+- **Metric:** mean pinball loss at q = 0.9 and q = 0.5. CI95 by a cluster bootstrap over couriers.
+- **Pass:** the best contextual arm, (iii) or (iv), improves on the better of (i) and (ii) by at
+  least 5% at q = 0.9, with CI95 excluding 0, in at least 2 of the 3 cities. The best arm is chosen
+  on the first half of the test days and judged on the second half.
