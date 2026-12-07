@@ -68,3 +68,25 @@ def gb_quantiles(point_pred, residuals, q: float) -> np.ndarray:
     """Point forecast plus the empirical residual quantile, clipped at 0."""
     r = float(weighted_quantile(residuals, np.ones(len(residuals)), q))
     return np.maximum(np.asarray(point_pred, float) + r, 0.0)
+
+
+def rf_weights_sparse(forest, Xtr, Xq):
+    """Same weights as ``rf_weights`` as a scipy CSR matrix (m, n): no dense (m, n) arrays."""
+    from scipy import sparse
+    Ltr, Lq = forest.apply(np.asarray(Xtr, float)), forest.apply(np.asarray(Xq, float))
+    n, m, T = Ltr.shape[0], Lq.shape[0], Ltr.shape[1]
+    W = None
+    ar_n, ar_m = np.arange(n), np.arange(m)
+    for t in range(T):
+        leaves, inv, cnt = np.unique(Ltr[:, t], return_inverse=True, return_counts=True)
+        A = sparse.csr_matrix((1.0 / cnt[inv], (inv, ar_n)), shape=(len(leaves), n))
+        pos = np.searchsorted(leaves, Lq[:, t])
+        Qm = sparse.csr_matrix((np.ones(m), (ar_m, pos)), shape=(m, len(leaves)))
+        W = Qm @ A if W is None else W + Qm @ A
+    return (W / T).tocsr()
+
+
+def sparse_row(W, i):
+    """(indices, weights) of row i of a CSR weight matrix."""
+    a, b = W.indptr[i], W.indptr[i + 1]
+    return W.indices[a:b], W.data[a:b]

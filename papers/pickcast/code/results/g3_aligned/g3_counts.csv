@@ -1,0 +1,4 @@
+city,n_days,train_cut_day_idx,n_couriers_total,n_couriers_with_test_trips,n_eligible_with_test_trips,n_excluded,n_excluded_test_trips,n_trips_all,n_train_trips,n_test_trips_eligible
+sh,184,110,240,161,33,128,3029,10253,5057,2167
+hz,184,110,239,160,16,144,3127,8106,3487,1492
+cq,184,110,151,115,14,101,1313,4555,2251,991

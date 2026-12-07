@@ -21,6 +21,12 @@ recorded operations. Target: OR Spectrum special issue *Data-Driven Optimization
 | `code/pickcast/weights.py` | Weighted-empirical arms: kNN weights, random-forest leaf weights (Bertsimas-Kallus), GB point plus residual quantile, weighted quantile, pinball loss |
 | `code/pickcast/g2.py` | G2 CLI: rolling-origin courier-day test, cluster bootstrap, region-day descriptive series, leakage ablation |
 | `code/results/g2/` | G2 outputs: `g2_summary.md`, `g2_arms.csv`, `g2_counts.csv`, `g2_verdict.json`, row-level losses `rows_*.csv` |
+| `code/pickcast/trips.py` | G3: trip segmentation (45 min gap, departure = last accept + 10 min, windows to 21:00), information at departure (pending bookings, picked-today, wave deliveries, G2 lags) through the leakage guard, trip table and distribution report |
+| `code/pickcast/scenarios.py` | G3: scenario generation with common random numbers (stratified totals by inverse CDF, multinomial allocation over training AOI frequencies, booked AOIs fixed, Good-Turing "other" bucket) |
+| `code/pickcast/routing.py` | G3: numba execution rule (skip empties, cheapest off-plan insertion, forced station round trips, planned station visits), initial tour, fixed-iteration local search (relocate, 2-opt, insert/remove station visit) |
+| `code/pickcast/g3.py` | G3 CLI: stage A (weekly refit forecasts of the trip pickup total), stage B (plans for every arm, execution on realised pickups, Q x h grid), paired cluster bootstrap with Holm, report |
+| `code/results/g3/` | G3 outputs, **raw** geometry (literal protocol): `g3_summary.md`, `g3_verdict.json`, `g3_comparisons.csv`, `g3_counts.csv`, `forecasts_*.csv`, per-trip rows `rows_*.csv`, grid rows `rows_grid_*.csv.gz`, log |
+| `code/results/g3_aligned/` | Same, **aligned** geometry (pickup geometry translated onto the courier's delivery centroid; see the data finding below) |
 | `code/tests/` | pytest suite on synthetic frames (no network) |
 | `code/data_pins.json` | SHA-256 pins of the ten LaDe CSVs (committed) |
 | `code/results/g1/` | G1 outputs: `g1_summary.md`, `g1_cities.csv`, `g1_regions.csv`, `g1_anomalies.json` |
@@ -30,7 +36,7 @@ recorded operations. Target: OR Spectrum special issue *Data-Driven Optimization
 ```
 cd papers/pickcast/code
 pip install -r requirements.txt
-python -m pytest -q                 # 27 tests, no network
+python -m pytest -q                 # 40 tests, no network
 python -m pickcast.g1               # downloads missing CSVs into data_cache/ (about 1.9 GB), ~4 min
 ```
 
@@ -50,3 +56,25 @@ python -m pickcast.g2               # 4 cities in parallel, about 6 min on 4 cor
 Settings (RF 200 trees, min_samples_leaf 10, max_features 0.5; GB 150 trees depth 3; kNN k from
 {5,...,200} on a time-ordered split of the training window; bootstrap 2000 resamples, seed 20261207)
 are documented in the `g2.py` docstring. Nothing is tuned on the second half of the test days.
+
+## Reproduce G3
+
+```
+cd papers/pickcast/code
+pip install -r requirements.txt     # includes numba
+python -m pytest -q                 # 40 tests
+python -m pickcast.g3 --out results/g3 --geometry raw                       # about 25 min on 4 cores (stage A 4 min, stage B 21 min)
+mkdir -p results/g3_aligned/cache && cp results/g3/cache/*.pkl results/g3_aligned/cache/
+python -m pickcast.g3 --out results/g3_aligned --geometry aligned --reuse-stage-a
+```
+
+Settings (documented in the `g3.py` docstring and the summary): 200 scenarios per trip, 1500 random
+local-search moves per plan (identical for every arm, time cap 20 s never binding), at most 3 planned
+station visits, RF 200 trees / leaf 10 / mtry 0.5 as G2, bootstrap 2000 over couriers (seed 20261207).
+Stage-A pickles in `results/*/cache/` are git-ignored.
+
+**Data finding (2026-12-07).** `courier_id`, `region_id` and `aoi_id` are numbered independently in the
+pickup and delivery files of LaDe: for a "both-files" courier-day the median pickup and delivery
+locations are about 22 km apart (sh), the same as for randomly re-paired courier-days, and shared AOI
+ids disagree by more than 5 km in 98% of cases. The courier-day pairing of `PROJECT.md` section 9 joins
+different couriers; G3 instances are synthetic pairings. See `results/g3/g3_summary.md`.
