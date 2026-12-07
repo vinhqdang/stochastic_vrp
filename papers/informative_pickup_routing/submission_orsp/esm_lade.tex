@@ -1,0 +1,86 @@
+\section{Recorded pickup counts in five cities}\label{sec:fivecity}
+
+This section documents the evidence of Sections~\ref{main-sec:data} and~\ref{main-sec:appointment-evidence} of the article that rests on recorded pickup counts: the calibration of the fitted pickup law, the workload replays, the sensitivity to assumed inputs and the screen on appointment snapshots. The data are the pickup files of the five LaDe cities named in the article, at the pinned commit given there. The delivery files are not used, and pickups are never linked to deliveries. Jilin rows repeat the archived runs, which the new code reproduces exactly.
+
+\subsection{Selection rules and fitted laws}\label{sec:fc-rules}
+
+The audit takes the six regions with the most valid accepted orders in 1 May to 31 July and snapshots at 08:00 and 10:00 on every day from 1 August to 31 October. The replays take the ten regions with the most morning pickups in the training window among regions with at least 36 areas, and the 36 busiest areas of a region are its stops. The splits are training from 1 May to 31 July with holdout from 1 August to 30 September, and training from 1 May to 30 September with holdout in October. The capacity factors are 0.85 and 1.0 and the response deadlines 3, 5 and 10 minutes, with two standbys and a transfer fee of 5. The footprint box of each city, a filter for coordinate errors, is the 0.1 to 99.9 percentile of the order coordinates rounded outward to 0.1 degree. Shanghai has only 948 orders in May, so its first training window is short.
+
+The count at an area on a day is the number of pickups in the morning (06:00--12:00). The count law of an area is the empirical distribution of its daily counts over the training days, with days aligned across areas, and counts are clipped at the capacity, the rounded median training route load times the capacity factor. The score law of a visit option is a binary signal that is high when the count at the first stop exceeds its training median, with the score of each outcome equal to the training mean of the standby saving given the outcome. The same arrays drive the replay: dispatch uses training-fitted scores of the observed outcome, and cost uses the realised savings. There is no refit inside a holdout.
+
+\subsection{Calibration of the fitted pickup law}\label{sec:fc-calibration}
+
+Table~\ref{tab:fc-calib} reports the coverage of the central 80\% and 90\% intervals of the training distribution on the holdout days, per area and for route totals, with the coverage of the same intervals on the training days in parentheses. Intervals over-cover in nominal terms because counts are discrete and often zero, so the in-sample coverage is the right benchmark. At the area level the holdout coverage is 0.9 to 4.7 points below the in-sample coverage. Route totals are within one point of the in-sample coverage in Jilin, Yantai and Shanghai and about nine points below it in Hangzhou and Chongqing. The main departure is a drift in level: holdout means are 17\% (Jilin) and 31\% (Shanghai) above the training means and 1--4\% below in Yantai and Chongqing, and 11--29\% of the randomised PIT mass falls in the outer deciles. The law is adequate for area counts and optimistic about route-level spread in two cities, and it ignores trend and weekday effects.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Out-of-sample calibration of the fitted pickup-count law (empirical training distribution, no covariates). Coverage in per cent of the central 80\% and 90\% predictive intervals on the holdout, with the in-sample coverage of the same intervals in parentheses. Level ratio: holdout mean over training mean. Outer PIT deciles: share in per cent of randomised PIT values in the lowest and highest decile (20 if calibrated).}
+\label{tab:fc-calib}
+\input{tab_esm_calib}
+\end{table}
+
+\subsection{Workload replays}\label{sec:fc-workload}
+
+Table~\ref{tab:fc-screen} gives the screen on the fitted dispatch model of each of the 120 settings per city, for the tight appointment profile and for the profile with shifted opening and a closing buffer. The tight profile is the one in Table~\ref{main-tab:lade-screen}. The staging columns compare the fitted staging with a distance-based staging, and the Jilin rows equal the archived runs. A built-in check that the exact regret never exceeds the certificate holds in every setting of every row. Table~\ref{tab:fc-dispatch} gives the replay in the busiest region of each city with 54 settings, in which informative reordering is compared with prior-mean planning on holdout weeks. The gain from access alone is positive in none of the 270 settings.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Screen on the fitted dispatch models of the workload replay (ten regions, two chronological splits, two capacity factors, three response deadlines; 120 settings per row, two standbys). Certified: the combined price-envelope bound certifies the prior-mean plan. Improvable: exact search finds a strictly better fitted plan. Holdout $+/-$: settings where the fitted plan beats or loses to the prior-mean plan on holdout days. New edge (used): settings with a positive newly reachable edge (settings where it is dispatched). Staging $+/-$: settings where fitted staging beats or loses to distance-based staging.}
+\label{tab:fc-screen}
+\resizebox{\textwidth}{!}{\input{tab_esm_screen}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Replay of recorded morning counts in the busiest region of each city (54 settings). Better, worse, same: settings in which informative reordering has a positive, negative or zero mean gain over prior-mean planning on holdout weeks. Access gain: settings in which the gain from access alone is positive.}
+\label{tab:fc-dispatch}
+\input{tab_esm_dispatch}
+\end{table}
+
+\subsection{Sensitivity to the assumed inputs}\label{sec:fc-sensitivity}
+
+The variants are the standby speed (15, 20, 25, 30 and 40 km/h), the placement of the bays (the rule of the main text, the depot, $k$-means centres of the original first stops, and uniform random points in the bounding box with three seeds), the number of standbys (1, 2, 4 and 8) and a scale of 0.5, 1 or 2 on the transfer charge (fee and per-kilometre cost together). The audit is run for all five cities on all four axes. The workload replay is run for all five cities, with the tight and the shifted profile, for speed, placement and charge, and not for the number of standbys because its matching evaluator is for two standbys. The published-tour panel is run on its four design-replicate files, 768 settings per variant and 384 for the fleet-size rows, on all four axes; there the standby travel time is scaled by 25 over the speed, and the response allowance and the handoff duration are unchanged. Depot placement co-locates all standbys, and a single standby has one reach pattern, so the joint event is zero by construction in both. In Jilin the joint events summed over four cells are 0, 118, 152 and 72 for one, two, four and eight standbys, so eight standbys give fewer joint events than four because contention disappears. The panel sensitivity reports certificates and exact in-sample regret only, whereas the workload replay reports holdout signs. Table~\ref{tab:fc-sens} is the full pooled table.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Sensitivity to assumed quantities, one change at a time. Workload columns pool the five cities (600 settings): certified share of the prior-mean plan and count of settings with a strictly better fitted plan. New-edge settings: tight profile. Audit: newly opened edge and joint event, summed over five cities and the eight design cells (fleet rows: four cells at that fleet size). Published tours: 768 settings (384 for the fleet-size rows). A dash marks a variant that the pipeline does not use.}
+\label{tab:fc-sens}
+\resizebox{\textwidth}{!}{\input{tab_sens_full}}
+\end{table}
+
+\subsection{Screen on appointment snapshots}\label{sec:fc-snapshots}
+
+The menus, eligibility sets, regions, 20-minute epoch, eight-minute response allowance and staging are those of the audit with two and four standbys and both designs. The snapshot code copies the menu construction of the audit with the index of the first stop and asserts that it equals the audit's menu on every snapshot. The base of the shares is the set of snapshots with a route that has more than one feasible first visit, which equals the audit's count of flexible snapshots in every city and design. The following modelling choices go beyond what the audit makes, were added minimally and were not tuned.
+\begin{enumerate}
+\item Each pending task is a stop. Its pickup-count law is the empirical law of the area of the task, looked up from the task coordinates over the training days 1 May to 31 July, with a zero law for an unseen area and days aligned across stops.
+\item The capacity of a route is the rounded median training-day route load, at least 1, and pickups are clipped at the capacity. The depot is the median of the region's order coordinates.
+\item Distances are straight lines at 111.2 km per degree with the cosine of the latitude. Costs are those of the replays, and a transfer costs 5 plus the per-kilometre cost of the extra distance, available when the audit's reach test holds.
+\item Score laws are the binary high or low signals of Section~\ref{sec:fc-rules}.
+\item Several pending tasks in one area each carry the area's full count series, without de-duplication. This overstates the load of a route.
+\item The holdout uses one day per snapshot: the realised morning counts of that day, for all areas, replace the training draws, dispatch uses the predicted scores, cost uses the realised standby savings, and the standbys are assigned by a linear assignment over positive net rewards.
+\end{enumerate}
+The screen is the combined price-envelope bound of the article. Exact search uses the quantile bound with 4,096 scenarios and two seconds, and it is skipped when the state space of a component exceeds 16,384. An uncertified snapshot on which the search is skipped or unfinished is not counted as improvable, and its incumbent, when it exists, is a valid improvement, so the counts of improvable snapshots are lower bounds. Table~\ref{tab:fc-snap} gives all cells. The numbers of uncertified snapshots with skipped or unfinished search per city are 12 in Jilin out of 1,553, 303 of 2,209 in Yantai, 727 of 2,048 in Shanghai, 523 of 2,168 in Hangzhou and 575 of 1,937 in Chongqing.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Screen on visit menus built from LaDe appointment snapshots (response 8 minutes). Snapshots: those with a route that has more than one feasible first visit. Certified: the combined price-envelope bound certifies the prior-mean plan. Improvable: exact search finds a strictly better fitted plan. Not finished: uncertified snapshots with exact search skipped or unfinished. Mean regret: mean fitted improvement among the improvable. Holdout: changed snapshots in which the exact plan beats or loses to the prior-mean plan on the realised morning counts of the snapshot day, and the mean gain with its 95\% interval (days resampled).}
+\label{tab:fc-snap}
+\resizebox{\textwidth}{!}{\input{tab_esm_snap}}
+\end{table}
+
+\subsection{Bootstrap interval for the realised gain}\label{sec:fc-ci}
+
+For the changed snapshots (those on which the exact plan differs from the prior-mean plan), the realised gain is the cost of the prior-mean plan minus the cost of the exact plan on the realised morning counts of the snapshot day, so a positive value favours the exact plan. The unit of resampling is the calendar day, because the snapshots of one day share the realised counts across regions, designs and fleets. We draw the 92 days with replacement 2,000 times with seed 0, take all changed snapshots of each drawn day, and report the 2.5 and 97.5 percentiles of the mean. The pooled row resamples days jointly across cities, and its count is the number of snapshot-design-fleet cells, so one snapshot enters up to four times. Table~\ref{tab:fc-ci} gives the result by city. The interval excludes zero for the pooled sample and for each city, the exact plan has a positive gain in 25--34\% of changed snapshots and the median gain is slightly negative in every city, so the positive mean comes from a minority of snapshots with large gains. By design cell the interval includes zero in five of the 20 cells (Table~\ref{tab:fc-snap}): both ends with two and four standbys in Jilin, both ends with two standbys in Shanghai and with four standbys in Chongqing, and closing only with four standbys in Chongqing. The gain is in cost units of a model whose loads are overstated by choice 5, and it uses one realised day per snapshot, so it describes the model's average and not a field saving.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Realised gain of the exact plan over the prior-mean plan on changed snapshots (cost units). Changed: snapshot-design-fleet cells with a different exact plan. Gain $>0$: share of those in which the exact plan is cheaper. Interval: percentile bootstrap of the mean, days resampled (2,000 resamples, seed 0).}
+\label{tab:fc-ci}
+\input{tab_esm_ci}
+\end{table}

@@ -498,3 +498,10 @@ Caveats: (a) fitted regret is large because the area count laws are noisy and, b
 ## Runtime
 
 E1-E3 (`run_phase2_all.sh`, 4 parallel jobs): about 46 minutes wall clock; E4: about 65 minutes wall clock (Jilin and Yantai 15--20 minutes, Hangzhou/Chongqing 40--50, Shanghai split in three); preparation, reproduction checks (two runs of about 4 minutes) and write-up on top. Total of the order of 2.5 hours on 4 cores.
+
+## E4 holdout bootstrap interval
+
+`run_phase2_e4_ci.py` (days resampled, 2000 resamples, seed 0; output `manuscript_results/phase2/e4/e4_holdout_ci.csv`, `e4_holdout_ci_cells.csv`).
+Mean realised gain of the exact plan over the prior-mean plan among changed snapshots: pooled 3.31 (95% interval 2.44 to 4.16); the interval excludes zero in every city
+(lower limits 0.75 to 2.39) but includes zero in 5 of 20 city-design-fleet cells. The exact plan gains in 29% of changed snapshots and the median gain is slightly negative in every city,
+so the positive mean comes from a minority of large gains (this qualifies the line above, "its mean gain is positive in every row").

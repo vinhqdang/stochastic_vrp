@@ -61,11 +61,7 @@ Theorem statements are unchanged. Not moved and not in the submission: Citi Bike
 
 ## Open items
 
-TODO-PHASE2 placeholders (boxed in the PDF; they must be removed or filled before submission):
-1. Section 3.4: sensitivity of the audit to assumed inputs (speed, service and transfer minutes, epoch offset, position age limit, bay separation, greedy staging). No such analysis exists.
-2. Section 3.4: run the screen on the menus built from LaDe snapshots (needs fitted score laws) and report the certification rate on recorded appointments.
-3. Section 3.4: second LaDe city (Yantai or Shanghai) for the audit.
-4. Section 7.1: replace or complement the single-city audit, and regenerate the numbers from the archived file if the audit is extended.
+The four TODO-PHASE2 boxes are replaced by phase 2 content (Sections 3.4-3.6, 7.1-7.2, Online Resource 1 Section S5). Tables `submission_orsp/tab_*.tex` are generated from `manuscript_results/phase2` by `make_orsp_phase2_tables.py`; the E4 bootstrap interval comes from `run_phase2_e4_ci.py` (run it first).
 
 Author decisions:
 - The statement required by Springer policy (see `../ORSP_GUIDELINES.md`): a comment marks the place in `ipr_orsp.tex`. Nothing is written.
