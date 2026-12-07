@@ -1,0 +1,63 @@
+% Phase 2 text and tables for "From appointment logs to the screen" and the LaDe evidence sections.
+% Generated tables are in the \begin{table} blocks below (phase2_latex.py). Needs booktabs.
+% Cite the data with the pinned commit be2cec02775cafc8d52230303f32134382bcc50b.
+
+% ---------------------------------------------------------------- data to decision
+\paragraph{From the logs to the model inputs.}
+Every quantity that the screen consumes is either read from the pickup logs or assumed, and we list which.
+\emph{Read from the logs:} the appointment calendar of each task (time-window start and end), the accept time,
+the pickup time, the courier assignment, the task address, the area identifier (\texttt{aoi\_id}) and the
+courier's GPS fixes. In the appointment audit the menu of a courier is built from the tasks accepted and
+still pending at a snapshot, ordered by due time, with the first stop of the visit chosen among the first
+three tasks; eligibility requires nominal feasibility of the whole continuation under the logged windows and
+a GPS fix taken in the preceding hour. In the replay of workloads, the pickup-count law of an area is the
+empirical distribution of its daily morning (06:00--12:00) pickup counts over the training days, with the days kept
+aligned across stops; the score law of a visit is the binary high/low signal at the training median of the
+first stop, with mean standby savings fitted on the same days, and the capacity is the rounded median training route
+load. No covariates and no smoothing enter. \emph{Assumed:} standby bays, standby speed (25\,km/h), response
+allowances (8 and 15 minutes in the audit, 3, 5 and 10 in the replay), transfer duration, the transfer fee and
+the per-kilometre cost, and the number of standbys. The logs contain no standby vehicles, transfers or loads.
+
+\paragraph{Calibration of the fitted pickup law.}
+The fitted law is scored on the chronological holdout of each replay split (Table~\ref{tab:phase2-calibration}).
+Per area, the central 80\% and 90\% intervals of the training distribution cover 83.5--93.5\% and 91.3--96.9\% of
+holdout days, against 88.1--94.4\% and 95.6--97.6\% on the training days themselves; the shortfall is at most
+five points per area in every city. For route totals, the shortfall is about nine points at the nominal 80\% in Hangzhou and
+Chongqing (73.3\% and 74.1\%, against 82.6\% and 83.4\% in sample) and within one point in Jilin, Yantai and Shanghai. Holdout means differ from
+training means by $-4\%$ to $+31\%$, and the randomised PIT values put 11--29\% of the mass in the outer deciles
+(20\% if calibrated), mostly from a shift in level rather than in shape. We therefore treat the fitted law as
+approximately calibrated at the area level and as optimistic about route-level spread in two cities.
+
+\paragraph{Replication on four further cities.}
+We repeat the appointment audit and the workload replay, with identical rules and settings, on Yantai,
+Shanghai, Hangzhou and Chongqing (same pinned commit; six busiest regions of the training window for the audit, ten busiest regions
+with at least 36 areas for the replay). Table~\ref{tab:phase2-audit} shows that the finding of the
+Jilin audit, joint access and contention under the recorded calendars, replicates qualitatively but
+not in frequency. With both opening and closing times enforced, eight-minute response and four standbys, the joint event
+occurs in 5\% of Jilin snapshots and in 23--32\% of the snapshots of the other cities; in Jilin 98\% of such
+events sit in one region, in the other cities the largest region holds 24--32\%. The dependence on the response allowance is
+confirmed: with 15 minutes the joint event nearly vanishes in Jilin, Shanghai and Chongqing (0.3--2\%) but not in
+Yantai and Hangzhou (13\% and 16\%).
+On the fitted workload menus (Table~\ref{tab:phase2-screen}) the screen certifies the prior-mean plan in
+27--53\% of the 120 tight-window settings per city (Jilin 34\%) and exact search finds a strictly better fitted plan in 50--77 settings; this is far from the
+90\% certification of the published tours. The holdout outcome of the improvable plans is mixed in every city (positive in 31--40 settings and
+negative in 20--33, Table~\ref{tab:phase2-screen}).
+
+\paragraph{Sensitivity to the assumed quantities.}
+Table~\ref{tab:phase2-sensitivity} varies one assumption at a time. Standby speed and placement move the
+audit counts by up to a factor of 2.7 upward and 0.4 downward (Jilin: 718 joint events at 15\,km/h and 152 at 40\,km/h, against 270 at
+25\,km/h), but the certified share on the workload menus stays within 36--43\% across speeds and on the
+published tours within 90--95\%. Doubling the transfer charge raises the certified share on LaDe from 40\% to 48\% and halving it lowers it to 38\%;
+random placement raises it to 49--59\% by moving standbys out of reach of most routes. A single depot-like bay produces no joint
+events by construction, as does a single standby. The qualitative pattern, that exact search is
+needed in a large share of the LaDe workload settings (34--54\% across variants) and in a small share of the published-tour settings (0.3--5\%), holds in
+every variant; the incidence of the geometric conditions does not.
+
+\paragraph{Screen on appointment snapshots.}
+Table~\ref{tab:phase2-snapshots} applies the screen to the visit menus of the appointment audit, with the pickup laws
+above and the stated choices in the text (each pending task is a stop with the daily count law of its area, capacity is
+the median training route load, straight-line distances, fee 5, response 8 minutes). The prior-mean plan is certified in 30\% of the
+multi-option snapshots under closing times only (17--44\% by city) and in 21\% under both ends (7--48\%). Among
+the uncertified snapshots, exact search finds a strictly better fitted plan in 65--94\%. On the realised morning counts of the snapshot day the
+exact plan beats the prior-mean plan in 25--34\% of the changed snapshots (by city), with a positive mean gain.
+

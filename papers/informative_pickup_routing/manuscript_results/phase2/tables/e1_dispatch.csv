@@ -1,0 +1,6 @@
+city,top_region,settings,aligned_pos,aligned_neg,aligned_zero,access_pos,indep_equals_aligned
+Jilin,109,54,30,6,18,0,True
+Yantai,111,54,6,6,42,0,True
+Shanghai,5,54,9,18,27,0,False
+Hangzhou,80,54,15,15,24,0,False
+Chongqing,95,54,0,6,48,0,True

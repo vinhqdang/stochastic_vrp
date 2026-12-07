@@ -65,7 +65,7 @@ def enumerate_prefixes(raw):
     return records
 
 
-def geometry(raw, target):
+def geometry(raw, target, bays=3):
     """Plan epoch and bay using only appointments, nominal routes and distances."""
     routes, distance, _, windows, _, _ = raw
     records = enumerate_prefixes(raw)
@@ -125,7 +125,7 @@ def geometry(raw, target):
     possible = [site for site in candidates if site != hub]
     possible.sort(key=lambda b: (-np.count_nonzero(distance[b, first] + DWELL <= np.minimum(RESPONSE, slack) + 1e-8),
                                  distance[hub, b], b))
-    return float(epochs[j]), [hub, *possible[:3]], included
+    return float(epochs[j]), [hub, *possible[:bays]], included
 
 
 def forward(order, start, current, distance, windows, service):

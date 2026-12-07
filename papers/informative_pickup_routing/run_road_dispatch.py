@@ -113,6 +113,10 @@ def window_screen(routes, candidates, distances, cutoff, rng=None, *, windows=No
     return retained, departures
 
 
+# Minutes per kilometre for a standby vehicle (60/25 = 25 km/h). Phase 2 sensitivity runs reassign it.
+STANDBY_PACE = 60 / 25
+
+
 def transfer_charges(routes, candidates, distances, sites, deadline, fee, cost_per_km,
                      *, windows=None, handoff_minutes=0):
     """Price driving to the handoff and then to the first residual customer."""
@@ -125,7 +129,7 @@ def transfer_charges(routes, candidates, distances, sites, deadline, fee, cost_p
             prices = []
             for origin in sites:
                 kilometers = distances[origin, first]
-                if remaining is None or kilometers * (60 / 25) > limit + 1e-9:
+                if remaining is None or kilometers * STANDBY_PACE > limit + 1e-9:
                     prices.append(np.inf)
                 else:
                     extra = kilometers + distances[first, remaining] - distances[0, remaining]

@@ -14,7 +14,8 @@ from dispatch_bounds import DispatchMenus
 from road_dispatch import match_two, replay_cost
 from run_bikeshare_replay import make_routes
 from run_lade_dispatch import select_aligned
-from run_lade_replay import YEAR, pickup_regions
+from run_lade_replay import CITIES, YEAR, pickup_regions
+import run_road_dispatch
 from run_road_dispatch import nominal_windows, transfer_charges, window_screen
 from run_route_menus import (
     build_route_options, early_candidates, load_saved_plan, overloads, road_pickups, travel_cost,
@@ -32,12 +33,13 @@ class Instance:
     capacity: float
     samples: int
     window_seed: int
+    points: object = None
 
 
 def select_visits(routes, distances, feasible, margins, shortest, sites, deadline, dwell):
     """Add the shortest feasible visit that opens a new edge on each route."""
     choices = []
-    times = distances * (60 / 25)
+    times = distances * run_road_dispatch.STANDBY_PACE
     for route, eligible, margin, base in zip(routes, feasible, margins, shortest):
         base = [j for j in base if j in margin]
         original = times[list(sites), route[0]] <= min(deadline, margin[route[0]] - dwell) + 1e-9
@@ -78,6 +80,7 @@ def outcomes(instance, windows, cutoff, sites, scores, plan, choices, charges, d
     predictions = np.column_stack([row.predicted_saving for row in chosen])
     assigned, _ = match_two(predictions, transfers)
     times = instance.distances * (60 / 25)
+    standby_times = instance.distances * run_road_dispatch.STANDBY_PACE
     unloads, late = np.zeros((2, len(assigned)))
     for i, (route, a, window, options) in enumerate(zip(instance.routes, plan, windows, choices)):
         first = options[a]
@@ -89,7 +92,7 @@ def outcomes(instance, windows, cutoff, sites, scores, plan, choices, charges, d
             serves = assigned[:, b] == i
             if serves.any():
                 new_unloads, new_late = timing(
-                    route, first, times, window, cutoff + times[site, first] + dwell, loads,
+                    route, first, times, window, cutoff + standby_times[site, first] + dwell, loads,
                     instance.capacity, standby=True,
                 )
                 route_unloads[serves], route_late[serves] = new_unloads[serves], new_late[serves]
@@ -98,7 +101,10 @@ def outcomes(instance, windows, cutoff, sites, scores, plan, choices, charges, d
     return np.vstack((replay_cost(chosen, transfers), unloads, late, (assigned < len(plan)).sum(axis=1))), assigned
 
 
-def evaluate(instance, costs, deadline, *, aligned, width, buffer, dwell):
+def evaluate(instance, costs, deadline, *, aligned, width, buffer, dwell,
+             fee=5.0, cost_scale=1.0, placement=None, extras=None):
+    """placement: optional site tuple (row indices of instance.distances) replacing the staging search.
+    extras: optional dict that receives the fitted dispatch models (phase 2 screens)."""
     routes, distances = instance.routes, instance.distances
     first = [route[0] for route in routes]
     cutoff = max(distances[0, j] / 25 * 60 + 2 for j in first)
@@ -126,7 +132,8 @@ def evaluate(instance, costs, deadline, *, aligned, width, buffer, dwell):
     def stage(sites):
         choices = select_visits(routes, distances, feasible, margins, shortest, sites, deadline, dwell)
         limits = [[margin[j] for j in options] for options, margin in zip(choices, margins)]
-        charges = transfer_charges(routes, choices, distances, sites, deadline, 5.0, costs.c_km,
+        charges = transfer_charges(routes, choices, distances, sites, deadline, fee * cost_scale,
+                                   costs.c_km * cost_scale,
                                    windows=limits, handoff_minutes=dwell)
         menus, training, holdout = zip(*[
             tuple(zip(*(route[j] for j in options))) for route, options in zip(fitted, choices)
@@ -141,13 +148,17 @@ def evaluate(instance, costs, deadline, *, aligned, width, buffer, dwell):
         return value, sites, plan, choices, charges, training, holdout, model
 
     # Prefer the geometric incumbent in a tie. Both stage designs use the same addresses.
-    base = best = stage(geographic)
-    for pair in site_pairs:
-        if pair == geographic:
-            continue
-        candidate = stage(pair)
-        if candidate[0] < best[0] - 1e-8:
-            best = candidate
+    if placement is not None:
+        geographic = tuple(placement)
+        base = best = stage(geographic)
+    else:
+        base = best = stage(geographic)
+        for pair in site_pairs:
+            if pair == geographic:
+                continue
+            candidate = stage(pair)
+            if candidate[0] < best[0] - 1e-8:
+                best = candidate
 
     _, sites, plan, choices, charges, training, holdout, model = best
     prior = model.prior_plan()
@@ -177,6 +188,9 @@ def evaluate(instance, costs, deadline, *, aligned, width, buffer, dwell):
         _, gains_blocked = match_two(weights, np.asarray([row[a] for row, a in zip(blocked, plan)]))
         fitted_access = (gains_blocked - gains_full).mean()
     assert fitted_access <= 1e-8
+    if extras is not None:
+        extras.update(model=model, prior=prior, plan=plan, sites=sites, base_model=base[7], base_plan=base[2],
+                      base_sites=base[1], charges=charges, positive=positive, reachable=reachable)
     assert np.allclose((restricted - full)[:, ~uses_new], 0)
     assert np.allclose((geo_restricted - geo)[:, ~geo_uses_new], 0)
     return (
@@ -213,21 +227,23 @@ def city_instances(engine):
                            pickups, capacity, samples, 1529 + index)
 
 
-def historical_instances(path, regions):
+def historical_instances(path, regions, city="jl", with_points=False):
     start = date(YEAR, 5, 1)
     splits = ((date(YEAR, 8, 1), date(YEAR, 10, 1)), (date(YEAR, 10, 1), date(YEAR, 11, 1)))
-    cohorts = pickup_regions(path, splits[0][0], limit=regions, minimum_areas=36)
+    cohorts = pickup_regions(path, splits[0][0], limit=regions, minimum_areas=36, city=city)
     for index, (region, arrivals, locations) in enumerate(cohorts):
         for split, end in splits:
             samples = (split - start).days
             dates = [(start + timedelta(days=i)).isoformat() for i in range((end - start).days)]
-            routes, distances, demand = make_routes(arrivals, locations, dates, samples)
+            made = make_routes(arrivals, locations, dates, samples, return_points=with_points)
+            routes, distances, demand = made[:3]
+            points = made[3] if with_points else None
             totals = np.stack([sum(demand[j][:samples] for j in route) for route in routes])
             for ratio in (0.85, 1.0):
                 capacity = max(1, round(np.median(totals) * ratio))
                 pickups = {j: np.minimum(loads, capacity) for j, loads in demand.items()}
                 yield Instance(region, split.strftime("%m-%d"), str(ratio), routes, distances,
-                               pickups, capacity, samples, 7913 + index)
+                               pickups, capacity, samples, 7913 + index, points)
 
 
 def validate_timing():
@@ -246,7 +262,7 @@ def validate_timing():
     assert np.isinf(blocked[0]).all()
 
 
-def run(suite, path, output, regions, case, width, buffer, dwell):
+def run(suite, path, output, regions, case, width, buffer, dwell, city="jl"):
     engine = Path(__file__).resolve().parents[2] / "svrpspd_wdro"
     sys.path.insert(0, str(engine))
     sys.path.insert(0, str(engine / "scripts"))
@@ -254,7 +270,7 @@ def run(suite, path, output, regions, case, width, buffer, dwell):
 
     validate_timing()
     aligned = suite == "lade"
-    instances = historical_instances(path, regions) if aligned else city_instances(engine)
+    instances = historical_instances(path, regions, city) if aligned else city_instances(engine)
     costs = LastMileCosts(F_standby=0)
     with output.open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator="\n")
@@ -292,6 +308,7 @@ if __name__ == "__main__":
     parser.add_argument("--handoff-minutes", type=float, default=0, help="Load transfer duration")
     parser.add_argument("--case", help="Run one named City plan or Jilin region")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--city", choices=sorted(CITIES), default="jl", help="LaDe-P city for --suite lade")
     args = parser.parse_args()
     if args.regions < 1:
         parser.error("--regions must be positive")
@@ -304,4 +321,4 @@ if __name__ == "__main__":
     if not np.isfinite(args.handoff_minutes) or args.handoff_minutes < 0:
         parser.error("--handoff-minutes must be finite and nonnegative")
     run(args.suite, args.csv, args.output, args.regions, args.case, args.window_minutes,
-        args.closing_buffer, args.handoff_minutes)
+        args.closing_buffer, args.handoff_minutes, args.city)

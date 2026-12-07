@@ -50,7 +50,7 @@ def load_arrivals(cache):
     return arrivals, first_location
 
 
-def make_routes(arrivals, first_location, dates, samples):
+def make_routes(arrivals, first_location, dates, samples, return_points=False):
     counts = Counter()
     last_training = dates[samples-1]
     for (day, station), count in arrivals.items():
@@ -77,6 +77,8 @@ def make_routes(arrivals, first_location, dates, samples):
         routes.append(route)
     demands = {i: np.asarray([arrivals[day, station] for day in dates], dtype=float)
                for i, station in enumerate(stations, 1)}
+    if return_points:
+        return routes, distances, demands, projected
     return routes, distances, demands
 
 

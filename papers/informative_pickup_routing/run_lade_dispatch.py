@@ -10,7 +10,7 @@ import numpy as np
 
 from road_dispatch import match_two, optimize_visits, replay_cost, standby_start_sites
 from run_bikeshare_replay import make_routes
-from run_lade_replay import YEAR, load_pickups
+from run_lade_replay import CITIES, YEAR, load_pickups
 from run_road_dispatch import transfer_charges
 from run_route_menus import build_route_options, early_candidates
 
@@ -44,14 +44,14 @@ def replay(menus, training, holdout, charges):
                      daily(no_new, restricted) - joint))
 
 
-def main(path):
+def main(path, city="jl"):
     engine = Path(__file__).resolve().parents[2] / "svrpspd_wdro"
     sys.path.insert(0, str(engine))
     from core.costs import LastMileCosts
 
     start = date(YEAR, 5, 1)
     splits = ((date(YEAR, 8, 1), date(YEAR, 10, 1)), (date(YEAR, 10, 1), date(YEAR, 11, 1)))
-    arrivals, locations = load_pickups(path, splits[0][0])
+    arrivals, locations = load_pickups(path, splits[0][0], city)
     costs = LastMileCosts(F_standby=0)
     print("Holdout Capacity Fee Minutes IndependentGain AlignedGain AccessGain AlignedPositiveWeeks Weeks")
     for cutoff_date, end in splits:
@@ -88,4 +88,6 @@ def main(path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--csv", required=True, type=Path, help="Path to the public Jilin pickup CSV")
-    main(parser.parse_args().csv)
+    parser.add_argument("--city", choices=sorted(CITIES), default="jl")
+    arguments = parser.parse_args()
+    main(arguments.csv, arguments.city)

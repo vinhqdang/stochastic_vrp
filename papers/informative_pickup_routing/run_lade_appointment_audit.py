@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 from scipy.optimize import linear_sum_assignment
 
-from run_lade_replay import SHA256
+from run_lade_replay import CITIES, SHA256
 
 
 MINUTES_PER_DAY = 24 * 60
@@ -31,10 +31,10 @@ def timestamp(text):
     )
 
 
-def coordinate(lng, lat):
+def coordinate(lng, lat, box=CITIES["jl"]["box"]):
     x, y = float(lng), float(lat)
-    if not (126 <= x <= 128 and 43 <= y <= 46):
-        raise ValueError("Coordinate outside the Jilin footprint")
+    if not (box[0] <= x <= box[1] and box[2] <= y <= box[3]):
+        raise ValueError("Coordinate outside the city footprint")
     return x, y
 
 
@@ -47,10 +47,11 @@ class Job:
     stop: tuple
 
 
-def read_logs(path):
+def read_logs(path, city="jl"):
+    box = CITIES[city]["box"]
     with path.open("rb") as source:
-        if file_digest(source, "sha256").hexdigest() != SHA256:
-            raise ValueError("Unexpected Jilin pickup archive checksum")
+        if file_digest(source, "sha256").hexdigest() != CITIES[city]["sha256"]:
+            raise ValueError("Unexpected pickup archive checksum")
     jobs, positions = defaultdict(list), defaultdict(list)
     train = Counter()
     with path.open(newline="", encoding="utf-8-sig") as stream:
@@ -64,7 +65,7 @@ def read_logs(path):
                 continue
             try:
                 seen = timestamp(row["pickup_gps_time"])
-                point = coordinate(row["pickup_gps_lng"], row["pickup_gps_lat"])
+                point = coordinate(row["pickup_gps_lng"], row["pickup_gps_lat"], box)
                 # The GPS fix must exist and the pickup must have closed before the snapshot.
                 observed = max(seen, picked)
                 positions[int(observed // MINUTES_PER_DAY), region, courier].append((observed, seen, point))
@@ -74,7 +75,7 @@ def read_logs(path):
                 accepted = timestamp(row["accept_time"])
                 opened = timestamp(row["time_window_start"])
                 due = timestamp(row["time_window_end"])
-                stop = coordinate(row["lng"], row["lat"])
+                stop = coordinate(row["lng"], row["lat"], box)
             except (TypeError, ValueError):
                 continue
             if accepted <= picked and opened <= due:
@@ -148,8 +149,8 @@ def deficiency(allowed):
     return int(np.count_nonzero(allowed.any(axis=1)) - np.count_nonzero(allowed[i, j]))
 
 
-def audit(path, output, limit):
-    jobs, positions, train = read_logs(path)
+def audit(path, output, limit, city="jl"):
+    jobs, positions, train = read_logs(path, city)
     regions = [region for region, _ in train.most_common(limit)]
     data = defaultdict(list)
     start = int(timestamp("08-01 00:00:00") // MINUTES_PER_DAY)
@@ -205,5 +206,6 @@ if __name__ == "__main__":
     parser.add_argument("--csv", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--regions", type=int, default=6)
+    parser.add_argument("--city", choices=sorted(CITIES), default="jl")
     args = parser.parse_args()
-    audit(args.csv, args.output, args.regions)
+    audit(args.csv, args.output, args.regions, args.city)

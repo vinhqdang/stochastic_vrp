@@ -1,0 +1,16 @@
+city,profile,settings,multioption,row,box,combined,exact_zero,improvable,unfinished,has_new_edge,pos_new_edge,edge_used,prior_pos,prior_neg,sound,cert_share
+Jilin,Tight,120,120,29,35,41,58,62,0,2,2,0,36,26,True,0.3416666666666667
+Jilin,Earlier opening,120,120,29,35,41,58,62,0,2,2,0,36,26,True,0.3416666666666667
+Jilin,Shifted,120,120,27,35,41,57,63,0,2,2,0,36,27,True,0.3416666666666667
+Yantai,Tight,120,108,41,50,51,65,55,0,15,12,7,31,25,True,0.425
+Yantai,Earlier opening,120,108,41,50,51,65,55,0,15,12,7,31,25,True,0.425
+Yantai,Shifted,120,108,49,52,55,71,49,0,17,12,10,33,18,True,0.4583333333333333
+Shanghai,Tight,120,120,18,32,32,43,77,0,4,4,2,35,33,True,0.26666666666666666
+Shanghai,Earlier opening,120,120,18,32,32,43,77,0,4,4,2,35,33,True,0.26666666666666666
+Shanghai,Shifted,120,120,16,28,28,37,83,0,8,5,2,37,37,True,0.23333333333333334
+Hangzhou,Tight,120,120,42,58,64,70,50,0,11,9,4,33,20,True,0.5333333333333333
+Hangzhou,Earlier opening,120,120,42,58,64,70,50,0,11,9,4,33,20,True,0.5333333333333333
+Hangzhou,Shifted,120,120,36,50,54,62,58,0,23,20,14,36,24,True,0.45
+Chongqing,Tight,120,120,24,41,52,56,64,0,0,0,0,40,24,True,0.43333333333333335
+Chongqing,Earlier opening,120,120,24,41,52,56,64,0,0,0,0,40,24,True,0.43333333333333335
+Chongqing,Shifted,120,120,15,31,41,56,64,0,2,2,2,37,27,True,0.3416666666666667
