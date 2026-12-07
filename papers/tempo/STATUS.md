@@ -8,10 +8,12 @@
   `trsc_referee3_report.pdf`). Analysis and redesign plan:
   `REVISION_PLAN.md`. Next target: a journal of equivalent standing
   (recommended Transportation Research Part B), after the redesign.
-- **Current state (2 Dec 2026): TRANSFERRED to Transportation Research
-  Part B: Methodological** after a scope desk rejection at C&OR
-  (`reviews/cor_decision_2026-12-02.md`). Package `submission_trb/`.
-  **FROZEN while under review.**
+- **Current state (7 Dec 2026): DESK-REJECTED at Transportation Research
+  Part B** after its initial suitability review (fit; editor points to
+  journals that handle the subject area; no merit assessment, no reviewer
+  comments; `reviews/trb_decision_2026-12-07.md`). Earlier the same month:
+  scope desk rejection at C&OR (`reviews/cor_decision_2026-12-02.md`).
+  **OPEN** while the next venue is chosen.
 - **Policy (TRSC era, superseded):** OPEN for the redesign. The TRSC manuscript (`main.tex`)
   is kept unchanged as the record of that submission; the new paper is
   written in `tempo.tex`. Every reference must be verified before
@@ -128,3 +130,15 @@
 - TRANSVRP (paper 10) is under review at TR Part C; TEMPO's cover letter
   does not need to mention it (different journal, different method).
 - **Frozen while under review.** Manuscript number: to be recorded.
+
+## 7 December 2026 — desk rejection at Transportation Research Part B
+
+- Rejected after the initial suitability review: not the best fit with
+  Part B; other journals handle the subject area. No reviewer comments.
+  Letter: `reviews/trb_decision_2026-12-07.md`.
+- Third desk-level decision on fit in a row for this manuscript
+  (TRSC rejected the earlier e-process paper after review; C&OR and TR
+  Part B declined the current paper on scope).
+- `submission_trb/` is kept as the record. Next venue: to be chosen by the
+  author. Avoid Computers & Industrial Engineering while TRANSVRP is under
+  review there.
