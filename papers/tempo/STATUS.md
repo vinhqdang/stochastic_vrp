@@ -8,12 +8,20 @@
   `trsc_referee3_report.pdf`). Analysis and redesign plan:
   `REVISION_PLAN.md`. Next target: a journal of equivalent standing
   (recommended Transportation Research Part B), after the redesign.
-- **Current state (7 Dec 2026): DESK-REJECTED at Transportation Research
-  Part B** after its initial suitability review (fit; editor points to
-  journals that handle the subject area; no merit assessment, no reviewer
-  comments; `reviews/trb_decision_2026-12-07.md`). Earlier the same month:
-  scope desk rejection at C&OR (`reviews/cor_decision_2026-12-02.md`).
-  **OPEN** while the next venue is chosen.
+- **Current state (7 Dec 2026): UNDER REVIEW at Transportation Research
+  Part E: Logistics and Transportation Review** (submitted 7 Dec 2026;
+  package `submission_tre/`). **FROZEN while under review** — edit only in
+  response to the editor or referees.
+
+### Submission history
+
+| # | Date | Journal | Manuscript | Outcome | Record |
+|---|---|---|---|---|---|
+| 1 | 2026 (date not recorded) | Transportation Science (TS-2026-0425) | e-process version (`main.tex`) | Rejected after review, Nov 2026 | `reviews/trsc_decision.md`, `reviews/trsc_referee3_report.pdf` |
+| 2 | 30 Nov 2026 | Computers & Operations Research | pooling version (`tempo.tex`) | Desk-rejected 2 Dec 2026 (scope; advised a transportation journal) | `submission_cor/`, `reviews/cor_decision_2026-12-02.md` |
+| 3 | 2 Dec 2026 | Transportation Research Part B (transfer from C&OR) | same, anonymised | Desk-rejected 7 Dec 2026 (fit; no reviewer comments) | `submission_trb/`, `reviews/trb_decision_2026-12-07.md` |
+| 4 | 7 Dec 2026 | Transportation Research Part E | same + managerial implications section | **Under review** | `submission_tre/` (commit `a76e074`) |
+
 - **Policy (TRSC era, superseded):** OPEN for the redesign. The TRSC manuscript (`main.tex`)
   is kept unchanged as the record of that submission; the new paper is
   written in `tempo.tex`. Every reference must be verified before
@@ -153,4 +161,8 @@
   taken from the results sections). Abstract unchanged (248 words).
 - Package `submission_tre/` (anonymised PDF and single-file LaTeX ZIP,
   title page, cover letter addressed to TR Part E, highlights,
-  declaration, figures). **Not yet submitted.**
+  declaration, figures).
+- **Submitted to Transportation Research Part E on 7 December 2026** by the
+  author (title page, anonymised manuscript PDF, cover letter, highlights).
+  Submitted version: commit `a76e074`. Manuscript number: to be recorded.
+  **Frozen while under review.**

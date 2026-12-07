@@ -39,7 +39,7 @@ responses; the complete revision was submitted 8 November 2026 (git tag
 minor suggestions go into the proofs. Edit only for proof corrections
 (see its STATUS.md).
 
-### Paper 2 — TEMPO (papers/tempo/, DESK-REJECTED at Transportation Research Part B 2026-12-07 — choose a venue)
+### Paper 2 — TEMPO (papers/tempo/, UNDER REVIEW at Transportation Research Part E, submitted 2026-12-07)
 
 **Current version (Nov 2026):** `tempo.tex`, *Learning the day as a
 fleet: pooled demand evidence for recourse in VRPSPD*; TEMPO now expands
@@ -51,7 +51,10 @@ Submitted to Computers & Operations Research on 2026-11-30 (package in
 The author accepted the transfer to Transportation Research Part B on
 2026-12-02 (package `papers/tempo/submission_trb/`); **desk-rejected there on
 2026-12-07** after the initial suitability review (fit only;
-`reviews/trb_decision_2026-12-07.md`). **Open** while the next venue is chosen. The e-process description below is the
+`reviews/trb_decision_2026-12-07.md`). **Submitted to Transportation Research
+Part E on 2026-12-07** (package `papers/tempo/submission_tre/`, adds a
+managerial-implications section); **frozen while under review**. Submission
+history table in `papers/tempo/STATUS.md`. The e-process description below is the
 rejected TRSC version (`main.tex`).
 
 E-process (e-value) monitoring of a running routing plan under multiple
@@ -266,9 +269,9 @@ goes to *informative pickup routing* (`papers/informative_pickup_routing/`).
   self-contained inside its own directory.
 - `papers/baton/` — C&OR manuscript (accepted; tables ONLY via its
   `make_tables.py`, never hand-edit `tables/*`).
-- `papers/tempo/` — paper 2 (TEMPO), **open**: desk-rejected at C&OR (2026-12-02)
-  and at Transportation Research Part B (2026-12-07), both on fit;
-  rejected earlier at TRSC (`main.tex` is that record).
+- `papers/tempo/` — paper 2 (TEMPO), **under review at Transportation Research Part E,
+  frozen** (submitted 2026-12-07; desk-rejected on fit at C&OR and TR Part B;
+  rejected earlier at TRSC, `main.tex` is that record).
 - `papers/csonet2026/` — paper 3, under **major revision** at JOCO
   (revised manuscript + response letter prepared 2026-10-05); edits
   only in service of the editor's/reviewers' requests.
@@ -293,9 +296,9 @@ goes to *informative pickup routing* (`papers/informative_pickup_routing/`).
   paper's own `STATUS.md` before touching it; "frozen" is a per-paper
   state, not a repo-wide one, and a paper can move from editable to
   frozen mid-session the moment the author submits it. As of now
-  papers 1 (BATON, accepted; proof corrections only), 3, 7 (QUASAR, QIP), 8
+  papers 1 (BATON, accepted; proof corrections only), 2 (TEMPO, TR Part E), 3, 7 (QUASAR, QIP), 8
   (RARECERT, Queueing Systems), 9 (SORTIE, EJOR), 10 (TRANSVRP, CAIE) and 6 (PARCEL, AAMAS 2027) are closed to edits while
-  under review, paper 4 is abandoned, paper 11 (PICKCAST) is stopped, and papers 2 (TEMPO, choosing a venue), 5 (ECLAIR) and *informative pickup routing* (target: OR Spectrum SI, deadline 2026-12-31) are **open**.
+  under review, paper 4 is abandoned, paper 11 (PICKCAST) is stopped, and paper 5 (ECLAIR) and *informative pickup routing* (target: OR Spectrum SI, deadline 2026-12-31) are **open**.
   Manuscript files are named after the paper (`rarecert.tex`, `quasar.tex`,
   `eclair.tex`, `parcel.tex`), never `main.*`.
 - **Adding a new paper:** create `papers/<shortname>/` holding the
