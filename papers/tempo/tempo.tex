@@ -25,7 +25,7 @@
 \newtheorem{remark}{Remark}
 \newcommand{\E}{\mathbb{E}}
 
-\journal{Transportation Research Part B: Methodological}
+\journal{Transportation Research Part E: Logistics and Transportation Review}
 
 \begin{document}
 \begin{frontmatter}
@@ -95,6 +95,12 @@ single route and update it by Bayes' rule as the vehicle observes its
 customers, and they find that taking the correlation into account
 lowers the expected cost against policies that assume independent
 demands. Their vehicle, however, learns only from its own customers.
+
+For a logistics operator the question is practical. Handheld scanners
+and in-vehicle telematics already record every pickup as it happens, and
+a dispatcher can pass these records between vehicles at almost no cost.
+Whether to do so, what to send, and how much a reporting delay costs are
+decisions about the operation, not only about the algorithm.
 
 This paper asks what a fleet gains when its vehicles learn together. The
 answer depends on how the day's variation is shared. If one city-wide
@@ -1283,6 +1289,51 @@ bootstrap intervals for the slope).}\label{tab:slope}
 \end{table}
 
 % ====================================================================
+\section{Managerial implications}\label{sec:managerial}
+
+The results translate into five recommendations for an operator that
+runs a fleet with simultaneous pickups and deliveries and a standby
+vehicle that can take over a route.
+
+\paragraph{Share pickup records within the fleet} Pooling the day's
+pickups across vehicles closes on average 0.70 to 0.89 of the gap
+between the plan-based policy and the policy that knows the day's
+factors, against 0.42 to 0.75 when each vehicle learns only from its own
+customers, and the saving over per-vehicle learning reaches 4\% of the
+recourse cost of the fixed policy (Section~\ref{sec:study}). The data
+needed are small: two counters per zone, the number of pickups served
+and the sum of their ratios to the plan (Section~\ref{sec:method}).
+
+\paragraph{Report quickly} The value of shared records falls with the
+reporting delay. On the Dethloff instances the saving over per-vehicle
+learning drops from 2.1\% of the fixed policy's cost without delay to
+0.9\% when records arrive after a quarter of the median route duration
+(Section~\ref{sec:async}). Records should therefore be sent as pickups
+are scanned, not at the end of a shift or a tour.
+
+\paragraph{Expect the largest gain on short routes} The gain was largest
+on the instances with short routes, where a vehicle sees few of its own
+customers before it must decide, and on recorded bike-share demand it
+appeared on that family only (Section~\ref{sec:replay}). An operator
+with long routes should expect a smaller benefit and should test the
+rule on its own history before relying on it.
+
+\paragraph{Use history to set the variances, and keep it current} The
+variances of the city-wide and zone-level factors are estimated from
+past days; five days already gave decisions within noise of those made
+with the true variances (Section~\ref{sec:sens}). A history from a
+different regime is harmful: when it understates the day's variation,
+zone-level pooling with the right variances does better
+(Section~\ref{sec:further}). The estimates should therefore be refreshed
+when the season or the customer base changes.
+
+\paragraph{Keep the decision rule simple} Plugging the posterior mean
+into a precomputed library of recourse policies was as good as averaging
+over posterior samples, and the on-line computation takes well under a
+millisecond per update (Section~\ref{sec:cost}). The rule can run on a
+dispatcher's server or a vehicle's handheld device; the only material
+cost is building the policy library once per plan.
+
 \section{Conclusion}\label{sec:conclusion}
 
 When the pickups of a day share a cause, the vehicles of a fleet can

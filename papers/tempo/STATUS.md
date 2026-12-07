@@ -142,3 +142,15 @@
 - `submission_trb/` is kept as the record. Next venue: to be chosen by the
   author. Avoid Computers & Industrial Engineering while TRANSVRP is under
   review there.
+
+## 7 December 2026 — package for Transportation Research Part E
+
+- Author chose *Transportation Research Part E: Logistics and
+  Transportation Review*.
+- `tempo.tex`: journal line; a paragraph in the introduction on the
+  operator's decision (share pickup records, what, how fast); new
+  Section "Managerial implications" (five recommendations, every number
+  taken from the results sections). Abstract unchanged (248 words).
+- Package `submission_tre/` (anonymised PDF and single-file LaTeX ZIP,
+  title page, cover letter addressed to TR Part E, highlights,
+  declaration, figures). **Not yet submitted.**
