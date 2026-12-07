@@ -1,0 +1,618 @@
+\section{Additional computational experiments}
+\label{sec:experiments}
+
+The experiments address two questions. First, when do informative first visits or additional standby edges reduce replayed cost? Second, when do the different algorithms certify the optimum of the same fitted problem? The economic comparisons hold dispatch capabilities fixed where possible. The computational comparisons hold objective, menus, standby reach, and input probability laws fixed.
+
+\subsection{Road-network replay}
+
+The instances use saved 100-customer primary plans and shortest-path road distances derived from OpenStreetMap. The initial cohort contains two plans each for Hanoi and Ho Chi Minh City. The additional cohort contains the remaining plan for each of those cities and three each for New York, Paris, and Shanghai. These are additional road geometries under the same simulation design. The case grid crosses each plan with two standby layouts, pickup multipliers \(1,1.4,1.8\), fees \(5,20\), and response allowances \(5,10,15\) minutes. There are two standbys in each policy replay. The distributed layout uses two original first stops that minimize the sum of distances from each original first stop to the closer standby. The depot--satellite layout fixes one standby at the depot. The other is chosen by the same distance criterion.
+
+The first stop must be served before the latest original first-stop completion over the fleet, using \(25\) km/h and two minutes of service. The menu includes the original and up to two qualifying alternatives with smallest closed-tour distance. Removing the selected first customer leaves the original relative order of all others. In the main experiment a standby is eligible if the travel time from its site to the handoff is within the response allowance. We separately test customer-window screens.
+
+Pickup volumes use plan-specific means, independent route draws, and a within-route Gaussian copula with latent correlation \(0.6\) and gamma marginals with coefficient of variation \(0.30\) before the volume multiplier and per-stop capacity cap. Primary and standby continuations use emergency depot unloading if the next pickup would exceed capacity. A planned intervention sends the primary vehicle back to the depot after the first service and assigns its suffix to an empty standby. Distance is priced at \(0.10\) per kilometer. The reference intervention has a fixed cost of \(8\) before the per-use fee. Emergency unloading adds a cost of \(50\), extra travel, and \(1.5\) per remaining customer starting at the affected stop. These values are model inputs in cost units. If \(j_{ia}\) is the first residual customer and \(D\) is the road distance matrix, the standby adjustment to the reference intervention is
+\[
+ d_{iab}=f+0.10\bigl[D(s_b,h_{ia})+D(h_{ia},j_{ia})-D(0,j_{ia})\bigr].
+\]
+
+We fit the two-state posterior score law of each option using \(4{,}096\) training days. The first pickup is classified by its side of the training median. The prior is the mean score. We evaluate fitted policies on \(4{,}096\) additional days with common draws across policies in each setting. Dispatch uses posterior estimates from training and replay costs use the realized pickups. Among the fitted options we solve each reorderer's planning problem exactly by enumeration, using the two-standby assignment kernel. The following benchmarks use the same customer tours, staging sites, deadlines, and costs.
+
+\begin{enumerate}
+\item \textbf{Fixed backups.} Keep the original visits and optimize a preassigned map of routes to reachable standbys. Each standby then chooses up to one route assigned to it using the observed scores.
+\item \textbf{Flexible dispatch at original stops.} Keep all first visits and match freely over reachable edges at dispatch.
+\item \textbf{Prior-mean reordering.} Optimize the first visits and a standby matching using prior scores. At dispatch, use the same posterior-based matching as the informative reorderer.
+\item \textbf{Informative reordering.} Optimize first visits using the expected value of posterior-based dispatch in \eqref{main-eq:model}.
+\end{enumerate}
+
+Fixed backups represent a preassignment policy for the present model. The backup-route construction and customer-level recourse of \citet{erera2009} solve a different optimization problem. Prior-mean reordering tests the benefit of planning for information while keeping access to that information at dispatch the same. The access ablation intersects every option's reachable set with the original visit's reachable set on that route. The restriction can retain or remove existing edges and prevents any new edge. We reoptimize both reorderers under that ablation. \emph{Access gain} is the ablated informative cost minus its full counterpart. \emph{Policy interaction} is the gain of informative over prior-mean reordering with full access minus the corresponding gain under ablation. Since visits are reoptimized, this contrast includes changes in which visit is selected. It can have a different sign from the fixed-configuration comparison in Section~\ref{main-sec:mechanism}.
+
+\paragraph{Replay results.}
+Table~\ref{tab:road} reports counts of strict held-out gains across the parameter grid. Informative reordering improves on prior-mean reordering in 38 of the 540 settings and gives the same average cost in the rest. The improvements span six of the 15 plans and five cities. They occur only at fee \(5\) and pickup multipliers \(1.4\) or \(1.8\). Flexible matching at the original visits beats the optimized preassignment in only two settings, both from the same New York plan. Hence the sizable gains in a small subset of the settings concern changing visits or planning around information rather than flexibility at the original sites alone.
+
+\begin{table}[htbp]
+\centering
+\caption{Road-network replay. Entries count settings with a strict held-out mean cost reduction for the indicated contrast. The service-window variant repeats the initial cohort with additional nominal feasibility constraints.}
+\label{tab:road}
+\begin{tabular}{lrrrrr}
+\toprule
+Cohort & Plans & Settings & Flexibility & Information & New access\\
+\midrule
+Initial road plans & 4 & 144 & 0 & 18 & 6\\
+Additional road plans & 11 & 396 & 2 & 20 & 0\\
+Initial plans with customer windows & 4 & 144 & 0 & 9 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All six improvements from opening an edge occur on one Ho Chi Minh City plan. In the initial cohort, at multiplier \(1.8\), fee \(5\), and a five-minute response time with distributed standbys, informative reordering saves \(1.826\pm0.240\) cost units per fleet day over prior-mean reordering. Opening new edges contributes \(0.555\pm0.163\) units, while the policy interaction is \(-0.302\pm0.095\). At multiplier \(1.4\) with the same layout, fee, and time limit, the interaction is \(0.232\) units. Both groups pool four plans. The reported margins are \(1.96\) times the standard error of paired daily differences under the simulated demand and conditional on the fitted parameters. The six settings share the same road geometry and fitted demand model.
+
+\paragraph{Customer-window sensitivity.}
+On the four initial plans we add deterministic customer service windows around the nominal original schedule. Each opening precedes nominal service by a uniform draw between 10 and 30 minutes, with a floor of zero. The closing time follows nominal service by a uniform draw between 4 and 18 minutes. We filter the same candidate visits for first service by the epoch and for nominal suffix feasibility without emergency stops. With downstream service windows \([l_j,u_j]\) and service duration \(q_j\), a backward sweep sets the latest permissible start at \(j\) to
+\[
+ L_j=\min\{u_j,L_k-q_j-t(j,k)\}
+\]
+for successor \(k\), initializing at the final customer's closing time. If \(L_j<l_j\), the suffix is infeasible. Otherwise, subtracting travel from the handoff to the first suffix customer gives the latest departure time used in \eqref{main-eq:eligibility}. Primary tours depart the handoff at \(\tau\). Standbys depart it on arrival and must satisfy the nominal suffix limit as well as the common response allowance. The same replay cost model prices emergency exceptions.
+
+The screen leaves 47 options across the four plans. Informative reordering gains persist in nine of the 144 matched settings. The additional-edge gains disappear with the synthesized windows. The window draws are a sensitivity design. The windowed comparison certifies planned continuation schedules under the synthetic windows.
+
+\paragraph{Historical workload sensitivity.}
+We also replay workloads from LaDe-P \citep{wu2024,lade_hf}. The input contains \(27{,}127\) recorded morning pickups in a Jilin region selected by training volume. We aggregate completed pickups to daily counts by area and treat them as workload batches at the corresponding stops of hypothetical tours. For each training period, we select the 36 most active areas, build six angular groups with nearest-neighbor tours from a common centroid, and use projected straight-line distances. As in the road benchmark, we use two distributed standbys and set the epoch from the original first stops. Staging sites, routes, capacity, fee, and speeds are operational assumptions in this replay. The recorded event times identify morning workload; the simulated tours govern when the workload at a stop is observed. The chronology separates training from scoring.
+
+We use two expanding training windows, May through July and May through September, with successive holdouts in August--September and October. The median training correlation between per-route total counts is \(0.785\) and \(0.689\), respectively. Since independence is an approximation here, we compare independent-product planning with an alternative that evaluates each plan over the aligned empirical training days, keeping their dependence. Both variants use the same route-local posterior estimates at dispatch and the same realized workload days for evaluation. The fee grid is \(5,10,20\), the reach allowances are \(5,10,15\) minutes, and capacities are the rounded training median route load times \(0.85,1,1.15\).
+
+The two informative reorderers have equal held-out means throughout this grid. They improve over prior-mean planning in 30 configurations, lose in six, and tie in 18, with zero additional access gain. All six losses occur at the lowest capacity in the first holdout. The three deadline settings share the same outcome within each capacity--fee pair. These results demonstrate sensitivity to capacity and pricing when workload distributions are taken from a measured parcel dataset. The replay represents a single observed region under constructed service and standby operations.
+
+
+\subsection{Operating outcomes under appointment windows}
+\label{sec:operational}
+
+The previous comparison reoptimizes early visits when new edges are blocked. To identify what an additional edge does after the visits have been committed, we hold the first-stop plan, standby addresses, signal estimates, and eligible original edges fixed. We replay the same test day twice, once on the full graph and once with new edges masked. We also compare a deployable staging decision made before observing pickups. The operator chooses two standby addresses by minimizing fitted operating cost over site pairs and their early-visit menus. The benchmark picks two addresses by minimizing the distance from the original first stops to their nearest standby, then optimizes its visits. Both policies can stage at the same addresses and have the same two-vehicle budget. Stage establishment, depot-to-stage repositioning, and retainer costs are outside the comparison.
+
+For either stage pair, the early-visit menu contains the original first stop, any of the two shortest alternatives surviving the appointment screen, and the shortest remaining admissible alternative that opens an edge. The site candidate set is determined from the original first stops and the two shortest alternatives that survive the appointment screen. Candidate visits must finish their first service by \(\tau\) and admit a feasible nominal continuation. The standby must satisfy both the response allowance and the latest nominal departure from the chosen handoff. Site and visit selection use training inputs only. We enumerate the site pairs and solve the fitted visit problem within each pair. For historical workloads we preserve the alignment of training days across routes. The synthetic road study uses the independent fitted score laws.
+
+We record the cost used for planning, the number of emergency unloads, and the number of customer service starts past closing. A replay clock follows each realized continuation, waits at early arrivals, and inserts the same out-and-back depot detour priced by the cost model when a vehicle would run out of capacity. In the base replay a standby starts its continuation on arrival at the handoff with an empty vehicle. We retain the legacy emergency cost, which depends on the remaining stops. The replay clock directly supplies the late-stop counts. All admitted assignments meet the modeled response deadline at the prescribed travel times. Emergency exceptions can still delay downstream service.
+
+We use the 15 City road plans, with multipliers \(1.4\) and \(1.8\), and the ten LaDe-P Jilin regions with the most training-period morning pickups among regions with at least 36 training areas. The latter contain \(126{,}739\) recorded morning pickups before area filtering. We use the same chronological splits and constructed tours as in the historical sensitivity above, with capacity equal to the rounded product of the training median route load and a factor of \(0.85\) or \(1.0\), with a minimum of one. All cases use two standbys, response allowances of \(3,5,10\) minutes, and a fee of \(5\). These settings examine a low-fee regime with potential for capacity relief.
+
+We run three appointment profiles. The first follows the earlier tight nominal window design. The second retains those closing times and gives each stop a two-hour appointment window. Two hours is the median duration among the \(57{,}861\) positive recorded morning appointment widths in the selected LaDe-P regions during the initial training period. The third shifts both endpoints of these two-hour windows later by 30 minutes, creating more slack after the original schedule. It is a sensitivity to schedule slack. In all three profiles the road travel times, demand draws, standby response limits, and emergency rules are held fixed. The historical replay uses observed pickup counts, constructed tours and windows, and modeled travel and dispatch.
+
+\paragraph{An observed-workload case.}
+In LaDe-P region 110, the distance-based stage pair uses a newly reachable edge on 20 of 61 August--September holdout days at the five-minute response deadline. With the tight windows and median training capacity, enabling the edge saves \(13.44\) cost units per fleet day. It avoids 19 emergency returns and a net three late service starts across the 61 days. Cost is lower on 19 days, higher on one day, and equal on the other days. The \(0.85\) capacity setting yields the same contrasts. The two capacities share the same measured days and illustrate the same event pattern. This frozen-plan comparison attributes the modeled differences to the availability of additional assignments.
+
+\paragraph{Response slack and usable edges.}
+On the City plans with the fitted staging policy, the tight and opening-width profiles each offer at least one new edge in two of 90 settings. Both new-edge sets have zero positive fitted reward. Shifting the two-hour windows later changes the counts to 63 settings with a newly feasible edge and nine with a positive fitted reward on at least one new edge. The policy uses such edges in seven settings spanning Hanoi, Ho Chi Minh City, Paris, and Shanghai. With visits and staging held fixed in those settings, enabling new edges saves \(0.86\) cost units and \(0.10\) emergency returns per fleet day on average. It reduces late service starts in four settings and increases them in one. The latter can occur because the standby reaches the handoff after the primary could have continued. This reinforces the distinction between dispatch cost and service reliability. The same direct contrast with distance-based staging also detects an access gain on the New York plan.
+
+\paragraph{Staging and access.}
+Table~\ref{tab:operations} reports the gain from choosing stage locations and fitting the corresponding visits, relative to distance-based staging with fitted visits. It averages case means with equal weights. On LaDe-P under tight windows, mean savings are \(2.54\) units per fleet day, with \(5.85\) fewer emergency returns and \(13.96\) fewer late starts per 100 fleet days. The 96 positive cases and 18 negative ones are repeated settings across ten regions. Removing region 110 reduces the mean cost saving to \(0.021\) units per day. In that region, fitted staging relieves the bottleneck without dispatching on new edges. Under distance-based staging the five-minute edge intervention is valuable in one observed-workload holdout and has a smaller positive effect in October under the shifted appointments. The fitted historical policies use no new edges on any of the reported holdouts. The evidence shows that stage redesign and visit-induced access can substitute for each other in the replay.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Gains from fitted standby staging with visit reoptimization, relative to distance-based staging with visit reoptimization. Cost is per fleet day. Physical outcomes are reductions per 100 fleet days.}
+\label{tab:operations}
+\begin{tabular}{llrrrr}
+\toprule
+Workload & Appointment profile & Cost & Returns & Late starts & Cost wins/losses\\
+\midrule
+City draws & Tight & 0.177 & 0.88 & 2.40 & 18/0\\
+City draws & Earlier opening & 0.189 & 1.32 & 2.20 & 18/0\\
+City draws & Shifted & 0.131 & 1.32 & 0.19 & 25/0\\
+LaDe-P counts & Tight & 2.540 & 5.85 & 13.96 & 96/18\\
+LaDe-P counts & Earlier opening & 2.540 & 5.85 & 13.96 & 96/18\\
+LaDe-P counts & Shifted & 2.516 & 5.85 & 1.57 & 100/14\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Repeated thresholds, capacities, and appointment profiles are sensitivity settings. The availability of actual standby sites and actual service outcomes under either policy would require a deployment study. The observed-workload case supplies a mechanism check under measured demand and common realized days.
+
+\paragraph{Transfer duration.}
+We repeat the shifted City profile and the tight and shifted LaDe-P profiles with a two-minute load transfer. The response limit applies to standby arrival. The transfer must then finish before the latest nominal departure, and service is simulated from that later departure. All seven shifted City access cases retain their cost and emergency-return gains. The August--September access use in LaDe-P region 110 disappears under tight windows. In the shifted profile it retains the 19 avoided emergency returns and the \(13.44\)-unit cost gain at the five-minute response limit. The late-start reduction at that setting falls to zero with the transfer time included. This sensitivity isolates the schedule slack needed for the workload benefit to survive handling time.
+
+
+\subsection{Matched-budget exact algorithms}
+
+We compare branch-and-bound with the cheap bound alone, branch-and-bound with common-quantile refinement, the selected-plan Benders method, and the scenario-expanded MILP. The two branch-and-bound methods share the same branching order, incumbent seeds, exact objective evaluator, and cheap bound. The refined method keeps at most \(1{,}024\) envelope scenarios per component when it needs to truncate. The Benders method evaluates up to \(65{,}536\) selected scenarios in a component. The expanded reference has an explicit limit of \(4{,}096\) scenarios per component and \(500{,}000\) recourse columns overall. Counts refer to positive edge rewards after identical states have been merged. The decomposition and the expanded reference factor over positive-support components before solving. The expanded reference and the Benders master use SciPy's HiGHS interface.
+
+The matched study contains eight synthetic menus with three options per route, and eight road cases combining four saved 200- or 400-customer plans with two response allowances. The road cases use the distributed layout, three standbys for 200 customers and four for 400 customers, pickup multiplier \(1.8\) and fee \(5\). The synthetic geometries sample perturbations of first-visit positions in a unit square. A subset uses more localized clusters of standby and route positions. The scores have two equiprobable states in these tests. For timing, each trial targets two seconds, is repeated three times, and methods rotate in order. We report the median wall time and the gap from its representative run. Python-side build time counts toward the limit. An atomic plan valuation, scenario integration batch, or solver call can overrun the target. Runs use Python 3.12, NumPy 2.5, and SciPy 1.18 on an AMD EPYC 9V74 machine with one OpenBLAS thread. Timing comparisons are conditional on these implementations.
+
+An additional stress test isolates the effect of different option breakpoints. Across four seeds at each of 8, 12, and 16 routes with four standbys, each synthetic geometry yields an aligned instance with low-outcome probability \(1/2\) for all options and a staggered instance with probabilities \(1/4,1/2,3/4\) within each route. For an option with mean \(\mu\), standard deviation \(\sigma\) and low probability \(p\), we use scores
+\[
+ \mu-\sigma\sqrt{(1-p)/p},\qquad
+ \mu+\sigma\sqrt{p/(1-p)}.
+\]
+The paired instances share costs, geometry, and the first two moments of every option score. Positivity and tail behavior may change as the support moves. We compare projected and full-product Benders separation with a common \(65{,}536\)-scenario cap per component. The expanded reference retains its \(4{,}096\)-scenario cap and its recourse column cap. All methods target one second. This tests how different breakpoints affect computation. It also exercises the conditional integration in \eqref{eq:cut} for alternative scores with different probabilities.
+
+\paragraph{Matched-budget results.}
+Table~\ref{tab:solvers} reports completed cases and illustrates where the methods differ. Benders closes more cases than either node search on these menus. The expanded formulation closes all eight road cases as well. Their nominal numbers of plans can be as large as \(9.41\times10^{10}\), yet the largest total number of component scenarios is \(256\), because positive rewards are variable for relatively few rows. On these road cases, exact direct formulation can be computationally competitive with decomposition.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Exact solver comparison with a two-second target. The upper panel counts certificates. The lower panel gives representative absolute gaps. A dash indicates that the method had no evaluated incumbent or was stopped by a scenario cap.}
+\label{tab:solvers}
+\begin{tabular}{lrrrr}
+\toprule
+Case set & Cheap bound & Quantile bound & Benders & Expanded MILP\\
+\midrule
+Road certificates (of 8) & 5 & 7 & 8 & 8\\
+Synthetic certificates (of 8) & 4 & 4 & 6 & 4\\
+\midrule
+Mixed, 12 routes, seed 2 & 8.058 & 1.030 & 0 & 668.807\\
+Mixed, 16 routes, seed 2 & 9.302 & 10.201 & 1.550 & ---\\
+Mixed, 16 routes, seed 5 & 3.277 & 1.776 & 0 & ---\\
+Clustered, 18 routes & 2.310 & 4.855 & --- & ---\\
+Hanoi-400, 10 min & 1.244 & 1.272 & 0 & 0\\
+Ho Chi Minh City-400, 5 min & 0.513 & 0 & 0 & 0\\
+Ho Chi Minh City-400, 10 min & 0.001 & 0 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The two extra road certificates from quantile refinement occur on the same Ho Chi Minh City plan at two response allowances. A higher root lower bound can be offset by slower incumbent discovery within a time budget. In the 18-route clustered case, the node searches can still report an incumbent and bound using truncated envelope integration and exact valuation of individual plans. The selected-plan cut limit prevents Benders from evaluating its initial plan on that case, and the expanded reference also exceeds its limit. Thus the methods have complementary failure modes.
+
+\paragraph{Score-breakpoint stress test.}
+The number of states in the expanded model grows rapidly when the score breakpoints of mutually exclusive options differ. Table~\ref{tab:breakpoints} summarizes this comparison. We also compare with Benders separation over the full joint option-state product, keeping the pricing rule, master, and selected-scenario budget fixed.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Certificates in the score-breakpoint stress test. Each row contains four geometries. The final column gives the range of total component scenario counts for the expanded MILP before any cap.}
+\label{tab:breakpoints}
+\begin{tabular}{rlrrrl}
+\toprule
+Routes & Breakpoints & Selected & Full product & Expanded & Expanded scenarios\\
+\midrule
+8 & Aligned           & 4 & 4 & 4 & \(128\)--\(256\)\\
+8 & Staggered         & 4 & 2 & 0 & \(4{,}608\)--\(65{,}536\)\\
+12 & Aligned          & 3 & 3 & 1 & \(1{,}024\)--\(4{,}096\)\\
+12 & Staggered        & 2 & 0 & 0 & \(1.31\times10^5\)--\(1.26\times10^7\)\\
+16 & Aligned          & 2 & 2 & 0 & \(4{,}096\)--\(65{,}536\)\\
+16 & Staggered        & 1 & 0 & 0 & \(8.85\times10^5\)--\(4.29\times10^9\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Selected-plan and full-product separation certify the same nine aligned cases. With staggered breakpoints, selected-plan separation certifies seven of 12, compared with two for full-product separation. All twelve staggered cases exceed the expanded reference's component scenario cap. The Benders comparison holds that method's cap and cut construction fixed. The difference comes from conditioning on selected states, which can reduce both the cost of each cut and the number of outer scenarios subject to the cap. These gains are distinct from strengthening the mathematical cut, since full integration and conditional integration produce the same affine bound.
+
+
+\paragraph{Numerical checks.}
+We validated the two-standby evaluator against general assignment on 480 simulated draws. The exact Benders and expanded formulations agree with exhaustive optima on 24 small problems, including cases with staggered score probabilities. The Benders cuts are tight at their generating plans and agree with joint-scenario separation on those checks. We verified their validity against all other plans in the same menus. Additional tests compare the branch-and-bound certificates, the corridor oracle, and its menu decomposition against independent enumeration on small cases. The computations use floating-point arithmetic and report a certificate at an absolute gap of at most \(10^{-6}\).
+
+
+\subsection{Separation without product enumeration}
+
+We verify the complete profile cut against projected scenario enumeration on 12 five-route menus with one to four standbys. The menus include staggered local option laws, ties, heterogeneous edge rewards, and blocked edges. For the same menus we compare each rounded cut with the exact expected reward of every feasible plan. Each cut is a valid upper bound, and its anchor bracket contains the enumerated expectation. We separately check the global additive certificate using exact rational arithmetic on 60 exhaustive four-route menus.
+
+Table~\ref{tab:profiles} illustrates the role of repeated rewards in the state bound. Each anchor row has two equally likely states, and its positive rewards belong to \(\{1,2,3,4\}\). Each route's alternative has a different probability breakpoint. The positive reward on at least one eligible standby guarantees two distinct anchor states per route. With three standbys and 96 routes, the largest prefix distribution contains 777 profiles although the product contains \(2^{96}\) selected-row combinations. We report the time for one whole cut, including the coefficients of the unselected options. This is a separation experiment at a given plan.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Exact profile separation with repeated reward levels. Support is the largest prefix profile distribution. The last column is wall time to compute a single cut in the prototype.}
+\label{tab:profiles}
+\begin{tabular}{rrrrr}
+\toprule
+Routes & Standbys & Product size & Support & Seconds\\
+\midrule
+12 & 2 & \(2^{12}\) & 28 & 0.001 \\
+48 & 2 & \(2^{48}\) & 44 & 0.005 \\
+96 & 2 & \(2^{96}\) & 50 & 0.011 \\
+12 & 3 & \(2^{12}\) & 106 & 0.004 \\
+48 & 3 & \(2^{48}\) & 534 & 0.045 \\
+96 & 3 & \(2^{96}\) & 777 & 0.120 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For a 12-route instance with route-specific reward scales and three standbys, the enumerated expected reward is \(7.227434\). Grids of widths \(0.5\), \(0.25\), and \(0.125\) give brackets \([6.4806,7.6798]\), \([6.8463,7.4510]\), and \([7.0240,7.3164]\), respectively. The corresponding largest supports are 139, 184, and 272. The bound of Proposition~\ref{prop:profile-rounding} controls each anchor bracket. Section~\ref{sec:global-profiles} evaluates the effect of replacing this separator inside the integer master. Its state count can grow rapidly with standby count and reward diversity.
+
+
+\subsection{Profile separation in the integer master}
+\label{sec:global-profiles}
+
+We integrate exact profile separation into the integer Benders
+algorithm and compare four implementations. Projected Benders
+enumerates the selected-row product. Profile Benders computes the
+same standby-price cut through the algorithm in
+Theorem~\ref{thm:profile-separation}. Hybrid Benders uses projected
+enumeration for products with at most \(2{,}048\) states per
+component and uses profiles first otherwise whenever the component
+has at most four standbys. It can fall back to projected enumeration
+if the profile budget is exceeded and time remains. All three
+variants share components, the starting plan, the same integer
+master, and the price rule. The fourth method is the
+scenario-expanded MILP. The algorithms use original rewards in
+all cuts and evaluations.
+
+The projected enumeration limit is \(65{,}536\) states per
+component. A profile call permits \(8{,}192\) profiles per layer
+and two million entries for its transition or price tables.
+The MILP uses the scenario and edge caps described earlier.
+An interrupted separation contributes no cut. A previously
+evaluated feasible plan and the last master bound retain their
+validity. Tests on 24 small menus compare all Benders variants
+with exhaustive enumeration and check their certificates.
+The matched comparison uses a two-second wall-time target and the
+median run of three repeats with rotated method order. We bind
+all timed processes in a suite to one CPU with one OpenBLAS
+thread. A solver call or an atomic integration step can overrun
+the target.
+
+We include three suites. The first repeats the prior mixed,
+grouped, and road instances. The second repeats the aligned and
+staggered probability-breakpoint design. The third tests lower
+reward diversity with the same continuous geometries and cost
+construction as the mixed instance generator. It uses three seeds
+for each of five \((n,B)\) pairs, namely \((12,2),(24,2),(48,2),
+(24,3),(48,3)\). We round the generated scores and finite
+transfer charges to multiples of \(4\) or \(8\) to create the
+instance inputs, holding each geometry and its option costs
+fixed across the two versions. These are controlled reward
+alphabets. The computational certificates use those inputs
+exactly, so the comparison introduces no approximation between
+methods.
+
+Table~\ref{tab:global-profiles} reports the complete integer
+certificates. On the mixed suite, profile and hybrid Benders
+resolve the two additional synthetic cases \texttt{mixed-16-2}
+and \texttt{cluster-18} within the two-second target. All methods
+solve the eight road cases. The expanded MILP remains competitive
+there because their positive-reward scenarios are sparse. The
+largest improvement in certificate count occurs with repeated
+reward levels. In that suite hybrid Benders certifies 22 of 30
+cases, including seven with 48 routes, compared with six for
+projected Benders and zero for the capped expanded model. Gains
+in resource-limited cases depend on the attainable profile
+states and terminal prices rather than the nominal number of
+visit vectors alone. On payoff distributions with many more
+distinct levels, pure profile separation can spend more of the
+budget than projected Benders.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{End-to-end optimality certificates within the two-second-target comparison. Each number of certificates is based on a representative median-time run.}
+\label{tab:global-profiles}
+\begin{tabular}{lrrrrr}
+\toprule
+Suite & Cases & Projected & Profile & Hybrid & Expanded\\
+\midrule
+Mixed, grouped, and road & 16 & 14 & 16 & 16 & 12 \\
+Option breakpoints & 24 & 17 & 18 & 18 & 5 \\
+Repeated reward levels & 30 & 6 & 22 & 22 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As a cap sensitivity we revisit the six 24-route instances with
+reward step \(4\). Projected Benders streams the selected product
+in batches and uses a limit above every selected product in these
+instances. It certifies zero of six in a five-second target.
+Hybrid Benders certifies all six under the same target. Its
+slowest representative time is \(2.233\) seconds. The streamed
+method produces evaluated incumbents in two of six cases.
+Thus the profile advantage on these cases survives lifting
+the enumeration cap.
+
+We also compare projected, hybrid, and rounded Benders on the
+12 corresponding continuous-payoff instances with 24 or 48
+routes. The two-second comparison keeps the unrounded objective
+for all three methods. Rounded Benders uses a unit grid for
+computing prices. Its coefficients still use the original edge
+rewards, and its incumbent objective uses the anchor lower
+reward bound. A two- or three-unit gap is the finite-convergence
+certificate associated with this grid, according to fleet size.
+The rounded separator returns evaluated incumbents in all 12
+cases and reaches that gap in nine. The exact hybrid reaches
+the same gap in ten and certifies exact optima in six, while
+leaving one case without an evaluated incumbent. Projected
+enumeration hits its scenario cap before producing an evaluated
+incumbent on these instances. The rounded method can therefore
+provide a fallback on continuous rewards, with a tradeoff
+between state compression and certificate width.
+
+
+\subsection{Separating external route size from dispatch difficulty}
+\label{sec:external-vrptw}
+
+We test transfer to externally constructed route plans using the
+Gehring--Homberger VRPTW instances \citep{homberger2005}. We use all six
+spatial and time-window classes at sizes 200, 400, 800, and 1,000,
+taking replicate 1 within each class and size before evaluating
+any solver. Instance files and previously published solution tours
+come from the same pinned PyVRP benchmark archive
+\citep{pyvrp_vrptw_archive}. We preserve tour membership and relative
+order after the selected visit. We verify that every source solution
+covers its customers once, respects the nominal capacity and time
+windows, and reproduces the published distance under the one-decimal
+truncation convention. The source supplies stops, distances, service
+times, time windows, nominal quantities, and routes. The added
+pickup uncertainty, reserve fleet and economics are modeled.
+
+We test a depot-departure protocol and a protocol with an already
+served route prefix. In the departure protocol, a route contributes
+the interval between its earliest original first service completion
+and its latest departure from that stop consistent with the
+remaining service windows and depot closing. The checkpoint protocol
+uses the same calculation at every possible first stop of a residual
+tour after at least one original service. The fixed prefix is executed
+at its earliest feasible times with its nominal load. We choose the
+earliest epoch that maximizes the number of routes able to take part,
+and for each route use the longest compatible suffix. In both
+protocols, the reserve locations are chosen greedily to minimize
+nearest-site distance to the original handoffs in the eligible
+cohort, using original handoff sites as candidates.
+
+Two sensitivity designs examine a denser simultaneous request pool.
+The shared-hub design selects the epoch and reference site to
+maximize the number of routes whose nominal anchor handoffs that site
+could support by their deadlines. It preserves the published
+appointment times. Further staging sites are selected by nominal
+reachable coverage among candidate handoff addresses. The aligned
+design translates every route's calendar separately so the midpoint
+of its second-stop anchor interval falls at the same dispatch epoch.
+This retains within-route timing, customer service-window lengths,
+and the published customer sequence, while changing their alignment
+in calendar time.
+
+All protocols admit up to two feasible alternative first visits,
+chosen by shortest resulting route length. We verify the screened
+primary continuations independently by a forward service schedule.
+We consider two and four reserves, pricing a transfer with a fixed
+charge of \(5\) plus the change in standby path cost. Arrival and
+two time units of transfer must both fit the route's timing slack
+and the response allowance, which is \(40\) source time units in the
+first two protocols and \(80\) in the sensitivity designs. The
+primary must also be able to return by depot closing after a
+handoff. Fitted rewards use 2,048 independent training draws per
+route, with gamma draws before clipping and the same within-route copula as
+the City simulations. Mean pickups are scaled by \(1.15\) for
+the first two protocols and \(1.45\) for the sensitivity designs.
+Individual pickups are capped at the available primary capacity
+before the first visit. As in the City experiments, the nominal
+window screen and priced capacity exceptions are parts of the
+modeled recourse.
+
+The three Benders variants use the same master. Projected
+enumeration streams all selected states and has no product cap in
+this comparison. The expanded MILP allows up to 262,144 scenario
+states per component and 500,000 recourse columns in total. The
+three-second time target, median of three rotated trials, and
+resource limits apply to every case, including cases with only
+one usable visit.
+
+We also audit where the fitted inputs leave any first-stage
+decisions near potential standby conflicts. For a pair of
+options \(a\) and \(c\) on route \(i\), couple their rewards
+at common quantiles and write their nonnegative reward rows
+as \(R_{ia}\) and \(R_{ic}\). The largest loss in total matching
+benefit from replacing \(a\) by \(c\) in any realization is
+at most
+\[
+        D_{iac}=\max_b [R_{iab}-R_{icb}]_+.
+\]
+Indeed, use the same assignment on the other routes and, if
+necessary, drop route \(i\)'s assignment. Then \(a\) is strictly
+dominated whenever \(c_{ia}-c_{ic}>\E D_{iac}\). By
+within-route coupling invariance this comparison holds for any
+fixed plan on the other routes. The audit records routes with
+multiple choices before and after the test. It leaves the
+benchmarked solver inputs intact.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{External VRPTW benchmark and sensitivity designs. Each row
+contains 48 cases. The first three numeric columns are maxima across
+the row. The last column counts cases with a positive-reward route
+that retains multiple visit options after the dominance audit.}
+\label{tab:external-vrptw}
+\begin{tabular}{lrrrr}
+\toprule
+Protocol & Eligible routes & Component routes & Component states & Choice cases\\
+\midrule
+Depot departure         & 29  & 1  & 2      & 0\\
+In-service checkpoint   & 85  & 3  & 8      & 0\\
+Shared hub at peak load & 14  & 11 & 2,048  & 0\\
+Aligned route calendars & 100 & 7  & 128    & 2\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every method certifies every case within the three-second comparison.
+Table~\ref{tab:external-vrptw} separates nominal fleet participation
+from decision difficulty. The checkpoint cohort can contain 85 routes,
+yet its largest positive-reward component has three routes. The
+largest shared-hub component has 11 routes and 2,048 joint states.
+On the six shared-hub cases with that product, forced profile
+separation is \(2.4\)--\(4.3\) times as fast as projected enumeration
+and \(72.6\)--\(210.1\) times as fast as the MILP in the representative
+runs. Each of those six cases has just one visit vector, and every
+method solves them in under one second. The measured improvement is
+therefore for recourse valuation without competition among visit
+plans.
+
+Only the calendar-alignment sensitivity leaves multiple undominated
+visits on positive-reward routes. This occurs in two cases, each in a
+small positive-reward component. The fixed appointment designs supply
+external tests of feasibility and valuation. They provide little
+evidence about relative solver performance when many first-stage
+choices interact. In this problem the number of customers, or even
+the number of participating routes, can overstate the size of the
+coupled stochastic decision.
+
+
+\subsection{A treewidth oracle with a growing fleet}
+\label{sec:treewidth-compute}
+
+The prototype uses rational arithmetic and computes tight cuts
+with the pinned cyclicity dynamic programs in
+Section~\ref{sec:sparse-rank}. The augmentation identity in that
+section gives an equivalent separation calculation. On 24 small
+instances, its rank expectation agrees with explicit scenario
+enumeration using a bipartite assignment solver. Separate
+checks cover cycles formed at a join and isolated vertices.
+For the cut, every coefficient agrees with projected scenario
+enumeration on 12 small menus. These menus include unequal
+option supports, negatively associated option rewards, options
+with zero or one reachable standby, and a ladder with possible
+cycles. The augmentation identity also agrees with direct
+assignment on 60 instances with edge-specific rewards. The
+counting reduction is checked with exact arithmetic on small
+graphs, including degree padding, vertex splitting, and
+complete enumeration of two root-tag gadgets.
+
+Table~\ref{tab:rank-treewidth} uses width-two ladder graphs to
+keep structural width fixed while the standby count grows.
+There are independent fair activations and unit rewards in
+the rank experiment. In the cut experiment the selected
+options have two scalar rewards in their support. Alternative
+options can have different scalar rewards and different
+eligible pairs. The price intercept is positive in all three
+cut instances, so the reported times include genuinely
+stochastic capacity-price calculations. Each timing covers
+either one valuation or one complete tight cut. These are
+controlled separation experiments, with no integer master
+and no claim about end-to-end speed on routing instances.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Exact rational calculations with width-two anchor graphs.
+The price column is the cut intercept. Times are single-run wall
+times on one CPU.}
+\label{tab:rank-treewidth}
+\begin{tabular}{lrrrrrr}
+\toprule
+Task & Standbys & Routes & Product size & Reward & Price & Seconds\\
+\midrule
+Value & 64   & 94   & \(2^{94}\)   & 46.5252  & ---     & 0.009\\
+Value & 256  & 382  & \(2^{382}\)  & 188.9428 & ---     & 0.039\\
+Value & 1,024 & 1,534 & \(2^{1534}\) & 758.6131 & ---   & 0.243\\
+Cut   & 12   & 16   & \(2^{16}\)   & 11.9517  & 2.2302  & 0.190\\
+Cut   & 24   & 34   & \(2^{34}\)   & 25.3548  & 5.6746  & 1.437\\
+Cut   & 48   & 70   & \(2^{70}\)   & 52.1570  & 12.6100 & 8.541\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The road benchmarks elsewhere in the study use spatially
+varying transfer charges and measure the general profile-based
+solver. The ladder experiment measures scaling with fleet size
+at fixed standby-graph width and within each reward regime.
+
+
+\subsection{Complete visit selection with heterogeneous transfer costs}
+\label{sec:selection-bench}
+
+The width-based implementation propagates rational joint response
+tables and checks the shared outcome at a join. On ten small
+competitive menus, the exact version agrees with enumeration of
+all visit plans and all selected score outcomes. The same
+instances check the rounded surrogate and the corresponding
+a posteriori error bound. A branching test has a shared,
+random route on both branches, with an analytically known
+reference value. The ex-ante bounds
+are also compared with exhaustive solutions on a total of
+22 small menus.
+
+The first comparison uses chains of overlapping cycles with
+union width two. Each operating route has one cheaper option
+that reaches a single standby and an alternative that reaches
+both nearby standbys, pays a travel premium, and changes the
+distribution of the reward. The two reachable standby charges
+differ for the alternative. Two concurrent routes share each
+standby pair. The reach sets can be placed on a corridor with
+equally spaced standbys and a common response allowance
+between half and one full spacing. The instances themselves
+are controlled menus.
+
+At each size we run three seeds. The width method rounds
+probabilities with \(Q=12\), then independently evaluates the
+chosen plan exactly with the same decomposition. We report
+the larger of its rounding-based lower bound and the ex-ante
+lower bound. The proposal method selects a plan by the
+unrestricted-graph LP and uses the same exact reevaluation.
+The Benders reference uses selected-state separation with
+its hybrid fallback, a two-second budget, and no scenario
+cap. The expanded MILP uses the same budget and its reference
+size caps. Table~\ref{tab:selection-chain} gives the results.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Complete visit selection on width-two chains. Each cell gives
+the number of runs returning a finite incumbent out of three, median
+seconds, and the median upper-minus-lower bound among runs with an
+incumbent. The LP proposal and width plans use exact central
+rematching for these reported upper bounds.}
+\label{tab:selection-chain}
+\begin{tabular}{rcccc}
+\toprule
+Routes & Width & LP proposal & Benders & Expanded MILP\\
+\midrule
+8  & \(3,\ .069,\ 0.866\) & \(3,\ .006,\ 0.866\) & \(3,\ .059,\ 0\) & \(2,\ 1.671,\ 0\)\\
+16 & \(3,\ .279,\ 1.931\) & \(3,\ .009,\ 2.036\) & \(0,\ 2.033,\ {-}\) & \(0,\ .001,\ {-}\)\\
+24 & \(3,\ .425,\ 3.078\) & \(3,\ .010,\ 3.119\) & \(0,\ 2.021,\ {-}\) & \(0,\ .001,\ {-}\)\\
+40 & \(3,\ .915,\ 6.194\) & \(3,\ .019,\ 6.192\) & \(0,\ 2.057,\ {-}\) & \(0,\ .002,\ {-}\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Benders certifies all three eight-route instances and the
+expanded model certifies two. On the remaining nine instances,
+Benders does not finish its first cut within the time limit and
+the expanded formulation hits its scenario cap. Both new
+methods return a plan in all cases. The width method improves
+the proposal plan on six of the nine larger chains, with
+small gains and longer times. The LP supplies the tighter lower
+bound on these instances. Thus the experiment exhibits a
+scalability difference against the two scenario-based
+references and similar plan quality for the two new methods.
+
+The second comparison uses the geometric menu generator from
+the search experiments, with three options per route, unequal
+transfer charges, and no supplied decomposition. We solve
+each menu once using the LP, then compare its plan under
+central rematching with a default first visit and a prior-mean
+plan. After the policies are fixed, all three use the same
+4,096 independent local-state draws, using shared quantile
+uniforms across plans. A bounded-sample
+Hoeffding calculation gives three simultaneous one-sided
+bounds per instance: an upper bound on the chosen plan cost,
+and lower bounds on the two paired savings. For any plan the
+daily reward lies in \([0,\min(n,B)U_a]\), where \(U_a\) is the
+largest possible positive reward on the plan. The range of
+a paired difference is at most the sum of the two reward
+ranges. We use failure probability \(0.05/3\) per bound.
+The bounds are conditional on the fitted menu laws.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Geometric menus with no supplied decomposition. Planning time
+excludes the policy evaluation draws. The central cost and both savings
+columns are one-sided 95\% simultaneous bounds within each instance.
+Bounds are rounded outward. Positive savings favor the proposed plan.}
+\label{tab:selection-geo}
+\begin{tabular}{rrrrrrr}
+\toprule
+Routes & Standbys & Seconds & LP lower & Central cost upper & Default savings & Prior savings\\
+\midrule
+24  & 6  & 0.006 & 155.94 & 168.65  & 15.82  & 0.74\\
+48  & 12 & 0.016 & 284.99 & 303.51  & 29.57  & 23.01\\
+96  & 24 & 0.059 & 585.77 & 617.79  & 59.31  & 50.39\\
+160 & 40 & 0.200 & 978.29 & 1029.73 & 116.71 & 68.70\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The largest menu has \(3^{160}\) possible visit plans and the
+selected plan changes 97 of the default visits. The local
+proposal cost bound is 1254.10, whereas central rematching
+gives a sample mean of 988.86 and a one-sided upper cost
+bound about 51.43 above the LP lower bound. The evidence
+measures improvements under the stated
+synthetic laws. Its comparison with the published time-window
+tours elsewhere in the paper leaves open how often these
+degrees of standby competition arise in field operations.

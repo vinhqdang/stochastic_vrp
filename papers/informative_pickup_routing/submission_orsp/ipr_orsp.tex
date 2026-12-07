@@ -1,0 +1,57 @@
+\documentclass[sn-basic,Numbered,pdflatex]{sn-jnl}
+\input{preamble_common}
+\usepackage{xr-hyper}
+\externaldocument[ESM-]{ESM_1}[ESM_1.pdf]
+\providecommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{https://doi.org/#1}}}
+\providecommand{\urlprefix}{URL }
+
+\begin{document}
+
+\title[When does an early parcel pickup pay?]{When does an early parcel pickup pay? Screening standby dispatch from appointment logs in last-mile collection}
+
+\author*[1]{\fnm{Quang-Vinh} \sur{Dang}}\email{vinh.dq4@buv.edu.vn}
+
+\affil*[1]{\orgname{British University Vietnam}, \orgaddress{\city{Hung Yen}, \country{Vietnam}}}
+
+\abstract{A courier with several open pickup appointments chooses which customer to serve first. The first stop reveals how much parcel volume is waiting, and it fixes where the courier will be when a standby vehicle may have to take over the remaining stops before their appointments close. We ask when an operator that holds appointment logs, position fixes and pending-task lists should optimise this first visit. We model a fixed set of tours with selectable next pickups, followed by a maximum-weight assignment of standby vehicles. Giving a route access to more standbys can raise or lower the value of observing its first pickup, so a feasible handoff does not make a change of visit useful. Using the prices of displaced standby assignments, we derive polynomial-time bounds on the gain from changing a visit. They certify when the plan built on prior means cannot be improved and require no stochastic search. Choosing the visits is NP-complete even with one standby, so for the remaining cases we give a sharp lower bound for search, a polynomial-time proposal with a guarantee, and a sample certificate. On 768 modelled settings built from published time-window tours, the bounds certify the prior-mean plan in 693. An audit of recorded parcel appointments from one city finds that a newly reachable standby and competition for standbys rarely coincide, and mostly in one region. We state which inputs are observed in the logs and which are assumed.}
+
+\keywords{last-mile logistics, parcel pickup, standby dispatch, value of information, data-driven screening, stochastic vehicle routing}
+
+\maketitle
+
+\input{sec_intro}
+\input{sec_model}
+\input{sec_data}
+\input{sec_mechanism}
+\input{sec_screen}
+\input{sec_search}
+\input{sec_evidence}
+\input{sec_insights}
+\input{sec_discussion}
+
+\backmatter
+
+\section*{Statements and Declarations}
+
+\bmhead{Funding}
+No funding was received for conducting this study.
+
+\bmhead{Competing interests}
+The author has no relevant financial or non-financial interests to disclose.
+
+% AUTHOR: decide on the LLM-use statement required by Springer policy (see ORSP_GUIDELINES.md)
+
+\bmhead{Data availability}
+\begingroup\raggedright
+The recorded parcel appointments are the Jilin pickup file of the LaDe dataset \cite{wu2024}, obtained from the Hugging Face dataset repository \texttt{Cainiao-AI/LaDe} \cite{lade_hf} at the pinned commit \texttt{be2cec02775cafc8d52230303f32134382bcc50b}; the file used (\texttt{pickup/pickup\_jl.csv}) has SHA-256 digest \texttt{ac5b9f76605b544bd19d79703d137c8656c5395dfaeeb297e3b10ea6b30c3eb1}, which the code verifies. The Gehring--Homberger VRPTW instances \cite{homberger2005} and the published solution tours are taken from the PyVRP Instances archive \cite{pyvrp_vrptw_archive} at the pinned commit \texttt{7474b068a8effa7f39448b241314b615c9271525}. The road networks of the replays in Online Resource~1 are derived from OpenStreetMap (OpenStreetMap contributors, Open Database Licence) by the scripts in the code repository, and the saved primary plans used there are archived with the code. Archived outputs of every table are in the repository directory \texttt{manuscript\_results}. No other data were used.
+\par\endgroup
+
+\bmhead{Code availability}
+All code, saved plans and archived results are available at [repository URL]. The file \texttt{MANUSCRIPT.md} in the paper directory lists the command that regenerates each table.
+
+\bmhead{Author contribution}
+The study has a single author, who designed the model, proved the results, wrote the code, ran the experiments and wrote the manuscript.
+
+\bibliography{references}
+
+\end{document}

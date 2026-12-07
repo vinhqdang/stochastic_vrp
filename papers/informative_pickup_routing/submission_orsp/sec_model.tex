@@ -1,0 +1,58 @@
+\section{The two-stage dispatch model}\label{sec:model}
+
+\subsection{Setting and notation}
+
+Consider a set of operating routes, each with a fixed customer set and a menu of feasible next pickups. The dispatcher observes the pickup volumes at the selected first stops, and a shared pool of standby vehicles can then take over the remaining stops of routes that would otherwise overflow. Table~\ref{tab:notation} lists the notation used in the main text. The model is stated precisely below.
+
+\begin{table}[htbp]
+\caption{Notation used in the main text}\label{tab:notation}
+\small
+\begin{tabular}{@{}lp{9.2cm}@{}}
+\toprule
+Symbol & Meaning\\
+\midrule
+\(I,\ J\) & Operating routes, \(|I|=n\); standby vehicles, \(|J|=B\)\\
+\(A_i\) & Menu of feasible early visits (options) for route \(i\)\\
+\(\tau\) & Common dispatch epoch\\
+\(h_{ia},\ \ell_{ia}\) & Handoff location and latest admissible handoff time under option \(a\)\\
+\(s_b,\ t(s_b,h_{ia})\) & Staging site of standby \(b\); transfer travel time\\
+\(E_{ia}\) & Standbys that can reach route \(i\) under option \(a\) in time\\
+\(c_{ia}\) & Expected primary cost of option \(a\)\\
+\(C^0_{ia},\ C^1_{ia},\ d_{iab}\) & Cost without help; cost of a reference intervention; standby-specific adjustment\\
+\(S_{ia},\ Z_{ia}\) & Signal observed by \(\tau\); posterior saving (score) \(\E[C^0_{ia}-C^1_{ia}\mid S_{ia}]\)\\
+\(R_{iab}(z)\) & Edge reward \(\pos{z-d_{iab}}\) for \(b\in E_{ia}\)\\
+\(\MW(\cdot)\) & Maximum weight of a partial matching\\
+\(V(a),\ V^*\) & Expected cost of visit plan \(a\); optimal expected cost\\
+\(\beta_b,\ U_b,\ W_{jb}\) & Standby price; price cap; largest reward of rival \(j\) at \(b\)\\
+\(g_{ia}\) & Upper bound on the gain from replacing the reference option by \(a\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Model}
+
+Let \(I=\{1,\ldots,n\}\) be a set of operating routes and \(J=\{1,\ldots,B\}\) a set of standby vehicles. The input menu \(A_i\) contains feasible options for route \(i\). An option \(a\) specifies a first visit that can be completed before a common dispatch epoch \(\tau\). The operating vehicle is then available at the handoff \(h_{ia}\). The residual customer sequence is fixed for that option. Hard service windows on the primary path can be screened during menu construction. Let \(s_b\) be the staging site for standby \(b\), let \(t(s_b,h_{ia})\) be the transfer travel time, and let \(\ell_{ia}\) be the latest admissible handoff time. In a deterministic travel model the eligibility set is
+\begin{equation}
+ E_{ia}=\{b\in J:\ \tau+t(s_b,h_{ia})\le \ell_{ia}
+                     \text{ and the standby continuation is feasible}\}.
+ \label{eq:eligibility}
+\end{equation}
+The appointment evidence in Section~\ref{sec:appointment-evidence} imposes both a common response allowance and the option-specific deadline in \eqref{eq:eligibility}. Transfer time and handoff duration must fit both limits. The continuation is checked against its service windows. We take \(A_i\) and \(E_{ia}\) as input. Fleetwide timing interactions after this screen are outside the model.
+
+Let \(C^0_{ia}\) be the realized cost of completing option \(a\) without help, including the modeled route-specific fallback. A reference intervention costs \(C^1_{ia}\). The standby-specific intervention cost is \(C^1_{ia}+d_{iab}\) on eligible edges, for known \(d_{iab}\). A reference such as the same continuation driven from the depot is convenient for computing the adjustments. The expectation of \(C^0_{ia}\) is \(c_{ia}\). On choosing \(a\), the route observes \(S_{ia}\) by \(\tau\) and computes
+\[
+ Z_{ia}=\E[C^0_{ia}-C^1_{ia}\mid S_{ia}].
+\]
+We allow signed \(Z_{ia}\) and \(d_{iab}\), and assume all option scores are integrable. Across routes, the random quantities driving observations and cost differences are independent. In particular, selected scores have independent laws and another route's observation does not change an edge's posterior saving. Within each route, we need only the marginal law of each option's score. The dispatcher observes the selected signals. Each primary route can receive at most one standby, each standby can serve at most one route, and idling is free.
+
+For a matrix of weights \(W\) on a bipartite graph, \(\MW(W)\) is the maximum weight over partial matchings including the empty matching. Missing edges may be represented by zero weights after nonpositive edges are removed. Write \(R_{iab}(z)=\pos{z-d_{iab}}\) for \(b\in E_{ia}\) and \(R_{iab}(z)=0\) otherwise. For a nonanticipating choice \(a=(a_i)_{i\in I}\), conditioning on the observed signals gives
+\begin{equation}
+ V(a)= \sum_i c_{ia_i}
+            -\E\!\left[\MW\big((R_{ia_i b}(Z_{ia_i}))_{i,b}\big)\right],
+ \qquad
+ V^*=\min_{a\in\prod_i A_i} V(a).
+ \label{eq:model}
+\end{equation}
+To see this, the conditional cost of any matching equals the conditional cost of running all primary tours minus the sum of its edge savings. The former term is independent of the matching. The assignment that maximizes the savings is conditionally optimal, and the tower property gives \eqref{eq:model}. Randomizing the first-stage choice independently of the day cannot improve on the best deterministic option vector.
+
+The distribution of \(Z_{ia}\) captures information relevant to dispatch. For two signals about the same cost difference, a refinement in the sense of nested information gives a mean-preserving spread of the posterior saving. With eligibility and charges held fixed, the maximum of the matching objectives is convex in the route scores, so such a refinement weakly improves expected dispatch savings. Expanding eligibility while holding scores and charges fixed also weakly improves savings. Reordering generally changes both quantities and may raise \(c_{ia}\).

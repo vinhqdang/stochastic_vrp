@@ -1,0 +1,53 @@
+\section{From appointment logs to the screen}\label{sec:data}
+
+The screen of Section~\ref{sec:screen} needs four inputs per route: a menu of feasible first visits, the standbys each visit can reach, the primary cost of each visit, and a score law for each visit. This section describes how the recorded-appointment evidence of Section~\ref{sec:appointment-evidence} builds the first two from logs, what the modelled evaluations assume for the last two, and which inputs remain assumptions.
+
+\subsection{Data}
+
+We use the Jilin pickup file of LaDe \citep{wu2024,lade_hf}, read at a pinned dataset commit and checked against a recorded SHA-256 digest before use. Each record gives a region identifier, a courier identifier, an acceptance time, a requested time window (start and end), the time of the pickup, the location of the task, and the time and position of a GPS fix taken at the pickup. The calendar year is not published. The delivery side of LaDe is not used: the courier, region and area identifiers of the pickup and delivery files are numbered independently, so a recorded pickup cannot be linked to a recorded delivery, and no statement in this paper depends on such a link.
+
+\subsection{Menus and eligibility from a snapshot}
+
+For each of the six regions with the most valid accepted orders in May--July and each day from August to October, the audit takes snapshots at 08:00 and 10:00 local time and sets the common dispatch epoch \(\tau\) to 20 minutes after the snapshot. The steps are as follows.
+\begin{enumerate}
+\item \emph{Pending tasks.} A task is pending if it was accepted by the snapshot and had neither been picked up nor passed its requested closing time. The completion time in the log is used only to decide, retrospectively, which tasks were still open. Tasks are assigned to the courier recorded in the log.
+\item \emph{Position.} Only a pickup GPS fix that was available by the snapshot and taken within the preceding hour is used. A courier with at least two pending tasks and such a fix is eligible; couriers without a recent fix are counted and excluded.
+\item \emph{Menu.} The remaining tour visits the pending tasks in earliest-due-time order, with ties broken by distance and then by acceptance time. A menu option is one of the first three tasks in that order, visited before the epoch (the courier waits there until \(\tau\)) and followed by the remaining tasks in due-time order. An option enters the menu if its first service finishes before \(\tau\) and a backward sweep over the closing times of the continuation shows that the continuation is feasible. The sweep also returns the slack, the amount of time by which the departure from the handoff after \(\tau\) can still be delayed. The original first visit must itself be feasible, otherwise the courier has no menu. In one screen only closing times are enforced and early service is allowed, as is seen in the raw logs; in a sensitivity both opening and closing times are enforced.
+\item \emph{Standbys.} Standby bays are hypothetical. Two or four distinct bays are chosen from feasible task addresses by greedily minimising the total distance from the original first stops to the nearest bay, and bays are at least 0.6 modelled travel minutes apart.
+\item \emph{Eligibility.} Travel times are straight-line distances at an assumed 25 km/h, with two minutes of service and two minutes of transfer. A bay is eligible for an option if its travel time to the option's handoff plus the transfer time is at most the smaller of the response allowance (8 or 15 minutes) and the slack of the option. This is the rule \eqref{eq:eligibility} with the response allowance as an additional common limit.
+\end{enumerate}
+The audit then asks, for each snapshot, whether some route has several feasible visits, whether an alternative opens an edge that the original visit does not have, and whether the routes that can reach a bay through some option of their menu compete for it. The last statistic is the matching shortage: the number of routes with some reachable bay that cannot all be matched to a distinct bay if every one of them requested a standby, computed on the union of the edges over each route's menu.
+
+\subsection{Score laws and costs}
+
+The audit does not use score laws: the logs do not reveal which tours would have needed a standby, or what a handoff would have saved. Score laws and costs enter only in the modelled evaluations. For the published-tour panel (Section~\ref{sec:appointment-evidence}) each route's pickups are drawn from a gamma law with a within-route Gaussian copula, the score law of each option is fitted from 2{,}048 independent training draws per route, and the dispatch rule acts on the posterior after the first pickup. Transfer fees, volume multipliers, standby counts and the response allowance are varied over the grid reported there. Online Resource~1 reports modelled replays in which pickup volumes come from recorded daily counts per area in the same Jilin region, with chronological training and holdout periods; its first pickup signal is classified by its side of the training median, and the replay costs (fee, reference intervention cost, emergency unloading, distance price) are model inputs in cost units. None of these cost inputs is estimated from data.
+
+\subsection{What is observed and what is assumed}
+
+Table~\ref{tab:inputs} separates the inputs that come from records from those that the evaluation assumes.
+
+\begin{table}[htbp]
+\caption{Inputs of the screen: source and status in the evidence of this paper}\label{tab:inputs}
+\small
+\begin{tabular}{@{}p{3.2cm}p{4.9cm}p{4.0cm}@{}}
+\toprule
+Input & Source in the recorded-appointment audit & Status\\
+\midrule
+Pending tasks, windows, task locations & Acceptance time, window start and end, pickup time, location (log) & Observed\\
+Courier position & Pickup GPS fix within the preceding hour (log) & Observed, absent for many couriers\\
+Visit menu and slack & Earliest-due-time order, three candidate first visits, backward sweep over closing times & Constructed from log\\
+Standby sites & Greedy bays among feasible addresses & Assumed\\
+Response allowance, transfer time, speed & 8 or 15 minutes; two minutes; 25 km/h & Assumed\\
+Score law of an option & Not used in the audit; fitted from simulated or recorded daily pickup counts in the modelled replays & Modelled\\
+Dispatch fee and emergency costs & Model inputs in cost units & Assumed\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In the 1{,}104 snapshot records of the audit, 6{,}691 courier occurrences have at least two pending tasks, and 3{,}624 of them lack a recent position. Position coverage is therefore a first-order limit on what logs alone can support.
+
+\todophase{Sensitivity of the audit to the assumed inputs. No analysis exists yet that varies the assumed speed (25 km/h), service and transfer minutes, the 20-minute epoch offset, the 60-minute position age limit, the bay-separation rule or the greedy staging rule. Only the response allowance (8 or 15 minutes), the number of bays (2 or 4) and the opening-time screen are varied in Table~\ref{tab:appointment-lade}. Do not state any robustness conclusion for the other inputs until this grid has been run.}
+
+\todophase{Screen rate on recorded appointments. The price-envelope screen has been run on the published-tour panel (Table~\ref{tab:appointment-vrptw}) but not on the menus built from LaDe snapshots, because the audit has no fitted score laws for those routes. Fit score laws from the recorded daily pickup counts of the same region and report the share of snapshots on which the regret certificate is zero.}
+
+\todophase{Second city. The audit covers one city (Jilin). The submission plan calls for a second city (Yantai or Shanghai); the audit code checks coordinates against the Jilin footprint and must be generalised first.}

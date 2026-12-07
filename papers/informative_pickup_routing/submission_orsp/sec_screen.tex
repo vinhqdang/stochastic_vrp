@@ -1,0 +1,223 @@
+\section{Screening: certifying when changing the visit has little value}\label{sec:screen}
+
+A nominally feasible early visit can open an edge without changing the assignments that matter economically. The screen in this section upper-bounds the gain from changing a first visit using only the menus, the eligibility sets and the score laws of the options, that is, the inputs of Section~\ref{sec:data}. It requires neither the stochastic matching nor the choices on the rival routes. This is the first test an operator can run, and the later sections handle the cases it leaves open.
+
+
+Fix a reference plan \(c=(c_i)\). In this section an
+alternative \(a\) and reference option \(c_i\) concern route \(i\).
+Let \(L_a(t)=\E[(Z_{ia}-t)_+]\) be its stop-loss transform.
+For prices \(\beta\ge0\), set
+\[
+ t_a(\beta)=\min_{b\in E_{ia}}(d_{iab}+\beta_b),\qquad
+ \Psi_{ia,c_i}(\beta)
+     =L_a(t_a(\beta))-L_{c_i}(t_{c_i}(\beta))
+                       -(c_{ia}-c_{ic_i}).
+\]
+An empty eligibility set gives \(t_a=+\infty\) and zero expected
+surplus. Independence across routes makes \(\Psi\) the
+conditional gain when switching options, with standby deletion
+prices from the realized matching \emph{excluding} route \(i\).
+The identity follows by appending the focal row to the rival
+matching as in Online Resource~1, Eq.~\eqref{ESM-eq:clone-reward}.
+
+For each rival \(j\ne i\) and standby \(b\), let
+\(W_{jb}=\max_{a',s} R_{ja'b}(Z_{ja'}(s))\), and
+\(U_b=\max_{j\ne i} W_{jb}\), with an empty maximum set to zero.
+The standby deletion price lies between zero and the value of the
+edge used at that standby in any optimal rival matching. Indeed,
+dropping that edge leaves a feasible matching after deletion.
+Thus the price vector belongs to the box \(0\le\beta\le U\).
+More strongly, its positive coordinates can be covered by one
+matching of rival routes to standbys using edges with caps at
+least the corresponding prices.
+
+\begin{theorem}[Price-envelope certificate]
+\label{thm:opportunity-screen}
+For finite rational data, the maximum of \(\Psi_{ia,c_i}\) over
+the price box and over its refinement by a supporting rival
+matching can each be computed in polynomial time. Both maxima
+upper-bound the expected gain from replacing \(c_i\) by \(a\)
+under any deterministic choices on the other routes. They
+are sharp for the respective classes specified only by \(U\)
+and by \(W\).
+
+Let \(g_{ia}\) be either maximum or any tighter uniform upper
+bound on the same expected gain. Then the suboptimality of the
+reference plan is bounded by
+\[
+        V(c)-V^* \ \le\ \sum_i \max\{0,\max_{a\ne c_i}g_{ia}\}.
+        \label{eq:total-opportunity}
+\]
+An alternative with \(g_{ia}<0\) can be removed. A bound of zero
+on the sum certifies optimality of \(c\).
+\end{theorem}
+
+\paragraph{The box calculation.}
+When both eligibility sets are nonempty, enumerate a standby \(b\)
+that attains the minimum threshold for \(a\). Fix its price at
+\(q\) and raise all other prices to their caps. The alternative's
+threshold stays at \(d_{iab}+q\) and the reference option's
+threshold can only increase. The interval for \(q\) is
+\[
+ 0\le q\le \min\{U_b,\min_{k\in E_{ia}\setminus\{b\}}
+                       (d_{iak}+U_k)-d_{iab}\}.
+\]
+Discard an empty interval. On it the reference threshold is
+the minimum of a constant and \(d_{ic_i b}+q\) if \(b\) is also
+eligible for \(c_i\), and constant otherwise. Check the interval
+ends, reward support crossings, and the reference-threshold
+switch. Between these points the objective is affine. If \(a\)
+has no eligible standby, use the full upper corner. If \(c_i\)
+has none, use the zero price vector.
+
+\paragraph{The matching calculation.}
+For nonempty options and a fixed minimizer \(b\), use variables
+\(q=\beta_b\) and a lower bound \(t\) on the reference threshold.
+The required price for \(k\ne b\) is
+\[
+ \ell_k(q,t)=\max\{0,\ d_{iab}+q-d_{iak},\ t-d_{ic_i k}\},
+\]
+omitting infeasible terms. Take \(\ell_b=q\) and impose
+\(t\le d_{ic_i b}+q\) if applicable. There is a supporting
+matching exactly when every column with positive \(\ell_k\)
+can be matched to a distinct rival \(j\) with
+\(W_{jk}\ge\ell_k\). Choosing the minimum prices \(\ell_k\)
+witnesses sufficiency. A feasible witness may give the reference
+threshold above \(t\), which only improves the gain. Conversely
+a feasible price vector gives a feasible pair \((q,t)\) at its
+actual thresholds. The maximum of the gain using \((q,t)\) is
+therefore the desired envelope.
+
+The test changes at vertical and horizontal lines where a demand
+crosses zero or a cap, and at the diagonal for \(b\)'s reference
+threshold. Add the reward support crossings and rectangle
+endpoints \(0\le q\le U_b\) and
+\(\min_k d_{ic_i k}\le t\le\min_k(d_{ic_i k}+U_k)\).
+Within each cell the feasibility graph and the sign of required
+prices are constant, and the objective is affine. At a boundary,
+a zero required column can be omitted and a cap attained exactly
+is feasible. Equivalently, feasibility is a finite union of
+closed polyhedra, one for each supporting matching. Thus it
+suffices to check the vertices of the arrangement with an ordinary
+bipartite matching test. If the new option has no eligible standby,
+only \(t\) remains. If the reference option has none, the zero
+price vector maximizes the gain. The number of candidates is
+polynomial in the input size.
+
+\paragraph{Sharpness and accumulation.}
+For the box, any permitted price vector can be realized by a
+dedicated deterministic rival at each standby with an unchosen option attaining its cap. For the matching
+refinement, assign each positive price to its supporting rival.
+Give that rival a deterministic chosen option with just that
+edge and reward equal to the price, and give all unselected
+rivals a zero option. Add unchosen options, each with a single
+reward, to realize the prescribed maxima \(W_{jb}\).
+This proves sharpness when only the stated caps are known.
+It does not claim that every such price vector occurs on one fixed
+instance. To prove \eqref{eq:total-opportunity}, replace the
+reference options by the optimal plan's options one at a time
+and use the uniform bound for each step. Strict negative gain
+also proves the deletion rule. Reversing the two options gives
+a lower bound on directional gain; an interval above zero
+certifies the switch regardless of the other visit choices.
+
+The box envelope always improves or ties the row-state screen in Online Resource~1,
+Section~\ref{ESM-sec:external-vrptw}. For any fixed \(\beta\ge0\), the
+difference of the two state-specific marginal rewards is at most
+\(\max_b [R_{iab}-R_{ic_i b}]_+\) under any coupling of the two
+option laws. Integrate and then maximize over prices.
+
+\paragraph{Accounting for rare high prices.}
+Let \(J=E_{ia}\cup E_{ic_i}\). Couple all options of each rival
+route at common quantiles, independently across rival routes.
+Set \(X_j=\max_{a',b\in J}R_{ja'b}\) under that coupling, and
+\(T=\max_{j\ne i}X_j\). For any choice of rival options the
+prices in \(J\) are bounded coordinatewise by
+\(\min\{U_b,T\}\) in this construction. A coordinate can be
+omitted when \(J\) is empty. Let \(\Phi(v)\) be the box envelope
+with caps \(v\). Then
+\[
+       g^{\rm prob}_{ia}=\E[\Phi(\min\{U,T\})]
+\]
+is a uniform gain bound, at least as tight as the deterministic
+box. Compute it by sweeping the distinct possible thresholds of
+\(T\) with \(\Pr(T\le t)=\prod_{j\ne i}\Pr(X_j\le t)\).
+Each route's common-quantile law is found by merging its option
+CDF breakpoints. The sweep is polynomial and avoids a product
+over route scenarios. An additional refinement replaces the box
+envelope at \(T=t\) by the supporting-matching envelope with
+pair caps \(\min\{W_{jb},t\}\) on the relevant columns. On that
+event the edges of any optimal rival assignment support the
+deletion prices under those truncated caps. Averaging over
+tiers therefore combines both refinements and weakly improves
+either alone.
+
+\paragraph{When score laws are unavailable.}
+Suppose only a mean and finite range are known for each
+option score. The stop-loss transform is lower-bounded by
+the transform of the mean by Jensen's inequality. It is
+upper-bounded by the two-endpoint distribution with that
+mean, since the chord of the positive-part function
+dominates the function on the range. Using the upper transform
+for the alternative, the lower transform for the reference,
+and rival caps from the ranges gives a conservative gain
+certificate without fitting the whole score law.
+
+\paragraph{Finite-sample bounds from route outcomes.}
+The deterministic screening formula can also be used with
+confidence bounds on its inputs. Suppose a fixed option has a
+finite signal alphabet of size \(K\) and provides \(m\) independent
+draws of its signal \(S\) and realized gross saving \(Y=C^0-C^1\).
+Fix the signal categories before drawing the calibration sample,
+or learn them from a separate pilot.
+Let \(Y\in[y_-,y_+]\) be a known bound. The score is the conditional
+mean of \(Y\), so its stop-loss transform can be estimated directly:
+\[
+ L(t)=\max_{D\subseteq\{1,\ldots,K\}}\E[(Y-t){\bf1}_{\{S\in D\}}],
+ \qquad
+ \widehat L(t)=\sum_s
+  \left[\frac{1}{m}\sum_{\ell:S_\ell=s}(Y_\ell-t)\right]_+ .
+\]
+The first identity chooses the signal states with positive
+conditional surplus. Let \(a\) be the smallest eligible charge.
+For prices \(\beta\ge0\), only \(t\in[a,y_+]\) need be considered,
+since the transform is zero above \(y_+\). If \(a\ge y_+\) no
+estimation is needed. Set
+\(D_Y=\max(0,y_+-a)-\min(0,y_--y_+)\), which bounds the
+range of \((Y-t){\bf1}_{\{S\in D\}}\) at either endpoint.
+For a fixed subset \(D\) the empirical error is affine in \(t\),
+so its largest absolute value on the interval occurs at an
+endpoint. Applying Hoeffding at the two endpoints and taking a
+union bound over the subsets yields
+\[
+ \Pr\!\left\{\sup_{t\ge a}|\widehat L(t)-L(t)|
+ > D_Y\sqrt{\frac{\log(2^{K+2}/\eta)}{2m}}\right\}\le\eta.
+\]
+The empirical transform uses \(K\) terms and does not enumerate
+subsets. For independent draws of bounded primary costs use the
+ordinary sample-mean bound. A union bound over options gives
+simultaneous radii \(e_{ia}\) for the sum of the transform and
+primary-cost errors. No independence between the options'
+estimators is required. Add \(e_{ia}+e_{ic_i}\) to the estimated
+directional box or supporting-matching bound, using known physical
+support caps for the actual rival prices. The probability-tier
+refinement would require confidence control for its tier masses.
+The simultaneous event
+then certifies the true gain bounds for any reference plan
+chosen from the data. This extension concerns a fixed signal
+alphabet and the true conditional-value dispatch rule. The
+fitted certificates and the payoff replays below use separate
+roles for their data.
+
+Uncertain fixed travel or service parameters can also be bracketed.
+Suppose each option has sets of guaranteed and possibly eligible
+standbys, with its true set between them. To upper-bound gain,
+use possible edges for the new visit and for all rival caps, and
+guaranteed edges for the reference visit. At the true price vector,
+the new visit's surplus increases and the reference surplus
+decreases under those substitutions. The true rival matching
+still supports the prices under the upper caps. If charges are
+also uncertain, use their lower bounds for the new visit and
+rival caps, and their upper bounds for the reference visit. This argument
+concerns fixed but uncertain eligibility, with the same
+independence of route scores as in the main model.

@@ -1,0 +1,52 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,allcolors=blue!55!black]{hyperref}
+\input{preamble_common}
+\usepackage{xr-hyper}
+\externaldocument[main-]{ipr_orsp}[ipr_orsp.pdf]
+\providecommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{https://doi.org/#1}}}
+\providecommand{\urlprefix}{URL }
+% Separate numbering from the article.
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theHsection}{S\arabic{section}}
+\renewcommand{\theHequation}{S\arabic{equation}}
+\renewcommand{\theHtable}{S\arabic{table}}
+\renewcommand{\theHfigure}{S\arabic{figure}}
+\providecommand{\bibcommenthead}{}
+\AtBeginDocument{%
+  \renewcommand{\thetheorem}{S\arabic{theorem}}%
+  \renewcommand{\theHtheorem}{S\arabic{theorem}}%
+  \theoremstyle{plain}%
+}
+\hypersetup{pdftitle={Online Resource 1: When does an early parcel pickup pay?}}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Online Resource 1}\\[0.8em]
+{\large When does an early parcel pickup pay? Screening standby dispatch from appointment logs in last-mile collection}\\[1.2em]
+Journal: OR Spectrum, special issue ``Data-Driven Optimization''\\[0.6em]
+Quang-Vinh Dang\\
+British University Vietnam, Hung Yen, Vietnam\\
+E-mail: vinh.dq4@buv.edu.vn
+\end{center}
+\vspace{1em}
+
+\noindent This Online Resource accompanies the article. It contains the algorithms, proofs and computational experiments that support Sections~\ref{main-sec:search} and~\ref{main-sec:appointment-evidence} of the article. Sections, equations, theorems and tables are numbered with the prefix S; a bare number refers to the article. Statements that are proved in the article are not repeated here.
+
+\tableofcontents
+\bigskip
+
+\input{esm_exact}
+\input{esm_hardness}
+\input{esm_exante}
+\input{esm_experiments}
+
+\bibliographystyle{sn-basic}
+\bibliography{references}
+
+\end{document}

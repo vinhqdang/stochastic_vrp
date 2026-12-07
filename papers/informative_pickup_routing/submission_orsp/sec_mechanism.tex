@@ -1,0 +1,76 @@
+\section{When can an early visit pay? Information and access under competition}
+\label{sec:mechanism}
+
+Consider two operating routes and two standbys at positions \(0\) and \(10\). Both original handoffs are at \(0\). The first route can move its handoff to \(5\) by serving a different first customer. Its uninformative posterior score is \(6\). At the informative customer its score is \(-4\) or \(16\) with equal probability. The other route always offers a saving of \(6\). Eligible transfers have zero charge. A standby is eligible if the handoff lies within reach radius \(R\).
+
+The first route can follow \(0\to 0\to5\to5\to 0\), or \(0\to5\to0\to5\to0\) after reordering. The two customers at position \(5\) are distinct. One opens after the dispatch epoch and is last in both tours. For instance, with unit travel speed and zero service times the epoch can be at time \(5\), the late customer can open at time \(6\), and the other deadlines can be sufficiently late for both continuations. The graph screen then uses the standby time allowance \(R\). The original operating vehicle can wait at its first customer until dispatch, and the alternative reaches its first customer by dispatch. Reordering increases the travel distance by \(10\). Its travel premium is \(7\) at rate \(0.7\).
+
+For \(5\le R<10\), the original location can use only the standby at \(0\), whereas the moved route can use either. The expected savings of four dispatch configurations are shown in Table~\ref{tab:example}. The information-only and access-only configurations isolate changes in a planner's dispatch inputs. The original and the joint configurations correspond to the two actual tours.
+\begin{table}[htbp]
+\centering
+\caption{Expected standby savings for the timed corridor example with \(5\le R<10\). The travel premium for changing tours is \(7\).}
+\label{tab:example}
+\begin{tabular}{lrr}
+\toprule
+Dispatch configuration & Saving & Gain over original\\
+\midrule
+Original location and prior mean & 6 & 0\\
+Original location and refined signal & 11 & 5\\
+New location and prior mean & 12 & 6\\
+New location and refined signal & 14 & 8\\
+\bottomrule
+\end{tabular}
+\end{table}
+The joint gain exceeds the travel premium. Either isolated gain falls short of it. If \(R<5\), the moved route cannot receive a standby. If \(R\ge10\), both original routes can reach both standbys and the gain from reordering is \(2\). Thus changing the first visit is optimal precisely for \(5\le R<10\) in this instance. Holding this reach interval fixed, every travel premium in \((6,8)\) yields the strict joint profitability conclusion.
+
+The interaction of access and information is a different quantity. It compares the information gain at expanded access with the information gain at original access. The interaction in Table~\ref{tab:example} is \(2-5=-3\), despite the strict joint profitability of reordering. The following result characterizes the sign in the same two-route graph.
+
+\begin{proposition}[Interaction with standby competition]
+\label{prop:interaction}
+Suppose a route has an integrable refined score \(Z\) with mean \(\mu\ge0\). The other route has known saving \(u\ge0\) and can only use standby 1. Both routes originally access standby 1 and expanded access lets the uncertain route also use standby 2. Charges are zero. Write
+\[
+ K(t)=\E\pos{Z-t}-\pos{\mu-t}.
+\]
+The difference between information gains with expanded and original access is \(K(0)-K(u)\). It is nonpositive for \(0\le u\le\mu\), is nondecreasing for \(u\ge\mu\), and tends to \(K(0)\) as \(u\) tends to infinity. If \(\Pr(Z<0)>0\) and \(\mu>0\), the interaction is strictly negative at \(u=\mu\) and becomes strictly positive at sufficiently large \(u\).
+\end{proposition}
+
+\begin{proof}
+With original access the refined savings are \(u+\pos{Z-u}\), and the prior savings are \(u+\pos{\mu-u}\). With expanded access they are \(u+\pos{Z}\) and \(u+\mu\), respectively. Taking differences yields the formula. For \(t\le\mu\) the identity \(\pos{Z-t}=Z-t+\pos{t-Z}\) gives \(K(t)=\E\pos{t-Z}\), which is nondecreasing. If \(t>\mu\), \(K(t)=\E\pos{Z-t}\), which is nonincreasing and tends to zero by integrability. When \(\mu>0\) and negative scores have positive probability, \(\E\pos{\mu-Z}-\E\pos{-Z}\ge \mu\Pr(Z<0)>0\). Also \(K(0)>0\), which gives the eventual strict positivity.
+\end{proof}
+For the same tour at \(u=16\) the four savings in Table~\ref{tab:example} become \(16,16,22,24\). The information gain rises from zero to two when access expands. It still takes both changes to pay the premium of \(7\). When the competing route already wins at the shared standby in every outcome, information about the uncertain route is useful only if there is a second standby to act on it. Competition near the uncertain route's mean can instead make the observation more valuable at the shared standby. The sign criterion compares dispatch configurations directly. The modelled replays in Online Resource~1 separately remove newly reachable edges and rematch at the same selected visits.
+
+The same idea gives an operational threshold in general matching graphs. Hold all other visits fixed, and condition on their realized posterior savings. Denote their best matching value by \(H\) and their value without standby \(b\) by \(H^{-b}\).
+
+\begin{proposition}[Opportunity cost of access]
+\label{prop:general_interaction}
+For an option with score \(Z\), charge \(d_b\) on each eligible edge and eligibility \(E\), put
+\[
+ T(E)=\min_{b\in E}\{d_b+H-H^{-b}\}.
+\]
+Use \(T(\varnothing)=+\infty\), with zero saving at that threshold. The incremental matching saving from including the route is \(\pos{Z-T(E)}\). If \(Z\) is independent of the other scores, the conditional value of observing the route instead of using its prior mean \(\mu\) is \(K(T(E))\) with \(K\) as in Proposition~\ref{prop:interaction}. If expanding \(E\) decreases the threshold and both thresholds lie at or above \(\mu\), the information gain weakly increases. If both thresholds lie at or below \(\mu\), it weakly decreases. When the thresholds straddle \(\mu\), the sign depends on the score law and both thresholds.
+\end{proposition}
+\begin{proof}
+A matching can omit the route, keeping value \(H\). Assigning it to \(b\) gives \(Z-d_b+H^{-b}\). Maximizing over these cases and subtracting \(H\) yields the first identity. Independence allows the same conditional mean \(\mu\) in every realization of the other scores. Taking the difference between the informed and prior gains gives \(K(T(E))\). The remaining statements follow from the monotonicity on either side of \(\mu\) proved in Proposition~\ref{prop:interaction}.
+\end{proof}
+
+The threshold includes travel and the opportunity cost of occupying the standby. For a fixed plan on the other routes, an option's contribution to expected cost is its primary cost minus \(\E\pos{Z-T(E)}\). This gives an exact comparison among first visits on that route. For multiple visit changes the thresholds can move together, which motivates joint optimization.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.78\textwidth,height=5.5cm,xmin=0,xmax=21,ymin=-3.6,ymax=2.65,
+  xlabel={Known saving on the competing route, \(u\)},
+  ylabel={Change in information value},
+  xtick={0,6,12,16,20},ytick={-3,-2,-1,0,1,2},
+  axis lines=left,tick align=outside,
+  ylabel style={align=center}
+]
+\addplot[gray,thin,dashed,domain=0:21] {0};
+\addplot[blue!60!black,very thick,mark=*,mark size=1.7pt]
+  coordinates {(0,0) (6,-3) (12,0) (16,2) (20,2)};
+\end{axis}
+\end{tikzpicture}
+\caption{Expanded access can increase or decrease the value of refining a score. The uncertain route has score \(-4\) or \(16\) with equal probability and prior mean \(6\). The curve shows \(K(0)-K(u)\)}
+\label{fig:interaction}
+\end{figure}

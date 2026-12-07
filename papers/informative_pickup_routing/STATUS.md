@@ -65,3 +65,14 @@
 
 See [the research note](README.md) for the model, proof, and reproduction
 command.
+
+## Submission log (OR Spectrum, special issue Data-Driven Optimization)
+
+- **2026-12-07 (GMT+7), phase 1** — Submission version built in
+  [submission_orsp/](submission_orsp/README.md): reframed manuscript `ipr_orsp.tex`
+  (Springer Nature `sn-jnl` class, numbered references), Online Resource
+  `ESM_1.tex`, title page, statements and declarations. The working manuscript
+  `informative_pickup_routing.tex` is unchanged and remains the record. Citations
+  checked in [VERIFY_CITATIONS.md](VERIFY_CITATIONS.md). Open: the TODO-PHASE2 items
+  listed in the submission README, the LLM-use statement and the repository URL
+  (author decisions).

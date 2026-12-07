@@ -1,0 +1,725 @@
+\section{Exact algorithms and structural results}\label{sec:algorithms-esm}
+
+This section collects the algorithms and structural results that support Section~\ref{main-sec:search} of the article: branch-and-bound, the scenario-expanded integer program, Benders decomposition with selected-state cuts, polynomial cut separation for a fixed number of standbys, exact valuation on sparse standby graphs, a polynomial valuation oracle on a corridor, and an additive scheme on bounded-width union eligibility graphs. Equation, theorem and section numbers prefixed with S refer to this document; others refer to the article.
+
+\paragraph{Related work for this section.} Our decomposition uses the stochastic-programming approach of \citet{vanslyke1969}. Its separation evaluates only joint states of the selected option on each route and integrates unselected options conditionally. The corridor result combines deterministic interval matching \citep{glover1967} with weighted matroid optimization \citep{edmonds1971} and a probability recursion for independently active routes. Under independent vertex availability, expected offline matching value appears as a benchmark for approximation and sparsification \citep{farhadi2022generalized}; a recent preprint studies sparsification with local menus (arXiv:2609.27161). Our exact counting result concerns the case where the random vertices are routes, each with two fixed eligible standbys, and the other side is fully available. The resulting rank is bicircular. \citet{gimenez2006bicircular} study exact evaluations of the Tutte polynomial of these matroids. For independent fair active edges, the scaled rank expectation equals \(2^m r(E)\) minus the first partial derivative of that polynomial at \((2,2)\). The ordinary evaluation at that point equals \(2^m\). Our reduction concerns the derivative in the sparse degree regime. Bounded-treewidth approximation is established for limited-memory influence diagrams with bounded state cardinality \citep{maua2012limited}. Our graph parameter is the union eligibility graph itself. Matching boundary responses yield an additive running time with an input-size exponent independent of width and precision. Scalar score compression removes a bound on input state cardinality despite standby-specific cost adjustments. The local-state linear program of Section~\ref{main-sec:ex-ante} uses the ex-ante and correlation-gap approach also studied for stochastic matching and pricing \citep{feng2024pricing}. Our application optimizes deadline-dependent compatibility and weighted local states, accounts separately for the primary cost, and uses exact conditional expectations to select the visits.
+
+\subsection{Branch-and-bound with matching-aware refinement}
+\label{sec:bnb}
+
+With finite score laws, the cumulative probabilities of the options partition the unit interval on each route. Evaluating \eqref{main-eq:envelope} on those intervals and merging duplicate rows gives a finite distribution of independent weight rows. The positive-support graph places an edge wherever the corresponding row weight can be positive. Its connected components partition the matching. Within a component \(C\), let \(B_C\) be its number of standbys, \(\overline W_{ib}\) be the largest weight of an edge over its row law, and \(M_i=\max_b W_{ib}\). Two upper bounds on its expected matching value are
+\begin{equation}
+ \MW(\overline W_C), \qquad
+ \E\!\left[\sum_{k=1}^{\min(B_C,|I_C|)} M_{(k)}\right],
+ \label{eq:cheap}
+\end{equation}
+where \(M_{(k)}\) are the row maxima sorted in descending order. The first uses support maxima and preserves access. The second preserves the score laws and treats standbys as interchangeable within \(C\). Its expectation follows by integrating \(\E[\min(B_C,N_t)]\) over thresholds \(t\ge0\), where \(N_t\) counts independent row maxima above \(t\). The probabilities for this count, capped at \(B_C\), are obtained by adding Bernoulli variables in a finite recursion. Subtracting the sum of the componentwise minima in \eqref{eq:cheap} from \(\sum_i c_i^*\) gives a cheap valid lower bound.
+
+The refined bound estimates the expected matching of the envelope by exact scenario integration when feasible. When a component exceeds a scenario budget, it replaces some random rows by their coordinatewise support maxima. Every realized matching is weakly improved by those replacements, so this computation still gives an upper bound on expected saving. The implementation attempts to retain rows in decreasing order of summed score ranges across standbys. A component with one standby reduces to an expected maximum and can be valued directly from the row laws.
+
+The search initializes the incumbent with the better of the original and prior-mean plans. It processes nodes in increasing lower-bound order and branches on an unresolved route with the largest menu. It evaluates the cheap bound on children, inheriting any stronger parent bound. In the refined search, it tightens a node when it reaches the front of the queue, then reinserts it by the refined bound if it remains promising. It values complete plans exactly under the finite independent laws. At interruption, the lesser of the incumbent value and the smallest pending lower bound is a valid global lower bound. The implementation checks the target wall time between node operations. Exact plan evaluation or one refinement can delay the next budget check.
+
+\subsection{Scenario-expanded MILP}
+\label{sec:milp}
+
+The common quantiles also give an exact discrete scenario representation of \eqref{main-eq:model}. For each route, represent the \emph{unadjusted} option reward vectors \((R_{iab}(Z_{ia}))_{b\in J}\) jointly and merge intervals on which all these weights agree. Take the product of these route laws. Let \(\Omega\) denote the resulting scenarios, with probabilities \(p_\omega\) and weights \(r_{iab}^\omega\). The scenario selection variables \(y_{iab}^{\omega}\) only need to exist on positive edges. An exact deterministic equivalent is
+\begin{align}
+ \min\quad & \sum_{i,a} c_{ia}x_{ia}
+           -\sum_{\omega\in\Omega}p_\omega\sum_{i,a,b}r_{iab}^\omega y_{iab}^\omega
+           \label{eq:milp}\\
+ \text{subject to}\quad
+ & \sum_{a\in A_i} x_{ia}=1 && \forall i,\notag\\
+ & \sum_b y_{iab}^\omega\le x_{ia} && \forall i,a,\omega,\notag\\
+ & \sum_{i,a}y_{iab}^\omega\le1 && \forall b,\omega,\notag\\
+ & x_{ia}\in\{0,1\},\quad y_{iab}^\omega\ge0. && \notag
+\end{align}
+For a binary plan, the recourse in every scenario is a bipartite matching with an integral polytope. Hence the continuous recourse variables suffice. The full problem separates over the positive-support components of the union across options. Isolated routes simply take a cheapest option. Within a component the number of scenarios can still grow as the product of the marginal route-state counts.
+
+\subsection{Benders cuts from the selected plan}
+\label{sec:benders}
+
+We give an alternative to building the scenario-expanded problem. For a scenario with all option rewards \(r=(r_{iab})\), write \(H_r(x)\) for the maximum matching benefit for a binary visit plan \(x\). For any vector of standby capacity prices \(\beta\ge0\), weak duality gives
+\begin{equation}
+ H_r(x)\le \sum_b\beta_b+\sum_{i,a}x_{ia}
+                   \max\bigl(0,\max_b(r_{iab}-\beta_b)\bigr).
+ \label{eq:priced}
+\end{equation}
+At a selected plan \(\bar x\), a price vector yielding equality can be computed from the matching of the selected rows alone. Specifically, let \(H\) be its value and \(H^{-b}\) its value with standby \(b\) removed. Set \(\beta_b=H-H^{-b}\) for all \(b\) in the component.
+
+\begin{lemma}[Simultaneous capacity prices]
+\label{lem:prices}
+For a fixed nonnegative bipartite weight matrix, the vector \((H-H^{-b})_b\) is a vector of optimal standby capacity prices in the linear programming dual of optional matching.
+\end{lemma}
+
+\begin{proof}
+The matching dual minimizes \(\sum_i\alpha_i+\sum_b\beta_b\) over nonnegative prices with \(\alpha_i+\beta_b\ge r_{ib}\). Fix \(b\), replace its capacity by \(t\in[0,1]\), and denote the optimal primal value by \(H(t)\). At capacity one the feasible polytope is integral. Decompose any solution at capacity \(t\) into matchings of the capacity-one polytope. The total mass of matchings that use \(b\) is at most \(t\). Each such matching is worth at most \(H\), and the others are worth at most \(H^{-b}\). Conversely a mixture with masses \(t\) and \(1-t\) of optimal capacity-one and capacity-zero matchings is feasible at \(t\). Hence \(H(t)=H^{-b}+t(H-H^{-b})\). At any \(t_0\in(0,1)\) an optimal dual defines an affine upper bound on \(H(t)\) tight at \(t_0\). Its slope must be \(H-H^{-b}\), and it remains tight at \(t=1\). This gives an optimal dual with the claimed coordinate for \(b\). Weak duality evaluated at \(t=0\) also shows that no dual optimal at \(t=1\) can have a larger \(\beta_b\).
+
+For two optimal dual solutions \((\alpha,\beta)\) and \((\alpha',\beta')\) at capacity one, both \((\alpha\wedge\alpha',\beta\vee\beta')\) and \((\alpha\vee\alpha',\beta\wedge\beta')\) are feasible. Their objectives sum to the sum of the two original optimal objectives, so both are optimal. Repeated coordinatewise maximization on standby prices attains all the claimed coordinates simultaneously.
+\end{proof}
+
+Average \eqref{eq:priced} using the scenario-dependent prices computed at \(\bar x\). The result is a valid affine upper bound on expected recourse, tight at \(\bar x\). To calculate its coefficients, let \(\bar a_i\) be the selected option for route \(i\), and let \(T_i\) be its selected reward row. The price \(\beta(T)\) is a function only of \(T=(T_i)_i\). Independence of route blocks gives
+\begin{equation}
+ \begin{split}
+ \gamma&=\E_T\sum_b\beta_b(T),\\
+ \psi_{ia}(t_i,\beta)&=\E\!\left[
+   \max\bigl(0,\max_b(r_{iab}-\beta_b)\bigr)\mid T_i=t_i\right],\\
+ g_{ia}&=\E_T[\psi_{ia}(T_i,\beta(T))].
+ \end{split}
+ \label{eq:cut}
+\end{equation}
+The function \(\psi_{ia}\) integrates the alternative option row with prices held fixed. The conditional law of this row given all of \(T\) is its law given \(T_i\). The new cut is \(\theta\le\gamma+\sum_{i,a}g_{ia}x_{ia}\), where \(\theta\) represents expected recourse. To build it, one enumerates the product of selected-row supports and sums over one route's conditional alternative rows at a time. There is no product over the unselected alternatives. With \(m_i\) distinct selected rows and \(q_i\) distinct joint option rows, the outer scenario count is \(\prod_i m_i\), versus \(\prod_i q_i\) in \eqref{eq:milp}. For example, if every option has two possible scores, distinct option breakpoints can give \(q_i=1+|A_i|\), while \(m_i\le2\).
+
+The integer master contains the visit variables, a recourse variable on each solved component, a support-max bound on that variable, and the accumulated cuts. A violated cut rules out the current master's overestimate of recourse for that plan. With exact evaluations and exact masters, finite convergence follows because the master has finitely many binary plans and each evaluated plan has a tight cut. At interruption, the best evaluated plan and the master bound certify an interval for the optimum. The cost of the approach depends on the selected supports, the number of cuts, and the cost of solving the masters. In particular, each outer scenario uses up to \(B_C+1\) matching evaluations. The implementation uses the same matching routines as the node search and uses HiGHS for the master.
+
+\subsection{Polynomial separation for a fixed number of standbys}
+\label{sec:profiles}
+
+Equation~\eqref{eq:cut} avoids taking the product of unselected score states. Its product of selected states can still be exponential in the number of routes. A second reduction groups scenarios by the matching values needed for their standby prices. The result applies to finite independent route blocks even when option rewards are vectors of arbitrary standby-specific rewards.
+
+For a set \(D\) of routes with realized selected rewards, define the \emph{profile} \(h_D\) by
+\[
+ h_D(S)=\text{optimal optional matching reward using routes \(D\) and standbys \(S\)},
+ \qquad S\subseteq J.
+\]
+Its entry for \(S=\varnothing\) is zero. For a route with selected reward row \(w\), adjoining the route to \(D\) transforms its profile by
+\begin{equation}
+ \mathcal T_w(h_D)(S)=
+ \max\left(h_D(S),\max_{b\in S}\{w_b+h_D(S\setminus\{b\})\}\right).
+ \label{eq:profile-update}
+\end{equation}
+The inner maximum is ignored if \(S\) is empty. An unavailable edge has reward zero, which cannot increase the optional matching value. An ordered sequence of route draws therefore gives a finite-state process. At its final profile \(h\), the capacity prices satisfy \(\beta_b=h(J)-h(J\setminus\{b\})\) by Lemma~\ref{lem:prices}.
+
+\begin{theorem}[Polynomial cut separation for fixed standby count]
+\label{thm:profile-separation}
+Consider finite independent route-block laws. Let \(m\) be the number of distinct positive selected reward values across all routes, standbys, and support points at a generating plan \(\bar x\). Set
+\[
+ P=\prod_{k=1}^{B} \binom{m+k}{k}^{\binom{B}{k}}.
+\]
+Write \(q_i\) for the size of the full local option law of route \(i\), \(Q=\sum_i q_i\), and \(K\le P\) for the number of distinct final capacity price vectors. The expected matching value at \(\bar x\) and the entire tight standby-price cut in \eqref{eq:cut} can be computed in
+\[
+ O\!\left(PQ(B2^B+K)+ KB\sum_i q_i |A_i|\right)
+\]
+arithmetic operations. In particular, separation is polynomial in the explicit input size for fixed \(B\), including when every selected route law has different breakpoints.
+\end{theorem}
+
+\begin{proof}
+For \(k\) standbys, a profile entry is a sum of \(k\) rewards from a set of \(m+1\) values, padding with zero rewards if needed. Its possible values are indexed by multisets of size \(k\), giving the bound \(\binom{m+k}{k}\). Multiplying over coordinates gives \(P\), which applies at every stage.
+
+Write \(p_i(h)\) for the distribution after the first \(i\) routes. Starting from the empty profile, apply \eqref{eq:profile-update} for each possible row and aggregate identical outputs by adding probabilities. The current state and the next independent local state have product probabilities. Record the transitions for each reachable profile and selected reward row. Computing all transitions costs \(O(B2^B PQ)\). The final distribution yields both the expected matching value and the intercept of the cut.
+
+For each possible terminal price vector \(\beta\), let \(F_i(h,\beta)\) be the probability of that price vector after processing all remaining routes, starting from profile \(h\) at stage \(i\). At stage \(n\), this is the indicator that the price of \(h\) is \(\beta\). If \(p_i^w\) denotes the marginal law of the selected row on route \(i\), then
+\[
+ F_{i-1}(h,\beta)=\sum_w p_i^w(w)F_i(\mathcal T_w(h),\beta).
+\]
+For a full local state \(r_i=(r_{iab})_{a,b}\), put \(w=(r_{i\bar a_i b})_b\). The distribution of terminal prices conditional on this local state is
+\[
+ \pi_i(\beta\mid w)=\sum_h p_{i-1}(h)F_i(\mathcal T_w(h),\beta).
+\]
+The formula uses prefix and suffix draws independent of the entire local state. Local states with the same selected row share the same conditional distribution of prices. Their alternative option rewards can differ. We therefore weight the payoff
+\(\max(0,\max_b(r_{iab}-\beta_b))\) by \(\pi_i(\beta\mid w)\) and the mass of \(r_i\). Summing gives \(g_{ia}\) in \eqref{eq:cut} and preserves the within-route dependence.
+
+The backward pass and the conditional weights cost \(O(PQK)\). Applying them to the original rewards of all options costs \(O(KB\sum_i q_i|A_i|)\). With rational inputs, each profile value is a sum of at most \(B\) input weights. Probabilities can be represented over the product of per-route common denominators. All these rational quantities have bit length polynomial in the explicit input size, including the expectations after summation. This gives polynomial bit complexity for fixed \(B\).
+\end{proof}
+
+The forward pass alone also computes the sharp advance-information bound in Theorem~\ref{main-thm:coupling}. In that application the independent rows are the envelopes from \eqref{main-eq:envelope} and only the value at \(J\) is needed.
+
+The matched subsets also give an explicit tradeoff between computation and certificate precision. Fix a grid width \(\delta>0\). Round each selected edge reward upward to its smallest grid multiple when computing profiles and their prices. Evaluate the cut coefficients on the original option rewards at those prices.
+
+\begin{proposition}[A globally valid rounded cut]
+\label{prop:profile-rounding}
+Let \(U_\delta(\bar x)\) be the rounded-price cut evaluated at its generating plan \(\bar x\). Let \(H(\bar x)\) and \(H^\uparrow(\bar x)\) be the random matching values for the original and rounded selected rows. Then
+\[
+ \max(0,\E H^\uparrow(\bar x)-B\delta)\ \le\
+ \E H(\bar x)\ \le\
+ U_\delta(\bar x)\ \le\ \E H^\uparrow(\bar x).
+\]
+The cut bounds expected recourse from above at every plan. If the selected rewards are at most \(M\), the number of profile states per subfleet is at most
+\(\prod_{k=1}^{B}(k\lceil M/\delta\rceil+1)^{\binom{B}{k}}\).
+The number of terminal price vectors is at most \((\lceil M/\delta\rceil+1)^B\). Taking \(\delta=\varepsilon M/B\) for \(M>0\) gives a certificate of width at most \(\varepsilon M\), with the state bound depending only on \(B\) and \(\varepsilon\).
+\end{proposition}
+
+\begin{proof}
+The rounded prices are nonnegative and \eqref{eq:priced} holds at the original option rewards for every nonnegative price vector. At the anchor, increasing rewards from their original values to their upward-rounded values can only increase the right side. At the rounded rewards that right side equals \(H^\uparrow(\bar x)\) by optimality of the capacity prices. Each matching uses at most \(B\) edges and rounding changes each edge by at most \(\delta\). Thus \(H^\uparrow(\bar x)-H(\bar x)\le B\delta\) pointwise. For a subset of \(k\) standbys, its rounded profile value is an integer multiple of \(\delta\) between zero and \(k\lceil M/\delta\rceil\delta\). Multiplying the coordinate bounds proves the state estimate. Removing one standby from a maximum matching loses at most the reward of its incident edge in that matching. Hence a rounded standby price is a grid multiple between zero and \(\lceil M/\delta\rceil\delta\). This proves the price-vector estimate.
+\end{proof}
+
+These brackets also certify a full integer master. For a
+component with \(B_C\) standbys, use the rounded cut globally
+and add the primary cost minus the anchor's lower reward bound
+to the incumbent candidates. If an optimal master revisits a
+plan it has already cut, the master objective is at least the
+primary cost minus that plan's cut value. The recorded
+incumbent is at most the primary cost minus that plan's lower
+reward bound. The optimality certificate then has width at
+most \(B_C\delta\). With no time or state cap, the number of
+binary plans is finite, so the master must either close the
+gap earlier or revisit an evaluated plan. Independent
+components give a combined width at most \(B\delta\).
+With a time or state cap, the incumbent and master bound
+still bracket the original optimum.
+
+For applications with rare high rewards, an additive certificate scaled by \(M\) can be loose. A relative variant rounds each positive selected reward upward on a geometric grid with ratio \(1+\varepsilon\), keeps zeros fixed, and uses the original option rewards for the cut. If \(m_0>0\) is the smallest positive selected reward, the grid can start at \(m_0\) and uses at most \(1+\lceil\log_{1+\varepsilon}(M/m_0)\rceil\) levels. The rounded matching is bounded by \((1+\varepsilon)H(\bar x)\) in every realization. The anchor certificate
+\[
+ \frac{\E H^\uparrow(\bar x)}{1+\varepsilon}
+ \ \le\ \E H(\bar x)\ \le\ U(\bar x)\ \le\ \E H^\uparrow(\bar x)
+\]
+then has width at most \(\varepsilon\E H(\bar x)\). Theorem~\ref{thm:profile-separation} bounds the arithmetic work using the number of grid levels. If no selected reward is positive, the exact generating matching value is zero.
+
+A fixed number of standbys therefore permits exact polynomial separation and an additive-accuracy state bound independent of the number of reward levels. Optimizing the menu choices has a different complexity. Theorem~\ref{thm:profile-hardness} in the appendix proves NP-completeness with one standby and two options per route. The polynomial oracle concerns evaluation and cut generation at a given plan.
+
+\begin{theorem}[Certified additive approximation of visit selection]
+\label{thm:menu-approx}
+Suppose that the number \(B\) of standbys is fixed, the nonnegative edge rewards of all options are bounded by \(M\), and the costs, rewards, and probabilities of the finite option laws are rational inputs. For any rational \(\varepsilon\in(0,1]\), there is an algorithm that returns a visit plan \(x_\varepsilon\) and a bound \(L_\varepsilon\) with
+\[
+ L_\varepsilon \le V^* \le V(x_\varepsilon) \le L_\varepsilon+\varepsilon M .
+\]
+Its running time is polynomial in the explicit input size for fixed \(B\) and \(\varepsilon\). On a fixed finite alphabet of edge rewards after normalization, the running time is polynomial in the input size and \(1/\varepsilon\) for fixed \(B\).
+\end{theorem}
+
+\begin{proof}
+If \(M=0\), choose the least-cost option on every route. Otherwise divide rewards by \(M\) and round them downward on a uniform grid of width \(\varepsilon/(2B)\). Any matching uses at most \(B\) edges, so the maximum matching reward in original units decreases by at most \(\varepsilon M/2\). Use the finite profile space \(\mathcal H\) of grid vectors whose coordinate for each \(k\)-element standby subset lies in the range from zero to \(k\) times the largest rounded reward. Let \(P_0=|\mathcal H|\). This space is closed under \eqref{eq:profile-update}, and its cardinality depends only on \(B\) and \(\varepsilon\) by the coordinate bound in Proposition~\ref{prop:profile-rounding}.
+
+For any sequence of visit choices, the profile distribution can be propagated by \eqref{eq:profile-update}. Each visit option defines a linear Markov transition on the profile law. Approximate the law after each route by rounding its masses downward to multiples of \(\gamma=\varepsilon/(2BnP_0)\). This gives a nonnegative distribution with total mass at most one. It is coordinatewise dominated by the true distribution under the rounded rewards since transition entries are nonnegative. The transition conserves total mass before the next rounding step. Hence the cumulative mass loss is at most \(nP_0\gamma\). The missing contribution to the expected matching value in original units is at most \(BMnP_0\gamma=\varepsilon M/2\).
+
+Process all routes by dynamic programming with the discretized distribution as the state. Start from unit mass on the empty profile. At each step take all visit options on that route, apply their respective profile transitions, and round the resulting distribution. For each state retain the path with the least accumulated primary cost, since all subsequent transitions depend only on the state and the remaining choices. At the end minimize the accumulated primary cost minus the approximate expected reward. There are at most \((1+\lfloor 1/\gamma\rfloor)^{P_0}\) states at each step. The transition arithmetic, comparisons, and rounding use rational numbers of polynomial bit length.
+
+For every plan, its surrogate cost lies between its true cost and its true cost plus \(\varepsilon M\). Thus the minimum surrogate cost \(\widehat V\) satisfies \(V(x_\varepsilon)\le\widehat V\le V^*+\varepsilon M\). Use \(L_\varepsilon=\widehat V-\varepsilon M\). For a fixed normalized reward alphabet, use the exact profiles without rounding rewards. For a \(k\)-element subset, allow all sums of \(k\) rewards from the normalized alphabet and zero. This space is closed under \eqref{eq:profile-update}, so \(P_0\) can be chosen independently of \(\varepsilon\). The same bound on the number of states is then polynomial in \(1/\varepsilon\).
+\end{proof}
+
+The distribution-state algorithm gives a worst-case approximation guarantee. Its exponent depends on the number of profiles, so the computational study focuses on separation at a fixed plan.
+
+
+\subsection{Exact valuation and separation on sparse standby graphs}
+\label{sec:sparse-rank}
+
+The preceding profile bound uses the standby count. We now examine
+what happens when the fleet grows while each route can reach only a
+few standbys. The hardness result concerns fixed-plan valuation and uses a singleton menu on every route. In this section a
+\emph{row-constant} option offers the same reward at each of its
+eligible standbys. A route with two eligible standbys corresponds
+to an edge of a graph on the standbys. A route with one corresponds
+to a loop. There is one graph edge per route. A route with no eligible
+standby contributes no recourse.
+
+For an active edge set \(A\), let \(r(A)\) be the maximum number of
+routes that can be assigned to distinct endpoints, and let \(t(A)\)
+be the number of tree components of the active graph, including
+isolated vertices. With \(B\) standby vertices,
+\begin{equation}
+ r(A)=B-t(A).
+ \label{eq:bicircular-rank}
+\end{equation}
+A tree on \(k\) vertices has \(k-1\) edges that can be assigned
+toward the leaves from a root. A connected cyclic component has a
+spanning unicycle. Assign its cycle edges cyclically and its
+remaining edges away from the cycle to fill all \(k\) standbys.
+The same reasoning permits a one-edge loop or a two-edge cycle
+from parallel edges. The feasible sets of routes in this graph
+are the independent sets of its bicircular matroid.
+
+\begin{theorem}[A degree dichotomy for exact dispatch valuation]
+\label{thm:sparse-rank-hard}
+Consider one fixed visit plan. Every route offers reward one with
+probability \(1/2\), and otherwise zero, independently across
+routes. The two eligible standbys of each route earn the same
+reward. The underlying graph on the standbys is simple.
+If every standby belongs to at most two eligible routes, the
+expected saving is half the number of routes. If every standby
+belongs to at most three eligible routes, computing the integer
+\(2^m \E r(A)\), where \(m\) is the number of routes, is
+\(\#\mathrm P\)-complete under polynomial-time metric reductions.
+\end{theorem}
+
+The degree-two formula follows because every active component is a
+path, a cycle, or an isolated vertex, so all active edges can be
+assigned. Section~\ref{app:sparse-rank-hard} proves the hardness in
+the degree-three case by a single exact evaluation at fair,
+independent edge probabilities. It also holds when the eligibility
+graph is specified by a common response deadline in an arbitrary
+shortest-path road network: represent every handoff as the route
+vertex in the bipartite incidence graph and give each incidence
+unit travel time. The common response allowance of one unit
+exposes exactly its two neighbors. For example, each primary can
+reach its handoff before the epoch, and its first residual appointment
+can be a zero-service visit at the handoff site with a window closing
+one unit after the epoch. This uses a general network metric.
+
+To realize the rewards in \eqref{main-eq:model}, set the standby charges
+to zero, take independent fair bits \(\xi_i\), and use
+\(S_i=\xi_i\), \(C_i^1=1\), and \(C_i^0=1+\xi_i\).
+The exact expected cost of the fixed plan is the known baseline
+\(3m/2\) minus the expected matching reward. Hence the same barrier
+applies to exact fixed-plan cost evaluation.
+
+The degree-two tractability extends to routes that can reach
+arbitrarily many standbys, provided rewards are row-constant.
+View each standby with two eligible routes as an edge between
+the routes, and a standby with one as a loop. For independent
+route activations with probabilities \(p_i\), delete inactive
+route vertices and turn edges with one remaining endpoint into
+loops. Each resulting component that is a proper subset of an
+original connected component has a boundary loop, since some
+edge leads from it to an inactive vertex. Therefore the only
+tree components are original tree components on which every
+route is active. By \eqref{eq:bicircular-rank} with the sides
+reversed, the expected rank is
+\[
+ \sum_i p_i-\sum_{\text{original tree components }C}\ \prod_{i\in C}p_i .
+\]
+This includes isolated routes. For finite row-constant rewards,
+apply the formula at each positive reward threshold.
+
+This is an exact counting result. For at least one route in the all-fair binary case,
+conditioning on at least one active route makes the reward lie
+between \(1\) and \(B\). Sampling the conditional reward and
+multiplying by the known probability \(1-2^{-m}\) gives a
+randomized relative approximation with sample complexity
+polynomial in \(B\) and inverse accuracy. The counting result
+therefore explains why exact certificates face a structural
+barrier even when probabilistic estimation is available.
+
+The degree bound and treewidth of the standby graph play different
+roles. A supplied tree decomposition of small width yields exact
+valuation even with an arbitrarily large fleet.
+
+\begin{theorem}[Exact valuation with a bounded-width decomposition]
+\label{thm:standby-treewidth}
+Suppose the selected options have independent row-constant laws
+with finite rational support values and rational probabilities,
+and at most two eligible standbys each.
+Given a tree decomposition of width \(w\) of the standby graph,
+their expected maximum matching reward can be computed in
+\(2^{O(w\log(w+2))}\) times a polynomial in the input size.
+The number of threshold evaluations is at most the number of
+distinct positive reward levels.
+\end{theorem}
+
+\begin{proof}
+Threshold the rewards at each positive support value. By the
+weighted matroid rank identity used in Section~\ref{app:corridor},
+the maximum weighted matching is the integral of the active
+cardinality rank over thresholds. At each threshold edges are
+independent Bernoulli draws. By \eqref{eq:bicircular-rank}, it
+suffices to compute the expected number of tree components.
+
+Use a tree decomposition with edge introductions, and give
+each edge a unique introduction node. The state at a bag is
+the partition of its vertices into active connected components
+in the processed subgraph and one cyclicity flag per block.
+Maintain its probability mass and its unnormalized expected
+count of closed tree components. An introduced active edge
+joins two blocks or marks a single block cyclic. An inactive
+edge leaves the state unchanged. Forgetting the last bag
+vertex of a tree counts one closed tree. Isolated vertices
+are handled by the same rule.
+
+At a join, take the union of the two partitions. In each
+resulting block form the bipartite multigraph on the two
+children's component blocks, with one edge for every shared
+bag vertex. The merged component is cyclic exactly when a
+child component is cyclic or this incidence multigraph has
+a cycle. To see this, its cycle excess is the sum of the
+child cycle excesses plus the number of shared vertices
+minus the number of child blocks plus one. Distinct
+components in the interiors are disjoint. If the child
+probabilities and moments are \(p_1,p_2\) and \(T_1,T_2\),
+the newly merged state contributes \(p_1p_2\) and
+\(T_1p_2+p_1T_2\), since the sets of introduced edges are
+disjoint. Closing all bags gives the full expected tree count.
+
+A bag of \(w+1\) vertices has at most its Bell number times
+\(2^{w+1}\) states. Even a join enumerating pairs of states
+uses \(2^{O(w\log(w+2))}\) operations per bag. A common
+denominator for the state probabilities and moments is the
+product of the input denominators on the processed edges,
+so bit lengths are polynomial. Integrating over the finite
+threshold intervals proves the result.
+\end{proof}
+
+\paragraph{Transferring a valuation oracle to a tight cut.}
+For any fixed reward matrix \(R\), let \(H(R)\) be its matching
+value and \(H^{-b}(R)\) its value with standby \(b\) removed.
+If an auxiliary route with row \(u\) is appended to \(R\),
+then
+\begin{equation}
+ H(R\cup\{u\})-H(R)
+ =\max\{0,\max_b(u_b-[H(R)-H^{-b}(R)])\}.
+ \label{eq:clone-reward}
+\end{equation}
+The auxiliary route can be left unmatched, or it can use
+exactly one standby. Conditional on using \(b\), the original
+routes can attain \(H^{-b}(R)\). This proves the identity.
+
+The right side is the option coefficient integrand for the
+standby prices in \eqref{eq:cut}. The auxiliary row is an
+oracle query only. To evaluate an alternative of route \(i\),
+condition on a full local outcome of that route. Its selected
+row and the auxiliary row are then fixed and the other route
+laws retain their independence. Average these augmented
+valuations and subtract the unaugmented expectation. The cut
+intercept is the sum, over standbys, of the expected
+unaugmented value minus the expected value after deleting that
+standby. Thus the complete tight cut uses at most
+\(1+B+\sum_i q_i|A_i|\) calls to an exact valuation oracle
+that supports these modifications, where \(q_i\) is the
+size of route \(i\)'s joint option law.
+This algebraic transfer allows arbitrary edge-dependent
+rewards provided the oracle supports them.
+
+In the row-constant setting of Theorem~\ref{thm:standby-treewidth},
+deleting a standby only deletes incident edges or turns them
+into loops at their other endpoints. An auxiliary option
+has at most two eligible standbys. Adding one endpoint
+to every bag covers this new edge and increases the width
+by at most one. Therefore tight cut separation is
+fixed-parameter tractable in the treewidth of the anchor
+graph, even if alternative visits have other reachable
+standbys. This result concerns separation for a fixed
+generating plan. Exact visit selection remains NP-hard with a
+single standby.
+
+
+The implementation uses an equivalent threshold computation for
+the same cut. In the active graph at a threshold \(t\), removing
+standby \(b\) costs one unit of rank exactly when \(b\)'s component
+is cyclic. In a tree we can root the outward assignment at \(b\)
+and match every active edge to another standby. In a cyclic
+component the rank initially saturates the standbys, so deleting
+\(b\) loses exactly one assignment. Integrating this rank
+difference yields \(\beta_b\). Cyclicity at \(b\) is monotone
+as the threshold decreases, so, up to endpoints of intervals,
+\(\beta_b\ge t\) holds exactly when \(b\)'s threshold component
+is cyclic.
+
+For an option whose eligible set is \(E\ne\varnothing\) and
+current reward is \(r\), the coefficient integrand is therefore
+the integral up to \(r\) of the indicator that at least one
+standby in \(E\) is in a tree component. On each interval
+between distinct positive values of \emph{all} option rewards,
+condition on the anchor row's activity and whether the
+alternative reward reaches the threshold. Only the anchor
+edge is forced on or off. Pinning the alternative's standbys
+in the decomposition lets the final bag test whether all of
+them are cyclic. At most two vertices are pinned. This form
+reuses the component-state algorithm for the cut's conditional
+probabilities.
+
+\subsection{The sparse expected-rank reduction}
+\label{app:sparse-rank-hard}
+
+We prove Theorem~\ref{thm:sparse-rank-hard}. The scaled expectation
+\(2^m\E r(A)\) counts the pairs \((A,k)\) with \(A\) an edge subset
+and \(1\le k\le r(A)\). Deterministic bipartite matching verifies
+each pair in polynomial time. This gives membership in
+\(\#\mathrm P\).
+
+\paragraph{A tree-component polynomial.}
+Start with a simple graph \(G\) on \(n\) vertices and maximum
+degree \(d\). We will recover its counts of independent sets.
+Join a new root \(s\) to every original vertex with an edge
+that is active with probability \(x\). Pad the degree of every
+original vertex in the conflict graph to \(d\) using private
+leaves. Original graph edges and padding edges are active with
+probability \(y\). Give every nonroot vertex, including padding
+leaves, one independent marker loop of activation probability
+\(q\). For now, denote the probability that \(s\) lies in a
+tree component by \(P_0(x,y,q)\).
+
+Put \(z=x/(1-x)\), \(w=1-y\), and \(t=1-q\). In
+\begin{equation}
+ (1+z)^n P_0\!\left(\frac{z}{1+z},1-w,1-t\right),
+ \label{eq:root-poly}
+\end{equation}
+the term \(z^k\) selects configurations with exactly \(k\)
+active root edges. The term \(t^k\) requires exactly \(k\)
+nonroot vertices in the root component, since all their
+marker loops must be absent and the markers outside that
+component integrate to one. The \(k\) original vertices
+joined by the active root edges already fill this quota.
+Consequently they are its entire vertex set aside from
+the root. Every conflict or padding edge touching this
+set \(U\) must be absent. An internal conflict edge would
+close a cycle and an outgoing edge would enlarge the
+component. The coefficient of \(z^k t^k\) is therefore
+\[
+ \sum_{\substack{U\subseteq V(G)\\|U|=k}}
+ w^{dk-|E_G(U)|}.
+\]
+Its coefficient of \(w^{dk}\) counts the independent sets
+of size \(k\).
+
+\paragraph{Reducing the standby degree.}
+Replace each vertex of this auxiliary graph by a path with
+one port for every incidence, including two distinct ports
+for each marker loop. Each old incidence attaches at its
+own port. Give the root path a free endpoint \(s'\) in
+addition to its incidence ports. Path connector edges are
+active independently with probability \(u\). Let
+\(P(x,y,q,u)\) be the probability that \(s'\) is in a tree
+component. When \(u=1\), contracting the connector trees
+preserves connectivity and the cycle excess of each
+component, so \(P(x,y,q,1)=P_0(x,y,q)\).
+Every port has degree at most three, and \(s'\) has
+degree at most one before the final construction.
+
+\paragraph{Encoding the polynomial with fair rows.}
+Let \(m_0\) be the number of edges in the split graph and
+\(d_j\) the number whose probability is the \(j\)-th variable,
+in order \(x,y,q,u\). Set \(a_j=\prod_{h<j}(d_h+1)\) and
+let \(R=2^{2m_0+4}\). Evaluate the polynomial at
+\(p_j=R^{-a_j}\). The monomials have distinct exponents
+\(\sum_j a_j k_j\) in \(R^{-1}\). The sum of the absolute
+values of the integer coefficients of \(P\) is at most
+\(3^{m_0}\). To see this, express the event as a sum over
+edge subsets of products of active factors \(p_j\) and
+inactive factors \(1-p_j\). Expanding and bounding the
+sum of absolute coefficients over all subsets gives
+\((1+2)^{m_0}\). Thus the signed radix digits can be
+recovered in increasing exponent order by rounding to the
+nearest integer and multiplying the residue by \(R\) at
+each step. At any step the contribution of the remaining
+digits is less than \(3^{m_0}/R<1/2\). All degrees,
+exponents, and bit lengths are polynomial since there are
+four variables.
+
+Replace an edge of probability \(R^{-a_j}\) by a path
+of \((2m_0+4)a_j\) independent fair edges with fresh
+internal vertices. It connects its endpoints precisely
+when the entire path is active, with the desired
+probability. Incomplete paths supply forest pieces and
+do not change whether the root component is a tree.
+Thus the root-tree event has probability equal to the
+radix evaluation. The resulting graph is simple, since
+different replacement paths have distinct interiors and
+length at least three. The degree bound is unchanged.
+
+\paragraph{One expected-rank evaluation.}
+Let the fair graph built so far have \(m\) edges and root-tree
+probability \(p\). Attach a new fair cycle of length
+\(\ell=m+3\) at \(s'\) with the other vertices new.
+The root degree is at most three. In any incomplete
+realization the tag edges contribute their active edge
+count to rank, since the tag pieces form trees that attach
+only at the root or are disjoint. A complete tag increases
+rank by \(\ell\) when the previous root component was a
+tree and by \(\ell-1\) otherwise. If \(H_0\) is the
+expected rank before adding the tag and \(H_1\) the
+expected rank after, then
+\[
+ H_1 = H_0+\ell/2-2^{-\ell}(1-p).
+\]
+An oracle for the scaled expected rank on the final fair
+graph gives \(H_1\) exactly. The integer
+\(\lceil 2^m(H_1-\ell/2)\rceil\) equals \(2^mH_0\):
+the correction has magnitude at most \(1/8\) in these
+units. The formula then recovers \(p\) exactly. Decode
+its radix digits, substitute \(u=1\), and apply
+\eqref{eq:root-poly} to obtain the independent-set counts.
+All the paths and the final cycle have polynomial length.
+Only one oracle invocation is used.
+
+For completeness, counting independent sets can serve as
+a \(\#\mathrm P\)-hard source under a one-call reduction.
+From a 3-CNF formula create one clique per clause, with
+one vertex for each satisfying assignment to the variables
+of that clause, and one two-vertex clique per variable.
+Add edges between inconsistent assignments in distinct
+cliques. An independent set of size equal to the total
+number of cliques supplies exactly one consistent choice
+from each and bijectively encodes a satisfying assignment.
+The number of independent sets of any specified size is
+recoverable from one unweighted count: replace each
+vertex by \(h\) independent clones and replace each
+edge by all adjacencies between its clone groups. The
+resulting count evaluates the original independence
+polynomial at \(2^h-1\). For \(h\) two larger than the
+number of original vertices, no coefficient carries
+into the next digit. The desired size coefficient is
+one digit. This composes with the single-query reduction
+above and completes the proof.
+
+
+\subsection{A polynomial valuation oracle on a corridor}
+
+In one dimension with common reach radius, sorting the handoff locations puts the intervals of reachable standby indices in nondecreasing order of both endpoints. Suppose scores are route-specific, so that any reachable standby offers the same saving for a given route and realization. A set of routes is independent if it can be matched to distinct standbys. These sets form a transversal matroid. The weight of an optimal matching equals the integral over positive thresholds of the rank of active routes. At each threshold rank is a cardinality problem with independent Bernoulli route inclusion. A pointer recursion computes its expectation in \(O(nB)\) time. For \(L\) distinct positive support levels, a fixed visit plan can thus be valued in \(O(nBL)\) operations after sorting and constructing its intervals. Section~\ref{app:corridor} gives the proof. The visit optimization can be done exactly by enumerating menus separately over union-eligibility components. The number of plans still grows exponentially with a component's route count in general.
+
+\subsection{Proof of the corridor valuation oracle}
+\label{app:corridor}
+
+Let \(r_i\ge0\) be a fixed realization of the route rewards. The sets of routes that can be assigned to distinct standbys are the independent sets of a transversal matroid. Let \(A_t=\{i:r_i>t\}\). For a deterministic reward vector, the greedy algorithm for weighted matroids simultaneously achieves the rank of each strict threshold set at its insertion boundary. Indeed, the greedy set restricted to \(A_t\) is maximal independent in \(A_t\), so its cardinality is the rank of \(A_t\). Summing each selected weight as the integral of an indicator gives
+\[
+ \MW(W)=\int_0^\infty \operatorname{rank}(A_t)\,dt .
+\]
+Taking expectations and using the finite support reduces the integral to a sum over intervals between successive positive support levels.
+
+At a fixed threshold, the active set has independent Bernoulli indicators. Consider the nonempty intervals of reachable standbys in the sorted order of route locations. Both left and right endpoints are nondecreasing. For each active route, a greedy cardinality matching uses the earliest available standby in its interval, if one exists. To verify it, fix earlier assignments. If a maximum matching places the current route at \(q\) and the greedy position is \(p\le q\), move the current route to \(p\). If \(p\) was assigned to a later route, reassign that route to \(q\). Its interval contains \(q\) because its left endpoint is at most \(p\), and its right endpoint is no earlier than the current route's. If the current route was unmatched, replacing a later assignment at \(p\) preserves cardinality. If \(p\) was free, assigning the current route increases cardinality, contradicting maximality of the original cardinality. This proves that an optimal matching can share each successive greedy choice. An active route with no free eligible standby must be skipped.
+
+Maintain the probability that the scan pointer has each possible standby index. At an interval with left endpoint \(\ell\), replace the pointer by its maximum with \(\ell\), since earlier positions cannot serve a later interval. If the resulting index lies in the interval, an active route advances the pointer by one and contributes one to the cardinality. An inactive route keeps the pointer. If the index is beyond the right endpoint, the pointer stays. Independence gives the transition probabilities directly from the current route's score tail at threshold \(t\). The expected increment is its activation probability times the probability of an eligible pointer. Summing the increments computes the expected rank in \(O(nB)\) operations per threshold.
+
+\subsection{Approximate visit selection on the union eligibility graph}
+\label{sec:selection-width}
+
+Treewidth can also control the difficulty of \emph{choosing} the
+visits. The graph needed for this result is the bipartite union
+graph on routes and standbys. It includes an edge whenever any
+option of the route can use that standby. The graph is formed
+before selecting visits and can differ substantially from any
+one selected plan's graph.
+
+\begin{theorem}[An additive scheme for visit selection]
+\label{thm:selection-width}
+Suppose the score laws have finite rational support and masses,
+and the costs and standby adjustments in \eqref{main-eq:model} are
+rational. Suppose every route has at
+most \(A\) options, and a tree decomposition of the union graph
+of width \(w\) is supplied. Let \(U\) be the largest positive
+edge reward over the input and \(N=n+B\). For \(0<\varepsilon<1\),
+a deterministic algorithm returns a plan of expected cost at most
+\(V^*+\varepsilon NU\). Its time is
+\(f(w,A,1/\varepsilon)\operatorname{poly}(L)\), where \(L\) is the
+input bit length including the decomposition. The exponent of the
+polynomial is independent of the parameters. The score support
+size enters through \(L\). Standby adjustments may vary by edge.
+\end{theorem}
+
+For arbitrary finite rational reward-vector laws on each option,
+the same guarantee holds with maximum support size as an additional
+parameter. The scalar score in \eqref{main-eq:model} permits removal of
+that parameter. The exact problem remains NP-hard when the union
+graph is a star by Theorem~\ref{thm:profile-hardness}.
+
+\begin{proof}
+If \(U=0\), choose the cheapest option on each route. Otherwise
+let \(\delta=\varepsilon U/4\). For each option with a nonempty
+eligible set, let \(d_{\min}\) be its smallest standby adjustment.
+Its edge rewards are \((s-e_b)_+\), where
+\(s=(Z-d_{\min})_+\in[0,U]\) and \(e_b=d_b-d_{\min}\ge0\).
+Use integer scores \(\lfloor s/\delta\rfloor\) and integer
+adjustments \(\lceil e_b/\delta\rceil\). Merging equal integer
+scores gives at most \(K=1+\lfloor U/\delta\rfloor\) states per
+option. An empty eligible set needs a single zero state. Each
+rounded edge reward, in original units, lies between its original
+value and that value minus \(2\delta\). Thus the rounded expected
+cost exceeds the original by at most \(2\delta\min(n,B)\),
+uniformly over plans. With explicit vector laws one can round
+each coordinate down and retain the original support bound.
+
+Use a rooted nice decomposition with empty root and leaves and
+one introduction per union edge. It can have \(M=O((w+1)^2N)\)
+nodes. To see this, first contract adjacent bags when one is
+contained in the other. In the resulting rooted tree every
+nonroot bag introduces a vertex absent from its parent, and
+running intersection makes these vertices distinct across such
+bags. Binarize joins, insert single-vertex transitions, and add
+one edge node for each of the at most \(O((w+1)^2N)\) distinct
+graph edges covered by these bags. Let \(k=w+1\).
+
+Fix a deterministic subplan. For an interior realization below a
+bag \(D\), write \(M_D(\sigma,S)\) for the maximum matching reward
+using its interior vertices and the bag subset \(S\subseteq D\).
+Here \(\sigma\) ranges over all tuples of reward states for the
+bag routes. All entries in this table use the same interior
+realization. Its value \(m_D=M_D(\sigma,\varnothing)\) is
+independent of \(\sigma\), since all bag vertices are excluded.
+The normalized joint table comprises the entries
+\[
+ h_D(\sigma,S)=M_D(\sigma,S)-m_D.
+\]
+Each entry belongs to \([0,|S|U]\), since deleting a vertex can
+remove at most one matched edge. Each entry is a multiple of
+\(\delta\). Consequently the number of possible joint tables per
+bag assignment is at most
+\[
+ D_0=(1+k\lfloor U/\delta\rfloor)^{2^kK^k}.
+\]
+When vector laws are given explicitly, \(K\) in this formula is
+the maximum size of a rounded vector law.
+
+The boundary summary stores a distribution over these joint
+tables and a scalar equal to the expected baseline \(m_D\) less
+the costs of all forgotten routes. At an introduced vertex, the
+table ignores that vertex until its incident edges are introduced.
+An introduced edge can be unused or be matched, using the entry
+with both endpoints removed. At a join, the child table draws
+are independent and both are evaluated at the same \(\sigma\).
+Maximize over disjoint allocations of available bag vertices to
+the two children and add their scalar baselines. At a forgotten
+vertex \(v\), obtain the new table by adding \(v\) to every
+available subset and subtracting the old singleton entry
+\(h_D(\sigma,\{v\})\). This singleton depends on the outcome of
+\(v\) if it is a route. It is independent of the outcomes of
+other bag routes, since they are absent. When forgetting a route,
+draw its outcome once from its selected law and restrict the
+joint table to that outcome. Add the expected singleton to the
+scalar and subtract the option cost if a route was forgotten.
+Each route's option is part of its bag label and labels agree at
+joins. By running intersection this fixes a single option globally,
+paid at its unique highest forget node.
+
+After each transition round the resulting distribution to masses
+that are multiples of \(1/Q\) on its existing support. Floor the
+masses in units of \(1/Q\), then distribute the remaining units
+to the largest fractional parts. The \(\ell_1\) error is at most
+\(D_0/Q\). The scalar is left exact. Among all records with the
+same bag option labels and rounded distribution keep only the one
+with the largest scalar. Every ancestor transformation uses only
+those labels and that distribution, and adds the scalar, so this
+pruning optimizes the rounded objective exactly.
+
+To bound its error, fix a plan and apply the rounding operations
+one at a time in postorder. At a newly rounded bag, condition on
+the realized exterior and the actual state tuple of its bag routes.
+The bag communicates with this exterior only through assignments
+of its vertices. The best combined reward, after the inside
+baseline is removed, has the form
+\begin{equation}
+ \max_{S\subseteq D}\{ h_D(\sigma,S)+g(D\setminus S)\},
+ \label{eq:width-gluing}
+\end{equation}
+where \(g\) is the best exterior reward with the indicated bag
+vertices available. This follows by splitting any matching into
+inside and outside edges and conversely combining matchings on
+disjoint bag subsets. At the postorder frontier, any maximal
+rounded subtree outside the current bag contributes its own
+random table and expected baseline to \(g\). Condition on those
+draws as part of the exterior. These subtrees sample only their
+own forgotten routes. Shared route outcomes enter as arguments
+of the boundary response functions, so those draws are
+independent of the current interior and of the shared outcomes.
+Normalized tables retained in a subtree have the matching-table
+entries of some interior realization, since transitions compose
+such tables and rounding introduces no new support. Baseline
+correlation with a table is immaterial in \eqref{eq:width-gluing}:
+the baseline adds the same amount for every choice of \(S\), and
+only its expectation is needed.
+
+Across possible draws of \(h_D\), expression
+\eqref{eq:width-gluing} lies between the exterior optimum
+\(\max_{S\subseteq D}g(D\setminus S)\) and that optimum plus
+\(kU\). A rounding step thus changes the expected objective by
+at most \(kU D_0/Q\), irrespective of the height of the bag or the
+cost of the rest of the plan. Sum over the \(M\) steps. With
+\(Q\ge 4MkD_0/(\varepsilon N)\) the uniform error is at most
+\(\varepsilon NU/4\). Optimizing the rounded surrogate can then
+lose at most twice this error plus the one-sided reward-grid loss.
+This is at most \(\varepsilon NU\).
+
+The same argument gives an instance-specific certificate for any
+chosen \(Q\). At each node take the largest, over the generated
+transitions, of the actual total variation of the probability
+update times its largest normalized table entry before rounding.
+Use zero for transitions without rounding. This bounds the local
+perturbation for every plan because all reachable signatures
+are represented, including those whose scalar was discarded.
+The sum over nodes gives a uniform error bound. Subtracting
+this error from the optimum surrogate cost gives a lower bound
+on the optimum with the same reward grid.
+
+Per bag there are at most \(A^k(Q+1)^{D_0}\) signatures. All
+operations, including pairing the child records, cost a function of
+\(w,A,1/\varepsilon\) per bag times a polynomial in the input bit
+length. Probability arithmetic has polynomial bit length: a
+rounded distribution has common denominator \(Q\), a transition
+uses at most two such distributions and one input law, and exact
+scalar updates add these expectations and route costs over the
+bag tree. Exact primary costs can be retained throughout.
+\end{proof}

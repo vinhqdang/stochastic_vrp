@@ -1,0 +1,94 @@
+\section{Proof and sharpness for the proposal}\label{sec:ex-ante-proof}
+
+This section proves Theorem~\ref{main-thm:ex-ante} and gives the two sharpness statements. The notation of Section~\ref{main-sec:ex-ante} applies.
+
+\begin{proof}
+First mix the route choices independently according to \(x\).
+Under option \(a\) and local state \(s\), route \(i\) proposes to
+at most one standby, choosing \(b\) with probability
+\(y_{iasb}/(p_{ias}x_{ia})\) on positive-mass states. A standby
+accepts its highest-reward proposal. The rule is feasible
+because a route makes at most one proposal. At a positive
+threshold \(t\), let \(u_{ib}(t)\) be the probability of a
+proposal from \(i\) to \(b\) worth at least \(t\), and let
+\(\ell_b(t)=\sum_i u_{ib}(t)\le1\). Independence across routes gives
+\begin{equation}
+ \Pr\{\text{reward at }b\ge t\}
+ =1-\prod_i(1-u_{ib}(t))
+ \ge 1-e^{-\ell_b(t)}
+ \ge \alpha\ell_b(t).
+ \label{eq:ex-ante-layer}
+\end{equation}
+Integrating thresholds and summing over standbys gives expected
+reward at least \(\alpha R_f\). The expected primary cost is
+exactly \(C_f\). The inequality uses the standard correlation-gap
+calculation for choosing the best independent arrival.
+
+Now fix each route's option in turn by conditional expectation.
+Use the exact product in \eqref{eq:ex-ante-layer} to evaluate
+expected reward between successive local reward levels. For
+routes already fixed, use their conditional proposal law. For
+unfixed routes, use their mixture law. With one route under
+consideration the current conditional objective is a weighted
+average of the objectives after fixing its option. Choosing the
+best supported option never increases expected cost. Only the
+conditional proposal rule remains randomized. All calculations
+use polynomially many rational products and sums. Maximum-weight
+matching at dispatch can only improve this rule. The same argument
+starts from any feasible fractional solution. Minimizing the
+scaled objective compares its value to the feasible marginals of
+\(a^*\) and proves the final inequality.
+\end{proof}
+
+The factor concerns recourse rewards. Primary costs are retained
+in full. The gap between the lower and upper costs from the
+unscaled LP is at most \((1-\alpha)R_f\). This rounding rule has no
+positive multiplicative guarantee on net savings for the unscaled
+LP. To see this, give each of \(m>1\) routes a free inactive option
+and a paid option that rewards one with probability \(1/m\) at a
+common standby. Set the upgrade cost to
+\([1-(1-1/m)^m]/m\). The LP chooses every paid option, since the
+aggregate expected demand is one and each paid option has positive
+fractional net gain. The rounded plan is therefore forced to make
+every upgrade, and its true expected net savings are exactly zero.
+One paid option on its own gives strictly positive net savings.
+Upgrading half the routes gives net savings tending to
+\(1-e^{-1/2}-(1-e^{-1})/2>0\).
+This obstruction already occurs on a tree and compares the plans
+under optimal rematching.
+
+A further
+finite-degree bound is available. If at most \(m_b(t)\) routes
+can propose to \(b\) at threshold \(t\), the arithmetic-geometric
+mean inequality gives
+\[
+ 1-\prod_i(1-u_{ib}(t))
+ \ \ge\ 1-\left(1-\frac{\ell_b(t)}{m_b(t)}\right)^{m_b(t)}.
+\]
+Use zero when \(m_b(t)=0\). This bound retains the threshold
+loads and is sharper for small competition sets. The prototype
+uses the full product for the final policy bound.
+
+\paragraph{Two sharpness statements.}
+With one standby and \(m\) independently active unit-reward
+routes, each active with probability \(1/m\), the LP reward is
+one. The true reward is \(1-(1-1/m)^m\), so the LP reward factor
+is sharp. There is also an operational limit for a single
+proposal when more than one standby is available. Let \(B\) standbys
+be eligible for every route. Take \(B^2\) routes and an independent
+unit-reward state of probability \(p=1/B\) on each route, with zero
+reward otherwise. The central dispatcher earns \(\E\min(X,B)\),
+where \(X\) counts active routes. This is at least \(B-\sqrt B\)
+by the variance bound. Conditional on any shared random seed
+chosen before the states, local proposal probabilities \(u_{ib}\)
+are at most \(p\), \(\sum_{i,b}u_{ib}\le B\), and proposals are
+independent across routes. For \(B>1\),
+\[
+ 1-\prod_i(1-u_{ib})\le
+ 1-\exp\left(-\frac{\sum_i u_{ib}}{1-p}\right).
+\]
+Concavity and the load bound give expected total reward at most
+\(B(1-\exp[-1/(1-p)])\), including after averaging over the
+seed. Hence even the best one-proposal rule using only local
+states has asymptotic ratio at most \(1-1/e\) to central
+rematching on this family.
