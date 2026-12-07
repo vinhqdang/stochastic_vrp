@@ -2,7 +2,7 @@
 
 - **Working title** — Informative Pickup Routing
 - **State** — Exploratory research, open for edits
-- **Venue** — Undecided
+- **Venue** — OR Spectrum, special issue *Data-Driven Optimization*, deadline 2026-12-31 (chosen 2026-12-07; plan in [SUBMISSION_PLAN_ORSP.md](SUBMISSION_PLAN_ORSP.md))
 - **Identification result** — A synthetic construction shows that identical marginal
   distributions through order three can conceal which early visits are useful
   before a standby dispatch. The pilot computes exact minimax values and
