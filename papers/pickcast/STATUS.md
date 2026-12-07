@@ -4,7 +4,9 @@
   predicted from data* (working name PICKCAST; may change).
 - **Target:** OR Spectrum, special issue *Data-Driven Optimization* (`CFP.md`).
   **Deadline 31 December 2026.** Springer, hybrid: submit without open access.
-- **State:** **OPEN, planning** (opened 2026-12-07). Spec: `PROJECT.md`.
+- **State:** **STOPPED 2026-12-07** (author decision after G3). LaDe does not link pickup and delivery
+  operations (`PROJECT.md` §11), and G3 failed. The OR Spectrum slot goes to *informative pickup routing*.
+  Kept as a documented negative result; code and G1–G3 results stay for reference.
 - **Author:** Quang-Vinh Dang (single author unless decided otherwise).
 - **Roles:** planning and algorithm design in the master session; implementation delegated in
   small specified modules with tests; review as a separate pass.
@@ -22,3 +24,4 @@
 | 2026-12-07 | G3 run (trip-level routing, Amendment 2; modules `trips`, `scenarios`, `routing`, `g3`; 40 tests). **Data finding: courier, region and AOI ids are numbered independently in the pickup and delivery files (paired courier-days are ~22 km apart, as far as random pairs), so the Amendment 1 courier-day pairing joins different couriers.** Literal-protocol run (raw coordinates): RF beats the best baseline by >= 1% with Holm significance in 1 of 3 cities (vs the better uniform SAA: sh +3.3%, hz +0.9%, cq +0.4%): **G3 FAIL**. Aligned-geometry variant: 0 of 3. RF beats the point plan (+4% to +15%) and the quantile buffer (+12% to +33%) on raw geometry in every city, but not the better uniform SAA by 1%. See `code/results/g3/g3_summary.md` and `code/results/g3_aligned/g3_summary.md`. |
 
 | 2026-12-07 | G3 FAIL (1/3 raw, 0/3 aligned); LaDe pickup and delivery ids do not link, so no recorded tour both delivers and collects (`PROJECT.md` §11). Awaiting author decision. |
+| 2026-12-07 | Author chose option 1: stop PICKCAST, submit *informative pickup routing* to the OR Spectrum special issue instead. |
