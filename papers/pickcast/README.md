@@ -16,6 +16,11 @@ recorded operations. Target: OR Spectrum special issue *Data-Driven Optimization
 | `code/pickcast/instances.py` | M2: region-day instance builder (AOI delivery / pickup / booked counts, training-window AOI coordinates and depot proxy, haversine x detour matrix), eligible region-days |
 | `code/pickcast/leakage.py` | M3: feature-cutoff guard (G4): `filter_records`, `assert_no_leakage` |
 | `code/pickcast/g1.py` | M4: G1 data-sufficiency test CLI |
+| `code/pickcast/courier_days.py` | Courier-day instance builder (cities sh, hz, cq): listing of eligible courier-days with delivery / pickup / booked counts, AOI instance with training-window coordinates and depot proxy |
+| `code/pickcast/context.py` | Leakage-guarded context features per (courier or region, day): booked-before-cutoff count, lags 1 and 7, 14-day mean, weekday class, AOI-type mix, delivery count (definitions in the docstring) |
+| `code/pickcast/weights.py` | Weighted-empirical arms: kNN weights, random-forest leaf weights (Bertsimas-Kallus), GB point plus residual quantile, weighted quantile, pinball loss |
+| `code/pickcast/g2.py` | G2 CLI: rolling-origin courier-day test, cluster bootstrap, region-day descriptive series, leakage ablation |
+| `code/results/g2/` | G2 outputs: `g2_summary.md`, `g2_arms.csv`, `g2_counts.csv`, `g2_verdict.json`, row-level losses `rows_*.csv` |
 | `code/tests/` | pytest suite on synthetic frames (no network) |
 | `code/data_pins.json` | SHA-256 pins of the ten LaDe CSVs (committed) |
 | `code/results/g1/` | G1 outputs: `g1_summary.md`, `g1_cities.csv`, `g1_regions.csv`, `g1_anomalies.json` |
@@ -25,7 +30,7 @@ recorded operations. Target: OR Spectrum special issue *Data-Driven Optimization
 ```
 cd papers/pickcast/code
 pip install -r requirements.txt
-python -m pytest -q                 # 19 tests, no network
+python -m pytest -q                 # 27 tests, no network
 python -m pickcast.g1               # downloads missing CSVs into data_cache/ (about 1.9 GB), ~4 min
 ```
 
@@ -34,3 +39,14 @@ each file at the pinned Hugging Face commit (jl and yt came from an earlier copy
 every later load verifies against them and raises `PinMismatch` on any difference. Dates are `ds`
 (MMDD, no year): weekdays are never computed from a guessed calendar year; use `data.day_index` and
 the relative `data.weekday_class`.
+
+## Reproduce G2
+
+```
+cd papers/pickcast/code
+python -m pickcast.g2               # 4 cities in parallel, about 6 min on 4 cores; writes results/g2/
+```
+
+Settings (RF 200 trees, min_samples_leaf 10, max_features 0.5; GB 150 trees depth 3; kNN k from
+{5,...,200} on a time-ordered split of the training window; bootstrap 2000 resamples, seed 20261207)
+are documented in the `g2.py` docstring. Nothing is tuned on the second half of the test days.

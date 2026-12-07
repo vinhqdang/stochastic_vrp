@@ -1,0 +1,8 @@
+label,n_days,train_cut_day_idx,n_entities_total,n_entities_with_test_rows,n_eligible_with_test_rows,n_excluded,n_excluded_test_days,n_rows,n_train_rows,knn_k,n_test_rows,n_test_entities,n_test_days,n_courier_days_all
+sh/courier,184,110,241,163,15,148,1045,2826,1433,10,348,15,74,2826.0
+hz/courier,184,110,242,162,9,153,1385,2971,1235,10,351,9,74,2971.0
+cq/courier,184,110,151,115,9,106,749,2107,1023,10,335,9,74,2107.0
+sh/region,184,110,9,9,9,0,0,1345,686,5,659,9,74,
+hz/region,184,110,9,9,9,0,0,1631,965,10,666,9,74,
+yt/region,184,110,4,4,4,0,0,718,422,10,296,4,74,
+cq/region,184,110,1,1,1,0,0,178,110,5,68,1,68,

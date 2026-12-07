@@ -1,0 +1,26 @@
+{
+  "sh": {
+    "best_uniform": "own",
+    "best_contextual": "rf",
+    "improvement": 0.2311091471498009,
+    "ci_lo": 0.03754031117397457,
+    "ci_hi": 0.32650926172384126,
+    "pass": true
+  },
+  "hz": {
+    "best_uniform": "pooled",
+    "best_contextual": "rf",
+    "improvement": 0.38543465745538297,
+    "ci_lo": 0.07622347336509305,
+    "ci_hi": 0.599055265960986,
+    "pass": true
+  },
+  "cq": {
+    "best_uniform": "own",
+    "best_contextual": "rf",
+    "improvement": 0.06302201974183763,
+    "ci_lo": -0.1462643384261953,
+    "ci_hi": 0.31495432380228583,
+    "pass": false
+  }
+}
