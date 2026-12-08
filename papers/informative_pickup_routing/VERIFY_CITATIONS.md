@@ -63,3 +63,44 @@ specific results is used. Several DOIs guessed from memory during the search wer
   reference was added. If the author knows specific papers, add them with DOIs.
 - Confirm the licence of the LaDe dataset and whether it has a DOI (see `lade_hf`).
 - `tan2026` volume and pages at proof stage.
+
+## Round-2 literature candidates (2026-12-08)
+
+Response to the literature section of `reviews/internal_review_2026-12-07.md`. Each record was fetched from
+`api.crossref.org/works/<DOI>` and the authors, title, journal, year, volume, issue and pages were read back from the
+response (the DOI was first found by a bibliographic Crossref query, then fetched directly). BibTeX is in
+`submission_orsp/refs_candidates.bib`; `references.bib` and the `.tex` files are untouched. Verification covers existence
+and bibliographic data only; the relation sentences cite each work at the level of its title and topic.
+
+| Key | Reference | DOI | Relation to this paper |
+| --- | --- | --- | --- |
+| dror1989 | M. Dror, G. Laporte, P. Trudeau, "Vehicle Routing with Stochastic Demands: Properties and Solution Frameworks", Transportation Science 23(3):166-176, 1989 | 10.1287/trsc.23.3.166 | Foundational chance-constrained and recourse formulations for stochastic-demand VRP; the planning-side ancestor of the capacity gates behind the plan being screened. |
+| yang2000 | W.-H. Yang, K. Mathur, R. H. Ballou, "Stochastic Vehicle Routing Problem with Restocking", Transportation Science 34(1):99-112, 2000 | 10.1287/trsc.34.1.99.12278 | A-priori routes with depot restocking when capacity fails; the classical recourse that standby dispatch replaces by a handoff to a second vehicle. |
+| secomandi2000 | N. Secomandi, "Comparing neuro-dynamic programming algorithms for the vehicle routing problem with stochastic demands", Computers & Operations Research 27(11-12):1201-1225, 2000 | 10.1016/s0305-0548(99)00146-x | Learned (approximate DP) recourse policy for stochastic demands, the dynamic-programming counterpart of the online handoff rule used downstream of the pickup-first choice. |
+| secomandi2009 | N. Secomandi, F. Margot, "Reoptimization Approaches for the Vehicle-Routing Problem with Stochastic Demands", Operations Research 57(1):214-230, 2009 | 10.1287/opre.1080.0520 | Partial-reoptimisation policies with restocking and a value comparison against a-priori plans; closest published analogue of measuring what online recourse adds over the static plan. |
+| bertazzi2018 | L. Bertazzi, N. Secomandi, "Faster rollout search for the vehicle routing problem with stochastic demands and restocking", European Journal of Operational Research 270(2):487-497, 2018 | 10.1016/j.ejor.2018.03.034 | Rollout over restocking policies; a cheap lookahead benchmark for the screen versus full re-solving. |
+| bent2004 | R. W. Bent, P. Van Hentenryck, "Scenario-Based Planning for Partially Dynamic Vehicle Routing with Stochastic Customers", Operations Research 52(6):977-987, 2004 | 10.1287/opre.1040.0124 | Multiple-scenario-approach for stochastic customers; the sampling idea behind evaluating a first-visit choice on sampled futures. |
+| birge1982 | J. R. Birge, "The value of the stochastic solution in stochastic linear programs with fixed recourse", Mathematical Programming 24(1):314-325, 1982 | 10.1007/bf01585113 | Source of the value of the stochastic solution (VSS) and its bounds; the framework for the paper's "value of information" quantities (cost of ignoring uncertainty). Linear programs, not routing. |
+| archetti2016 | C. Archetti, M. Savelsbergh, M. G. Speranza, "The Vehicle Routing Problem with Occasional Drivers", European Journal of Operational Research 254(2):472-480, 2016 | 10.1016/j.ejor.2016.03.049 | Supplementary flexible-capacity vehicles with a per-use price beside the regular fleet; related to the standby vehicle and its price schedule. |
+| arslan2019 | A. M. Arslan, N. Agatz, L. Kroon, R. Zuidwijk, "Crowdsourced Delivery - A Dynamic Pickup and Delivery Problem with Ad Hoc Drivers", Transportation Science 53(1):222-235, 2019 | 10.1287/trsc.2017.0803 | Ad hoc drivers taking over tasks dynamically (handoff-like use of backup capacity), with a rolling-horizon matching policy. |
+| dethloff2001 | J. Dethloff, "Vehicle routing and reverse logistics: the vehicle routing problem with simultaneous delivery and pick-up", OR Spektrum 23(1):79-96, 2001 | 10.1007/pl00013346 | Defines VRPSPD and the benchmark instances used here; in the target journal. |
+| mitrovic2004 | S. Mitrovic-Minic, R. Krishnamurti, G. Laporte, "Double-horizon based heuristics for the dynamic pickup and delivery problem with time windows", Transportation Research Part B 38(8):669-685, 2004 | 10.1016/j.trb.2003.09.001 | Dynamic pickup-and-delivery with requests revealed over time; contrast with this paper where the pickup amounts are uncertain, not the request set. |
+| ulmer2019adp | M. W. Ulmer, J. C. Goodson, D. C. Mattfeld, M. Hennig, "Offline-Online Approximate Dynamic Programming for Dynamic Vehicle Routing with Stochastic Requests", Transportation Science 53(1):185-202, 2019 | 10.1287/trsc.2017.0767 | Offline value approximation used online for stochastic requests; same offline-learning/online-decision split as the screen plus recourse. |
+
+Names with accents (Mitrovic-Minic, Francois Margot) are stored as Unicode, as returned by Crossref; convert to
+`{\'c}`, `{\v{s}}`, `{\c{c}}` if the build is not UTF-8.
+
+### Not verified / rejected
+
+- Value of information (VOI/EVPI/VSS) specifically for routing: three Crossref queries (including "value of the stochastic
+  solution vehicle routing") returned no matching paper, so none is added. Birge (1982) is the only VSS source and is
+  LP-based; the paper must say so.
+- Gendreau, Laporte, Seguin, "Stochastic vehicle routing", EJOR 88(1):3-12, 1996 (10.1016/0377-2217(95)00050-x) and the
+  Operations Research 44(3):469-477 tabu paper (10.1287/opre.44.3.469) exist on Crossref and are real; omitted only to
+  stay within 12, not rejected.
+- Thomas and White, "Anticipatory route selection", Transportation Science 38(4):473-487, 2004 (10.1287/trsc.1030.0071),
+  and Ghiani et al., Transp. Res. Part E 45(1):96-106, 2009 (10.1016/j.tre.2008.08.003): exist, weaker fit; not added.
+- Archetti, Guerriero, Macrina, "The online vehicle routing problem with occasional drivers", C&OR 127:105144, 2021
+  (10.1016/j.cor.2020.105144): exists, optional online follow-up.
+- A standby/backup-vehicle paper by name: none located on Crossref with confidence; occasional-driver papers above are
+  the nearest verified work.
