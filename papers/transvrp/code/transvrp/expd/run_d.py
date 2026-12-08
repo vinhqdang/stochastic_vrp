@@ -49,6 +49,7 @@ from .mapping import eligible_routes, mapping, route_paths, stable_hash  # noqa:
 from .sources import CODE_DIR, SOURCES, build_source  # noqa: E402
 
 N_TRAIN = 100_000
+FIT_WINDOW = 28                # section 4 (changelog 2026-12-08): fit on the 28 usable days before the split
 TRAIN_SEED_OFFSET = 1          # training seed = mapping seed + 1 (section 4)
 Q_VALUES = (0, 1, 2, 3, 4)
 SPLITS = ("dev", "test")
@@ -142,11 +143,24 @@ def _eval_simulated(spec, models, stats, ev) -> np.ndarray:
     return np.asarray(costs, dtype=float)
 
 
+def fit_window_source(source, split: str, window: int = FIT_WINDOW):
+    """Copy of ``source`` whose 'history' is the ``window`` usable days immediately before
+    the first day of ``split`` (weekday weights and generator both use these days).
+    For dev these are the last history days; for test, the last dev and history days."""
+    import dataclasses
+    start = int(source.split[split][0])
+    if start < window:
+        raise ValueError(f"split {split!r} starts at day {start} < window {window}")
+    hist = np.arange(start - window, start)
+    return dataclasses.replace(source, split={**source.split, "history": hist})
+
+
 def compute_job(source, spec, q: int, split: str, n_train: int = N_TRAIN) -> dict:
     """Fit all arms on the training paths of one (source, route, mapping) and evaluate them
     on the days of ``split``. Returns {"costs": {arm: (n_eval,)}, "record": dict}.
-    Only the history days (generator fit) and the days of ``split`` are read."""
+    Only the FIT_WINDOW days before ``split`` (generator fit) and the days of ``split`` are read."""
     t_job = time.perf_counter()
+    source = fit_window_source(source, split)
     mp = mapping(source, spec, q)
     hist = route_paths(source, spec, mp, "history")
     gen = FittedGenerator.fit(hist)

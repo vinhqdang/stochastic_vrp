@@ -70,7 +70,7 @@ def test_compute_job_all_arms_finite_and_oracle_best(synthetic):
     for arm in R.ARMS:
         assert costs["oracle"].mean() <= costs[arm].mean() + 1e-9, arm
     rec = out["record"]
-    assert rec["n_eval"] == n_dev and rec["n_hist"] == len(src.split["history"])
+    assert rec["n_eval"] == n_dev and rec["n_hist"] == R.FIT_WINDOW
     assert rec["n_train"] == N_TRAIN_TEST
     for key in ("rho_d", "rho_p", "rho_pd", "hist_W_mean", "gen_W_mean"):
         assert key in rec
@@ -205,3 +205,21 @@ def test_run_split_refuses_test_before_building_jobs(monkeypatch, tmp_path):
     monkeypatch.setattr(R, "make_jobs", no_jobs)
     with pytest.raises(R.SplitGateError):
         R.run_split("test", ["hz"], results_root=tmp_path)
+
+
+def test_fit_window_source_precedes_split():
+    import numpy as np
+    from types import SimpleNamespace
+    import dataclasses
+    from transvrp.expd import run_d
+    from transvrp.expd.sources import Source, split_indices
+    n = 100
+    sp = split_indices(n)
+    src = Source(name="x", days=list(range(n)), split=sp, dow=np.arange(n) % 7, pick=None, deliv=None)
+    for split in ("dev", "test"):
+        w = run_d.fit_window_source(src, split, window=28)
+        h = w.split["history"]
+        assert len(h) == 28 and h[-1] == sp[split][0] - 1
+        assert np.intersect1d(h, sp[split]).size == 0
+        assert np.array_equal(w.split[split], sp[split])
+    assert len(src.split["history"]) == 50   # original untouched
