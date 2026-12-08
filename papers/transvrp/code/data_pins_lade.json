@@ -1,0 +1,52 @@
+{
+  "delivery_cq": {
+    "bytes": 145068417,
+    "commit": "be2cec02775cafc8d52230303f32134382bcc50b",
+    "sha256": "114a35e9a31f817a3c9efb8513924688706bcedfa85ccd69df696eb5e8eddea2"
+  },
+  "delivery_hz": {
+    "bytes": 286893611,
+    "commit": "be2cec02775cafc8d52230303f32134382bcc50b",
+    "sha256": "9969df2a5c79dadc6149c384e3632eccc0417d01a2575a74db2310e786541c22"
+  },
+  "delivery_jl": {
+    "bytes": 4736342,
+    "commit": "be2cec02775cafc8d52230303f32134382bcc50b",
+    "sha256": "12e2cf4664dd5b4475d39dddee8872f5a03b3082f08f0eece7f103baee6c6e73"
+  },
+  "delivery_sh": {
+    "bytes": 228069571,
+    "commit": "be2cec02775cafc8d52230303f32134382bcc50b",
+    "sha256": "da875abddbb01ac324106b9b9ce33181e5e8530e77359a12ee68567fd1cc3bbf"
+  },
+  "delivery_yt": {
+    "bytes": 31532960,
+    "commit": "be2cec02775cafc8d52230303f32134382bcc50b",
+    "sha256": "aa5bca7fdaa8c89d4ab50a2ed2b94fb09f608acc49fc1108a1a612e9c0f5a7ad"
+  },
+  "pickup_cq": {
+    "bytes": 190522468,
+    "commit": "be2cec02775cafc8d52230303f32134382bcc50b",
+    "sha256": "d58248d1aca9cf155bd202f311dff73f8562174d4e4041160a3996878143b056"
+  },
+  "pickup_hz": {
+    "bytes": 335817674,
+    "commit": "be2cec02775cafc8d52230303f32134382bcc50b",
+    "sha256": "390b80be91d9b1ff80594c29d5206633db2759d54ccd4dff3d9f6f80513ab3e2"
+  },
+  "pickup_jl": {
+    "bytes": 43801745,
+    "commit": "be2cec02775cafc8d52230303f32134382bcc50b",
+    "sha256": "ac5b9f76605b544bd19d79703d137c8656c5395dfaeeb297e3b10ea6b30c3eb1"
+  },
+  "pickup_sh": {
+    "bytes": 228339849,
+    "commit": "be2cec02775cafc8d52230303f32134382bcc50b",
+    "sha256": "ebc564f1b6235e09ccca7cf4ccfe8a2014c91e99d973516e69350da9f7424db9"
+  },
+  "pickup_yt": {
+    "bytes": 190190713,
+    "commit": "be2cec02775cafc8d52230303f32134382bcc50b",
+    "sha256": "00c049925a41d92112795718021f348da07f1adb84002de3f5707aef6ac01e91"
+  }
+}
