@@ -190,7 +190,8 @@ def evaluate(instance, costs, deadline, *, aligned, width, buffer, dwell,
     assert fitted_access <= 1e-8
     if extras is not None:
         extras.update(model=model, prior=prior, plan=plan, sites=sites, base_model=base[7], base_plan=base[2],
-                      base_sites=base[1], charges=charges, positive=positive, reachable=reachable)
+                      base_sites=base[1], charges=charges, positive=positive, reachable=reachable,
+                      training=training)
     assert np.allclose((restricted - full)[:, ~uses_new], 0)
     assert np.allclose((geo_restricted - geo)[:, ~geo_uses_new], 0)
     return (
