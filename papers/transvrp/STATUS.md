@@ -2,11 +2,18 @@
 
 - **Title:** *Recorded pickups and deliveries improve learned recourse in
   stochastic vehicle routing* (single author, Quang-Vinh Dang).
-- **State:** **UNDER REVIEW at Computers & Industrial Engineering, submitted
-  2026-12-03 — FROZEN.** Edit only in response to the editor or reviewers.
-  Earlier: rejected at prescreening by Transportation Research Part C
-  (2026-12-03; submitted 2026-12-01; scope, no merit assessment; letter in
-  `reviews/trc_decision_2026-12-03.md`).
+- **State (8 Dec 2026):** **DESK-REJECTED at Computers & Industrial
+  Engineering** ("not a significant contribution to the literature of
+  industrial engineering"; no review; `reviews/caie_decision_2026-12-08.md`).
+  **OPEN** while the next venue is chosen.
+
+### Submission history
+
+| # | Date | Journal | Outcome | Record |
+|---|---|---|---|---|
+| 1 | 1 Dec 2026 | Transportation Research Part C | Rejected at prescreening 3 Dec 2026 (not enough theory or emerging-technology angle) | `submission_trc/` (tag `transvrp-trc-submitted`), `reviews/trc_decision_2026-12-03.md` |
+| 2 | 3 Dec 2026 | Computers & Industrial Engineering | Desk-rejected 8 Dec 2026 (not a significant contribution to industrial engineering) | `submission_caie/` (commit `e010702`), `reviews/caie_decision_2026-12-08.md` |
+
 - **Venue:** Transportation Research Part C: Emerging Technologies (decided
   2026-12-01; was Transportation Science, judged a stretch: modest effect, simulated
   demand only). Manuscript converted to Elsevier `elsarticle` (author names shown,
@@ -80,3 +87,15 @@ revision); generative-AI declaration handled by the author on the portal.
 - **Submitted to Computers & Industrial Engineering on 3 December 2026** by
   the author (manuscript PDF, title page, cover letter, highlights).
   Manuscript number: to be recorded. **Frozen while under review.**
+
+## 8 December 2026 — desk rejection at Computers & Industrial Engineering
+
+- Rejected by the receiving editor without review: "does not represent a
+  significant contribution to the literature of industrial engineering".
+  Letter: `reviews/caie_decision_2026-12-08.md`.
+- Second desk-level rejection in a week. Unlike the TR Part C letter, this
+  one is about the size of the contribution, not only about scope.
+- `submission_caie/` is kept as the record. Next venue: to be chosen by the
+  author. Avoid Transportation Research Part E while TEMPO is under review
+  there, and OR Spectrum while *informative pickup routing* targets its
+  special issue.
