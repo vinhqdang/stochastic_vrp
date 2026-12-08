@@ -1,6 +1,6 @@
 \section{Searching the cases the screen leaves open}\label{sec:search}
 
-When the regret certificate \eqref{eq:total-opportunity} is positive, some route may profit from a different first visit and the stochastic problem has to be solved or approximated. This section gives the complexity of that problem, a lower bound for search, a polynomial-time proposal with a certified gap, and a sample certificate for the routes that remain. The remaining exact algorithms are in Online Resource~1.
+When the regret certificate \eqref{eq:total-opportunity} is positive, some route may profit from a different first visit and the stochastic problem has to be solved or approximated. This section gives the complexity of that problem, a lower bound for search, a polynomial-time proposal with a certified gap, and a sample certificate, simulated from the fitted law, for the routes that remain. The remaining exact algorithms are in Online Resource~1.
 
 \subsection{Complexity}
 
@@ -59,7 +59,7 @@ The conditional marginals equal the given marginals by route independence. Under
 
 The proof uses a scalar maximum after conditioning on the other routes. It therefore applies even if an option that is best for one standby is infeasible or expensive for another. If a common regime is observed by dispatch and costs and score laws can be specified conditional on that regime, the theorem extends by applying it conditionally, provided route blocks are independent within each regime. The original plan must remain fixed before the regime is observed, while the relaxation may observe it. The weighted average of the conditional bounds is valid and is optimal within the corresponding conditional coupling class.
 
-\paragraph{In what sense the bound is best.} Theorem~\ref{thm:coupling} is an optimality statement within a class of valid bounds, not a statement about closeness to \(V^*\). The bound stays valid whatever the actual joint law of the early pickups on a route, because the cost of every fixed plan depends only on the marginals. Take one route, one standby and zero costs and charges, so that \(V^{\rm AI}=-\E\max(Z_1,Z_2,0)\). If \(Z_1,Z_2\) are each \(0\) or \(1\) with probability one half, the common-quantile coupling gives \(-1/2=V^*\), while the antithetic coupling gives only \(-1\). If \(Z_1\in\{0,2\}\) with probability one half and \(Z_2\equiv1\), every coupling gives \(-3/2\) whereas \(V^*=-1\): the bound cannot be improved within the relaxation class, and it still leaves a gap of one half.
+\emph{In what sense the bound is best.} Theorem~\ref{thm:coupling} is an optimality statement within a class of valid bounds, not a statement about closeness to \(V^*\). The bound stays valid whatever the actual joint law of the early pickups on a route, because the cost of every fixed plan depends only on the marginals. Take one route, one standby and zero costs and charges, so that \(V^{\rm AI}=-\E\max(Z_1,Z_2,0)\). If \(Z_1,Z_2\) are each \(0\) or \(1\) with probability one half, the common-quantile coupling gives \(-1/2=V^*\), while the antithetic coupling gives only \(-1\). If \(Z_1\in\{0,2\}\) with probability one half and \(Z_2\equiv1\), every coupling gives \(-3/2\) whereas \(V^*=-1\): the bound cannot be improved within the relaxation class, and it still leaves a gap of one half.
 
 \subsection{Search and exact algorithms}\label{sec:algorithms}
 
@@ -121,7 +121,7 @@ reward.
 
 The guarantee is bicriteria, not an approximation ratio. The bound charges the primary cost of the LP in full and credits only a fraction \(\alpha\) of its recourse reward, and the certified gap is the additive quantity \(R_f/e\), computed from the LP solution; it does not bound the ratio of \(V(\hat a)\) to \(V^*\). Online Resource~1 (Section~\ref{ESM-sec:ex-ante-proof}) gives the proof, shows that the factor \(1-1/e\) cannot be improved relative to \(R_f\), and shows that rounding the unscaled LP has no multiplicative guarantee on net savings.
 
-\subsection{A paired-sample certificate after screening}
+\subsection{A fitted-law sample certificate after screening}
 \label{sec:paired-search}
 
 When the screen leaves a few routes with genuine alternatives,
@@ -148,7 +148,7 @@ works for every pair of fixed plans.
 
 The proof, a convex-order uncrossing argument, is in Online Resource~1 (Section~\ref{ESM-sec:paired-proof}).
 
-\paragraph{One-route bounds on the change in matching reward.}
+\emph{One-route bounds on the change in matching reward.}
 Let \(\rho\) be the reference plan and delete from every menu the options with a negative valid gain bound from Theorem~\ref{thm:opportunity-screen}; no optimal plan uses them, so \(V^*\) is attained among the retained plans. A route is \emph{open} if it retains an option other than \(\rho_i\). Let \(k\) be the number of open routes, \(A\) the largest number of retained options on an open route, and \(\mathcal X\) the set of retained plans other than \(\rho\), so \(|\mathcal X|\le A^k-1\). For \(a\in\mathcal X\) let \(S(a)=\{i:a_i\ne\rho_i\}\).
 
 Under the common-quantile coupling the scores of route \(i\) under \(a_i\) and \(\rho_i\) form finitely many pairs \((z^a_s,z^\rho_s)\), \(s\in\mathcal S_{ia}\), one for each interval between the merged breakpoints of the two distribution functions, so \(|\mathcal S_{ia}|\le|\operatorname{supp}Z_{ia_i}|+|\operatorname{supp}Z_{i\rho_i}|-1\). For \(\beta\ge0\) put
@@ -181,7 +181,7 @@ Switch the routes of \(S(a)\) from \(\rho_i\) to \(a_i\) one at a time. Each swi
 
 Lemma~\ref{lem:range} concerns the coupling that the certificate simulates; by Theorem~\ref{thm:paired-coupling} no other coupling has a smaller essential support width.
 
-\paragraph{The certificate.} For \(m\) fresh independent coupled draws let \(\widehat G_a\) be the sample mean of \(G_a\), so \(\E\widehat G_a=V(\rho)-V(a)\). For \(\delta\in(0,1)\) put
+\emph{The certificate.} For \(m\) fresh independent coupled draws let \(\widehat G_a\) be the sample mean of \(G_a\), so \(\E\widehat G_a=V(\rho)-V(a)\). For \(\delta\in(0,1)\) put
 \[
  r(a)=\Delta(a)\sqrt{\frac{\log(2|\mathcal X|/\delta)}{2m}} .
 \]
@@ -189,9 +189,9 @@ By Lemma~\ref{lem:range} and Hoeffding's inequality, \(\Pr\{|\widehat G_a-\E G_a
 \[
  \underline G\le V(\rho)-V(\hat a)\le V(\rho)-V^*\le\overline G ,
 \]
-because \(V^*\) is attained among the retained plans. The deterministic bound \eqref{eq:total-opportunity} can tighten \(\overline G\). If \(\overline G=\widehat G_{a'}+r(a')>0\), then \(\underline G\ge\widehat G_{a'}-r(a')\) by the choice of \(\hat a\), or \(\underline G=0\ge\widehat G_{a'}-r(a')\), so \(\overline G-\underline G\le2\max_ar(a)\). The statement is conditional on the model.
+because \(V^*\) is attained among the retained plans. The deterministic bound \eqref{eq:total-opportunity} can tighten \(\overline G\). If \(\overline G=\widehat G_{a'}+r(a')>0\), then \(\underline G\ge\widehat G_{a'}-r(a')\) by the choice of \(\hat a\), or \(\underline G=0\ge\widehat G_{a'}-r(a')\), so \(\overline G-\underline G\le2\max_ar(a)\). The statement is conditional on the model: the draws are simulated from the fitted law, so the certificate is a computation inside that law and cannot detect a law that is misspecified or has drifted, and a positive \(\underline G\) is not evidence that the change pays on a realised day (Section~\ref{sec:realised}).
 
-\paragraph{Sample size.} Lemma~\ref{lem:range} gives \(\Delta(a)\le2kR_{\max}\), and \(\log(2|\mathcal X|/\delta)\le k\log A+\log(2/\delta)\). Hence
+\emph{Sample size.} Lemma~\ref{lem:range} gives \(\Delta(a)\le2kR_{\max}\), and \(\log(2|\mathcal X|/\delta)\le k\log A+\log(2/\delta)\). Hence
 \(\overline G-\underline G\le 2\max_ar(a)\le4kR_{\max}\sqrt{(k\log A+\log(2/\delta))/(2m)}\), which is at most \(\epsilon\) as soon as
 \[
  m\ \ge\ \frac{8k^2R_{\max}^2\,\bigl(k\log A+\log(2/\delta)\bigr)}{\epsilon^2},

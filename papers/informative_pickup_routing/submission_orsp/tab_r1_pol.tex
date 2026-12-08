@@ -1,0 +1,16 @@
+\begin{tabular}{lrrrr}
+\toprule
+Policy & \shortstack{Changes\\(share of cells)} & \shortstack{Gain per cell\\{[}95\% CI{]}} & \shortstack{Loss\\rate} & \shortstack{Median\\change}\\
+\midrule
+Never change & 0 & 0 &  & \\
+Always change to the exact plan & 7,689 (56.9\%) & 1.95 [1.45, 2.44] & 70\% & $-$0.033\\
+Rule: certified lower bound $>0$ & 7,168 (53.1\%) & 1.93 [1.45, 2.42] & 70\% & $-$0.034\\
+\midrule
+\multicolumn{5}{l}{\emph{Same 4,564 cells, fitted on 05-01 to 07-31 (de-duplicated loads)}}\\
+Always change to the exact plan & 2,597 (56.9\%) & 2.63 [1.85, 3.38] & 70\% & $-$0.034\\
+Rule: certified lower bound $>0$ & 2,394 (52.5\%) & 2.58 [1.78, 3.32] & 70\% & $-$0.036\\
+\multicolumn{5}{l}{\emph{Same cells, law refit on the previous 28 days}}\\
+Always change to the exact plan & 2,592 (56.8\%) & 0.98 [0.02, 1.97] & 70\% & $-$0.040\\
+Rule: certified lower bound $>0$ & 2,425 (53.1\%) & 0.98 [0.08, 1.92] & 70\% & $-$0.043\\
+\bottomrule
+\end{tabular}

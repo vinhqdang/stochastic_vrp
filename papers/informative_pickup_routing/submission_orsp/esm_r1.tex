@@ -1,0 +1,231 @@
+\section{Realised-day results, de-duplicated loads, the decision rule and independence}\label{sec:r1}
+
+This section documents the evidence of Sections~\ref{main-sec:lade-screen} and~\ref{main-sec:lade-audit} that goes beyond the first snapshot screen: the distribution of realised gains, a rerun with de-duplicated area loads, the decision rule applied to the snapshot cells, a refit of the laws on recent data, a longer search budget for Shanghai, the check of the product-of-marginals screen against the day-aligned joint law, and the joint-event ceiling of the audit. Every table of this section is generated from the archived CSV files in \texttt{manuscript\_results/r1} by \texttt{make\_orsp\_r1\_tables.py}. The code is in the directory of the working manuscript (\texttt{run\_r1\_*.py}, tests in \texttt{test\_r1.py}).
+
+\subsection{Definitions}\label{sec:r1-defs}
+
+A \emph{changed cell} is a snapshot-design-fleet cell with more than one feasible first visit, a combined price bound above \(10^{-9}\), an exact search that was attempted (complete or stopped at the time limit), a fitted regret above \(10^{-9}\), and a plan that differs from the prior-mean plan. The \emph{gain} of a cell is the realised cost of the prior-mean plan minus that of the searched plan on the realised morning counts of the snapshot day, in cost units, so a positive value favours the searched plan. Per-cell relative gains are unstable, because a few single-route cells have a prior-mean cost below one, so the relative gain is the ratio of sums, 100 times the total gain over the total realised cost of the prior-mean plan. The trimmed mean removes 10\% from each tail. All intervals are percentile intervals that resample calendar days (2,000 resamples, seed 0), since the cells of one day share the realised counts. The share of the total gain carried by the top 5\% of cells exceeds 100\% when the remaining cells net to a loss.
+
+The \emph{archive} is the output of the first snapshot screen (13,524 cells, 7,938 changed), to which the realised cost of the prior-mean plan was added by a rerun of that plan alone. The \emph{submitted-law rerun} repeats the full pipeline on every second day; it reproduces the archive in 6,650 of 6,744 cells, and the 94 differences are cells whose two-second exact search finishes or not depending on machine load.
+
+\emph{De-duplicated loads.} In the archive each pending task of an area carries the area's full count series, so an area with several pending tasks is counted several times. The rerun divides the area's counts (training days and realised day) equally among the pending tasks of that area at the snapshot, counted over all couriers of the region, so the loads of an area sum to its recorded count. Merging the tasks into one stop would change the menus and eligibility sets, which is everything else in the screen; splitting leaves menus, eligibility, staging, costs, replay and exact search unchanged. Equal shares are the only division available without recorded volumes. The capacity is rederived as before, from the de-duplicated loads, so de-duplication rescales loads and capacity together and leaves the overflow pattern largely unchanged. It removes the repeated counting but not the overflow that the capacity choice builds in.
+
+\emph{Recent refit.} The whole pipeline (screen, search, certificate) is rerun with the area laws and the median-load capacity fitted on the 28 days before the snapshot day instead of 1 May to 31 July, with de-duplicated loads and every third day. The run \emph{same days} is the de-duplicated run restricted to the days of the recent run.
+
+\subsection{Screen status, archive versus de-duplicated loads}\label{sec:r1-status}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Status of the snapshot cells, archive / de-duplicated loads. Certified: combined price bound zero. Complete exact, unfinished and skipped refer to the cells that are not certified (exact search finished, stopped at two seconds, or skipped because a component has more than 16,384 states). Changed: cells with a plan that differs from the prior-mean plan.}
+\label{tab:r1-status}
+\resizebox{\textwidth}{!}{\input{tab_r1_status}}
+\end{table}
+
+Of the 7,938 changed cells of the archive, 528 are unfinished incumbents, that is, the best plan found when the two-second limit stopped the search, which is not known to be the exact plan. Unfinished and skipped cells are not excluded from the base of the certified shares. The earlier statement that unfinished cells are not counted as improvable was wrong: they are counted when the incumbent differs from the prior-mean plan. Table~\ref{tab:r1-e4status} reports the complete cells and the unfinished incumbents separately.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Realised gain of changed cells, complete exact plans and unfinished incumbents (cost units; columns as in Table~\ref{tab:r1-e4all}).}
+\label{tab:r1-e4status}
+\resizebox{\textwidth}{!}{\input{tab_r1_e4_status}}
+\end{table}
+
+\subsection{Distribution of the realised gain}\label{sec:r1-dist}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Realised gain of changed cells by sample and city (cost units). Trimmed mean: 10\% from each tail. Top 5\% share: share of the total gain carried by the 5\% of cells with the largest gains. Gain in \% of route cost: ratio of sums over the realised cost of the prior-mean plan. Intervals resample days.}
+\label{tab:r1-e4all}
+\resizebox{\textwidth}{!}{\input{tab_r1_e4_all}}
+\end{table}
+
+\subsection{The decision rule on the snapshot cells}\label{sec:r1-rule}
+
+The rule of Section~\ref{main-sec:insights} keeps the prior-mean plan in a certified cell; otherwise it takes the exact plan (search over the full menus, which contains the screened options) as the candidate and adopts it only if the lower confidence bound of the paired sample certificate is positive. The certificate is the construction of Theorem~\ref{main-thm:paired-coupling} and Section~\ref{main-sec:paired-search} restricted to the two plans, the prior-mean plan and the candidate, because the general routine enumerates all retained plans and refuses more than 256. It uses 2,000 draws, the range \(W\) equal to the sum of the one-row envelope widths of the changing routes, and the Hoeffding radius \(W\sqrt{\log(2/0.05)/(2m)}\). The draws are generated from the fitted law with the model's own distribution functions; no recorded day enters, and the snapshot day is never seen. The plug-in variant uses radius zero. The gain per base cell counts a kept plan as zero, and the base is the set of cells with more than one feasible first visit.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Policies on the snapshot cells (cost units, pooled over cities). Changes avoided by the rule: changes proposed by the exact search that the certificate rejects. Loss rate: share of adopted changes with negative realised gain.}
+\label{tab:r1-polall}
+\resizebox{\textwidth}{!}{\input{tab_r1_pol_all}}
+\end{table}
+
+The Hoeffding range \(W\) has median 14 and the radius at 2,000 draws has median 0.43, small next to the fitted gains, so the lower bound is positive whenever the fitted law says the exact plan is better.
+
+\subsection{Gain by fitted regret}\label{sec:r1-quintile}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Realised gain of changed cells by quintile of the fitted regret of the cell (post hoc diagnostic; no threshold was chosen or tuned from it).}
+\label{tab:r1-quintile}
+\input{tab_r1_quintile}
+\end{table}
+
+\subsection{Shanghai with a ten-second search budget}\label{sec:r1-s10}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Shanghai, de-duplicated loads, every fourth day (686 cells, the same cells in both runs). Entries are two-second budget / ten-second budget.}
+\label{tab:r1-s10}
+\resizebox{\textwidth}{!}{\input{tab_r1_s10}}
+\end{table}
+
+\subsection{Independence across routes}\label{sec:r1-indep}
+
+The screen draws each route's signal from its own marginal law and treats routes as independent (product law); within a route, the stops of an area are day-aligned, which the route load needs. The day-aligned joint law over the 92 training days, in which all routes' fitted scores on day \(d\) occur together, enters only the replay. To measure the mismatch we evaluate the expected cost of a plan under the aligned joint law by day-by-day matching and compute the regret of the prior-mean plan under it: exactly by enumeration per matching component (up to 4,000 plans for snapshot cells and 20,000 for the workload settings) and otherwise by coordinate descent, which gives a lower bound on the regret. Joint regrets are exact in all 600 workload settings and in 80\% of the snapshot cells (57\% in Chongqing). The evaluator is tested against the product-law cost and against a two-route matching.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Correlation of daily morning counts between areas of the same region (areas with mean count at least one, training window).}
+\label{tab:r1-corr}
+\input{tab_r1_corr}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Workload settings: certificate of the product-law screen against the regret under the aligned joint law. Certified, product law: the combined bound is zero. Zero regret, joint law: the prior-mean plan is optimal under the aligned law. Positive joint regret: certified under the product law but not optimal under the aligned law.}
+\label{tab:r1-e1}
+\resizebox{\textwidth}{!}{\input{tab_r1_e1flips}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Snapshot cells: certificate of the product-law screen against the regret under the aligned joint law. Max regret: largest joint-law regret among the certified cells. Mean regret: mean exact regret under the product law and under the joint law over the same cells. Correlation: correlation of the two regrets. Exact joint: share of cells whose joint regret is exact.}
+\label{tab:r1-e4flips}
+\resizebox{\textwidth}{!}{\input{tab_r1_e4flips}}
+\end{table}
+
+In the other direction, some uncertified cells are certified under the aligned law (63 of 360 uncertified workload settings, 497 of 9,641 uncertified de-duplicated snapshot cells), and the joint-law regret exceeds the product-law combined bound in 6 workload settings and in 90 snapshot cells (0.9\%), so the bound does not carry over to the joint law. The product-law screen is therefore an approximation to the aligned-law regret on this workload; it does not certify the aligned law.
+
+\subsection{Joint-event ceiling and the full audit table}\label{sec:r1-ceiling}
+
+Table~\ref{tab:r1-ceiling8} sums the joint events over the eight design cells of the audit (both screens, eight and fifteen minutes, two and four standbys). The bays of the audit are chosen greedily near the first stops of each snapshot, a placement that favours joint events; three random placements and depot bays give the comparison. Table~\ref{tab:appointment-lade} gives the counts of the audit by cell.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Joint events summed over the eight design cells of the audit (1,104 snapshots per city and cell).}
+\label{tab:r1-ceiling8}
+\input{tab_r1_ceiling8}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{LaDe appointment audit in five cities, 1,104 snapshots per design in each. Cells give the number of snapshots with an alternative that adds an edge, followed by the number with joint access and contention (the new edge, at least two distinct original neighborhoods, and a positive matching shortage if all routes reachable somewhere in their menus requested a standby), by response allowance in minutes and number of standbys. Flexible counts snapshots with multiple feasible visits.}
+\label{tab:appointment-lade}
+\footnotesize
+\input{tab_audit}
+\end{table}
+
+\subsection{Published-tour panel: menu construction and replay}\label{sec:r1-gh}
+
+The panel of Section~\ref{main-sec:gh-panel} is built as follows.
+
+To construct the menus, consider up to five fixed prefix lengths per route. At each prefix the three next stops are candidates for the first service after the prefix, followed by the remaining stops in their original order. We test 39 equally spaced interior epochs over the depot schedule, with the depot or an original anchor address as candidate bay. In the \emph{flexibility} design we choose the epoch and reference bay that admit the most distinct routes with a feasible alternative and at least one reachable option. In the \emph{new-edge} design we first maximize the number of routes for which an alternative opens access to the reference bay. Both designs use geometry and published time windows before any pickup draw; ties are broken deterministically, a single prefix is chosen per route, and the remaining bays are selected by coverage. These designs were explored after the original calendar screen found little useful choice, so the panel serves as a robustness check and says nothing about prevalence; we cross both designs with both replicates.
+
+We use two or four standbys at distinct sites, a response allowance of 80 source time units, and a two-unit transfer duration. Every primary continuation and every enabled standby continuation is checked again with a forward service schedule, and the primary can return to the depot by closing if it hands off the route. Replayed emergency depot unloading can still make customer service late; we count those starts separately.
+
+For each timing design, cross standby count with volume
+multipliers \(1.15,1.45\) and additional transfer fees \(0,5\).
+Use the pickup, clipping and cost model from
+Section~\ref{sec:external-vrptw}, with 2,048 independent
+training draws and 2,048 separate holdout draws for each route.
+Prices and stochastic demand are modeled. At each tested policy
+the same posterior matching rule acts after pickups, so the
+prior-policy comparison isolates the first-stage use of
+information. The prior plan optimizes against mean scores.
+The fitted stochastic optimum is computed by branch-and-bound,
+and the LP plan is computed independently. Each replay uses
+paired holdout draws. We count positive means and negative means
+descriptively, since settings within a source tour share draws
+and design inputs.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Public appointments. Each row contains 192 modeled settings.
+The last four columns count settings where the prior-mean plan is
+certified optimal by each upper bound or by exact stochastic search.
+The access column requires a positive modeled reward on a newly
+reachable standby edge. The shortage column counts settings with
+at least one replay draw with more positive-reward requests than
+can be matched under the prior plan.}
+\label{tab:appointment-vrptw}
+\begin{tabular}{llrrrrrr}
+\toprule
+Design & Replicate & Access & Shortage & Row bound & Price box & Combined & Exact\\
+\midrule
+Flexibility & 1 & 4  & 39 & 184 & 184 & 184 & 187\\
+Flexibility & 2 & 24 & 50 & 152 & 156 & 161 & 173\\
+New edge    & 1 & 27 & 29 & 170 & 186 & 186 & 186\\
+New edge    & 2 & 68 & 42 & 130 & 149 & 162 & 183\\
+\midrule
+Total & & 123 & 160 & 636 & 675 & 693 & 729\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection{Controlled connected menus}\label{sec:r1-controlled}
+
+The fitted public panel is easy for exact search, so it cannot
+establish a computational advantage. For a separate controlled
+test, each group has three routes. One route can keep its
+first stop and choose either of two dedicated standbys, or
+pay to use a common third standby. A second route competes
+stochastically for the dedicated pair, and a third competes
+for the common standby. All groups share the same common
+standby, so the union graph is connected. The two visit options
+of the first route earn the same reward before detour cost.
+The static box can price both dedicated standbys, whereas
+only one competing route can support a positive price on the
+pair. Hence the matching envelope certifies that the prior
+plan is optimal, while the box leaves possible gains. The
+ex-ante LP leaves a positive gap in every trial.
+
+Table~\ref{tab:screen-runtime} reports medians over three fixed
+seeds for each group count. The price calculation certifies a
+given prior plan without evaluating its total cost. The comparison gives that plan's exact cost
+to the Benders bound if it returns no incumbent. Benders
+streams selected states without a scenario cap. Branch-and-bound
+uses common quantiles and at most 1,024 envelope scenarios per
+component for the bound. Both search methods target two
+seconds. Atomic computations can overrun the time target.
+These are single-trial times per seed.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Certification on controlled connected menus. Each search
+entry reports certifications out of three and median wall seconds.
+The price envelope certifies all twelve trials.}
+\label{tab:screen-runtime}
+\begin{tabular}{rrrrcc}
+\toprule
+Routes & Standbys & Visit plans & Price seconds & Branch-and-bound & Benders\\
+\midrule
+12 & 9  & \(2^4\)  & 0.001 & \(3,\ 0.003\) & \(3,\ 0.033\)\\
+24 & 17 & \(2^8\)  & 0.002 & \(3,\ 0.067\) & \(0,\ 2.060\)\\
+48 & 33 & \(2^{16}\) & 0.005 & \(3,\ 0.516\) & \(0,\ 2.400\)\\
+96 & 65 & \(2^{32}\) & 0.010 & \(0,\ 2.012\) & \(0,\ 3.602\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The controlled comparison isolates an exploitable price
+substitution structure. It gives a case where screening can be
+valuable even on one large connected graph. The public panel
+answers a separate prevalence question about fitted gains under
+real appointment calendars.
+
+

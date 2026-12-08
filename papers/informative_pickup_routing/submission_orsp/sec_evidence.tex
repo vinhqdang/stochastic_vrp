@@ -1,24 +1,24 @@
 \section{Evidence}\label{sec:appointment-evidence}
 
-The evidence answers three questions that need different data. The first is how often the geometric conditions under which a change of visit could matter occur in recorded appointments; this uses logged tasks and positions in five cities and no modelled demand. The second is how often the screen certifies the prior-mean plan on menus whose score laws are fitted from recorded pickup counts, and whether the fitted improvements pay on a realised day; this needs a pickup model, which we fit to the recorded counts. The third repeats the second on published time-window tours with modelled pickups. The first test is the lead evidence. The other two are screens and replays conditional on modelled prices, standbys and, for the third, pickups. Neither infers standby requests or savings from the logs.
+The evidence addresses three questions: how often the geometric conditions under which a change of visit could matter occur in recorded appointments (logged tasks and positions, no modelled demand); how often the screen certifies the prior-mean plan on menus whose score laws are fitted to recorded counts, and whether the searched plans pay on a realised day; and how the screen behaves on published time-window tours with modelled pickups. None infers standby requests or savings from the logs, and all results are in model cost units.
 
 \subsection{Logged parcel appointments in five cities}\label{sec:lade-audit}
 
-The panel, the pending-task and position rules, the menus and the eligibility rule are those of Section~\ref{sec:data}, with the pickup records of five LaDe cities \citep{wu2024,lade_hf}. In each city the six regions with the most valid accepted orders in May--July define the panel, with two snapshots (08:00 and 10:00 local time) per region-day from August through October. The footprint filter for data errors is a coordinate box per city; Jilin repeats the archived run. The evaluations are retrospective and use counterfactual menus; they do not replay the logged pickup order, and no later orders or positions determine eligibility. We audit two and four standbys at response allowances of eight and fifteen minutes. One design enforces closing times and permits early service, as seen in the raw logs. A sensitivity enforces both opening and closing times and reconstructs the corresponding feasible menus and staging. Neither design observes standby schedules, vehicle load or transfers. The shortage statistic asks whether all geometrically reachable routes could receive a standby simultaneously. It is a property of the reach graph under hypothetical requests.
+The panel, the pending-task and position rules, the menus and the eligibility rule are those of Section~\ref{sec:data}, with the pickup records of five LaDe cities \citep{wu2024,lade_hf}. In each city the six regions with the most valid accepted orders in May--July define the panel, with two snapshots (08:00 and 10:00 local time) per region-day from August through October. The evaluations are retrospective and use counterfactual menus; they do not replay the logged pickup order. We audit two and four standbys at response allowances of eight and fifteen minutes. One design enforces closing times and permits early service, as seen in the raw logs; a sensitivity enforces both opening and closing times. Neither design observes standby schedules, vehicle load or transfers, and the shortage statistic is a property of the reach graph under hypothetical requests.
 
 \begin{table}[htbp]
 \centering
 \footnotesize
-\caption{LaDe appointment audit in five cities, 1,104 snapshots per design in each. Cells give the number of snapshots with an alternative that adds an edge, followed by the number with joint access and contention (the new edge, at least two distinct original neighborhoods, and a positive matching shortage if all routes reachable somewhere in their menus requested a standby), by response allowance in minutes and number of standbys. Flexible counts snapshots with multiple feasible visits.}
-\label{tab:appointment-lade}
-\input{tab_audit}
+\caption{Joint events of the audit: snapshots with a newly opened edge, at least two distinct original neighbourhoods and a positive matching shortage, by placement of the standby bays (both ends enforced, eight-minute response, four standbys, 1,104 snapshots per city; shares in parentheses; three random placements, seeds 0 to 2). Snapshot-adjacent bays are chosen greedily next to the first stops of each snapshot and give a geometric ceiling. Depot bays are co-located, so no contention arises.}
+\label{tab:ceiling}
+\input{tab_r1_ceiling}
 \end{table}
 
-Under both opening and closing times, with an eight-minute response allowance and four standbys, the joint event occurs in 60 of the 1,104 Jilin snapshots (5\%) and in 353, 266, 313 and 249 snapshots in Yantai, Shanghai, Hangzhou and Chongqing (32\%, 24\%, 28\% and 23\%). It is not concentrated: in Jilin 98\% of these events sit in one region, whereas in the other four cities every one of the six regions has events and the largest holds 24--32\% of them. Jilin is therefore the most favourable city for the screen, with the fewest joint events, and it is not the typical one. The result depends strongly on the response allowance in every city. At fifteen minutes the joint event nearly vanishes in Jilin, Shanghai and Chongqing (8, 22 and 3 snapshots, 0.3--2\%) and remains common in Yantai and Hangzhou (140 and 178 snapshots, 13\% and 16\%). With a longer allowance an original visit can already reach a standby that would otherwise require moving the handoff. The settings reuse the same records across response and fleet sizes. The assumed speed and bay placement also move the counts by a large factor (Section~\ref{sec:sensitivity}). The audit does not measure the incidence of profitable reordering or use real dispatch outcomes to value the plans.
+With bays placed next to the first stops of each snapshot, the joint event occurs in 60 of the 1,104 Jilin snapshots (5.4\%) and in 353, 266, 313 and 249 snapshots in Yantai, Shanghai, Hangzhou and Chongqing (32.0\%, 24.1\%, 28.4\% and 22.6\%; Table~\ref{tab:ceiling}). These counts are a geometric ceiling, because the bays are chosen to be close to the tours that are tested. With random bays the same cell gives 52--72 events in Jilin and 43--147, 14--53, 0 and 117--171 in the other four cities, and depot bays give none. Summed over the eight design cells and five cities the audit finds 6,041 joint events with snapshot-adjacent bays, 2,154 to 2,261 with random bays and none with depot bays (Online Resource~1, Table~\ref{ESM-tab:r1-ceiling8}, which also gives the cities separately; the counts by design cell are in Table~\ref{ESM-tab:appointment-lade}). In Jilin 98\% of the events sit in one region, whereas in the other four cities every region has events. The result depends strongly on the response allowance: at fifteen minutes the joint event nearly vanishes in Jilin, Shanghai and Chongqing (8, 22 and 3 snapshots) and remains common in Yantai and Hangzhou (140 and 178), because an original visit can then already reach a standby that would otherwise require moving the handoff. The assumed speed also moves the counts by a large factor (Section~\ref{sec:sensitivity}), and the audit measures no profitable reordering.
 
 \subsection{Screen on recorded workloads and on appointment snapshots}\label{sec:lade-screen}
 
-The audit counts geometric events. To ask how often the screen certifies the prior-mean plan on recorded operations, we fit pickup-count and score laws to the recorded daily morning counts of each area (Section~\ref{sec:fitted-laws}) and apply the price-envelope screen, with exact search (quantile bound, 4,096 scenarios, two seconds), to two kinds of menus in each city. The workload replay has 120 settings per city (ten regions, two chronological splits, two capacity factors, three response deadlines, two standbys; Online Resource~1, Section~\ref{ESM-sec:fc-workload}). The snapshot screen takes the menus of the audit, gives each pending task the count law of its area, and uses two and four standbys and both designs; its modelling choices are in Online Resource~1 (Section~\ref{ESM-sec:fc-snapshots}). Two of them matter here. Several pending tasks in one area each carry the area's full count series, which overstates the load of a route. Exact search stops after two seconds and is skipped when the state space of a component exceeds 16,384, so the numbers of improvable snapshots are lower bounds; the search is skipped or unfinished on 1\% of the uncertified snapshots in Jilin, 14\% in Yantai, 24\% in Hangzhou, 30\% in Chongqing and 36\% in Shanghai.
+The audit counts geometric events. To ask how often the screen certifies the prior-mean plan on recorded operations, we fit pickup-count and score laws to the daily morning counts of each area (Section~\ref{sec:fitted-laws}) and apply the price-envelope screen, with exact search (quantile bound, 4,096 scenarios, two seconds), to two kinds of menus in each city. The workload replay has 120 settings per city (ten regions, two chronological splits, two capacity factors, three response deadlines, two standbys; Online Resource~1, Section~\ref{ESM-sec:fc-workload}). The snapshot screen takes the menus of the audit and gives each pending task the count law of its area; its choices are in Online Resource~1 (Section~\ref{ESM-sec:fc-snapshots}). Exact search stops after two seconds and is skipped when the state space of a component exceeds 16,384, so the numbers of improvable snapshots are lower bounds; the search is skipped or unfinished on 1\% of the uncertified snapshots in Jilin, 14\% in Yantai, 24\% in Hangzhou, 30\% in Chongqing and 36\% in Shanghai.
 
 \begin{table}[htbp]
 \centering
@@ -29,93 +29,44 @@ The audit counts geometric events. To ask how often the screen certifies the pri
 \input{tab_screen}
 \end{table}
 
-On recorded workloads the screen certifies the prior-mean plan far less often than on published tours (Table~\ref{tab:lade-screen}). In the workload replay 240 of 600 settings are certified (40\%; 27--53\% by city, 34\% in Jilin), and exact search finds a strictly better fitted plan in 308. In the snapshot screen the certified share is 30\% under closing times only and 21\% under both ends (18--43\% and 9--47\% by city), and exact search finds a better fitted plan in 78\% and 83\% of the uncertified snapshots. Jilin has the highest certified shares of the snapshot screen; the other four cities have 9--32\%. On recorded workloads search is therefore needed in most cases, against about one in ten on the published tours (Section~\ref{sec:gh-panel}). The certified share describes the fitted model under the stated choices and not the logged operations.
+On recorded workloads the screen certifies the prior-mean plan far less often than on published tours (Table~\ref{tab:lade-screen}). In the workload replay 240 of 600 settings are certified (40\%; 27--53\% by city), and exact search finds a strictly better fitted plan in 308. In the snapshot screen the certified share is 30\% under closing times only and 21\% under both ends (18--43\% and 9--47\% by city), and exact search finds a better fitted plan in 78\% and 83\% of the uncertified snapshots. De-duplicating the area loads (Section~\ref{sec:data}) moves the pooled certified share of the snapshot cells from 26.6\% to 28.6\% (Shanghai from 25.0\% to 32.3\%) and leaves the rest of the picture unchanged (Online Resource~1, Table~\ref{ESM-tab:r1-status}). Search is therefore needed in most cases on recorded workloads, against about one in ten on the published tours (Section~\ref{sec:gh-panel}).
 
-Whether a searched plan pays on the realised day is a separate question. In the workload replay the fitted visit plan beats the prior-mean plan on holdout days in 175 settings and loses in 128. In the snapshot screen we replay each changed snapshot once, on the realised morning counts of the snapshot day, dispatching on predicted scores and paying realised savings. Over the 7,938 changed snapshot cells the exact plan beats the prior-mean plan in 29\% (25--34\% by city) and loses in 70\%. The mean gain is nevertheless positive: 3.31 cost units, with a 95\% bootstrap interval of 2.44 to 4.16 that resamples calendar days (2,000 resamples, seed 0). The interval excludes zero in every city (mean gains 2.49 to 4.06), and it includes zero in 5 of the 20 city-design-fleet cells (Online Resource~1, Table~\ref{ESM-tab:fc-ci}). The median gain is slightly below zero in every city, so the positive mean comes from a minority of snapshots with large gains. It is an average of the model's cost units over one realised day per snapshot, with loads overstated as described above. A single changed visit is more likely to lose than to gain, which is why the decision rule of Section~\ref{sec:insights} asks for a certified paired improvement before a change is adopted.
+The screen treats the routes as independent, each with the marginal law of its own signal, whereas the realised day draws all routes from one aligned day. We evaluate the regret of the prior-mean plan under the aligned joint law of the training days (Online Resource~1, Section~\ref{ESM-sec:r1-indep}). In the 600 workload settings 240 are certified under the product law, and 6 of them (2.5\%) have positive regret under the aligned law, with mean 0.001 and maximum 0.051 cost units. In the 13,506 de-duplicated snapshot cells 3,865 are certified and 14 of them (0.4\%) have positive aligned-law regret, with mean 0.0003 and maximum 0.33. The mean regret is 2.64 under the product law and 2.60 under the aligned law, with correlation 0.89. In the other direction 497 of the 9,641 uncertified snapshot cells are certified under the aligned law, and in 90 the aligned-law regret exceeds the product-law bound. The product-law screen is thus a close approximation to the aligned-law regret on this workload; it does not certify the aligned law.
 
-\subsection{Published time-window tours with modelled pickups}\label{sec:gh-panel}
+\subsection{Does the searched plan pay on the realised day?}\label{sec:realised}
 
-We use Gehring--Homberger tours from the pinned public archive
-\citep{homberger2005,pyvrp_vrptw_archive}. The panel has the six
-benchmark families at 200, 400, 800 and 1,000 customers and
-replicates 1 and 2. We retain the original window calendars
-and orders except for the chosen next visit. Original tour
-coverage, capacity, appointment feasibility, and published
-distance are verified as in Online Resource~1 (Section~\ref{ESM-sec:external-vrptw}).
-The replay studies routes enrolled for a common handoff epoch.
-It excludes common prefix costs. It is not a comparison of
-total operating costs across different enrollment designs.
-
-To construct the menus, consider up to five fixed prefix lengths
-per route. At each prefix the three next stops are candidates
-for the first service after the prefix, followed by the
-remaining stops in their original order. Test 39 equally
-spaced interior epochs over the depot schedule. A candidate bay
-is the depot or an original anchor address. In the
-\emph{flexibility} design choose the epoch and reference bay
-that admit the most distinct routes with a feasible alternative
-and at least one reachable option. In the \emph{new-edge}
-design first maximize the number for which an alternative
-opens access to the reference bay. Both designs use geometry
-and published time windows before generating any pickup
-draws. Break ties deterministically and choose a single prefix
-per route. The remaining bays are selected by coverage.
-These designs were explored after the original calendar screen
-in Online Resource~1 found little useful choice. We cross both
-designs with both replicates to avoid attributing a replicate
-effect to the selection rule.
-
-We use two or four standbys at distinct sites, a response
-allowance of 80 source time units, and a two-unit transfer
-duration. Every primary continuation and every enabled standby
-continuation is checked again with a forward service schedule.
-The primary can also return to the depot by closing if it
-hands off the route. This screen concerns nominal operations.
-Replayed emergency depot unloading can still make customer
-service late. We count those starts separately, with modeled
-travel time and no added unloading dwell.
-
-For each timing design, cross standby count with volume
-multipliers \(1.15,1.45\) and additional transfer fees \(0,5\).
-Use the pickup, clipping and cost model from
-Online Resource~1 (Section~\ref{ESM-sec:external-vrptw}), with 2,048 independent
-training draws and 2,048 separate holdout draws for each route.
-Prices and stochastic demand are modeled. At each tested policy
-the same posterior matching rule acts after pickups, so the
-prior-policy comparison isolates the first-stage use of
-information. The prior plan optimizes against mean scores.
-The fitted stochastic optimum is computed by branch-and-bound,
-and the LP plan is computed independently. Each replay uses
-paired holdout draws. We count positive means and negative means
-descriptively, since settings within a source tour share draws
-and design inputs.
+In the workload replay the fitted visit plan beats the prior-mean plan on holdout days in 175 settings and loses in 128. In the snapshot screen we replay each changed cell once, on the realised morning counts of the snapshot day, dispatching on predicted scores and paying realised savings. A changed cell is one where the searched plan differs from the prior-mean plan, and its gain is the realised cost of the prior-mean plan minus that of the searched plan. Table~\ref{tab:r1-e4} gives the distribution of the gains, with intervals that resample calendar days (2,000 resamples, seed 0).
 
 \begin{table}[htbp]
 \centering
-\small
-\caption{Public appointments. Each row contains 192 modeled settings.
-The last four columns count settings where the prior-mean plan is
-certified optimal by each upper bound or by exact stochastic search.
-The access column requires a positive modeled reward on a newly
-reachable standby edge. The shortage column counts settings with
-at least one replay draw with more positive-reward requests than
-can be matched under the prior plan.}
-\label{tab:appointment-vrptw}
-\begin{tabular}{llrrrrrr}
-\toprule
-Design & Replicate & Access & Shortage & Row bound & Price box & Combined & Exact\\
-\midrule
-Flexibility & 1 & 4  & 39 & 184 & 184 & 184 & 187\\
-Flexibility & 2 & 24 & 50 & 152 & 156 & 161 & 173\\
-New edge    & 1 & 27 & 29 & 170 & 186 & 186 & 186\\
-New edge    & 2 & 68 & 42 & 130 & 149 & 162 & 183\\
-\midrule
-Total & & 123 & 160 & 636 & 675 & 693 & 729\\
-\bottomrule
-\end{tabular}
+\footnotesize
+\caption{Realised gain of the searched plan over the prior-mean plan in changed snapshot cells (cost units). Archive: first screen, with the repeated area loads. De-duplicated: area counts split equally among pending tasks. Gain $>0$/$<0$: shares of cells (in per cent). De-dup.: de-duplicated; $^\dagger$ de-duplicated loads. Trimmed mean: 10\% from each tail. Top 5\% share: share of the total gain carried by the 5\% of cells with the largest gains. Last column: ratio of the total gain to the total realised cost of the prior-mean plan. Intervals resample days. Unfinished incumbents are included (528 archive cells; see Online Resource~1, Table~\ref{ESM-tab:r1-e4status}).}
+\label{tab:r1-e4}
+\setlength{\tabcolsep}{1.2pt}\scriptsize
+\input{tab_r1_e4}
 \end{table}
 
-Table~\ref{tab:appointment-vrptw} distinguishes the presence
+On the 7,938 changed cells of the archive the mean gain is 3.31 cost units (95\% interval 2.42 to 4.19), 0.45\% of realised route cost. The searched plan wins in 29\% of the cells and loses in 70\%, and the median gain is $-0.04$. The 10\% trimmed mean is 1.39 [0.69, 2.13]. The top 5\% of the cells carry 104\% of the total, and the other 95\% average $-0.15$. With de-duplicated loads the picture is the same: 3.43 [2.54, 4.30] (0.52\% of route cost), 70\% losses, median $-0.03$, top 5\% carrying 100\%. Cells with a complete exact search alone give 3.33 [2.44, 4.22] for the archive; the 528 unfinished incumbents give 3.01 [0.30, 5.72]. Among the cities, Jilin has the largest relative gain (1.7\%), and Shanghai shows none once the loads are de-duplicated: a mean of 0.59 [$-1.01$, 2.21], 0.05\% of route cost, and a negative trimmed mean (other cities: Online Resource~1, Table~\ref{ESM-tab:r1-e4all}). A search budget of ten seconds instead of two for Shanghai (686 cells) raises the number of changed cells from 318 to 365 and the mean fitted regret from 2.34 to 2.69, but the realised result does not move: median $-0.04$, 77\% losses at both budgets, and a mean of $-0.23$ at two seconds and $+0.21$ at ten, both with intervals that include zero (Online Resource~1, Table~\ref{ESM-tab:r1-s10}).
+
+Table~\ref{tab:r1-pol} compares three policies on all cells with more than one feasible first visit, counting a kept plan as zero gain. Never changing gives zero. Always changing to the searched plan gives 1.95 cost units per cell [1.45, 2.44] and loses in 70\% of the changes. The decision rule of Section~\ref{sec:insights}, which adopts a change only if the lower confidence bound of the paired sample certificate is positive, approves 7,168 of the 7,689 proposed changes (93\%) and gives 1.93 [1.45, 2.42] with the same loss rate; the 521 changes it rejects lose in 72\% of the cases. The sample certificate simulates from the fitted law that produced the plan, so it approves whatever that law favours; it contains no recorded day and cannot detect a misspecified or drifting law.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Three policies on the snapshot cells with more than one feasible first visit (de-duplicated loads, cost units). Gain per cell counts a kept plan as zero. Loss rate and median refer to the adopted changes. The lower blocks repeat the comparison on the 4,564 cells of the recent-refit run with the law fitted on 1 May to 31 July and with the law refit on the previous 28 days.}
+\label{tab:r1-pol}
+\input{tab_r1_pol}
+\end{table}
+
+The fitted law is fixed in these runs from May to July, while the snapshots are in August to October, and the calibration of Section~\ref{sec:calibration} found level drift. When the laws and the capacity are refit on the previous four weeks, the gain per cell falls from 2.63 to 0.98 on the same 4,564 cells, with an interval of 0.02 to 1.97, and the intervals for the complete-exact-only policy and for the 10\% trimmed mean of the changed cells include zero. The loss rate stays at 70\%.
+
+As a post hoc diagnostic, the realised gain rises with the fitted regret of the cell. In quintiles of the fitted regret (de-duplicated loads) the mean realised gains are 0.13, 0.72, 4.20, 2.32 and 9.76 cost units, and the loss rates are 73\%, 78\%, 70\%, 70\% and 58\% (Online Resource~1, Table~\ref{ESM-tab:r1-quintile}). Nearly all of the mean gain therefore sits in the top quintile, whose fitted regrets run from 4.97 to 29.3, and the cells with small fitted regret are worth about zero. This pattern was seen after the fact. No threshold was chosen from it, and it is not a tuned or validated rule.
+
+\subsection{Published time-window tours with modelled pickups}\label{sec:gh-panel}
+
+We use Gehring--Homberger tours from the pinned public archive \citep{homberger2005,pyvrp_vrptw_archive}: the six benchmark families at 200, 400, 800 and 1,000 customers and replicates 1 and 2, with the original window calendars and orders except for the chosen next visit. The replay studies routes enrolled for a common handoff epoch and excludes common prefix costs. Menus take up to five prefix lengths per route, three candidate next stops and 39 interior epochs, and two designs choose the epoch and reference bay: a \emph{flexibility} design that maximises the routes with a feasible alternative, and a \emph{new-edge} design that first maximises the routes whose alternative opens access to the reference bay. These designs were explored after a calendar screen found little useful choice, so the panel serves as a robustness check and says nothing about prevalence: its 768 settings are 96 combinations of source tour, design and replicate times eight parameter combinations (two or four standbys, volume multipliers 1.15 and 1.45, transfer fees 0 and 5), with 2,048 training and 2,048 holdout draws per route. Pickups, prices and standbys are modelled. The construction, the replay and the checks of the original tours are in Online Resource~1 (Sections~\ref{ESM-sec:external-vrptw} and~\ref{ESM-sec:r1-gh}).
+
+Table~\ref{ESM-tab:appointment-vrptw} (Online Resource~1) distinguishes the presence
 of a useful edge from the need to optimize the visit under
 uncertainty. The price bounds certify the prior plan in 693 of
 768 settings, 57 more than the row-state bound. They leave
@@ -125,69 +76,20 @@ on a newly reachable edge, the row screen certifies 15 and the
 combined screen certifies 70. Exact search finds zero fitted
 gain from reordering in 98. The combined bound can remain loose
 on individual settings. The largest fitted improvement is 4.20
-cost units, whereas the largest combined bound is about 26.95. Exact search closes the displayed tolerance in all
-768 settings. On holdout draws the exact stochastic plan has
+cost units, whereas the largest combined bound is about 26.95. On holdout draws the exact stochastic plan has
 a positive paired mean gain in 18 settings and a negative gain
-in 21. The LP plan improves in 20 and loses in 22. More
+in 21. The LP plan improves in 20 and loses in 22 (counts use an
+absolute tolerance of \(10^{-9}\) on the mean gain; with strict signs
+the LP plan improves in 21). More
 reachable assignments can still matter materially: in the new-edge
 design, freezing the LP plan and disabling only the edges absent
 at the original visit reduces its held-out mean savings in 36
-settings and improves them in two. All assignments in that
-ablation use edges feasible at the selected visit. The contrast
-measures access conditional on the plan and proxy economics.
+settings and improves them in two.
 
 \subsection{Screening time on competitive connected menus}\label{sec:controlled}
 
-The fitted public panel is easy for exact search, so it cannot
-establish a computational advantage. For a separate controlled
-test, each group has three routes. One route can keep its
-first stop and choose either of two dedicated standbys, or
-pay to use a common third standby. A second route competes
-stochastically for the dedicated pair, and a third competes
-for the common standby. All groups share the same common
-standby, so the union graph is connected. The two visit options
-of the first route earn the same reward before detour cost.
-The static box can price both dedicated standbys, whereas
-only one competing route can support a positive price on the
-pair. Hence the matching envelope certifies that the prior
-plan is optimal, while the box leaves possible gains. The
-ex-ante LP leaves a positive gap in every trial.
-
-Table~\ref{tab:screen-runtime} reports medians over three fixed
-seeds for each group count. The price calculation certifies a
-given prior plan without evaluating its total cost. The comparison gives that plan's exact cost
-to the Benders bound if it returns no incumbent. Benders
-streams selected states without a scenario cap. Branch-and-bound
-uses common quantiles and at most 1,024 envelope scenarios per
-component for the bound. Both search methods target two
-seconds. Atomic computations can overrun the time target.
-These are single-trial times per seed.
-
-\begin{table}[htbp]
-\centering
-\small
-\caption{Certification on controlled connected menus. Each search
-entry reports certifications out of three and median wall seconds.
-The price envelope certifies all twelve trials.}
-\label{tab:screen-runtime}
-\begin{tabular}{rrrrcc}
-\toprule
-Routes & Standbys & Visit plans & Price seconds & Branch-and-bound & Benders\\
-\midrule
-12 & 9  & \(2^4\)  & 0.001 & \(3,\ 0.003\) & \(3,\ 0.033\)\\
-24 & 17 & \(2^8\)  & 0.002 & \(3,\ 0.067\) & \(0,\ 2.060\)\\
-48 & 33 & \(2^{16}\) & 0.005 & \(3,\ 0.516\) & \(0,\ 2.400\)\\
-96 & 65 & \(2^{32}\) & 0.010 & \(0,\ 2.012\) & \(0,\ 3.602\)\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-The controlled comparison isolates an exploitable price
-substitution structure. It gives a case where screening can be
-valuable even on one large connected graph. The public panel
-answers a separate prevalence question about fitted gains under
-real appointment calendars.
+The fitted public panel is easy for exact search, so it cannot establish a computational advantage. In a controlled test with groups of three routes that share one common standby, so that the union graph is connected, the price envelope certifies the prior plan in all twelve trials in at most 0.010 seconds for up to 96 routes and \(2^{32}\) visit plans. Branch-and-bound certifies the plan in three of three trials up to 48 routes and in none at 96 routes, and Benders certifies none above 12 routes (Online Resource~1, Table~\ref{ESM-tab:screen-runtime}).
 
 \subsection{Further modelled replays}
 
-Online Resource~1 reports replays that hold the selected visits fixed and ask what an additional edge does afterwards, together with a staging comparison and a transfer-duration check. On saved road plans informative reordering improves on prior-mean reordering in 38 of the 540 settings and gives the same average cost in the rest; flexible matching at the original visits beats an optimised preassignment in only two settings. In a replay of recorded morning pickup counts from the busiest Jilin region, two informative reorderers improve over prior-mean planning in 30 of 54 configurations, lose in six and tie in 18. The same replay in the busiest region of the other four cities gives 6, 9, 15 and 0 improvements, 6, 18, 15 and 6 losses and 42, 27, 24 and 48 ties (Yantai, Shanghai, Hangzhou, Chongqing; Online Resource~1, Section~\ref{ESM-sec:fc-workload}), so Jilin is again the most favourable city. These replays use modelled travel, dispatch and costs. A newly reachable edge exists in 32 of the 600 tight-window workload settings (with positive reward in 27) and is dispatched in 13 of them. The replays support the same reading as the panels above: a feasible new edge is rarely the reason a change of visit pays.
+Online Resource~1 reports replays that hold the selected visits fixed and ask what an additional edge does afterwards. On saved road plans informative reordering improves on prior-mean reordering in 38 of 540 settings and ties in the rest. In a replay of recorded morning counts in the busiest region of each city it improves in 30, 6, 9, 15 and 0 of 54 configurations (Jilin, Yantai, Shanghai, Hangzhou, Chongqing), loses in 6, 6, 18, 15 and 6, and ties in the rest (Online Resource~1, Section~\ref{ESM-sec:fc-workload}). A newly reachable edge exists in 32 of the 600 tight-window workload settings and is dispatched in 13. A feasible new edge is rarely the reason a change of visit pays.
