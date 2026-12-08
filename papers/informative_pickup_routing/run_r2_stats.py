@@ -151,7 +151,7 @@ def paired_diff(a, b, ga, gb, label):
         if not len(g):
             continue
         x = g[ga + "_a"].fillna(0).values - g[gb + "_b"].fillna(0).values
-        mean, lo, hi = boot_ratio(g.date_a.values, x)
+        mean, lo, hi = boot_ratio((g.date if "date" in g else g.date_a).values, x)
         rows.append({"comparison": label, "city": c, "n_base_cells": len(g), "mean_diff": mean, "lo": lo, "hi": hi})
     return pd.DataFrame(rows)
 
