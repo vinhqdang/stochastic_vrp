@@ -10,7 +10,8 @@
   The cover letter deliberately does not discuss other manuscripts; Springer
   asks for transparency on re-use, and the rare-event numbers of Section 5.4
   also appear in the quantum note of RARECERT — be ready to answer.
-- **State:** **UNDER REVIEW at Quantum Information Processing — FROZEN.** Negative results: search inside the optimiser, simultaneous and per-route certification, rare events vs mixture IS (see manuscript Table 7). Items to check if a reviewer asks: the per-route classical lower bound (appendix, new argument not independently checked) and the classical-scan constant (extra term added), STATUS/REFRAME numbers superseded by `FACTS_FOR_PAPER.md` Section 7; Declarations (funding, competing interests, AI use, contributions) were left to the author.
+- **Discover Quantum Science (2026-12-08):** manuscript ID 6cf9fdc2-20ff-4279-9c00-6313648c7caa returned at the technical check for declarations (clinical trial, consent to publish, ethics/consent to participate, author contributions, funding) and an editable source. Declarations completed in `manuscript/quasar.tex` (nothing else changed); LaTeX bundle and answers in `submission_dqs/` (see `TECHNICAL_CHECK.md`). Resubmission due within 2 days.
+- **State:** **UNDER REVIEW — FROZEN.** Negative results: search inside the optimiser, simultaneous and per-route certification, rare events vs mixture IS (see manuscript Table 7). Items to check if a reviewer asks: the per-route classical lower bound (appendix, new argument not independently checked) and the classical-scan constant (extra term added), STATUS/REFRAME numbers superseded by `FACTS_FOR_PAPER.md` Section 7; Declarations (funding, competing interests, AI use, contributions) were left to the author.
 - **Sharing:** uses the shared engine's instances, scenario generators and
   route conventions (`svrpspd_wdro/core`); quantum code is separate in
   `svrpspd_wdro/quantum/`. The research question (quantum estimation and
