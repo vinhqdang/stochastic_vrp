@@ -48,7 +48,7 @@ FIELDS = ("city", "variant", "strict_open", "standbys", "date", "region", "plan_
 
 
 def run(path, city, output, limit, costs, variant, window, cap_mode, cap_source, time_limit, day_from, day_to,
-        day_step, horizon=HORIZON):
+        day_step, horizon=HORIZON, day_offset=0):
     jobs, positions, train = A.read_logs(path, city)
     nb, area_of = read_new_bookings(path, horizon=horizon)
     regions = [r for r, _ in train.most_common(limit)]
@@ -76,7 +76,7 @@ def run(path, city, output, limit, costs, variant, window, cap_mode, cap_source,
             if not day_from <= label <= day_to:
                 continue
             di = index[label]
-            if di % day_step:
+            if (di - day_offset) % day_step:
                 continue
             lo, hi = training_range(window, di)
             samples = hi - lo
@@ -229,6 +229,7 @@ if __name__ == "__main__":
     parser.add_argument("--regions", type=int, default=6)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--day-step", type=int, default=1)
+    parser.add_argument("--day-offset", type=int, default=0, help="keep days whose index minus this is a multiple of --day-step")
     parser.add_argument("--first", default="00-00")
     parser.add_argument("--last", default="99-99")
     a = parser.parse_args()
@@ -236,4 +237,4 @@ if __name__ == "__main__":
     sys.path.insert(0, str(engine))
     from core.costs import LastMileCosts
     run(a.csv, a.city, a.output, a.regions, LastMileCosts(F_standby=0), a.variant, a.window, a.capacity,
-        a.cap_source, a.time_limit, a.first, a.last, a.day_step, a.horizon)
+        a.cap_source, a.time_limit, a.first, a.last, a.day_step, a.horizon, a.day_offset)
