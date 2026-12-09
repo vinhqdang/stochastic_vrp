@@ -17,6 +17,7 @@
 \renewcommand{\theHtable}{S\arabic{table}}
 \renewcommand{\theHfigure}{S\arabic{figure}}
 \providecommand{\bibcommenthead}{}
+\makeatletter\renewcommand*\l@subsection{\@dottedtocline{2}{1.5em}{4.2em}}\makeatother
 \AtBeginDocument{%
   \renewcommand{\thetheorem}{S\arabic{theorem}}%
   \renewcommand{\theHtheorem}{S\arabic{theorem}}%
@@ -24,13 +25,13 @@
   \renewcommand{\theHlemma}{S\arabic{lemma}}%
   \theoremstyle{plain}%
 }
-\hypersetup{pdftitle={Online Resource 1: When does an early parcel pickup pay?}}
+\hypersetup{pdftitle={Online Resource 1: When is it worth optimising the first visit?}}
 
 \begin{document}
 
 \begin{center}
 {\Large\bfseries Online Resource 1}\\[0.8em]
-{\large When does an early parcel pickup pay? Screening standby dispatch from appointment logs in last-mile collection}\\[1.2em]
+{\large When is it worth optimising the first visit? Screening standby dispatch from appointment logs in last-mile parcel collection}\\[1.2em]
 Journal: OR Spectrum, special issue ``Data-Driven Optimization''\\[0.6em]
 Quang-Vinh Dang\\
 British University Vietnam, Hung Yen, Vietnam\\
@@ -38,7 +39,7 @@ E-mail: vinh.dq4@buv.edu.vn
 \end{center}
 \vspace{1em}
 
-\noindent This Online Resource accompanies the article. It contains the algorithms, proofs and computational experiments that support Sections~\ref{main-sec:data}, \ref{main-sec:screen}, \ref{main-sec:search} and~\ref{main-sec:appointment-evidence} of the article. Section~\ref{sec:r2} documents the recorded-data experiments of Section~\ref{main-sec:realised} of the article; Sections~\ref{sec:fivecity} and~\ref{sec:r1} keep the workload replays, the audit tables and the independence check, and their snapshot results from the whole-morning construct are superseded by Section~\ref{sec:r2}. Sections, equations, theorems and tables are numbered with the prefix S; a bare number refers to the article. Statements that are proved in the article are not repeated here.
+\noindent This Online Resource accompanies the article. It contains the algorithms, proofs and computational experiments that support Sections~\ref{main-sec:data}, \ref{main-sec:screen}, \ref{main-sec:search} and~\ref{main-sec:appointment-evidence} of the article. Section~\ref{sec:r3} documents the recorded-data experiments of Section~\ref{main-sec:realised} of the article (the $H=20$ construct, which uses only information available at the dispatch epoch); Section~\ref{sec:r2} keeps the $H=60$ version of the previous revision as a look-ahead sensitivity, and its numbers are superseded by Section~\ref{sec:r3} wherever the two differ; Sections~\ref{sec:fivecity} and~\ref{sec:r1} keep the workload replays, the audit tables and the independence check, and their snapshot results from the whole-morning construct are superseded by Sections~\ref{sec:r2} and~\ref{sec:r3}. Sections, equations, theorems and tables are numbered with the prefix S; a bare number refers to the article. Statements that are proved in the article are not repeated here.
 
 \tableofcontents
 \bigskip
@@ -51,6 +52,7 @@ E-mail: vinh.dq4@buv.edu.vn
 \input{esm_lade}
 \input{esm_r1}
 \input{esm_r2}
+\input{esm_r3}
 
 \bibliographystyle{sn-basic}
 \bibliography{references}

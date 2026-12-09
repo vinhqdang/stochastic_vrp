@@ -155,17 +155,17 @@ For \(x\le x'\), \(y\le y'\), the two aligned differences
 \(f(x)-g(y)\) and \(f(x')-g(y')\) lie between the two crossed
 differences \(f(x)-g(y')\) and \(f(x')-g(y)\), and the pairs
 have the same sum. Adding a common cost constant preserves
-these conditions. Thus the aligned pair has smaller sum
-under every convex test function. This is the rearrangement argument for functions with
-nonnegative mixed differences: among all joint laws with given
-marginals, the comonotone (common-quantile) law is the largest
-in the supermodular order. We carry it out for finitely
-supported laws. Whenever a crossing pair of atoms has positive
-mass, move the smaller of the two masses to the aligned pair;
-this keeps both marginals and, by the sum comparison above,
-does not increase the expectation of a convex test function of
-the paired difference. Each move removes one crossing atom, so
-finitely many moves reach the common-quantile law. The
+these conditions. Thus, for every convex test function $\varphi$,
+the function $(x,y)\mapsto\varphi(f(x)-g(y)+\mathrm{const})$ has
+nonpositive mixed differences, that is, it is submodular. The result we use is the
+rearrangement inequality for functions with nonnegative mixed
+differences, see \citet{lorentz1953} for the rearrangement inequality and
+\citet{tchen1980marginals} for general marginals: among all joint laws with given
+marginals, the comonotone (common-quantile) law maximises the expectation of
+every supermodular function, hence minimises that of every
+submodular one. Applied to the submodular function above, the
+common-quantile coupling of the two focal scores gives the smallest
+expectation of every convex test function of the paired difference. The
 conditional expectation of the convex test cannot increase. Independence
 keeps the focal marginal laws unchanged by the conditioning.
 Replace the route couplings in turn. The mean of \(G_a\) is the
@@ -187,7 +187,7 @@ List \(U(a)=\{i_1,\ldots,i_r\}\) and let \(x^q\) be the plan that uses \(a\) on 
 \(G_a=\sum_{i\in U(a)}(c_{i\rho_i}-c_{ia_i})+\sum_{q=1}^r\bigl[\MW(x^q)-\MW(x^{q-1})\bigr]\), where \(\MW(x)\) is the matching value of the realized rewards of plan \(x\). Plans \(x^{q-1}\) and \(x^q\) differ only on route \(i=i_q\), and the realized rows of all other routes are the same in both. With these rows, the matching value of the other routes is \(H\) and without standby \(b\) it is \(H^{-b}\), and for a row \(w\) of route \(i\) the matching value is \(H+\max_b[w_b-\beta_b]_+\) with \(\beta_b=H-H^{-b}\), as in the proof of Proposition~\ref{main-prop:general_interaction}. The two plans therefore differ by \(\psi_{ias}(\beta)\), where \(s\) is the state of route \(i\) at its draw. The other routes use deterministic options, so \(\beta\in\mathcal P_i\) by Lemma~\ref{main-lem:price-classes}. Hence the increment lies in \([-\varphi^-_{ia},\varphi^+_{ia}]\). Summing over \(q\) proves the claim.
 \end{proof}
 
-\section{Proof of the optimal-coupling theorem for the advance-information bound}\label{sec:coupling-proof}
+\section{Proof of the optimal-coupling theorem}\label{sec:coupling-proof}
 
 This section proves Theorem~\ref{main-thm:coupling}. The notation of Section~\ref{main-sec:bound} applies: \(D_i\subseteq A_i\) are the options still allowed at a node, \(\underline c_i=\min_{a\in D_i}c_{ia}\), \(\Omega_{ib}\) is the envelope row \eqref{main-eq:envelope} and \(V^{\rm AI}\) is the value \eqref{main-eq:relaxation}.
 

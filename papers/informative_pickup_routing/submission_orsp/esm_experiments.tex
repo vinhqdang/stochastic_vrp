@@ -32,6 +32,7 @@ Table~\ref{tab:road} reports counts of strict held-out gains across the paramete
 \centering
 \caption{Road-network replay. Entries count settings with a strict held-out mean cost reduction for the indicated contrast. The service-window variant repeats the initial cohort with additional nominal feasibility constraints.}
 \label{tab:road}
+\small\setlength{\tabcolsep}{4pt}
 \begin{tabular}{lrrrrr}
 \toprule
 Cohort & Plans & Settings & Flexibility & Information & New access\\
@@ -238,19 +239,21 @@ all timed processes in a suite to one CPU with one OpenBLAS
 thread. A solver call or an atomic integration step can overrun
 the target.
 
+{\sloppy
 We include three suites. The first repeats the prior mixed,
 grouped, and road instances. The second repeats the aligned and
 staggered probability-breakpoint design. The third tests lower
 reward diversity with the same continuous geometries and cost
 construction as the mixed instance generator. It uses three seeds
-for each of five \((n,B)\) pairs, namely \((12,2),(24,2),(48,2),
-(24,3),(48,3)\). We round the generated scores and finite
+for each of five \((n,B)\) pairs, namely \((12,2)\), \((24,2)\), \((48,2)\),
+\((24,3)\) and \((48,3)\). We round the generated scores and finite
 transfer charges to multiples of \(4\) or \(8\) to create the
 instance inputs, holding each geometry and its option costs
 fixed across the two versions. These are controlled reward
 alphabets. The computational certificates use those inputs
 exactly, so the comparison introduces no approximation between
 methods.
+}
 
 Table~\ref{tab:global-profiles} reports the complete integer
 certificates. On the mixed suite, profile and hybrid Benders

@@ -1,0 +1,101 @@
+workload: certified 240/600 = 0.4000, improvable 308, holdout 175/128
+R3-a screen Jilin: cells 2810 cert 0.2548 skipped 0.0153 unfinished 0.0057 improvable 0.9160 changed 1918 (0.6826) overflow 0.3199
+R3-a screen Yantai: cells 2886 cert 0.1528 skipped 0.2169 unfinished 0.0177 improvable 0.7100 changed 1736 (0.6015) overflow 0.3390
+R3-a screen Shanghai: cells 2730 cert 0.1421 skipped 0.5055 unfinished 0.0619 improvable 0.3689 changed 864 (0.3165) overflow 0.3717
+R3-a screen Hangzhou: cells 2814 cert 0.1677 skipped 0.2584 unfinished 0.1709 improvable 0.5794 changed 1357 (0.4822) overflow 0.3855
+R3-a screen Chongqing: cells 2266 cert 0.1077 skipped 0.4466 unfinished 0.0225 improvable 0.4570 changed 924 (0.4078) overflow 0.3788
+R3-a screen Pooled: cells 13506 cert 0.1674 skipped 0.2805 unfinished 0.0569 improvable 0.6046 changed 6799 (0.5034) overflow 0.3580
+headline: gain 0.743 [0.413,1.112] pct 0.438 [0.242,0.662] changed 6799 share 0.5034
+headline Jilin: gain 1.090 [0.116,2.120] pct 2.003 [0.219,3.871]
+headline Yantai: gain 1.927 [1.114,2.732] pct 1.484 [0.870,2.097]
+headline Shanghai: gain 0.441 [-0.200,1.110] pct 0.148 [-0.068,0.376]
+headline Hangzhou: gain 0.487 [-0.421,1.425] pct 0.230 [-0.203,0.672]
+headline Chongqing: gain -0.511 [-1.325,0.360] pct -0.323 [-0.841,0.226]
+H20 minus H60 Jilin: 1.098 [-0.187,2.391] p 0.0870 pp 2.015 [-0.092,4.190]
+H20 minus H60 Yantai: 0.323 [-0.916,1.560] p 0.6107 pp 0.441 [-0.424,1.297]
+H20 minus H60 Shanghai: -0.632 [-1.935,0.625] p 0.3388 pp -0.138 [-0.504,0.224]
+H20 minus H60 Hangzhou: -0.601 [-1.849,0.523] p 0.3318 pp -0.160 [-0.671,0.299]
+H20 minus H60 Chongqing: -1.989 [-3.069,-0.844] p 0.0010 pp -1.078 [-1.701,-0.416]
+H20 minus H60 Pooled: -0.289 [-0.774,0.215] p 0.2599 pp -0.045 [-0.292,0.220]
+changed-cell distribution pooled: mean 1.477 [0.808,2.216] pct of cost of the changed cells 1.114 [0.606,1.663] share small 0.4761 n_big 2261 win 0.5820 loss 0.4180 mean win 30.54 mean loss -31.55 median -0.0391 share pos 0.2618 fitted 2.772 realised/fitted 0.533
+cap H20 p30: overflow 0.4436 cert 0.1927 skipped 0.2923 unfinished 0.0568 gain 0.426 [-0.008,0.845] pct 0.210 [-0.004,0.415] prior cost 203.1 | common 4737 gain 0.576 [-0.053,1.172]
+cap H60 p30: overflow 0.5839 cert 0.2569 skipped 0.1828 unfinished 0.0747 gain 1.133 [0.660,1.657] pct 0.386 [0.227,0.567] prior cost 293.2 | common 5150 gain 1.383 [0.789,2.018]
+cap H20 p40: overflow 0.4112 cert 0.1835 skipped 0.2875 unfinished 0.0623 gain 0.326 [-0.129,0.765] pct 0.171 [-0.067,0.402] prior cost 190.5 | common 4737 gain 0.412 [-0.228,1.009]
+cap H60 p40: overflow 0.5130 cert 0.2340 skipped 0.1842 unfinished 0.0783 gain 0.920 [0.397,1.460] pct 0.354 [0.153,0.559] prior cost 260.1 | common 5150 gain 1.090 [0.412,1.780]
+cap H20 p50: overflow 0.3582 cert 0.1654 skipped 0.2777 unfinished 0.0608 gain 0.279 [-0.211,0.756] pct 0.164 [-0.125,0.446] prior cost 170.3 | common 4737 gain 0.394 [-0.303,1.061]
+cap H60 p50: overflow 0.4257 cert 0.1896 skipped 0.2098 unfinished 0.0793 gain 0.771 [0.196,1.336] pct 0.361 [0.095,0.615] prior cost 213.5 | common 5150 gain 1.023 [0.247,1.750]
+cap H20 p75: overflow 0.1812 cert 0.1522 skipped 0.1736 unfinished 0.0785 gain 1.069 [0.507,1.625] pct 1.139 [0.542,1.730] prior cost 93.9 | common 4737 gain 1.216 [0.511,1.879]
+cap H60 p75: overflow 0.2128 cert 0.1681 skipped 0.0990 unfinished 0.1019 gain 1.448 [0.742,2.125] pct 1.261 [0.639,1.830] prior cost 114.9 | common 5150 gain 1.558 [0.737,2.316]
+cap H20 p90: overflow 0.0771 cert 0.2896 skipped 0.0184 unfinished 0.1168 gain 0.508 [0.003,1.033] pct 1.037 [0.007,2.089] prior cost 49.0 | common 4737 gain 0.642 [0.180,1.103]
+cap H60 p90: overflow 0.0882 cert 0.3921 skipped 0.0006 unfinished 0.0733 gain 0.161 [-0.218,0.576] pct 0.285 [-0.397,0.990] prior cost 56.3 | common 5150 gain 0.001 [-0.432,0.458]
+cap H20 uncap: overflow 0.0000 cert 1.0000 skipped 0.0000 unfinished 0.0000 gain 0.000 [0.000,0.000] pct 0.000 [0.000,0.000] prior cost 7.8 | common 4737 gain 0.000 [0.000,0.000]
+cap H60 uncap: overflow 0.0000 cert 1.0000 skipped 0.0000 unfinished 0.0000 gain 0.000 [0.000,0.000] pct 0.000 [0.000,0.000] prior cost 7.8 | common 5150 gain 0.000 [0.000,0.000]
+contrast H20 p40 minus p30: -0.100 [-0.311,0.123] p 0.3498 pp -0.039 [-0.149,0.076]
+contrast H60 p40 minus p30: -0.213 [-0.779,0.277] p 0.4218 pp -0.033 [-0.242,0.149]
+contrast H20 p50 minus p40: -0.047 [-0.350,0.272] p 0.7756 pp -0.007 [-0.179,0.177]
+contrast H60 p50 minus p40: -0.149 [-0.721,0.356] p 0.5967 pp 0.008 [-0.238,0.228]
+contrast H20 p75 minus p50: 0.790 [0.188,1.419] p 0.0100 pp 0.975 [0.409,1.550]
+contrast H60 p75 minus p50: 0.677 [-0.150,1.536] p 0.1139 pp 0.899 [0.266,1.527]
+contrast H20 p90 minus p75: -0.560 [-1.090,0.066] p 0.0930 pp -0.101 [-0.998,0.960]
+contrast H60 p90 minus p75: -1.288 [-2.041,-0.486] p 0.0030 pp -0.975 [-1.847,-0.098]
+contrast H20 uncap minus p90: -0.508 [-1.033,-0.003] p 0.0490 pp -1.037 [-2.089,-0.007]
+contrast H60 uncap minus p90: -0.161 [-0.576,0.218] p 0.3918 pp -0.285 [-0.990,0.397]
+per-city peak level H20: Jilin: p75, Yantai: p75, Shanghai: p75, Hangzhou: p75, Chongqing: p90
+Holm-significant city x level H20: Yantai p75
+per-city gains H20 Jilin: p30:0.904(holm 0.704) p40:0.574(holm 1.000) p50:0.347(holm 1.000) p75:1.222(holm 0.204) p90:0.644(holm 0.580)
+per-city gains H20 Yantai: p30:1.347(holm 0.090) p40:1.456(holm 0.055) p50:1.343(holm 0.135) p75:1.564(holm 0.040) p90:0.736(holm 0.400)
+per-city gains H20 Shanghai: p30:-0.129(holm 0.741) p40:-0.259(holm 1.000) p50:0.259(holm 1.000) p75:1.218(holm 0.219) p90:-0.167(holm 0.864)
+per-city gains H20 Hangzhou: p30:0.495(holm 0.704) p40:0.249(holm 1.000) p50:0.044(holm 1.000) p75:1.018(holm 0.219) p90:0.571(holm 0.864)
+per-city gains H20 Chongqing: p30:-0.748(holm 0.704) p40:-0.612(holm 1.000) p50:-0.841(holm 0.768) p75:0.131(holm 0.855) p90:0.793(holm 0.864)
+per-city peak level H60: Jilin: p75, Yantai: p40, Shanghai: p40, Hangzhou: p75, Chongqing: p50
+Holm-significant city x level H60: Yantai p30; Yantai p40; Shanghai p40; Yantai p50; Jilin p75
+per-city gains H60 Jilin: p30:0.856(holm 0.273) p40:-0.260(holm 1.000) p50:0.379(holm 1.000) p75:1.672(holm 0.035) p90:0.793(holm 0.225)
+per-city gains H60 Yantai: p30:1.984(holm 0.010) p40:2.025(holm 0.005) p50:2.000(holm 0.005) p75:1.494(holm 0.150) p90:-0.341(holm 1.000)
+per-city gains H60 Shanghai: p30:0.798(holm 0.148) p40:1.855(holm 0.008) p50:0.414(holm 1.000) p75:1.371(holm 0.150) p90:-0.059(holm 1.000)
+per-city gains H60 Hangzhou: p30:1.096(holm 0.273) p40:0.257(holm 1.000) p50:-0.115(holm 1.000) p75:1.831(holm 0.064) p90:0.370(holm 1.000)
+per-city gains H60 Chongqing: p30:0.847(holm 0.273) p40:0.666(holm 0.660) p50:1.230(holm 0.120) p75:0.732(holm 0.446) p90:0.021(holm 1.000)
+decomposition pooled recorded -> prior: 0.544 [0.009,1.053] pct 0.321 [0.006,0.627]
+decomposition pooled EDD -> prior: 0.408 [-0.113,0.907] pct 0.240 [-0.067,0.538]
+decomposition pooled prior -> searched: 0.743 [0.413,1.112] pct 0.438 [0.242,0.662]
+decomposition pooled recorded -> searched: 1.288 [0.718,1.876] pct 0.758 [0.422,1.110]
+decomposition pooled EDD -> searched: 1.152 [0.592,1.743] pct 0.678 [0.348,1.035]
+EDD differs: routes 0.4934 cells 0.9054
+gain vs prior pooled searched: 0.743 [0.413,1.112] pct 0.438
+gain vs prior pooled recorded: -0.544 [-1.053,-0.009] pct -0.321
+gain vs prior pooled EDD: -0.408 [-0.907,0.113] pct -0.240
+decomposition Jilin recorded -> searched: 1.627 [0.726,2.555] pct 2.990 [1.332,4.630]
+decomposition Jilin EDD -> searched: 2.029 [1.028,2.956] pct 3.731 [1.864,5.425]
+decomposition Jilin recorded -> prior: 0.537 [-0.340,1.489] pct 0.987
+decomposition Jilin EDD -> prior: 0.940 [-0.082,1.933] pct 1.728
+decomposition Yantai recorded -> searched: 1.825 [0.468,3.143] pct 1.404 [0.367,2.431]
+decomposition Yantai EDD -> searched: 1.252 [0.032,2.451] pct 0.964 [0.024,1.889]
+decomposition Yantai recorded -> prior: -0.103 [-1.244,0.948] pct -0.079
+decomposition Yantai EDD -> prior: -0.675 [-1.835,0.375] pct -0.520
+decomposition Shanghai recorded -> searched: 0.393 [-1.093,1.897] pct 0.132 [-0.365,0.649]
+decomposition Shanghai EDD -> searched: 1.235 [-0.180,2.646] pct 0.415 [-0.061,0.889]
+decomposition Shanghai recorded -> prior: -0.048 [-1.510,1.405] pct -0.016
+decomposition Shanghai EDD -> prior: 0.794 [-0.725,2.237] pct 0.267
+decomposition Hangzhou recorded -> searched: 0.881 [-0.274,2.058] pct 0.416 [-0.133,0.973]
+decomposition Hangzhou EDD -> searched: 0.207 [-1.165,1.625] pct 0.098 [-0.556,0.772]
+decomposition Hangzhou recorded -> prior: 0.394 [-0.781,1.536] pct 0.186
+decomposition Hangzhou EDD -> prior: -0.280 [-1.647,1.076] pct -0.132
+decomposition Chongqing recorded -> searched: 1.767 [0.340,3.242] pct 1.116 [0.208,2.056]
+decomposition Chongqing EDD -> searched: 1.007 [-0.437,2.404] pct 0.636 [-0.279,1.532]
+decomposition Chongqing recorded -> prior: 2.278 [0.893,3.766] pct 1.439
+decomposition Chongqing EDD -> prior: 1.518 [0.068,2.918] pct 0.959
+decomposition Pooled recorded -> searched: 1.288 [0.718,1.876] pct 0.758 [0.422,1.110]
+decomposition Pooled EDD -> searched: 1.152 [0.592,1.743] pct 0.678 [0.348,1.035]
+decomposition Pooled recorded -> prior: 0.544 [0.009,1.053] pct 0.321
+decomposition Pooled EDD -> prior: 0.408 [-0.113,0.907] pct 0.240
+searched over recorded: positive / CI above 0: ['Jilin', 'Yantai', 'Shanghai', 'Hangzhou', 'Chongqing'] / ['Jilin', 'Yantai', 'Chongqing']
+searched over EDD: positive / CI above 0: ['Jilin', 'Yantai', 'Shanghai', 'Hangzhou', 'Chongqing'] / ['Jilin', 'Yantai']
+rule pooled: tau 2.099 rule 1.017 [0.576,1.482] always 0.996 [0.440,1.560] diff 0.021 [-0.291,0.354] changes 1605 / 3032 = fewer by 0.4706 cells 5420 pct 0.616/0.604
+rule per-city tau: rule 0.877 [0.469,1.297] diff -0.119 [-0.546,0.287] changes 1732 fewer by 0.4288
+joint law test days: 1.673 [0.918,2.439] diff 0.677 [0.193,1.160] changes 4330 / 3032 loss share 0.7220 certified 0.1943 exact 0.6347
+joint law all days: 1.241 [0.711,1.810] diff 0.497 [0.088,0.894] changes 10790 / 6707 loss share 0.7256 certified 0.1944 exact 0.5883
+joint law Jilin: all days diff -0.153 [-0.373,0.075]; test days diff -0.002 [-0.246,0.275]
+joint law Yantai: all days diff 1.597 [0.765,2.404]; test days diff 1.470 [0.522,2.504]
+joint law Shanghai: all days diff 0.324 [-1.023,1.651]; test days diff 0.218 [-1.628,2.205]
+joint law Hangzhou: all days diff 0.023 [-0.799,0.840]; test days diff 0.658 [-0.197,1.578]
+joint law Chongqing: all days diff 0.701 [-0.511,1.959]; test days diff 1.053 [-0.763,2.885]
+tuning grid pooled: q0: tau 0.000 gain 0.574; q50: tau 2.099 gain 0.694; q60: tau 2.672 gain 0.590; q70: tau 3.529 gain 0.580; q80: tau 4.504 gain 0.527; q90: tau 6.153 gain 0.257
