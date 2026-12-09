@@ -205,3 +205,35 @@ same data, same pass rule, no other change:
 If neither closes half of the FCFS gap to the clairvoyant bound, the remaining lever is
 the bound (it may simply be loose), to be checked by exact DP on tiny fleets before the
 direction is dropped.
+
+## 10. G-A1b result (2026-12-09): pass rule fails again; the reference bound is the problem
+
+Same data (`code/results/fleet/ga1b_summary.md`). Mean cost per day, paired gain over FCFS
+(standard error):
+
+| K | FCFS | static price | resolve | clearing_all |
+|---|---|---|---|---|
+| 1 | 645.0 | 633.7, 11.3 (0.8) | 631.7, 13.3 (0.9) | 647.5, −2.6 (0.9) |
+| 2 | 625.9 | 610.2, 15.7 (1.1) | 608.4, 17.4 (1.1) | 621.5, 4.3 (1.1) |
+| 4 | 584.5 | 570.8, 13.8 (1.2) | 571.5, 13.0 (1.0) | 579.0, 5.5 (1.2) |
+
+- A price on standby use is worth it: at K = 2, FCFS recovers 34.5 of the 660.4 no-recourse
+  cost and the static price recovers 50.2 with the same two vehicles (+46%).
+- Re-solving the dual at every event adds little over the static price (1.7 ± 0.6 at
+  K = 2, nothing at K = 4). The slope-clearing rule is dropped.
+- Share of the FCFS gap to the clairvoyant bound closed: static 27%, resolve 30%: FAIL
+  against the pre-stated 50%. But the clairvoyant bound is known to be loose (24% below the
+  optimal policy at K = R, where no coupling exists), so this share says little about how
+  far the price policies are from the optimum.
+
+**Next (G-A1c): a guaranteed and tighter lower bound.** Lagrangian decomposition plus a
+dual martingale per route (Rogers; Haugh–Kogan; Andersen–Broadie), valid for policies
+that see the whole fleet's records: for any λ ≥ 0 and any martingale M_r adapted to the
+fleet filtration,
+    V*(K) ≥ Σ_r E[ min over admissible stopping stages k of (Z_{r,k}^λ − M_{r,k}) ] − λK.
+M_r is built from the fitted values with one-step inner simulation; under the lognormal
+factor model the factor posterior given all records so far is Gaussian, so the inner
+draws are exact. Decision after G-A1c: if the price policies are within about 3% of this
+bound, the paper's claim becomes "a price on standby use, with a certificate of
+near-optimality, against FCFS"; if a large gap remains, better policies are worth
+designing; if FCFS itself is within 1–2%, the direction is dropped.

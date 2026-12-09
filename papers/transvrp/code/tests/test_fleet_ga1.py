@@ -118,3 +118,38 @@ def test_single_stop_route_has_no_decisions():
     fit = fit_route(rd, g, 0.0)
     assert fit.models == {}
     assert fit.p_handoff == 0.0
+
+
+@pytest.mark.parametrize("K", [1, 2])
+@pytest.mark.parametrize("pol", ["clearing_all", "resolve"])
+def test_b_policies_respect_k_and_clairvoyant(world, K, pol):
+    fleet, _, _, W, lambdas, tabs, events = world
+    c0s, ss = zip(*(clairvoyant_terms(rd, Wr) for rd, Wr in zip(fleet, W)))
+    c0 = np.array(c0s)
+    s = np.array(ss)
+    bound = c0.sum(axis=0) - (-np.sort(-s, axis=0)[:K].sum(axis=0))
+    out = simulate_fleet(pol, K, fleet, W, tabs, lambdas, events)
+    assert out["handoffs"].max() <= K
+    assert np.all(out["cost"] >= bound - 1e-9)
+
+
+def test_clearing_all_with_k_equal_r_equals_fcfs(world):
+    # demand(0) <= running routes <= j whenever the vehicles cover all running routes,
+    # so lam_dag = 0 at every event and the policy reduces to fcfs.
+    fleet, _, _, W, lambdas, tabs, events = world
+    R = len(fleet)
+    f = simulate_fleet("fcfs", R, fleet, W, tabs, lambdas, events)
+    c = simulate_fleet("clearing_all", R, fleet, W, tabs, lambdas, events)
+    np.testing.assert_allclose(c["cost"], f["cost"], rtol=0, atol=1e-9)
+    np.testing.assert_array_equal(c["handoffs"], f["handoffs"])
+
+
+def test_resolve_with_k_equal_r_uses_lam_zero(world):
+    fleet, _, _, W, lambdas, tabs, events = world
+    R = len(fleet)
+    tr: list = []
+    r_out = simulate_fleet("resolve", R, fleet, W, tabs, lambdas, events, trace=tr)
+    f = simulate_fleet("fcfs", R, fleet, W, tabs, lambdas, events)
+    used = np.concatenate(tr) if tr else np.zeros(0)
+    assert np.all(used == 0.0), f"resolve chose lam > 0 at {np.count_nonzero(used)} events"
+    np.testing.assert_allclose(r_out["cost"], f["cost"], rtol=0, atol=1e-9)
