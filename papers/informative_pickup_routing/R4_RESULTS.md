@@ -127,7 +127,7 @@ Gain per base cell on non-skipped cells, with Holm across cities:
   |---|---|---|
   | recorded → prior | 1.19 [0.27, 2.06] | 1.55 |
   | prior → searched | 0.93 [0.22, 1.63] | 1.21 |
-  | recorded → searched | 2.13 | 2.76 |
+  | recorded → searched | 2.12 | 2.76 |
 
 - EDD → prior is not significant in either subset.
 - Caveat: the strict subset selects smaller cells and over-represents Jilin.
