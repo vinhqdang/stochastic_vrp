@@ -1,0 +1,42 @@
+sweep p50: overflow 0.4257 cert 0.1896 gain 0.771 [0.196,1.336] pct 0.361 [0.095,0.615] cities pos 4 sig 2
+sweep p75: overflow 0.2128 cert 0.1681 gain 1.448 [0.742,2.125] pct 1.261 [0.639,1.830] cities pos 5 sig 3
+sweep p90: overflow 0.0882 cert 0.3921 gain 0.161 [-0.218,0.576] pct 0.285 [-0.397,0.990] cities pos 3 sig 1
+sweep uncap: overflow 0.0000 cert 1.0000 gain 0.000 [0.000,0.000] pct 0.000 [0.000,0.000] cities pos 0 sig 0
+workload: certified 240/600, improvable 308, holdout 175/128
+R2-a screen Jilin: cells 2810 cert 0.3125 improvable 0.8799 skipped/unfinished 0.0253
+R2-a screen Yantai: cells 2886 cert 0.1701 improvable 0.6894 skipped/unfinished 0.2429
+R2-a screen Shanghai: cells 2730 cert 0.1718 improvable 0.6479 skipped/unfinished 0.3839
+R2-a screen Hangzhou: cells 2814 cert 0.1859 improvable 0.6111 skipped/unfinished 0.3678
+R2-a screen Chongqing: cells 2266 cert 0.1178 improvable 0.4552 skipped/unfinished 0.4554
+R2-a screen Pooled: cells 13506 cert 0.1946 improvable 0.6551 skipped/unfinished 0.2878
+recorded in menu share: 0.7968
+all-known cells: 4076 of 13506 = 0.3018
+recorded equals prior share (filled): 0.1239
+recorded beats prior share of differing: 0.2525
+searched: 1.033 [0.635,1.464] 0.483%
+recorded: -1.265 [-1.841,-0.642] -0.591%
+diff: 2.298 [1.729,2.880]
+strict searched: 0.738 [-0.018,1.482]
+strict recorded: -2.279 [-3.189,-1.415]
+strict diff: 3.017 [2.069,3.934]
+recorded differing cells: n 3398 mean -2.734 loss share big 0.575 gain pos 0.242
+R1-a (dedup, area whole-morning count) pooled: multioption_cells=1.351e+04 cert_share=0.2862 skipped_unfinished_share=0.1487 improvable_share_of_uncert=0.7975 changed=7689 changed_share_of_base=0.5693 share_small<0.1=0.4262 n_big>1=3622 big_win_share=0.4771 big_loss_share=0.5229 mean_win=36.42 mean_loss=-19.2 median=-0.03268 trim10=1.543 mean=3.429 mean_lo=2.537 mean_hi=4.299 top5_share=0.9974 ratio_of_sums_%=0.5194 ros_lo=0.385 ros_hi=0.6542 fitted_regret_mean=3.011 share_gain_pos=0.3007
+R2-a pooled: multioption_cells=1.351e+04 cert_share=0.1946 skipped_unfinished_share=0.2878 improvable_share_of_uncert=0.6551 changed=7126 changed_share_of_base=0.5276 mean_overflow_freq=0.4259 share_small<0.1=0.4284 n_big>1=2900 big_win_share=0.5521 big_loss_share=0.4479 mean_win=31.79 mean_loss=-28.23 median=-0.03542 trim10=1.518 mean=1.957 mean_lo=1.217 mean_hi=2.762 top5_share=1.486 ratio_of_sums_%=0.9642 ros_lo=0.5977 ros_hi=1.352 fitted_regret_mean=2.508 share_gain_pos=0.2927
+R2-a realised/fitted: 0.780
+R2-a changed share of base: 0.528
+tuning grid pooled: q0: tau 0.000 gain 1.034; q50: tau 1.782 gain 0.798; q60: tau 2.384 gain 0.750; q70: tau 3.088 gain 0.606; q80: tau 4.066 gain 0.429; q90: tau 5.631 gain 0.172
+test pooled tau: rule 1.031 [0.270,1.795] always 1.031 [0.270,1.795] diff 0.000 [0.000,0.000] % 0.493/0.493 cells 5420
+test per-city tau: rule 1.064 [0.364,1.736] always 1.031 [0.270,1.795] diff 0.033 [-0.269,0.346] % 0.509/0.493 cells 5420
+joint law test: 1.196 [0.339,2.113] diff 0.165 [-0.335,0.728] joint certified 0.230 exact 0.699
+joint law all days: 1.229 diff 0.196 [-0.168,0.590] certified 0.228 exact 0.654
+refit fixed 92d: gain 0.771 [0.196,1.336] overflow 0.426 cert 0.190
+refit roll92: gain 0.664 [0.161,1.136] overflow 0.481 cert 0.189 diff -0.107 [-0.671,0.473]
+refit win28: gain 0.603 [0.046,1.180] overflow 0.492 cert 0.190 diff -0.169 [-0.841,0.541]
+flips R2: cells 13506 certified 2628 flips 19 max 0.441 mean certified 0.00089 mean flips 0.123 exact share 0.6542 flips among exact 16 of 2609
+reverse R2: uncertified 10878 joint zero 473 of which exact 401 joint above bound 119
+mean regret product / joint R2 (all cells): 2.217 / 2.253
+joint exact share Jilin: 0.9470
+joint exact share Yantai: 0.6840
+joint exact share Shanghai: 0.5788
+joint exact share Hangzhou: 0.5473
+joint exact share Chongqing: 0.4766

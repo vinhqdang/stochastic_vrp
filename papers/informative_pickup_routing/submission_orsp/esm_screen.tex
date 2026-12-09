@@ -15,12 +15,12 @@ From now on let \(E_a\ne\varnothing\ne E_\rho\), except where stated.
 For \(b\in E_a\) and \(q\ge0\) let \(\beta^{b,q}\) have \(\beta_b=q\) and \(\beta_k=\bar\beta_k\) for \(k\ne b\). Put
 \[
  u_b=\min\Bigl\{\bar\beta_b,\ \min_{k\in E_a\setminus\{b\}}(d^a_k+\bar\beta_k)-d^a_b\Bigr\},\qquad
- \tau_b=\min_{k\in E_\rho\setminus\{b\}}(d^\rho_k+\bar\beta_k),
+ \upsilon_b=\min_{k\in E_\rho\setminus\{b\}}(d^\rho_k+\bar\beta_k),
 \]
-with \(\tau_b=+\infty\) if the set is empty, and
+with \(\upsilon_b=+\infty\) if the set is empty, and
 \begin{equation}
  \chi_b(q)=\Lambda_a(d^a_b+q)-\Lambda_\rho(\theta_b(q))-\Delta c,\qquad
- \theta_b(q)=\begin{cases}\min\{\tau_b,\ d^\rho_b+q\}&b\in E_\rho,\\ \tau_b&b\notin E_\rho.\end{cases}
+ \theta_b(q)=\begin{cases}\min\{\upsilon_b,\ d^\rho_b+q\}&b\in E_\rho,\\ \upsilon_b&b\notin E_\rho.\end{cases}
  \label{eq:phi-box}
 \end{equation}
 
@@ -34,12 +34,12 @@ If \(0\le q\le u_b\), then \(\beta^{b,q}\in\mathcal B_i\), and \(d^a_b+q\le d^a_
 \paragraph{Algorithm S1 (price box).}
 \begin{enumerate}
 \item Handle the three trivial cases above (for \(E_a=\varnothing\ne E_\rho\) evaluate \(\Psi(\bar\beta)\)).
-\item For every \(b\in E_a\) compute \(u_b\) and \(\tau_b\), and skip \(b\) if \(u_b<0\).
-\item Form the candidate set \(\mathcal Q^{\rm box}_b=\{0,u_b\}\cup\{z-d^a_b:z\in\mathcal Z_a\}\cup\{z'-d^\rho_b:z'\in\mathcal Z_\rho\}\cup\{\tau_b-d^\rho_b\}\), the last two groups only if \(b\in E_\rho\) and \(\tau_b<\infty\), and keep the elements in \([0,u_b]\).
+\item For every \(b\in E_a\) compute \(u_b\) and \(\upsilon_b\), and skip \(b\) if \(u_b<0\).
+\item Form the candidate set \(\mathcal Q^{\rm box}_b=\{0,u_b\}\cup\{z-d^a_b:z\in\mathcal Z_a\}\cup\{z'-d^\rho_b:z'\in\mathcal Z_\rho\}\cup\{\upsilon_b-d^\rho_b\}\), the last two groups only if \(b\in E_\rho\) and \(\upsilon_b<\infty\), and keep the elements in \([0,u_b]\).
 \item Evaluate \(\chi_b\) on \(\mathcal Q^{\rm box}_b\). Return the largest value over \(b\) and \(q\).
 \end{enumerate}
 
-\emph{Correctness and cost.} On \([0,u_b]\) the function \(\chi_b\) is continuous and piecewise linear, because \(\Lambda_a(d^a_b+q)\) has breakpoints where \(d^a_b+q\in\mathcal Z_a\), and \(\Lambda_\rho(\theta_b(q))\) has breakpoints where \(\theta_b(q)\in\mathcal Z_\rho\) or where the two terms of \(\theta_b\) swap, that is, at \(q=\tau_b-d^\rho_b\). A continuous piecewise linear function on an interval attains its maximum at an end point or a breakpoint, so Lemma~\ref{lem:box-reduction} proves correctness. With sorted supports and prefix sums each evaluation takes \(O(\log s)\), so the cost is \(O(B(s+1)\log s)\) after sorting, where \(B=|J|\).
+\emph{Correctness and cost.} On \([0,u_b]\) the function \(\chi_b\) is continuous and piecewise linear, because \(\Lambda_a(d^a_b+q)\) has breakpoints where \(d^a_b+q\in\mathcal Z_a\), and \(\Lambda_\rho(\theta_b(q))\) has breakpoints where \(\theta_b(q)\in\mathcal Z_\rho\) or where the two terms of \(\theta_b\) swap, that is, at \(q=\upsilon_b-d^\rho_b\). A continuous piecewise linear function on an interval attains its maximum at an end point or a breakpoint, so Lemma~\ref{lem:box-reduction} proves correctness. With sorted supports and prefix sums each evaluation takes \(O(\log s)\), so evaluating the candidates costs \(O(B(s+1)\log s)\) after sorting. Computing the caps \(\bar\beta_k\) takes \(O(nB)\) time and the quantities \(u_b\) and \(\upsilon_b\) take \(O(B)\) time each, that is, \(O(B^2)\) in total, where \(B=|J|\). Algorithm~S1 therefore runs in time \(O(nB+B^2+Bs\log s)\) after sorting.
 
 \subsection{The supporting-matching set}
 
@@ -75,7 +75,7 @@ with the minima in \(A_\sigma\) over \(k\in E_a\setminus\{b\}\) and in \(B_\sigm
 \[
  F_b=\bigcup_\sigma F_\sigma,\qquad F_\sigma=\{(q,t):\ 0\le q\le A_\sigma,\ t_{\rm lo}\le t\le B_\sigma,\ t\le d^\rho_b+q\ \text{if}\ b\in E_\rho\}.
 \]
-Each \(A_\sigma\) belongs to \(\mathcal A_b=\{0\}\cup\{\bar R_{jb}\}\cup\{\varpi_k,\ \varpi_k+\bar R_{jk}\}\), and each finite \(B_\sigma\) to \(\mathcal T=\{t_{\rm lo}\}\cup\{d^\rho_k,\ d^\rho_k+\bar R_{jk}:k\in E_\rho,\ j\ne i\}\), where \(j\) runs over the rivals. Two consequences follow. (a) For fixed \(q\), the set of feasible \(t\) is an interval \([t_{\rm lo},t^M(q)]\) (or empty), with \(t^M(q)=\max\{B_\sigma:A_\sigma\ge q\}\), because every coordinate of \(\ell^b\) is nondecreasing in \(t\) and \(\mathcal P_i\) is closed under decreases. In particular \(t^M(q)\in\mathcal T\), or \(t^M(q)=+\infty\) if \(E_\rho\subseteq\{b\}\). (b) Feasibility of \((q,\tau)\) is a bipartite matching test: the left vertices are the standbys \(k\) with \(\ell^b_k(q,\tau)>0\), the right vertices are the rivals, and \(k\) is joined to \(j\) if \(\bar R_{jk}\ge\ell^b_k(q,\tau)\). The pair is feasible if and only if a matching saturates the left vertices.
+Each \(A_\sigma\) belongs to \(\mathcal A_b=\{0\}\cup\{\bar R_{jb}\}\cup\{\varpi_k,\ \varpi_k+\bar R_{jk}\}\), and each finite \(B_\sigma\) to \(\mathcal T=\{t_{\rm lo}\}\cup\{d^\rho_k,\ d^\rho_k+\bar R_{jk}:k\in E_\rho,\ j\ne i\}\), where \(j\) runs over the rivals. Two consequences follow. (a) For fixed \(q\), the set of feasible \(t\) is an interval \([t_{\rm lo},t^M(q)]\) (or empty), with \(t^M(q)=\max\{B_\sigma:A_\sigma\ge q\}\), because every coordinate of \(\ell^b\) is nondecreasing in \(t\) and \(\mathcal P_i\) is closed under decreases. In particular \(t^M(q)\in\mathcal T\), or \(t^M(q)=+\infty\) if \(E_\rho\subseteq\{b\}\). (b) Feasibility of \((q,t')\) is a bipartite matching test: the left vertices are the standbys \(k\) with \(\ell^b_k(q,t')>0\), the right vertices are the rivals, and \(k\) is joined to \(j\) if \(\bar R_{jk}\ge\ell^b_k(q,t')\). The pair is feasible if and only if a matching saturates the left vertices.
 
 \paragraph{Algorithm S2 (supporting matchings).}
 \begin{enumerate}
@@ -83,10 +83,10 @@ Each \(A_\sigma\) belongs to \(\mathcal A_b=\{0\}\cup\{\bar R_{jb}\}\cup\{\varpi
 \item Compute \(t_{\rm lo}\) and the sorted set \(\mathcal T\).
 \item For every \(b\in E_a\) form
 \[
- \mathcal Q^{\rm mat}_b=\mathcal A_b\cup\{z-d^a_b:z\in\mathcal Z_a\}\cup\{\tau-d^\rho_b:\tau\in\mathcal T\cup\mathcal Z_\rho\},
+ \mathcal Q^{\rm mat}_b=\mathcal A_b\cup\{z-d^a_b:z\in\mathcal Z_a\}\cup\{t'-d^\rho_b:t'\in\mathcal T\cup\mathcal Z_\rho\},
 \]
 the last group only if \(b\in E_\rho\), and keep the elements \(q\ge0\).
-\item For every \(q\in\mathcal Q^{\rm mat}_b\): if \((q,t_{\rm lo})\) fails the matching test, skip \(q\). Otherwise find by binary search over the sorted set \(\mathcal T\) the largest \(\tau\in\mathcal T\) such that \((q,\tau)\) passes the test (feasibility is monotone in \(\tau\) by (a)); set \(t^M=+\infty\) if \(E_\rho\subseteq\{b\}\). Put \(\bar t=\min\{t^M,\ d^\rho_b+q\}\) if \(b\in E_\rho\) and \(\bar t=t^M\) otherwise, and record \(\psi_b(q,\bar t)\).
+\item For every \(q\in\mathcal Q^{\rm mat}_b\): if \((q,t_{\rm lo})\) fails the matching test, skip \(q\). Otherwise find by binary search over the sorted set \(\mathcal T\) the largest \(t'\in\mathcal T\) such that \((q,t')\) passes the test (feasibility is monotone in \(t'\) by (a)); set \(t^M=+\infty\) if \(E_\rho\subseteq\{b\}\). Put \(\bar t=\min\{t^M,\ d^\rho_b+q\}\) if \(b\in E_\rho\) and \(\bar t=t^M\) otherwise, and record \(\psi_b(q,\bar t)\).
 \item Return the largest recorded value.
 \end{enumerate}
 
@@ -156,18 +156,26 @@ For \(x\le x'\), \(y\le y'\), the two aligned differences
 differences \(f(x)-g(y')\) and \(f(x')-g(y)\), and the pairs
 have the same sum. Adding a common cost constant preserves
 these conditions. Thus the aligned pair has smaller sum
-under every convex test function. A finite transportation
-uncrossing puts the joint distribution on the common quantiles:
-whenever a crossing has positive mass, move the smaller of
-the two masses to the aligned pair with the same row and
-column marginals. Equivalently, align the lowest remaining
-score masses and proceed in increasing order. The conditional
-expectation of the convex test cannot increase. Independence
+under every convex test function. This is the rearrangement argument for functions with
+nonnegative mixed differences: among all joint laws with given
+marginals, the comonotone (common-quantile) law is the largest
+in the supermodular order. We carry it out for finitely
+supported laws. Whenever a crossing pair of atoms has positive
+mass, move the smaller of the two masses to the aligned pair;
+this keeps both marginals and, by the sum comparison above,
+does not increase the expectation of a convex test function of
+the paired difference. Each move removes one crossing atom, so
+finitely many moves reach the common-quantile law. The
+conditional expectation of the convex test cannot increase. Independence
 keeps the focal marginal laws unchanged by the conditioning.
 Replace the route couplings in turn. The mean of \(G_a\) is the
-same under all couplings. Variance and support conclusions
-follow by testing with the square and with positive parts
-above or below fixed endpoints.
+same under all couplings. Testing with the square gives the
+variance conclusion, since convex order at equal means implies
+a smaller variance. Testing with \(x\mapsto[x-u]_+\) and
+\(x\mapsto[u-x]_+\) for every level \(u\) shows that an upper
+or lower endpoint of the support of \(G_a\) under the
+common-quantile coupling cannot lie beyond that under another
+coupling, which gives the essential support width.
 \end{proof}
 
 \section{Proof of the range lemma}\label{sec:range-proof}
@@ -175,6 +183,58 @@ above or below fixed endpoints.
 The notation of Section~\ref{main-sec:paired-search} applies.
 
 \begin{proof}[Proof of Lemma~\ref{main-lem:range}]
-List \(S(a)=\{i_1,\ldots,i_r\}\) and let \(x^q\) be the plan that uses \(a\) on \(i_1,\ldots,i_q\) and \(\rho\) elsewhere. Then
-\(G_a=\sum_{i\in S(a)}(c_{i\rho_i}-c_{ia_i})+\sum_{q=1}^r\bigl[\MW(x^q)-\MW(x^{q-1})\bigr]\), where \(\MW(x)\) is the matching value of the realized rewards of plan \(x\). Plans \(x^{q-1}\) and \(x^q\) differ only on route \(i=i_q\), and the realized rows of all other routes are the same in both. With these rows, the matching value of the other routes is \(H\) and without standby \(b\) it is \(H^{-b}\), and for a row \(w\) of route \(i\) the matching value is \(H+\max_b[w_b-\beta_b]_+\) with \(\beta_b=H-H^{-b}\), as in the proof of Proposition~\ref{main-prop:general_interaction}. The two plans therefore differ by \(\psi_{ias}(\beta)\), where \(s\) is the state of route \(i\) at its draw. The other routes use deterministic options, so \(\beta\in\mathcal P_i\) by Lemma~\ref{main-lem:price-classes}. Hence the increment lies in \([-\varphi^-_{ia},\varphi^+_{ia}]\). Summing over \(q\) proves the claim.
+List \(U(a)=\{i_1,\ldots,i_r\}\) and let \(x^q\) be the plan that uses \(a\) on \(i_1,\ldots,i_q\) and \(\rho\) elsewhere. Then
+\(G_a=\sum_{i\in U(a)}(c_{i\rho_i}-c_{ia_i})+\sum_{q=1}^r\bigl[\MW(x^q)-\MW(x^{q-1})\bigr]\), where \(\MW(x)\) is the matching value of the realized rewards of plan \(x\). Plans \(x^{q-1}\) and \(x^q\) differ only on route \(i=i_q\), and the realized rows of all other routes are the same in both. With these rows, the matching value of the other routes is \(H\) and without standby \(b\) it is \(H^{-b}\), and for a row \(w\) of route \(i\) the matching value is \(H+\max_b[w_b-\beta_b]_+\) with \(\beta_b=H-H^{-b}\), as in the proof of Proposition~\ref{main-prop:general_interaction}. The two plans therefore differ by \(\psi_{ias}(\beta)\), where \(s\) is the state of route \(i\) at its draw. The other routes use deterministic options, so \(\beta\in\mathcal P_i\) by Lemma~\ref{main-lem:price-classes}. Hence the increment lies in \([-\varphi^-_{ia},\varphi^+_{ia}]\). Summing over \(q\) proves the claim.
 \end{proof}
+
+\section{Proof of the optimal-coupling theorem for the advance-information bound}\label{sec:coupling-proof}
+
+This section proves Theorem~\ref{main-thm:coupling}. The notation of Section~\ref{main-sec:bound} applies: \(D_i\subseteq A_i\) are the options still allowed at a node, \(\underline c_i=\min_{a\in D_i}c_{ia}\), \(\Omega_{ib}\) is the envelope row \eqref{main-eq:envelope} and \(V^{\rm AI}\) is the value \eqref{main-eq:relaxation}.
+
+\begin{proof}[Proof of Theorem~\ref{main-thm:coupling}]
+Fix a route \(i\) and all other envelope rows. Let \(H\) be the matching value without route \(i\), and let \(H^{-b}\) be the value also excluding standby \(b\). By partitioning matchings according to their use of route \(i\), the full value equals
+\[
+ H+\max\bigl(0,\ \max_{b\in J}\{\Omega_{ib}+H^{-b}-H\}\bigr).
+\]
+Since \(H^{-b}\le H\), terms with \(\Omega_{ib}=0\) can contribute at most zero. Substituting \eqref{main-eq:envelope} yields \(H+\max(0,\max_a\{Z_{ia}+\kappa_a\})\), where
+\[
+ \kappa_a=\underline c_i-c_{ia}
+     +\max_{b\in E_{ia}}\{-d_{iab}+H^{-b}-H\}.
+\]
+Omit options with empty \(E_{ia}\). For \(s\ge0\), the conditional probability that the increment is at most \(s\) is
+\[
+ \Pr(Z_{ia}\le s-\kappa_a\ \text{for all included }a)
+ \ \le\ \min_a F_{ia}(s-\kappa_a).
+\]
+The conditional marginals equal the given marginals by route independence. Under the common-quantile coupling all the events on the left are lower intervals of the same uniform variable, which attain the upper bound on their intersection. This minimizes the increment in first-order stochastic order for every fixed set of other rows. If no options remain, the increment is zero for all couplings. Replace each independent block in turn by its common-quantile coupling and average over the other blocks. The expected matching value never increases, which proves the result.
+\end{proof}
+
+\section{Checks of the sample certificate}\label{sec:certificate-checks}
+
+\emph{Optimising over plans.} If enumerating the set \(\mathcal X\) of retained plans is impractical, both \(\widehat G_a\pm r(a)\) can be optimised over plans, because \(r(a)\) is a sum of route terms, by adding these terms to a sampled matching formulation. The probability of the certificate concerns simulation under the planning laws and is separate from the calibration of those laws. The sample size of Section~\ref{main-sec:paired-search} is \(m=O\bigl(n_{\rm o}^2R_{\max}^2(n_{\rm o}\log L+\log(1/\delta))/\epsilon^2\bigr)\).
+
+\emph{Checks.} We verified both confidence bounds on 12 fully enumerated small menus and checked the convex-order inequalities of Theorem~\ref{main-thm:paired-coupling} against 126 crossed independent couplings on 18 menus. To test positive gains without making the entire problem small, we change four groups in the connected family of Section~\ref{sec:r1-controlled}. Keeping the original visit earns 5 at either dedicated standby. Paying 0.25 for the common standby earns 24 with probability one half and zero otherwise. There is also a fixed route earning 8 at the common standby. The prior plan retains all original visits. Changing \(j\) of the four profitable candidates gives an improvement of \(16(1-2^{-j})-5.25j\), so the optimal gain is 2.75 at \(j=1\). Screening leaves 16 plans for each total fleet size. On the largest case with 97 routes and \(2^{32}\) options for the complete plan, 4,096 paired draws give the selected change a lower gain bound of 2.28 and bound the best possible gain by 3.63, jointly at 95\% confidence. This is a controlled example with a profitable stochastic decision, and it tests the certification procedure under known laws.
+
+\section{Interaction curve of the example of Section~\ref{main-sec:mechanism}}\label{sec:interaction-curve}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.78\textwidth,height=5.5cm,xmin=0,xmax=21,ymin=-3.6,ymax=2.65,
+  xlabel={Known saving on the competing route, \(u\)},
+  ylabel={Change in information value},
+  xtick={0,6,12,16,20},ytick={-3,-2,-1,0,1,2},
+  axis lines=left,tick align=outside,
+  ylabel style={align=center}
+]
+\addplot[gray,thin,dashed,domain=0:21] {0};
+\addplot[blue!60!black,very thick,mark=*,mark size=1.7pt]
+  coordinates {(0,0) (6,-3) (12,0) (16,2) (20,2)};
+\end{axis}
+\end{tikzpicture}
+\caption{Expanded access can increase or decrease the value of refining a score. The uncertain route has score \(-4\) or \(16\) with equal probability and prior mean \(6\). The curve shows \(\Gamma(0)-\Gamma(u)\)}
+\label{fig:interaction}
+\end{figure}
+
+The curve is piecewise linear between the plotted points for this two-point law, which are \((0,0)\), \((6,-3)\), \((12,0)\), \((16,2)\) and \((20,2)\).

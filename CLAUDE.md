@@ -170,7 +170,7 @@ Resolved thread from paper 4: BATON's W-DRO gate in
 tighter threshold. Revision 1 of BATON states this explicitly (Section
 4.1) and presents the gate as a more conservative regime.
 
-### Paper 7 — QUASAR (papers/quasar/, UNDER REVIEW at Quantum Information Processing)
+### Paper 7 — QUASAR (papers/quasar/, UNDER REVIEW at Discover Quantum Science, technical check resubmitted 2026-12-09)
 
 *Quantum Amplitude estimation for Stochastic vehicle Routing.* Quantum
 algorithms for chance-constrained / CVaR SVRPSPD: a coherent reversible
@@ -279,7 +279,7 @@ goes to *informative pickup routing* (`papers/informative_pickup_routing/`).
   documented negative result. Do not resume — see its PROJECT.md banner.
 - `papers/eclair/` — paper 5 (ECLAIR), **ACTIVE and open for edits**;
   self-contained (no `svrpspd_wdro/` imports — see its README.md).
-- `papers/quasar/` — paper 7 (QUASAR), **under review at QIP, frozen** (submitted Oct 2026);
+- `papers/quasar/` — paper 7 (QUASAR), **under review at Discover Quantum Science, frozen** (technical check resubmitted 2026-12-09);
   quantum code in `svrpspd_wdro/quantum/` (Qiskit).
 - `papers/rarecert/` — paper 8 (RARECERT), **under review at Queueing Systems,
   frozen** (submitted 2026-11-22; files in `submission_mcap/`; rejected
@@ -295,7 +295,7 @@ goes to *informative pickup routing* (`papers/informative_pickup_routing/`).
   paper's own `STATUS.md` before touching it; "frozen" is a per-paper
   state, not a repo-wide one, and a paper can move from editable to
   frozen mid-session the moment the author submits it. As of now
-  papers 1 (BATON, accepted; proof corrections only), 2 (TEMPO, TR Part E), 3, 7 (QUASAR, QIP), 8
+  papers 1 (BATON, accepted; proof corrections only), 2 (TEMPO, TR Part E), 3, 7 (QUASAR, Discover Quantum Science), 8
   (RARECERT, Queueing Systems), 9 (SORTIE, EJOR) and 6 (PARCEL, AAMAS 2027) are closed to edits while
   under review, paper 4 is abandoned, paper 11 (PICKCAST) is stopped, and papers 5 (ECLAIR), 10 (TRANSVRP, choosing a venue) and *informative pickup routing* (target: OR Spectrum SI, deadline 2026-12-31) are **open**.
   Manuscript files are named after the paper (`rarecert.tex`, `quasar.tex`,

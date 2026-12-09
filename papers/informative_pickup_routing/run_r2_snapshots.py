@@ -1,4 +1,8 @@
-"""R2: snapshot screen and realised replay with the R2-a construct (new bookings in [t, t+H), H = 60 min).
+"""R2/R3: snapshot screen and realised replay with the R2-a construct (new bookings in [t, t+H), H = --horizon minutes).
+
+The default H = 60 min reproduces R2.  The route is dispatched at epoch = t + 20 min, so only the first 20 minutes of that
+window can be observed at dispatch: --horizon 20 (R3) counts new bookings in [t, t+20), i.e. up to the dispatch epoch.
+With H = 60 the last 40 minutes of the window are future information (an oracle for the next hour's bookings).
 
 Same menus, eligibility, staging, costs, replay, response 8 min, 2 s exact budget and de-duplicated (region split)
 loads as run_r1_snapshots.py (imported, not copied).  Changes:
@@ -6,7 +10,7 @@ loads as run_r1_snapshots.py (imported, not copied).  Changes:
     the law is the empirical distribution of that count over training days (same clock window, aligned across areas),
     the realised value is the count in that window on the snapshot day (r2_lib; the leakage guard asserts that nothing
     accepted at or after t+H, and no day on or after the snapshot day, is used);
-  * --capacity {p50,p75,p90,uncap}: quantile of the FIXED-window (05-01..07-31) training route loads (R2-b);
+  * --capacity {p30,p40,p50,p75,p90,uncap}: quantile of the FIXED-window (05-01..07-31) training route loads (R2-b);
   * --window {fixed,roll92,win28}: training days of the law (R2-e); capacity is always taken from the fixed window
     unless --cap-source window (then it is re-derived from the law's own window, as in R1 'recent');
   * extra columns for R2-c/d: realised cost of the prior plan, of the exact plan, of the courier's recorded first
@@ -27,8 +31,8 @@ import numpy as np
 import run_lade_appointment_audit as A
 from dispatch_bounds import DispatchMenus
 from r1_lib import joint_regret, split_divisor
-from r2_lib import (FIXED_DAYS, HORIZON, capacity_rule, day_labels, read_new_bookings, recorded_choice,
-                    training_range)
+from r2_lib import (FIXED_DAYS, HORIZON, capacity_rule, day_labels, edd_choice, read_new_bookings,
+                    recorded_choice, training_range)
 from run_external_vrptw import graph_audit
 from run_lade_replay import CITIES, YEAR
 from run_phase2_audit import region_geometry
@@ -40,13 +44,13 @@ FIELDS = ("city", "variant", "strict_open", "standbys", "date", "region", "plan_
           "components", "row_bound", "box_bound", "combined_bound", "exact_status", "exact_regret", "exact_gap",
           "plan_changed", "holdout_gain", "prior_cost", "exact_cost", "n_changed_routes", "exact_seconds",
           "joint_regret", "joint_exact", "joint_cost", "joint_changed", "rec_cost", "rec_known", "rec_missing",
-          "rec_differs", "prior_plan", "exact_plan", "joint_plan", "rec_plan", "capacity", "mean_overflow")
+          "rec_differs", "prior_plan", "exact_plan", "joint_plan", "rec_plan", "capacity", "mean_overflow", "edd_cost", "edd_differs", "edd_plan", "horizon")
 
 
 def run(path, city, output, limit, costs, variant, window, cap_mode, cap_source, time_limit, day_from, day_to,
-        day_step):
+        day_step, horizon=HORIZON):
     jobs, positions, train = A.read_logs(path, city)
-    nb, area_of = read_new_bookings(path)
+    nb, area_of = read_new_bookings(path, horizon=horizon)
     regions = [r for r, _ in train.most_common(limit)]
     start = int(A.timestamp("08-01 00:00:00") // A.MINUTES_PER_DAY)
     end = int(A.timestamp("10-31 00:00:00") // A.MINUTES_PER_DAY)
@@ -104,7 +108,7 @@ def run(path, city, output, limit, costs, variant, window, cap_mode, cap_source,
                 menus_plain = [tuple((s, sl) for _, s, sl in menu) for _, menu in entries]
                 for fleet in (2, 4):
                     sites = A.staging(menus_plain, fleet)
-                    models, holdouts, trainings, charges, rec_idx, caps, ovf = [], [], [], [], [], [], []
+                    models, holdouts, trainings, charges, rec_idx, edd_idx, caps, ovf = [], [], [], [], [], [], [], []
                     for order, menu in entries:
                         m = len(order)
                         pts = np.vstack((origin[None], np.asarray([job.stop for job in order]),
@@ -149,6 +153,7 @@ def run(path, city, output, limit, costs, variant, window, cap_mode, cap_source,
                         trainings.append(train_h)
                         charges.append(np.asarray(price))
                         rec_idx.append(recorded_choice(order, menu))
+                        edd_idx.append(edd_choice(menu))
                     model = DispatchMenus(models, charges)
                     prior = model.prior_plan()
                     multi = sum(len(o) > 1 for o in models)
@@ -177,6 +182,7 @@ def run(path, city, output, limit, costs, variant, window, cap_mode, cap_source,
                     jplan = None
                     jchanged = 0
                     rec_cost = rec_plan = None
+                    edd_cost = edd_plan = edd_diff = None
                     rknown = rmissing = rdiff = None
                     if multi:
                         prior_cost = replay(holdouts, charges, prior)
@@ -195,13 +201,17 @@ def run(path, city, output, limit, costs, variant, window, cap_mode, cap_source,
                         rdiff = int(rec != tuple(prior))
                         rec_cost = replay(holdouts, charges, rec) if rdiff else prior_cost
                         rec_plan = "-".join("x" if r is None else str(r) for r in rec_idx)
+                        edd = tuple(edd_idx)
+                        edd_diff = int(edd != tuple(prior))
+                        edd_cost = replay(holdouts, charges, edd) if edd_diff else prior_cost
+                        edd_plan = "-".join(map(str, edd))
                     writer.writerow((city, variant, int(strict), fleet, label, region, hour, len(models), multi,
                                      graph[0], old, box, combined, status, regret, gap, changed, holdout,
                                      prior_cost, exact_cost, nchg, secs, jr, jexact, jcost, jchanged, rec_cost,
                                      rknown, rmissing, rdiff, "-".join(map(str, prior)),
                                      "-".join(map(str, exact_plan)) if exact_plan else "",
                                      "-".join(map(str, jplan)) if jplan is not None else "", rec_plan,
-                                     float(np.mean(caps)), float(np.mean(ovf))))
+                                     float(np.mean(caps)), float(np.mean(ovf)), edd_cost, edd_diff, edd_plan, horizon))
             stream.flush()
 
 
@@ -211,7 +221,9 @@ if __name__ == "__main__":
     parser.add_argument("--city", choices=sorted(CITIES), default="jl")
     parser.add_argument("--variant", required=True, help="label written to the CSV")
     parser.add_argument("--window", choices=("fixed", "roll92", "win28"), default="fixed")
-    parser.add_argument("--capacity", choices=("p50", "p75", "p90", "uncap"), default="p50")
+    parser.add_argument("--capacity", choices=("p30", "p40", "p50", "p75", "p90", "uncap"), default="p50")
+    parser.add_argument("--horizon", type=int, default=HORIZON,
+                        help="booking window [t, t+horizon) in minutes (default 60 = R2; 20 = up to dispatch)")
     parser.add_argument("--cap-source", choices=("fixed", "window"), default="fixed")
     parser.add_argument("--time-limit", type=float, default=2.0)
     parser.add_argument("--regions", type=int, default=6)
@@ -224,4 +236,4 @@ if __name__ == "__main__":
     sys.path.insert(0, str(engine))
     from core.costs import LastMileCosts
     run(a.csv, a.city, a.output, a.regions, LastMileCosts(F_standby=0), a.variant, a.window, a.capacity,
-        a.cap_source, a.time_limit, a.first, a.last, a.day_step)
+        a.cap_source, a.time_limit, a.first, a.last, a.day_step, a.horizon)

@@ -40,7 +40,7 @@ moves, which are now win-heavy rather than loss-heavy.
 
 The value of the first visit is non-monotone in capacity: zero when capacity
 never binds (sanity check — the screen certifies every cell), largest at
-intermediate tightness (p75: positive in all five cities, CI excludes 0 in four),
+intermediate tightness (p75: positive point estimate in all five cities, CI excludes 0 in three),
 and fading again when overflow is so frequent that the plan pays emergency cost
 whatever it learns (p50). This is the main new finding.
 

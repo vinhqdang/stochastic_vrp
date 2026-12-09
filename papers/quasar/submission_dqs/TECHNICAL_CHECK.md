@@ -14,3 +14,9 @@ section of `manuscript/quasar.tex` was changed; nothing else in the manuscript.
 
 Also in the Declarations: competing interests ("The author declares no
 competing interests") and data and code availability (unchanged).
+
+Confirmed by the author (2026-12-09): no funding ("Not applicable"), no
+competing interests, no acknowledgements section. Added in the Declarations:
+"Use of AI tools. Generative AI tools were used to support the writing of the
+manuscript. The ideas, methods and algorithms are the author's own, and the
+author takes full responsibility for the content of the manuscript."
