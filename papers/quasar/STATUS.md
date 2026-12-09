@@ -3,15 +3,18 @@
 - **Working title:** QUASAR: quantum amplitude estimation for stochastic
   vehicle routing — coherent feasibility oracles, common random numbers in
   superposition, and nested search for chance-constrained SVRPSPD.
-- **Venue:** SUBMITTED to Quantum Information Processing (Springer), regular
+- **Venue:** UNDER REVIEW at *Discover Quantum Science* (Springer Nature),
+  manuscript ID 6cf9fdc2-20ff-4279-9c00-6313648c7caa; technical-check
+  revision resubmitted 2026-12-09 (package `submission_dqs/`). Earlier record:
+  submitted to Quantum Information Processing (Springer), regular
   article, October 2026 (not JoC: RARECERT is there; IEEE TQE avoided after
   recent desk rejections). Single-blind. Files in `manuscript/` (`quasar.tex`
   in Springer `sn-jnl` format, `cover_letter.pdf`, `appendix_proofs.tex`).
   The cover letter deliberately does not discuss other manuscripts; Springer
   asks for transparency on re-use, and the rare-event numbers of Section 5.4
   also appear in the quantum note of RARECERT — be ready to answer.
-- **Discover Quantum Science (2026-12-08):** manuscript ID 6cf9fdc2-20ff-4279-9c00-6313648c7caa returned at the technical check for declarations (clinical trial, consent to publish, ethics/consent to participate, author contributions, funding) and an editable source. Declarations completed in `manuscript/quasar.tex` (nothing else changed); LaTeX bundle and answers in `submission_dqs/` (see `TECHNICAL_CHECK.md`). Resubmission due within 2 days.
-- **State:** **UNDER REVIEW — FROZEN.** Negative results: search inside the optimiser, simultaneous and per-route certification, rare events vs mixture IS (see manuscript Table 7). Items to check if a reviewer asks: the per-route classical lower bound (appendix, new argument not independently checked) and the classical-scan constant (extra term added), STATUS/REFRAME numbers superseded by `FACTS_FOR_PAPER.md` Section 7; Declarations (funding, competing interests, AI use, contributions) were left to the author.
+- **Discover Quantum Science (2026-12-08):** manuscript ID 6cf9fdc2-20ff-4279-9c00-6313648c7caa returned at the technical check for declarations (clinical trial, consent to publish, ethics/consent to participate, author contributions, funding) and an editable source. Declarations completed in `manuscript/quasar.tex` (nothing else changed); LaTeX bundle and answers in `submission_dqs/` (see `TECHNICAL_CHECK.md`). Resubmitted by the author on 2026-12-09 with `quasar_latex_bundle.zip` and `response_technical_check.pdf`; author contributions also entered in the submission system.
+- **State:** **UNDER REVIEW at Discover Quantum Science — FROZEN.** Negative results: search inside the optimiser, simultaneous and per-route certification, rare events vs mixture IS (see manuscript Table 7). Items to check if a reviewer asks: the per-route classical lower bound (appendix, new argument not independently checked) and the classical-scan constant (extra term added), STATUS/REFRAME numbers superseded by `FACTS_FOR_PAPER.md` Section 7; Declarations completed and confirmed by the author on 2026-12-09 (no funding, no competing interests, AI-use statement, contributions).
 - **Sharing:** uses the shared engine's instances, scenario generators and
   route conventions (`svrpspd_wdro/core`); quantum code is separate in
   `svrpspd_wdro/quantum/`. The research question (quantum estimation and
