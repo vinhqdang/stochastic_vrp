@@ -161,3 +161,12 @@ such).
 **G-A updated.** R = 20, K = 2, simulated days; three variants: one-shot vehicles,
 deterministic return, random return. Same pass rule (FCFS ≥ 3% above the bound; the
 clearing policy closes at least half of that gap), judged on the random-return variant.
+
+## 8. Staging of the go/no-go (2026-12-09)
+
+- **G-A1 (first, prototype `code/transvrp/fleet/`):** one-shot vehicles, scalar state W,
+  simulated lognormal one-factor days, R = 20, K ∈ {1, 2, 4, 20}. Policies: none, FCFS,
+  static price, clearing price. Bounds: clairvoyant top-K (valid, loose) and the estimated
+  Lagrangian bound. Pass rule as in §5, at K = 2.
+- **G-A2 (only if G-A1 passes):** reusable vehicles with deterministic and random return
+  (§7), time-binned dual.
