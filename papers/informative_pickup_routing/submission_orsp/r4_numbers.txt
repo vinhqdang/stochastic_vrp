@@ -1,0 +1,85 @@
+headline Jilin: gain 1.090 [0.116,2.120] p 0.0260 holm 0.1039
+headline Yantai: gain 1.927 [1.114,2.732] p 0.0010 holm 0.0050
+headline Shanghai: gain 0.441 [-0.200,1.110] p 0.1649 holm 0.4948
+headline Hangzhou: gain 0.487 [-0.421,1.425] p 0.2899 holm 0.4948
+headline Chongqing: gain -0.511 [-1.325,0.360] p 0.2429 holm 0.4948
+cap p30: overflow 0.4441 cert 0.1977 skipped 0.2951 unfinished 0.0549 gain 0.798 [0.470,1.152] pct 0.393 [0.233,0.568] prior cost 203.3 days 92 cells 13506 | common 9483 gain 1.116 [0.649,1.621] pct 0.814
+cap p40: overflow 0.4116 cert 0.1881 skipped 0.2902 unfinished 0.0571 gain 0.720 [0.391,1.076] pct 0.378 [0.204,0.569] prior cost 190.3 days 92 cells 13506 | common 9483 gain 0.977 [0.525,1.474] pct 0.764
+cap p50: overflow 0.3580 cert 0.1674 skipped 0.2805 unfinished 0.0569 gain 0.743 [0.413,1.112] pct 0.438 [0.242,0.662] prior cost 169.8 days 92 cells 13506 | common 9483 gain 0.965 [0.503,1.483] pct 0.856
+cap p75: overflow 0.1811 cert 0.1556 skipped 0.1725 unfinished 0.0794 gain 0.976 [0.562,1.398] pct 1.029 [0.591,1.461] prior cost 94.9 days 92 cells 13506 | common 9483 gain 1.059 [0.579,1.526] pct 1.657
+cap p90: overflow 0.0768 cert 0.2894 skipped 0.0168 unfinished 0.1159 gain 0.426 [0.086,0.746] pct 0.855 [0.170,1.471] prior cost 49.8 days 92 cells 13506 | common 9483 gain 0.420 [0.100,0.717] pct 1.237
+cap uncap: overflow 0.0000 cert 1.0000 skipped 0.0000 unfinished 0.0000 gain 0.000 [0.000,0.000] pct 0.000 [0.000,0.000] prior cost 7.8 days 92 cells 13506 | common 9483 gain 0.000 [0.000,0.000] pct 0.000
+common searched cells: 9483
+contrast p40 minus p30: -0.078 [-0.232,0.081] p 0.3568 holm 1.0000 pp -0.014 [-0.096,0.068]
+contrast p50 minus p40: 0.024 [-0.207,0.261] p 0.8056 holm 1.0000 pp 0.060 [-0.075,0.198]
+contrast p75 minus p50: 0.233 [-0.257,0.729] p 0.3578 holm 1.0000 pp 0.591 [0.148,1.025]
+contrast p90 minus p75: -0.551 [-0.972,-0.140] p 0.0150 holm 0.0750 pp -0.174 [-0.823,0.462]
+contrast uncap minus p90: -0.426 [-0.746,-0.086] p 0.0160 holm 0.0750 pp -0.855 [-1.471,-0.170]
+decomposition filled recorded -> prior: 0.544 [0.009,1.053] pct 0.321 [0.006,0.627] p 0.0490 cells 13506
+decomposition strict recorded -> prior: 1.194 [0.271,2.057] pct 1.552 [0.339,2.678] p 0.0100 cells 4076
+decomposition filled EDD -> prior: 0.408 [-0.113,0.907] pct 0.240 [-0.067,0.538] p 0.1349 cells 13506
+decomposition strict EDD -> prior: 0.618 [-0.205,1.402] pct 0.803 [-0.271,1.868] p 0.1479 cells 4076
+decomposition filled prior -> searched: 0.743 [0.413,1.112] pct 0.438 [0.242,0.662] p 0.0010 cells 13506
+decomposition strict prior -> searched: 0.931 [0.224,1.630] pct 1.211 [0.290,2.118] p 0.0140 cells 4076
+decomposition filled recorded -> searched: 1.288 [0.718,1.876] pct 0.758 [0.422,1.110] p 0.0010 cells 13506
+decomposition strict recorded -> searched: 2.125 [1.337,2.856] pct 2.763 [1.709,3.766] p 0.0010 cells 4076
+decomposition filled EDD -> searched: 1.152 [0.592,1.743] pct 0.678 [0.348,1.035] p 0.0010 cells 13506
+decomposition strict EDD -> searched: 1.549 [0.831,2.215] pct 2.014 [1.054,2.938] p 0.0010 cells 4076
+recorded first pickup outside menu: routes 0.2032 (21280 of 104726); cells with any missing 0.6982; strict cells 4076 (0.3018); by city 0.174-0.224
+per-city gains Jilin: p30:1.180(holm 0.084) p40:1.186(holm 0.096) p50:1.090(holm 0.104) p75:1.186(holm 0.005) p90:0.207(holm 0.846)
+per-city gains Yantai: p30:2.073(holm 0.005) p40:2.044(holm 0.005) p50:1.927(holm 0.005) p75:1.175(holm 0.012) p90:0.313(holm 0.846)
+per-city gains Shanghai: p30:0.249(holm 0.900) p40:0.143(holm 1.000) p50:0.441(holm 0.495) p75:0.832(holm 0.078) p90:0.417(holm 0.846)
+per-city gains Hangzhou: p30:0.415(holm 0.900) p40:0.286(holm 1.000) p50:0.487(holm 0.495) p75:1.166(holm 0.042) p90:0.594(holm 0.570)
+per-city gains Chongqing: p30:-0.162(holm 0.900) p40:-0.310(holm 1.000) p50:-0.511(holm 0.495) p75:0.401(holm 0.485) p90:0.641(holm 0.636)
+Holm-significant cities at p30: Yantai
+positive point estimate at p30: Jilin, Yantai, Shanghai, Hangzhou
+Holm-significant cities at p40: Yantai
+positive point estimate at p40: Jilin, Yantai, Shanghai, Hangzhou
+Holm-significant cities at p50: Yantai
+positive point estimate at p50: Jilin, Yantai, Shanghai, Hangzhou
+Holm-significant cities at p75: Jilin, Yantai, Hangzhou
+positive point estimate at p75: Jilin, Yantai, Shanghai, Hangzhou, Chongqing
+Holm-significant cities at p90: none
+positive point estimate at p90: Jilin, Yantai, Shanghai, Hangzhou, Chongqing
+Shanghai p75 holm: 0.0780
+coverage p30: even files 12 odd files 12 days 92 (46+46) cells 13506
+coverage p40: even files 12 odd files 12 days 92 (46+46) cells 13506
+coverage p50: even files 12 odd files 0 days 92 (46+46) cells 13506
+coverage p75: even files 12 odd files 12 days 92 (46+46) cells 13506
+coverage p90: even files 12 odd files 12 days 92 (46+46) cells 13506
+coverage uncap: even files 12 odd files 12 days 92 (46+46) cells 13506
+day split Jilin: even 0.347 [-1.067,1.771] cells 1398; odd 1.825 [0.590,3.131] cells 1412; all 1.090
+day split Yantai: even 1.343 [0.199,2.480] cells 1434; odd 2.505 [1.450,3.557] cells 1452; all 1.927
+day split Shanghai: even 0.259 [-0.585,1.107] cells 1370; odd 0.624 [-0.342,1.612] cells 1360; all 0.441
+day split Hangzhou: even 0.044 [-0.990,1.094] cells 1400; odd 0.925 [-0.466,2.439] cells 1414; all 0.487
+day split Chongqing: even -0.841 [-2.140,0.458] cells 1128; odd -0.183 [-1.323,0.959] cells 1138; all -0.511
+day split Pooled: even 0.279 [-0.211,0.756] cells 6730; odd 1.204 [0.767,1.665] cells 6776; all 0.743
+day split difference (computed in run_r4_stats.py, from r4_tables.md): even minus odd -0.925 [-1.611, -0.296], bootstrap p 0.009
+concentration pooled: changed 6799 median -0.0391 share positive 0.2618 top5 1.852 bottom5 1.686 top1 0.460 top10 3.185
+trim full: 0.743 [0.413,1.112] cells 13506
+trim winsorised 1/99 pct: 0.701 [0.389,1.049] cells 13506
+trim winsorised 5/95 pct: 1.652 [1.441,1.896] cells 13506
+trim drop 50 largest gains: 0.473 [0.168,0.802] cells 13456
+trim drop 50 smallest gains (symmetry check): 0.977 [0.644,1.335] cells 13456
+trim drop 50 largest and 50 smallest: 0.706 [0.397,1.033] cells 13406
+trim drop 100 largest gains: 0.280 [-0.026,0.594] cells 13406
+trim drop 100 smallest gains (symmetry check): 1.174 [0.853,1.531] cells 13406
+trim drop 100 largest and 100 smallest: 0.710 [0.416,1.018] cells 13306
+cities non-skipped Jilin: 1.107 [0.117,2.153] holm 0.1039 cells 2767 skip 0.0153
+cities non-skipped Yantai: 2.461 [1.431,3.465] holm 0.0050 cells 2260 skip 0.2169
+cities non-skipped Shanghai: 0.892 [-0.400,2.266] holm 0.4948 cells 1350 skip 0.5055
+cities non-skipped Hangzhou: 0.656 [-0.571,1.902] holm 0.4948 cells 2087 skip 0.2584
+cities non-skipped Chongqing: -0.923 [-2.396,0.658] holm 0.4948 cells 1254 skip 0.4466
+spearman gain_per_base_cell_all vs skip_share: -0.80
+spearman gain_per_base_cell_all vs mean_fitted_regret_changed: 0.30
+spearman gain_per_base_cell_all vs mean_fitted_regret_searched: 0.30
+spearman gain_per_base_cell_all vs realised_over_fitted_changed: 0.90
+spearman gain_per_base_cell_all vs plan_change_share_of_base: 0.80
+spearman gain_per_base_cell_all vs plan_change_share_of_searched: 0.60
+spearman gain_per_base_cell_nonskipped vs skip_share: -0.60
+spearman gain_per_base_cell_nonskipped vs mean_fitted_regret_changed: 0.40
+spearman gain_per_base_cell_nonskipped vs mean_fitted_regret_searched: 0.40
+spearman gain_per_base_cell_nonskipped vs realised_over_fitted_changed: 1.00
+spearman gain_per_base_cell_nonskipped vs plan_change_share_of_base: 0.60
+spearman gain_per_base_cell_nonskipped vs plan_change_share_of_searched: 0.70
+certificate H=20: 18 of 2261 = 0.0080; exact 17 of 2254; mean 0.146 max 0.556; mean all 0.0012; by city Jilin 5, Yantai 6, Shanghai 0, Hangzhou 3, Chongqing 4

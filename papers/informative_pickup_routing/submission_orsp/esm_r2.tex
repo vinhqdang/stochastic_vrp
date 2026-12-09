@@ -39,15 +39,7 @@ Under the new construct the certified share falls from 28.6\% to 19.5\% and the 
 
 \subsection{Capacity sweep}\label{sec:r2-b}
 
-The sweep repeats the screen, the search and the realised-day replay on every second snapshot day (6,730 cells) with the capacity set at the median, the 75th and the 90th percentile of the training route loads, and with no limit. The median row of the sweep is the base run restricted to the same days. With no limit, the exact search is never started because the screen certifies every cell, and the gain is zero by construction. That serves as a check of the code, since a route that can always carry its load never uses a standby.
-
-\begin{table}[htbp]
-\centering
-\footnotesize
-\caption{Capacity sweep by city (every second snapshot day). Overflow frequency: share of training days with route load above capacity, averaged over routes. Changed: share of the cells in which the searched plan differs from the prior-mean plan. Gain per cell: per cell with a choice, never changing counting as zero. Intervals resample days}
-\label{tab:r2-sweep-city}
-\resizebox{\textwidth}{!}{\input{tab_r2_sweep_city}}
-\end{table}
+The round-2 sweep repeated the screen, the search and the realised-day replay at $H=60$ on every second snapshot day (6,730 cells) with the capacity at the median, 75th and 90th percentile and with no limit. It is superseded: Section~\ref{sec:r3} reports the $H=60$ family with the two further levels (Tables~\ref{tab:r3-capcity60} and~\ref{tab:r3-concity60}), and the $H=20$ family on all 92 days, because a family on every second day can mislead (Section~\ref{sec:r3-e}). With no limit the screen certifies every cell and the gain is zero by construction, a check of the code. The per-city table of the sweep is no longer reproduced.
 
 \subsection{Searched plan against the recorded courier}\label{sec:r2-c}
 

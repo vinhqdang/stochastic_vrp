@@ -8,7 +8,7 @@ parcel collection*. Single author. The working manuscript one directory up (`inf
 
 | File | Content |
 | --- | --- |
-| `ipr_orsp.tex` | Main article: front matter, abstract (249 words), keywords, Statements and Declarations, bibliography |
+| `ipr_orsp.tex` | Main article: front matter, abstract (about 230 words), keywords, Statements and Declarations, bibliography |
 | `sec_intro.tex`, `sec_model.tex`, `sec_data.tex`, `sec_mechanism.tex`, `sec_screen.tex`, `sec_search.tex`, `sec_evidence.tex`, `sec_insights.tex`, `sec_discussion.tex` | Sections 1-9 of the article (`\input` by `ipr_orsp.tex`) |
 | `ESM_1.tex` | Online Resource 1 (compiles to `ESM_1.pdf`) |
 | `esm_screen.tex`, `esm_exact.tex`, `esm_hardness.tex`, `esm_exante.tex`, `esm_experiments.tex`, `esm_lade.tex`, `esm_r1.tex`, `esm_r2.tex`, `esm_r3.tex` | Sections S1-S16 of Online Resource 1 (`esm_screen.tex`: algorithms and proofs for Theorems 3 and 7, S1-S8; the proof of the paired-coupling theorem in S4 cites Lorentz 1953 and Tchen 1980 for the rearrangement step) |
@@ -17,7 +17,8 @@ parcel collection*. Single author. The working manuscript one directory up (`inf
 | `make_orsp_r2_figs.py` | Writes `fig_r2_gain.pdf` (histogram of the realised gain of changed cells) and `fig_r2_gain_stats.txt` from `../manuscript_results/r2/e4/base_*.csv` |
 | `make_orsp_r3_tables.py` | Writes `tab_r3_*.tex` and `r3_numbers.txt` (the numbers quoted in the prose) from `../manuscript_results/r3/*.csv` and `phase2/tables/e1_screen.csv` (never edit the tables by hand) |
 | `make_orsp_r3_figs.py` | Writes `fig_r3_gain.pdf` (histogram of the realised gain of changed cells at H = 20) and `fig_r3_gain_stats.txt` from `../manuscript_results/r3/e4/h20_*.csv` |
-| `esm_r3.tex` | Online Resource 1, Section S16: the H = 20 headline by city, capacity family at both horizons (levels, adjacent contrasts, Holm, coverage), comparators and decomposition, out-of-sample rule, aligned joint law, histogram |
+| `make_orsp_r4_tables.py` | Writes `tab_r4_*.tex` (the capacity family on all 92 days, Holm contrasts, filled and strict comparator, day split, trimming, city measures, certificate check at H = 20) and `r4_numbers.txt` from `../manuscript_results/r4/*.csv` and the H = 60 columns of `../manuscript_results/r3`. Run after `make_orsp_r3_tables.py`; `tab_r3_cap.tex`, `tab_r3_contrast.tex`, `tab_r3_head.tex`, `tab_r3_decomp.tex`, `tab_r3_cap_city_h20.tex`, `tab_r3_contrast_city_h20.tex` and `tab_r3_cap_status.tex` are superseded by their `tab_r4_*` versions and no longer used |
+| `esm_r3.tex` | Online Resource 1, Section S16: the H = 20 headline by city, capacity family (H = 20 on all days; H = 60 on every second day, with the caveat), comparators and decomposition, out-of-sample rule, aligned joint law, day split, concentration, city measures, certificate check at H = 20, histogram |
 | `esm_r2.tex` | Online Resource 1, Section S15: the round-2 H = 60 construct kept as a look-ahead sensitivity (leakage argument, per-city results, refit, flip counts, data digests, inputs table). Its numbers are superseded by S16 except for the refit and the aligned-law flip counts, which exist only at H = 60. The whole-morning snapshot results of S13 and S14 are marked superseded |
 | `title_page.tex` | Title page (author, affiliation, e-mail, ORCID, acknowledgements: none) |
 | `references.bib` | Bibliography (published works and data citations only) |
@@ -38,10 +39,10 @@ as "S2" and so on, and the Online Resource cites article equations), so each is 
 `.log`, `.bbl` ...) are ignored by `.gitignore`. Hide the TODO boxes by setting `\showtodosfalse` in
 `preamble_common.tex`.
 
-## Page counts (2026-12-09 build, after the R3 revision)
+## Page counts (2026-12-09 build, after the R4 revision)
 
 Article: 30 pages in total (`ipr_orsp.pdf`); the text before the Statements and Declarations fills pages 1-28 (the declarations start on page 28), the references follow on pages 28-30.
-Online Resource 1: 69 pages (new Section S16 holds the R3 detail; S15 is the H = 60 sensitivity).
+Online Resource 1: 70 pages (Section S16 now holds the round-3 and round-4 detail; S15 is the H = 60 sensitivity).
 
 ## What moved where
 

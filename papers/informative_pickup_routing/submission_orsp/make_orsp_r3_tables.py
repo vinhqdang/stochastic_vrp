@@ -34,7 +34,7 @@ def ci(m, lo, hi, nd=2):
 
 
 def pv(p):
-    return "<0.01" if p < 0.005 else f"{p:.2f}"
+    return "$<$0.01" if p < 0.005 else f"{p:.2f}"
 
 
 def tabular(rows, spec, header, pre=""):
