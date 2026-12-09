@@ -109,3 +109,55 @@ Policies compared:
 - No paper found on a limited standby pool shared online across VRPSD/VRPSPD routes.
 - TEMPO (own, under review) shares information across the fleet; here the fleet shares a
   resource. No shared code or results.
+
+## 7. Extension adopted 2026-12-09: standby vehicles return, at a random time
+
+The author's model: a standby vehicle is **reusable**. After a handoff at (r, k) it is
+busy for a random duration T_{r,k} (drive to the handoff point, serve the remaining stops,
+drive back; travel and service times are random, with a congestion factor common to the
+day). It may be back in time to take a second handoff, or not. Holding a vehicle in
+reserve for a more valuable later call can end the day with the vehicle unused.
+The one-shot model of §1–§3 is the special case T = rest of day.
+
+**Constraint.** At every time t, vehicles in use ≤ K.
+
+**Lower bound.** Price occupancy with a time-varying rate λ(t) ≥ 0. A handoff at (r, k)
+is charged H_{r,k} plus the rent ∫ λ(u) du over its (random) busy interval. The problem
+again separates by route, and for every λ(·) ≥ 0
+    V*(K) ≥ L(λ) = Σ_r V_r^λ − K ∫ λ(t) dt,
+concave in λ(·). On a time grid (e.g. 30-minute bins) λ is a vector; a subgradient of L is
+(expected vehicles in use in each bin under the decoupled policies) − K. λ* is found by
+projected subgradient ascent, each step re-running the per-route backward inductions
+(fractions of a second per route). Complementary slackness reads: the rent is positive
+only in the hours when expected use reaches K. The upper bound and the gap certificate are
+as in §2; T6 becomes "K ∫ λ*(t) dt is the daily value of the standby fleet and λ*(t) is
+the hourly value of one more vehicle".
+
+**Policy (scaled clearing price).** Online re-solving of a whole price curve at every
+event is too slow, so the curve keeps its offline shape and only its level is re-cleared:
+1. Offline: λ*(t) from the dual; then, for scales θ on a grid, per-route backward
+   induction under rent θ·λ*(t), storing the continuation value Ĉ_r^θ(k, s) and the
+   expected future occupancy profile ô_r^θ(k, s; bin).
+2. Online at event (r, k), time t: the supply profile is K minus the vehicles expected to
+   be still busy in each later bin (from the return-time law of the vehicles now out).
+   Find the smallest θ† such that Σ_{r'} ô_{r'}^{θ†} ≤ supply in every later bin.
+   Hand off iff a vehicle is free and
+   Ĉ_r^{θ†}(k, s_r) − H_{r,k} ≥ θ† · E[∫ λ*(u) du over the busy interval | t, r, k].
+   Late in the day expected demand falls below supply, θ† → 0, and a held vehicle is
+   released to any profitable handoff: the "kept it all day for nothing" loss is priced.
+3. If no vehicle is free but one is due back, an optional "wait" action (continue now,
+   re-decide at the next stop) is already the continue branch; nothing is added.
+
+**What changes in theory.** T1/T2 hold with λ(t). T3 (monotone in vehicles free) is to be
+re-examined. T5 needs the reusable-resource fluid argument; nearest prior work to position
+against: revenue management with reusable resources (Levi & Radovanović 2010; later
+re-solving and mean-field results, e.g. arXiv:2610.19038 seen in search, unverified).
+
+**Extra modelling input.** A travel-time model for the busy duration: lognormal leg times
+with a day-common congestion factor (CV to be fixed in the pre-specification; no recorded
+travel times are available for these sources, so this part is simulated and stated as
+such).
+
+**G-A updated.** R = 20, K = 2, simulated days; three variants: one-shot vehicles,
+deterministic return, random return. Same pass rule (FCFS ≥ 3% above the bound; the
+clearing policy closes at least half of that gap), judged on the random-return variant.
