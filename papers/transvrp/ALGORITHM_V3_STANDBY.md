@@ -263,3 +263,44 @@ problem, Brown–Smith–Sun): per day, with the same martingales M_r,
     a_r = min over voluntary stages of (H_{r,k} − M_{r,k}),  b_r = Z_term − M_term.
 With M = 0 this is the clairvoyant top-K bound; with a good M it dominates both bounds
 above.
+
+## 12. G-A1d result (2026-12-09): hard-limit penalty bound
+
+`code/results/fleet/ga1d_summary.md`. The coupled information-relaxation bound dominates
+both earlier bounds for K < R and equals the Lagrangian-martingale bound at K = R.
+
+| K | bound (se) | resolve, gap | static, gap | FCFS, gap | share of FCFS gap closed by resolve |
+|---|---|---|---|---|---|
+| 1 | 615.1 (12.4) | 631.7, 2.7% | 633.7, 3.0% | 645.0, 4.9% | 44% |
+| 2 | 582.0 (11.9) | 608.4, 4.5% | 610.2, 4.8% | 625.9, 7.5% | 40% |
+| 4 | 530.3 (10.7) | 571.5, 7.8% | 570.8, 7.6% | 584.5, 10.2% | 24% |
+| 20 | 386.0 (6.7) | 429.0, 11.1% | same | same | n/a |
+
+Paired policy-minus-bound differences are 16 to 54 with standard errors 2.6 to 3.8; the
+maximising penalty price is the same on both halves of the days.
+
+Reading: (i) the pre-stated pass rule (half of the FCFS gap closed) is still not met;
+(ii) the 11% gap at K = R has nothing to do with scarcity, it is the single-route gap
+between the scalar-state regression policy and the bound, and it is present inside every
+row; (iii) a price on standby use recovers 46% more recourse value than FCFS at K = 2.
+Decision (2026-12-09): continue to G-A2 (the author's reusable-vehicle model), because
+that is where the model departs from known one-shot index results; the one-shot stage is
+reported as it is, including the failed rule.
+
+## 13. G-A2 specification (reusable standby vehicles, random return)
+
+- Routes leave the depot in waves: start offset s_r uniform on [0, 2·(mean planned route
+  duration)], seeded; clock t_{r,k} = s_r + cumulative planned distance.
+- A handoff at (r, k) keeps one vehicle busy for T = base_{r,k}·F·exp(σζ − σ²/2),
+  base = distance depot → stop k plus the remaining distance to the depot, ζ ~ N(0,1)
+  per handoff, F a day-common lognormal with mean 1. Variants: one-shot (T = ∞),
+  deterministic return (σ = σ_F = 0), random return (σ = 0.3, σ_F = 0.2). T is revealed
+  only when the vehicle is back.
+- Policies: FCFS; per-use price λ; duration rent (surcharge ρ·E[T_{r,k}] at stage k);
+  both tuned on separate tuning days. A handoff needs a vehicle that is free at that time.
+- Bound: per-day clairvoyant interval-packing LP (each route at most one handoff, at most
+  K busy vehicles at any time), with and without the martingale penalty.
+- Pass rule (stated before the run): random return, K = 2: FCFS at least 3% above the
+  bound, and the better price policy recovers at least 25% more recourse value
+  (none − cost) than FCFS. Also reported: how often a vehicle is reused, and the cost of
+  ignoring return-time randomness (policy tuned on deterministic return, run on random).

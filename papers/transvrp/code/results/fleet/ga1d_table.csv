@@ -1,0 +1,97 @@
+K,row,mu_index,mu,mean_cost,stderr,note
+1,penalty_bound_grid,0,0.000000,610.786146,12.754024,
+1,penalty_bound_grid,1,7.992010,612.912038,12.696740,
+1,penalty_bound_grid,2,15.984020,614.229076,12.639312,
+1,penalty_bound_grid,3,23.976030,614.909958,12.572126,
+1,penalty_bound_grid,4,31.968040,614.941008,12.506459,
+1,penalty_bound_grid,5,39.960050,615.026455,12.459915,
+1,penalty_bound_grid,6,47.952060,615.103155,12.437024,
+1,penalty_bound_grid,7,55.944070,614.945325,12.419509,
+1,penalty_bound_grid,8,63.936080,614.853786,12.407484,
+1,penalty_bound_grid,9,71.928090,614.839878,12.402856,
+1,penalty_bound_grid,10,79.920100,614.843398,12.399736,
+1,penalty_bound_grid,11,87.912110,614.882406,12.399232,
+1,penalty_bound_grid,12,95.904120,614.882817,12.399179,
+2,penalty_bound_grid,0,0.000000,575.943497,11.957900,
+2,penalty_bound_grid,1,7.992010,579.288492,11.939710,
+2,penalty_bound_grid,2,15.984020,581.254049,11.912004,
+2,penalty_bound_grid,3,23.976030,582.026198,11.864494,
+2,penalty_bound_grid,4,31.968040,581.884443,11.808749,
+2,penalty_bound_grid,5,39.960050,581.673081,11.763738,
+2,penalty_bound_grid,6,47.952060,581.488925,11.739629,
+2,penalty_bound_grid,7,55.944070,581.102449,11.719921,
+2,penalty_bound_grid,8,63.936080,580.840925,11.704982,
+2,penalty_bound_grid,9,71.928090,580.747323,11.698837,
+2,penalty_bound_grid,10,79.920100,580.711070,11.694854,
+2,penalty_bound_grid,11,87.912110,580.745234,11.694226,
+2,penalty_bound_grid,12,95.904120,580.745609,11.694171,
+4,penalty_bound_grid,0,0.000000,523.247464,10.671999,
+4,penalty_bound_grid,1,7.992010,527.459517,10.700372,
+4,penalty_bound_grid,2,15.984020,529.718355,10.710107,
+4,penalty_bound_grid,3,23.976030,530.282212,10.687417,
+4,penalty_bound_grid,4,31.968040,529.428856,10.638663,
+4,penalty_bound_grid,5,39.960050,528.415380,10.590656,
+4,penalty_bound_grid,6,47.952060,527.673006,10.561448,
+4,penalty_bound_grid,7,55.944070,526.876327,10.535625,
+4,penalty_bound_grid,8,63.936080,526.379889,10.516113,
+4,penalty_bound_grid,9,71.928090,526.189976,10.507932,
+4,penalty_bound_grid,10,79.920100,526.118243,10.503230,
+4,penalty_bound_grid,11,87.912110,526.148737,10.502523,
+4,penalty_bound_grid,12,95.904120,526.149075,10.502467,
+20,penalty_bound_grid,0,0.000000,386.037081,6.713745,
+20,penalty_bound_grid,1,7.992010,379.530102,6.527453,
+20,penalty_bound_grid,2,15.984020,370.722382,6.326041,
+20,penalty_bound_grid,3,23.976030,361.076432,6.117064,
+20,penalty_bound_grid,4,31.968040,352.025419,5.925220,
+20,penalty_bound_grid,5,39.960050,345.578659,5.782729,
+20,penalty_bound_grid,6,47.952060,342.216268,5.708640,
+20,penalty_bound_grid,7,55.944070,340.376840,5.668651,
+20,penalty_bound_grid,8,63.936080,339.578104,5.648683,
+20,penalty_bound_grid,9,71.928090,339.332081,5.642704,
+20,penalty_bound_grid,10,79.920100,339.244042,5.639577,
+20,penalty_bound_grid,11,87.912110,339.273389,5.639260,
+20,penalty_bound_grid,12,95.904120,339.273726,5.639220,
+1,penalty_bound_in_sample_max,6,47.952060,615.103155,12.437024,
+1,penalty_bound_honest,6/6,,615.103155,12.437024,average of held-out halves; mu chosen on the other parity
+1,penalty_bound_zero_martingale,0,0.000000,606.307584,14.121718,clairvoyant top-K
+1,policy:none,,,660.391414,,ga1b_table.csv
+1,policy:fcfs,,,644.959243,,ga1b_table.csv
+1,policy:static,,,633.674257,,ga1b_table.csv
+1,policy:resolve,,,631.705344,,ga1b_table.csv
+1,policy:clairvoyant_topK_bound,,,606.307584,,ga1b_table.csv
+1,paired_fcfs_minus_honest,,,29.856088,3.763095,
+1,paired_static_minus_honest,,,18.571103,3.736762,
+1,paired_resolve_minus_honest,,,16.602189,3.711762,
+2,penalty_bound_in_sample_max,3,23.976030,582.026198,11.864494,
+2,penalty_bound_honest,3/3,,582.026198,11.864494,average of held-out halves; mu chosen on the other parity
+2,penalty_bound_zero_martingale,0,0.000000,568.640749,13.557664,clairvoyant top-K
+2,policy:none,,,660.391414,,ga1b_table.csv
+2,policy:fcfs,,,625.885128,,ga1b_table.csv
+2,policy:static,,,610.153534,,ga1b_table.csv
+2,policy:resolve,,,608.441632,,ga1b_table.csv
+2,policy:clairvoyant_topK_bound,,,568.640749,,ga1b_table.csv
+2,paired_fcfs_minus_honest,,,43.858930,3.484177,
+2,paired_static_minus_honest,,,28.127336,3.491183,
+2,paired_resolve_minus_honest,,,26.415434,3.430352,
+4,penalty_bound_in_sample_max,3,23.976030,530.282212,10.687417,
+4,penalty_bound_honest,3/3,,530.282212,10.687417,average of held-out halves; mu chosen on the other parity
+4,penalty_bound_zero_martingale,0,0.000000,509.177835,12.445575,clairvoyant top-K
+4,policy:none,,,660.391414,,ga1b_table.csv
+4,policy:fcfs,,,584.545069,,ga1b_table.csv
+4,policy:static,,,570.756692,,ga1b_table.csv
+4,policy:resolve,,,571.501453,,ga1b_table.csv
+4,policy:clairvoyant_topK_bound,,,509.177835,,ga1b_table.csv
+4,paired_fcfs_minus_honest,,,54.262857,3.441549,
+4,paired_static_minus_honest,,,40.474479,3.518015,
+4,paired_resolve_minus_honest,,,41.219241,3.398457,
+20,penalty_bound_in_sample_max,0,0.000000,386.037081,6.713745,
+20,penalty_bound_honest,0/0,,386.037081,6.713745,average of held-out halves; mu chosen on the other parity
+20,penalty_bound_zero_martingale,0,0.000000,325.722432,7.338608,clairvoyant top-K
+20,policy:none,,,660.391414,,ga1b_table.csv
+20,policy:fcfs,,,429.040710,,ga1b_table.csv
+20,policy:static,,,429.040710,,ga1b_table.csv
+20,policy:resolve,,,429.040710,,ga1b_table.csv
+20,policy:clairvoyant_topK_bound,,,325.722432,,ga1b_table.csv
+20,paired_fcfs_minus_honest,,,43.003628,2.552769,
+20,paired_static_minus_honest,,,43.003628,2.552769,
+20,paired_resolve_minus_honest,,,43.003628,2.552769,

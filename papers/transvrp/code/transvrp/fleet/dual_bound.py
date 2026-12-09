@@ -456,5 +456,281 @@ def _write(fleet, chosen, res, grid_rows, computed, step, pol, z_max, z_arg, che
     log("\n".join(L))
 
 
+
+
+# ---------------------------------------------------------------- G-A1d: coupled penalty bound
+# (ALGORITHM_V3_STANDBY.md section 11). Hard vehicle limit kept; the route-level martingale
+# M_r^mu is the fleet-information martingale of G-A1c built at price mu. Per day,
+#   a_r = min over voluntary stages k of (H[k-1] - M_k)     (inf if none),
+#   b_r = Z_term - M_term                                    (terminal breach or stage m),
+#   bound_day(mu, K) = sum_r b_r - (sum of the K largest max(b_r - a_r, 0)).
+# With M = 0 this is the clairvoyant top-K bound. Valid for every martingale.
+
+PEN_GRID_MAX_IDX = 12
+PEN_K = (1, 2, 4, 20)
+
+
+def ab_terms(M: np.ndarray, W: np.ndarray, rd: FleetRoute) -> tuple[np.ndarray, np.ndarray]:
+    """Per-day (a_r, b_r) for one route. M is (N, m+1) with M[:, 0] = 0; W is (N, m)."""
+    N, m = W.shape
+    breach = W > rd.B
+    anyb = breach.any(axis=1)
+    f1 = breach.argmax(axis=1) + 1
+    Lvol = np.where(anyb, np.minimum(f1 - 1, m - 1), m - 1)
+    rows = np.arange(N)
+    b = np.where(anyb, rd.E[f1 - 1] - M[rows, f1], -M[:, m])
+    a = np.full(N, np.inf)
+    for k in range(1, m):
+        a = np.where(Lvol >= k, np.minimum(a, rd.H[k - 1] - M[:, k]), a)
+    return a, b
+
+
+def penalty_day(a: np.ndarray, b: np.ndarray, K: int) -> np.ndarray:
+    """bound_day = sum_r b_r - sum of the K largest max(b_r - a_r, 0); a, b are (R, N)."""
+    R, N = b.shape
+    gain = np.where(np.isfinite(a), np.maximum(b - a, 0.0), 0.0)
+    total = b.sum(axis=0)
+    if K <= 0:
+        return total
+    top = -np.sort(-gain, axis=0)[:min(K, R)].sum(axis=0)
+    return total - top
+
+
+def _pen_job(job):
+    pos, rd, g_train, P, D, obs, mu_items, a_param = job
+    W = np.cumsum(P - D, axis=1)
+    out = {"zero": ab_terms(np.zeros((P.shape[0], rd.m + 1)), W, rd)}
+    for idx, mu in mu_items:
+        fit = fit_route(rd, g_train, mu)
+        Cm = {k: v[0] for k, v in fit.models.items()}
+        M = martingale(rd, pos, P, D, Cm, mu, obs, a_param)["fleet"]
+        out[idx] = ab_terms(M, W, rd)
+    return pos, out
+
+
+def penalty_tables(fleet, g_train, P, D, obs, idxs, step, a_param, pool) -> dict:
+    """out[key][pos] = (a, b) for key in 'zero' and the price indices in idxs."""
+    mu_items = [(i, lam_of(i, step)) for i in idxs]
+    jobs = [(pos, rd, g_train[pos], P[pos], D[pos], obs[pos], mu_items, a_param)
+            for pos, rd in enumerate(fleet)]
+    res: dict = {"zero": [None] * len(fleet)}
+    for i in idxs:
+        res[i] = [None] * len(fleet)
+    for pos, out in pool.map(_pen_job, jobs):
+        for key, val in out.items():
+            res[key][pos] = val
+    return res
+
+
+def _pen_stack(res_key):
+    a = np.array([x[0] for x in res_key])
+    b = np.array([x[1] for x in res_key])
+    return a, b
+
+
+def policy_day_costs(fleet, tabs, W, grid21, events, K_list):
+    """Per-day policy costs (same code path as the G-A1c main): pol[K][name] (N,)."""
+    L_train_g = sum(t["V_lagr"] for t in tabs)
+    pol = {}
+    for K in K_list:
+        gs = int(np.argmax(L_train_g - grid21 * K))
+        d = {}
+        for name in ("fcfs", "static", "resolve"):
+            d[name] = simulate_fleet(name, K, fleet, W, tabs, grid21, events, lam_star=gs)["cost"]
+        pol[K] = d
+    return pol
+
+
+def _mse(x):
+    return _mean_se(x)
+
+
+def penalty_summary(a_all: dict, mu_idxs, K_list, N):
+    """Grid of Bound(mu, K) day arrays and the parity-split honest bound."""
+    par = np.arange(N) % 2
+    even, odd = par == 0, par == 1
+    grid = {}
+    for K in K_list:
+        for idx in mu_idxs:
+            a, b = a_all[idx]
+            grid[(K, idx)] = penalty_day(a, b, K)
+    out = {}
+    for K in K_list:
+        means = {idx: float(grid[(K, idx)].mean()) for idx in mu_idxs}
+        best_in = max(mu_idxs, key=lambda i: (means[i], -i))
+        # selection on the even days, report on odd days, and vice versa
+        best_even = max(mu_idxs, key=lambda i: (float(grid[(K, i)][even].mean()), -i))
+        best_odd = max(mu_idxs, key=lambda i: (float(grid[(K, i)][odd].mean()), -i))
+        comb = np.where(even, grid[(K, best_odd)], grid[(K, best_even)])
+        half_even_eval = float(grid[(K, best_odd)][even].mean())   # chosen on odd, evaluated on even
+        half_odd_eval = float(grid[(K, best_even)][odd].mean())    # chosen on even, evaluated on odd
+        out[K] = {"best_in": best_in, "in_mean": means[best_in],
+                  "in_se": _mean_se(grid[(K, best_in)])[1],
+                  "best_even": best_even, "best_odd": best_odd,
+                  "half_even_eval": half_even_eval, "half_odd_eval": half_odd_eval,
+                  "honest": (half_even_eval + half_odd_eval) / 2.0,
+                  "honest_day": comb, "grid_means": means,
+                  "grid_se": {idx: _mean_se(grid[(K, idx)])[1] for idx in mu_idxs}}
+    return out
+
+
+def main_d() -> None:
+    """G-A1d driver: coupled penalty bound with the G-A1c martingales (writes ga1d_*)."""
+    import csv
+    from .ga1 import RESULTS_DIR
+    t0 = time.time()
+    fleet, chosen = load_fleet()
+    lam_max = max(float(rd.E.max()) for rd in fleet)
+    grid21 = np.linspace(0.0, lam_max, N_LAMBDA)
+    step = float(grid21[1] - grid21[0])
+    P, D = draw_test_pd(fleet, A_USED)
+    g_test = [p - d for p, d in zip(P, D)]
+    g_train = [draw_train(rd, pos, A_USED) for pos, rd in enumerate(fleet)]
+    events = event_order(fleet)
+    obs = prepare_obs(fleet, P, D, events, A_USED)
+    N = P[0].shape[0]
+    R = len(fleet)
+    W = [np.cumsum(g, axis=1) for g in g_test]
+    idxs = list(range(PEN_GRID_MAX_IDX + 1))
+    print(f"G-A1d: {R} routes, N={N}, penalty grid indices {idxs[0]}..{idxs[-1]}", flush=True)
+    with Pool(N_PROCS) as pool:
+        tab_res = pool.map(_tab_job, [(pos, rd, g_train[pos], g_test[pos], grid21)
+                                      for pos, rd in enumerate(fleet)])
+        tabs = [None] * R
+        for pos, tab in tab_res:
+            tabs[pos] = tab
+        print(f"tables {time.time() - t0:.1f}s", flush=True)
+        pol = policy_day_costs(fleet, tabs, W, grid21, events, PEN_K)
+        print(f"policies {time.time() - t0:.1f}s", flush=True)
+        pen = penalty_tables(fleet, g_train, P, D, obs, idxs, step, A_USED, pool)
+    print(f"penalty tables {time.time() - t0:.1f}s", flush=True)
+
+    zero_a, zero_b = _pen_stack(pen["zero"])
+    a_all = {i: _pen_stack(pen[i]) for i in idxs}
+    summ = penalty_summary(a_all, idxs, PEN_K, N)
+    zero_val = {K: penalty_day(zero_a, zero_b, K) for K in PEN_K}
+
+    # ---- CSV reference values
+    ref = {}
+    with open(RESULTS_DIR / "ga1b_table.csv") as fh:
+        for row in csv.DictReader(fh):
+            ref[(int(row["K"]), row["policy_or_bound"])] = float(row["mean_cost"])
+    ref_c = {}
+    with open(RESULTS_DIR / "ga1c_table.csv") as fh:
+        for row in csv.DictReader(fh):
+            if row["row"] == "dual_bound_M":
+                ref_c[int(row["K"])] = (float(row["mean_cost"]), float(row["stderr"]))
+
+    # ---- policy checks and paired differences vs the honest bound
+    rows_val = []
+    diffs = {}
+    for K in PEN_K:
+        hd = summ[K]["honest_day"]
+        for name in ("fcfs", "static", "resolve"):
+            d = pol[K][name] - hd
+            m_, se_ = _mean_se(d)
+            diffs[(K, name)] = (m_, se_)
+            rows_val.append((K, name, m_, se_, bool(m_ < -3 * se_)))
+        chk = float(np.max(np.abs(pol[K]["fcfs"].mean() - ref[(K, "fcfs")])))
+        print(f"K={K} fcfs recomputed {pol[K]['fcfs'].mean():.4f} vs csv {ref[(K,'fcfs')]:.4f}", flush=True)
+
+    _write_d(R, N, idxs, summ, zero_val, ref, ref_c, pol, rows_val, diffs, time.time() - t0, step, grid21)
+
+
+def _write_d(R, N, idxs, summ, zero_val, ref, ref_c, pol, rows_val, diffs, runtime, step, grid21):
+    import csv
+    from .ga1 import RESULTS_DIR
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    with open(RESULTS_DIR / "ga1d_table.csv", "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["K", "row", "mu_index", "mu", "mean_cost", "stderr", "note"])
+        for K in PEN_K:
+            for idx in idxs:
+                w.writerow([K, "penalty_bound_grid", idx, f"{lam_of(idx, step):.6f}",
+                            f"{summ[K]['grid_means'][idx]:.6f}", f"{summ[K]['grid_se'][idx]:.6f}", ""])
+        for K in PEN_K:
+            s = summ[K]
+            w.writerow([K, "penalty_bound_in_sample_max", s["best_in"],
+                        f"{lam_of(s['best_in'], step):.6f}", f"{s['in_mean']:.6f}", f"{s['in_se']:.6f}", ""])
+            w.writerow([K, "penalty_bound_honest", f"{s['best_even']}/{s['best_odd']}", "",
+                        f"{s['honest']:.6f}", f"{_mean_se(s['honest_day'])[1]:.6f}",
+                        "average of held-out halves; mu chosen on the other parity"])
+            w.writerow([K, "penalty_bound_zero_martingale", 0, "0.000000",
+                        f"{zero_val[K].mean():.6f}", f"{_mean_se(zero_val[K])[1]:.6f}",
+                        "clairvoyant top-K"])
+            for name in ("none", "fcfs", "static", "resolve", "clairvoyant_topK_bound"):
+                w.writerow([K, f"policy:{name}", "", "", f"{ref[(K, name)]:.6f}", "", "ga1b_table.csv"])
+            for name in ("fcfs", "static", "resolve"):
+                m_, se_ = diffs[(K, name)]
+                w.writerow([K, f"paired_{name}_minus_honest", "", "", f"{m_:.6f}", f"{se_:.6f}", ""])
+
+    L = ["# G-A1d summary: coupled penalty bound (hard vehicle limit kept)", "",
+         "Design: `papers/transvrp/ALGORITHM_V3_STANDBY.md` section 11. Code: "
+         "`papers/transvrp/code/transvrp/fleet/dual_bound.py` (`ab_terms`, `penalty_day`, "
+         "`penalty_summary`, `main_d`). Same fleet, test days (seed 7, N = 2,000), N_INNER = 256 and "
+         "fleet-information martingales M_r^mu as G-A1c.", "",
+         "Per day, a_r = min over voluntary stages of (H - M), b_r = Z_term - M_term, and "
+         "bound(mu, K) = sum_r b_r - (sum of the K largest max(b_r - a_r, 0)). Valid for every mu "
+         "and every martingale, so the maximum over mu is a valid lower bound on the K-vehicle "
+         "optimum (up to simulation error). Price grid: 21-point indices 0..12 (mu = 0..95.9).", ""]
+    L += ["## Zero-martingale check (M = 0 equals clairvoyant top-K)", "",
+          "| K | this bound | ga1b clairvoyant | abs diff |", "|---|---|---|---|"]
+    for K in PEN_K:
+        v = float(zero_val[K].mean())
+        c = ref[(K, "clairvoyant_topK_bound")]
+        L.append(f"| {K} | {v:.6f} | {c:.4f} | {abs(v - c):.1e} |")
+    L.append("")
+    L.append("Day-level equality with the direct clairvoyant terms is checked in the tests.")
+    L.append("")
+    L += ["## Bound(mu, K) on the grid (mean (se) over 2,000 days)", ""]
+    hdr = "| mu index | mu | " + " | ".join(f"K={K}" for K in PEN_K) + " |"
+    L += [hdr, "|" + "---|" * (2 + len(PEN_K))]
+    for idx in idxs:
+        cells = [f"{summ[K]['grid_means'][idx]:.4f} ({summ[K]['grid_se'][idx]:.4f})" for K in PEN_K]
+        L.append(f"| {idx} | {lam_of(idx, step):.2f} | " + " | ".join(cells) + " |")
+    L.append("")
+    L += ["## Selection and parity split", "",
+          "| K | in-sample max (mu idx) | mean (se) | mu chosen on even days | held-out on odd | mu chosen on odd days | held-out on even | honest (average) |",
+          "|---|---|---|---|---|---|---|---|"]
+    for K in PEN_K:
+        s = summ[K]
+        L.append(f"| {K} | {s['best_in']} | {s['in_mean']:.4f} ({s['in_se']:.4f}) | {s['best_even']} | "
+                 f"{s['half_odd_eval']:.4f} | {s['best_odd']} | {s['half_even_eval']:.4f} | {s['honest']:.4f} |")
+    L.append("")
+    L += ["## Final table (K in 1, 2, 4, 20)", "",
+          "Policy means from ga1b_table.csv; honest bound = parity split (mu chosen on the other "
+          "half of the days). Paired difference = policy - honest bound, day by day, over all 2,000 "
+          "days, each day using the mu chosen on the other parity. Gap = (policy - honest)/honest.", "",
+          "| K | none | fcfs | static | resolve | clairvoyant | G-A1c dual M | new in-sample max | new honest (se) | gap fcfs % | gap static % | gap resolve % |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for K in PEN_K:
+        s = summ[K]
+        h = s["honest"]
+        hse = _mean_se(s["honest_day"])[1]
+        gaps = {n: 100.0 * (ref[(K, n)] - h) / h for n in ("fcfs", "static", "resolve")}
+        L.append(f"| {K} | {ref[(K,'none')]:.4f} | {ref[(K,'fcfs')]:.4f} | {ref[(K,'static')]:.4f} | "
+                 f"{ref[(K,'resolve')]:.4f} | {ref[(K,'clairvoyant_topK_bound')]:.4f} | "
+                 f"{ref_c[K][0]:.4f} ({ref_c[K][1]:.4f}) | {s['in_mean']:.4f} (mu {s['best_in']}) | "
+                 f"{h:.4f} ({hse:.4f}) | {gaps['fcfs']:.2f} | {gaps['static']:.2f} | {gaps['resolve']:.2f} |")
+    L.append("")
+    L += ["Paired differences (policy - honest bound) with se over days:", "",
+          "| K | fcfs | static | resolve |", "|---|---|---|---|"]
+    for K in PEN_K:
+        cells = [f"{diffs[(K, n)][0]:+.4f} ({diffs[(K, n)][1]:.4f})" for n in ("fcfs", "static", "resolve")]
+        L.append(f"| {K} | " + " | ".join(cells) + " |")
+    L.append("")
+    L += ["## Validity check", "",
+          "A bug is flagged if a feasible policy's mean cost is below the honest bound by more than "
+          "3 paired standard errors (mean(policy - bound) < -3 se).", "",
+          "| K | policy | mean(policy - honest) | se | flag |", "|---|---|---|---|---|"]
+    for K, name, m_, se_, bad in rows_val:
+        L.append(f"| {K} | {name} | {m_:+.4f} | {se_:.4f} | {'BUG' if bad else 'ok'} |")
+    L.append("")
+    L.append(f"Runtime: {runtime:.1f} s.")
+    (RESULTS_DIR / "ga1d_summary.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    print("\n".join(L), flush=True)
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    main_d() if "--ga1d" in sys.argv else main()

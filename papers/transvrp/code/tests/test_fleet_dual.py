@@ -148,3 +148,63 @@ def test_martingale_bound_not_worse_than_zero(world):
     diff = b_m - b_0
     m_, se_ = diff.mean(), diff.std(ddof=1) / math.sqrt(diff.size)
     assert m_ >= -3 * se_, (m_, se_)
+
+
+# ---------------------------------------------------------------- G-A1d: penalty bound
+
+from transvrp.fleet.dual_bound import ab_terms, penalty_day  # noqa: E402
+from transvrp.fleet.ga1 import clairvoyant_terms  # noqa: E402
+
+
+def _pen_ab(world, idx):
+    """(a, b) stacks (R, N) from the fleet martingale at LAMS[idx]; idx = None gives M = 0."""
+    fleet, gtr, P, D, W, obs, tabs, events = world
+    lam = float(LAMS[idx]) if idx is not None else None
+    a_list, b_list = [], []
+    for pos, rd in enumerate(fleet):
+        if lam is None:
+            M = np.zeros((P[pos].shape[0], rd.m + 1))
+        else:
+            fit = fit_route(rd, gtr[pos], lam)
+            Cm = {k: v[0] for k, v in fit.models.items()}
+            M = martingale(rd, pos, P[pos], D[pos], Cm, lam, obs[pos], A)["fleet"]
+        a, b = ab_terms(M, W[pos], rd)
+        a_list.append(a)
+        b_list.append(b)
+    return np.array(a_list), np.array(b_list)
+
+
+def test_penalty_zero_martingale_equals_clairvoyant_topk(world):
+    fleet, gtr, P, D, W, obs, tabs, events = world
+    a, b = _pen_ab(world, None)
+    c0, s = zip(*(clairvoyant_terms(rd, Wr) for rd, Wr in zip(fleet, W)))
+    c0 = np.array(c0)
+    s = np.array(s)
+    for K in range(0, len(fleet) + 1):
+        ref = c0.sum(axis=0) - (-np.sort(-s, axis=0)[:K].sum(axis=0) if K > 0 else 0.0)
+        np.testing.assert_allclose(penalty_day(a, b, K), ref, rtol=0, atol=1e-9)
+
+
+def test_penalty_bound_nonincreasing_in_k(world):
+    a, b = _pen_ab(world, 2)
+    vals = [penalty_day(a, b, K).mean() for K in range(0, a.shape[0] + 1)]
+    assert all(vals[i + 1] <= vals[i] + 1e-12 for i in range(len(vals) - 1)), vals
+
+
+def test_penalty_k_at_least_r_equals_sum_min_a_b(world):
+    a, b = _pen_ab(world, 2)
+    expect = np.minimum(a, b).sum(axis=0)
+    for K in (a.shape[0], a.shape[0] + 3):
+        np.testing.assert_allclose(penalty_day(a, b, K), expect, rtol=0, atol=1e-9)
+
+
+@pytest.mark.parametrize("K", [1, 2])
+def test_penalty_bound_below_feasible_policies(world, K):
+    fleet, gtr, P, D, W, obs, tabs, events = world
+    a, b = _pen_ab(world, 2)
+    bound = penalty_day(a, b, K)
+    for name in ("fcfs", "static", "resolve"):
+        out = simulate_fleet(name, K, fleet, W, tabs, LAMS, events, lam_star=2)
+        diff = out["cost"] - bound
+        m_, se_ = diff.mean(), diff.std(ddof=1) / math.sqrt(diff.size)
+        assert m_ >= -3 * se_, (name, m_, se_)
