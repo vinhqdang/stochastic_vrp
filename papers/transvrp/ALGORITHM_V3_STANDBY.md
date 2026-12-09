@@ -237,3 +237,29 @@ draws are exact. Decision after G-A1c: if the price policies are within about 3%
 bound, the paper's claim becomes "a price on standby use, with a certificate of
 near-optimality, against FCFS"; if a large gap remains, better policies are worth
 designing; if FCFS itself is within 1–2%, the direction is dropped.
+
+## 11. G-A1c result (2026-12-09): the Lagrangian dual-martingale bound is valid but loose
+
+`code/results/fleet/ga1c_summary.md`. Guaranteed bounds and policies, mean cost per day:
+
+| K | clairvoyant top-K | Lagrangian + martingale (se) | static | resolve | FCFS |
+|---|---|---|---|---|---|
+| 1 | 606.3 | 578.5 (12.8) | 633.7 | 631.7 | 645.0 |
+| 2 | 568.6 | 523.0 (12.1) | 610.2 | 608.4 | 625.9 |
+| 4 | 509.2 | 438.6 (10.7) | 570.8 | 571.5 | 584.5 |
+| 20 | 325.7 | 386.0 (6.7) | 429.0 | 429.0 | 429.0 |
+
+- For small K the Lagrangian bound is *below* the clairvoyant top-K bound: relaxing a hard
+  limit of one or two vehicles to a price loses more than the martingale recovers. It wins
+  only without scarcity (K = 20).
+- Best guaranteed gap at K = 2: resolve 7.0%, static 7.3%, FCFS 10.1% above 568.6.
+- At K = 20 (no coupling) the per-route policy is still 11% above the bound: either the
+  scalar-state regression policy is that far from optimal or the martingale is weak.
+  The certificate cannot yet tell near-optimal from improvable.
+
+**G-A1d:** keep the hard limit and add the penalty (information relaxation of the coupled
+problem, Brown–Smith–Sun): per day, with the same martingales M_r,
+    bound_day = Σ_r b_r − (sum of the K largest positive (b_r − a_r)),
+    a_r = min over voluntary stages of (H_{r,k} − M_{r,k}),  b_r = Z_term − M_term.
+With M = 0 this is the clairvoyant top-K bound; with a good M it dominates both bounds
+above.
