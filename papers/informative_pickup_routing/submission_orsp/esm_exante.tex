@@ -28,18 +28,11 @@ is \(1-u\le e^{-u}\) applied to each factor. The second holds because
 on \([0,1]\).
 
 Now fix each route's option in turn by conditional expectation.
-Use the exact product in \eqref{eq:ex-ante-layer} to evaluate
-expected reward between successive local reward levels. For
-routes already fixed, use their conditional proposal law. For
-unfixed routes, use their mixture law. With one route under
-consideration the current conditional objective is a weighted
-average of the objectives after fixing its option. Choosing the
-best supported option never increases expected cost. This is
-valid because the expected reward of the proposal rule, written with
-the exact product in \eqref{eq:ex-ante-layer}, is affine in the
-distribution of the option of any one route when the others are
-held fixed, so the mixture value is the average of the values after
-fixing the option. Only the
+Write \(\pi_{iasb}=y_{iasb}/(p_{ias}x_{ia})\) for the proposal probability of route \(i\) to standby \(b\) in option \(a\) and state \(s\), defined for \(x_{ia}>0\); it depends on the option and not on the mixture weights of other options. The expected reward of the proposal rule is a sum over standbys \(b\) and over the distinct reward levels \(t\) (the values \(r_{iasb}\), polynomially many) of the length of the level times \(1-\prod_i(1-u_{ib}(t))\), where, with \(\mathcal W=\{(a,s):r_{iasb}\ge t\}\),
+\[
+ u_{ib}(t)=\sum_{(a,s)\in\mathcal W}x_{ia}\,p_{ias}\,\pi_{iasb}.
+\]
+For a fixed route \(i\), the probability \(u_{ib}(t)\) is affine in the mixture \((x_{ia})_a\) of route \(i\) when \(\pi\) is held fixed, and the factors \(1-u_{jb}(t)\) of the other routes do not depend on it. The product is therefore affine in \((x_{ia})_a\), and in general multi-affine in the route mixtures, which makes the expected reward of the rule affine in the mixture of one route when the others are held fixed. The expected primary cost is also affine. The current objective is thus the \(x_{i\cdot}\)-weighted average of the objectives after fixing option \(a\) for route \(i\) while keeping the conditional proposal probabilities \(\pi_{iasb}=y_{iasb}/(p_{ias}x_{ia})\), and the best option with \(x_{ia}>0\) is at least as good as the average. Choosing it never increases the expected cost. Fixing the option of one route leaves the mixtures of the other routes unchanged. Only the
 conditional proposal rule remains randomized. All calculations
 use polynomially many rational products and sums. Maximum-weight
 matching at dispatch can only improve this rule. This proves
@@ -115,3 +108,19 @@ Concavity and the load bound give expected total reward at most
 seed. Hence even the best one-proposal rule using only local
 states has asymptotic ratio at most \(1-1/e\) to central
 rematching on this family.
+
+\paragraph{The dual of the linear program.} The dual can be evaluated using standby prices alone:
+\begin{equation}
+ V^{\rm LP}=\max_{\lambda\ge0}\left\{
+ \sum_i\min_{a\in A_i}\biggl[c_{ia}-\sum_s p_{ias}
+      \max\{0,\max_b(r_{iasb}-\lambda_b)\}\biggr]
+   -\sum_b\lambda_b\right\}.
+ \label{eq:ex-ante-dual}
+\end{equation}
+The inner maximum is zero if no standby is eligible.
+After pricing standby capacity, it is best to allocate all
+available local mass to the highest positive surplus. Each
+route then optimizes its option. This gives a valid lower bound
+at any nonnegative price vector.
+
+

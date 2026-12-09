@@ -39,27 +39,11 @@ Fix the marginal score law \(F_{ia}\) of every option. Over all couplings with i
 where \(F^{-1}\) is the generalized quantile function. The statement holds with arbitrary eligibility and deterministic edge charges.
 \end{theorem}
 
-\begin{proof}
-Fix a route \(i\) and all other envelope rows. Let \(H\) be the matching value without route \(i\), and let \(H^{-b}\) be the value also excluding standby \(b\). By partitioning matchings according to their use of route \(i\), the full value equals
-\[
- H+\max\bigl(0,\ \max_{b\in J}\{\Omega_{ib}+H^{-b}-H\}\bigr).
-\]
-Since \(H^{-b}\le H\), terms with \(\Omega_{ib}=0\) can contribute at most zero. Substituting \eqref{eq:envelope} yields \(H+\max(0,\max_a\{Z_{ia}+\kappa_a\})\), where
-\[
- \kappa_a=\underline c_i-c_{ia}
-     +\max_{b\in E_{ia}}\{-d_{iab}+H^{-b}-H\}.
-\]
-Omit options with empty \(E_{ia}\). For \(s\ge0\), the conditional probability that the increment is at most \(s\) is
-\[
- \Pr(Z_{ia}\le s-\kappa_a\ \text{for all included }a)
- \ \le\ \min_a F_{ia}(s-\kappa_a).
-\]
-The conditional marginals equal the given marginals by route independence. Under the common-quantile coupling all the events on the left are lower intervals of the same uniform variable, which attain the upper bound on their intersection. This minimizes the increment in first-order stochastic order for every fixed set of other rows. If no options remain, the increment is zero for all couplings. Replace each independent block in turn by its common-quantile coupling and average over the other blocks. The expected matching value never increases, which proves the result.
-\end{proof}
+The proof conditions on the other routes, reduces the increment of route \(i\) to a scalar maximum of shifted scores, and applies the common-quantile coupling to that maximum; it is in Online Resource~1 (Section~\ref{ESM-sec:coupling-proof}).
 
 The proof uses a scalar maximum after conditioning on the other routes. It therefore applies even if an option that is best for one standby is infeasible or expensive for another. If a common regime is observed by dispatch and costs and score laws can be specified conditional on that regime, the theorem extends by applying it conditionally, provided route blocks are independent within each regime. The original plan must remain fixed before the regime is observed, while the relaxation may observe it. The weighted average of the conditional bounds is valid and is optimal within the corresponding conditional coupling class.
 
-\emph{In what sense the bound is best.} Theorem~\ref{thm:coupling} is an optimality statement within a class of valid bounds, not a statement about closeness to \(V^*\). The bound stays valid whatever the actual joint law of the early pickups on a route, because the cost of every fixed plan depends only on the marginals. Take one route, one standby and zero costs and charges, so that \(V^{\rm AI}=-\E\max(Z_1,Z_2,0)\). If \(Z_1,Z_2\) are each \(0\) or \(1\) with probability one half, the common-quantile coupling gives \(-1/2=V^*\), while the antithetic coupling gives only \(-1\). If \(Z_1\in\{0,2\}\) with probability one half and \(Z_2\equiv1\), every coupling gives \(-3/2\) whereas \(V^*=-1\): the bound cannot be improved within the relaxation class, and it still leaves a gap of one half.
+\emph{In what sense the bound is best.} Theorem~\ref{thm:coupling} is an optimality statement within a class of valid bounds and says nothing about closeness to \(V^*\). The bound stays valid whatever the actual joint law of the early pickups on a route, because the cost of every fixed plan depends only on the marginals. Take one route, one standby and zero costs and charges, so that \(V^{\rm AI}=-\E\max(Z_1,Z_2,0)\). If \(Z_1,Z_2\) are each \(0\) or \(1\) with probability one half, the common-quantile coupling gives \(-1/2=V^*\), while the antithetic coupling gives only \(-1\). If \(Z_1\in\{0,2\}\) with probability one half and \(Z_2\equiv1\), every coupling gives \(-3/2\) whereas \(V^*=-1\): the bound cannot be improved within the relaxation class, and it still leaves a gap of one half.
 
 \subsection{Search and exact algorithms}\label{sec:algorithms}
 
@@ -86,19 +70,7 @@ standby. Minimize \(C_f-R_f\), where
 Exclude unavailable edges. Any deterministic plan and any
 recourse policy induce feasible masses by taking their joint
 marginals. Thus the LP optimum \(V^{\rm LP}\) lower-bounds \(V^*\).
-The dual can also be evaluated using standby prices alone:
-\begin{equation}
- V^{\rm LP}=\max_{\lambda\ge0}\left\{
- \sum_i\min_{a\in A_i}\biggl[c_{ia}-\sum_s p_{ias}
-      \max\{0,\max_b(r_{iasb}-\lambda_b)\}\biggr]
-   -\sum_b\lambda_b\right\}.
- \label{eq:ex-ante-dual}
-\end{equation}
-The inner maximum is zero if no standby is eligible.
-After pricing standby capacity, it is best to allocate all
-available local mass to the highest positive surplus. Each
-route then optimizes its option. This gives a valid lower bound
-at any nonnegative price vector.
+The dual, evaluated with standby prices alone, is given in Online Resource~1 (Section~\ref{ESM-sec:ex-ante-proof}) and gives a valid lower bound at any nonnegative price vector.
 
 \begin{theorem}[A bicriteria proposal with a certified gap]
 \label{thm:ex-ante}
@@ -119,7 +91,7 @@ fractional plan with objective \(C_f-\gamma R_f\) instead gives
 reward.
 \end{theorem}
 
-The guarantee is bicriteria, not an approximation ratio. The bound charges the primary cost of the LP in full and credits only a fraction \(\alpha\) of its recourse reward, and the certified gap is the additive quantity \(R_f/e\), computed from the LP solution; it does not bound the ratio of \(V(\hat a)\) to \(V^*\). Online Resource~1 (Section~\ref{ESM-sec:ex-ante-proof}) gives the proof, shows that the factor \(1-1/e\) cannot be improved relative to \(R_f\), and shows that rounding the unscaled LP has no multiplicative guarantee on net savings.
+The guarantee is bicriteria. The bound charges the primary cost of the LP in full and credits only a fraction \(\alpha\) of its recourse reward, and the certified gap is the additive quantity \(R_f/e\), computed from the LP solution, so no bound on the ratio of \(V(\hat a)\) to \(V^*\) follows. Online Resource~1 (Section~\ref{ESM-sec:ex-ante-proof}) gives the proof, shows that the factor \(1-1/e\) cannot be improved relative to \(R_f\), and shows that rounding the unscaled LP has no multiplicative guarantee on net savings.
 
 \subsection{A fitted-law sample certificate after screening}
 \label{sec:paired-search}
@@ -149,17 +121,17 @@ works for every pair of fixed plans.
 The proof, a convex-order uncrossing argument, is in Online Resource~1 (Section~\ref{ESM-sec:paired-proof}).
 
 \emph{One-route bounds on the change in matching reward.}
-Let \(\rho\) be the reference plan and delete from every menu the options with a negative valid gain bound from Theorem~\ref{thm:opportunity-screen}; no optimal plan uses them, so \(V^*\) is attained among the retained plans. A route is \emph{open} if it retains an option other than \(\rho_i\). Let \(k\) be the number of open routes, \(A\) the largest number of retained options on an open route, and \(\mathcal X\) the set of retained plans other than \(\rho\), so \(|\mathcal X|\le A^k-1\). For \(a\in\mathcal X\) let \(S(a)=\{i:a_i\ne\rho_i\}\).
+Let \(\rho\) be the reference plan and delete from every menu the options with a negative valid gain bound from Theorem~\ref{thm:opportunity-screen}; no optimal plan uses them, so \(V^*\) is attained among the retained plans. A route is \emph{open} if it retains an option other than \(\rho_i\). Let \(n_{\rm o}\) be the number of open routes, \(L\) the largest number of retained options on an open route, and \(\mathcal X\) the set of retained plans other than \(\rho\), so \(|\mathcal X|\le L^{n_{\rm o}}-1\). For \(a\in\mathcal X\) let \(U(a)=\{i:a_i\ne\rho_i\}\) be the set of routes on which \(a\) differs from \(\rho\).
 
-Under the common-quantile coupling the scores of route \(i\) under \(a_i\) and \(\rho_i\) form finitely many pairs \((z^a_s,z^\rho_s)\), \(s\in\mathcal S_{ia}\), one for each interval between the merged breakpoints of the two distribution functions, so \(|\mathcal S_{ia}|\le|\operatorname{supp}Z_{ia_i}|+|\operatorname{supp}Z_{i\rho_i}|-1\). For \(\beta\ge0\) put
+Under the common-quantile coupling the scores of route \(i\) under \(a_i\) and \(\rho_i\) form finitely many pairs \((z^a_s,z^\rho_s)\), \(s\in\mathcal Y_{ia}\), one for each interval between the merged breakpoints of the two distribution functions, so \(|\mathcal Y_{ia}|\le|\operatorname{supp}Z_{ia_i}|+|\operatorname{supp}Z_{i\rho_i}|-1\). For \(\beta\ge0\) put
 \begin{align*}
  \psi_{ias}(\beta)&=\max_b\bigl[R_{ia_ib}(z^a_s)-\beta_b\bigr]_+-\max_b\bigl[R_{i\rho_ib}(z^\rho_s)-\beta_b\bigr]_+\\
  &=\bigl[z^a_s-t_{ia_i}(\beta)\bigr]_+-\bigl[z^\rho_s-t_{i\rho_i}(\beta)\bigr]_+ ,
 \end{align*}
 and, with the price set \(\mathcal P_i\) and the caps of Section~\ref{sec:price-classes},
 \begin{equation}
- \varphi^+_{ia}=\max\Bigl\{0,\ \max_{s\in\mathcal S_{ia}}\ \max_{\beta\in\mathcal P_i}\psi_{ias}(\beta)\Bigr\},\qquad
- \varphi^-_{ia}=\max\Bigl\{0,\ \max_{s\in\mathcal S_{ia}}\ \max_{\beta\in\mathcal P_i}\bigl(-\psi_{ias}(\beta)\bigr)\Bigr\}.
+ \varphi^+_{ia}=\max\Bigl\{0,\ \max_{s\in\mathcal Y_{ia}}\ \max_{\beta\in\mathcal P_i}\psi_{ias}(\beta)\Bigr\},\qquad
+ \varphi^-_{ia}=\max\Bigl\{0,\ \max_{s\in\mathcal Y_{ia}}\ \max_{\beta\in\mathcal P_i}\bigl(-\psi_{ias}(\beta)\bigr)\Bigr\}.
  \label{eq:phi-pm}
 \end{equation}
 These are the envelope \(g^{\rm mat}\) of Theorem~\ref{thm:opportunity-screen} for the point-mass scores \(z^a_s,z^\rho_s\) and a zero cost difference, at the worst state; \(\varphi^-\) exchanges \(a_i\) and \(\rho_i\). Algorithm~S2 of Online Resource~1 computes them in polynomial time. Both are at most \(R_{\max}\), the largest edge reward, since both terms of \(\psi_{ias}\) lie in \([0,R_{\max}]\).
@@ -168,15 +140,15 @@ These are the envelope \(g^{\rm mat}\) of Theorem~\ref{thm:opportunity-screen} f
 \label{lem:range}
 For every \(a\in\mathcal X\) and every outcome of the common-quantile draws,
 \[
- -\sum_{i\in S(a)}\varphi^-_{ia}\ \le\ G_a-\sum_{i\in S(a)}(c_{i\rho_i}-c_{ia_i})\ \le\ \sum_{i\in S(a)}\varphi^+_{ia}.
+ -\sum_{i\in U(a)}\varphi^-_{ia}\ \le\ G_a-\sum_{i\in U(a)}(c_{i\rho_i}-c_{ia_i})\ \le\ \sum_{i\in U(a)}\varphi^+_{ia}.
 \]
 Hence \(G_a\) takes values in an interval of length at most
 \[
- \Delta(a)=\sum_{i\in S(a)}\bigl(\varphi^+_{ia}+\varphi^-_{ia}\bigr)\ \le\ 2|S(a)|R_{\max}.
+ \Delta(a)=\sum_{i\in U(a)}\bigl(\varphi^+_{ia}+\varphi^-_{ia}\bigr)\ \le\ 2|U(a)|R_{\max}.
 \]
 \end{lemma}
 \begin{proof}[Idea of the proof]
-Switch the routes of \(S(a)\) from \(\rho_i\) to \(a_i\) one at a time. Each switch changes the matching value by \(\psi_{ias}(\beta)\) with \(\beta\) the deletion prices of the other routes, which lie in \(\mathcal P_i\) by Lemma~\ref{lem:price-classes}. The full proof is in Online Resource~1 (Section~\ref{ESM-sec:range-proof}).
+Switch the routes of \(U(a)\) from \(\rho_i\) to \(a_i\) one at a time. Each switch changes the matching value by \(\psi_{ias}(\beta)\) with \(\beta\) the deletion prices of the other routes, which lie in \(\mathcal P_i\) by Lemma~\ref{lem:price-classes}. The full proof is in Online Resource~1 (Section~\ref{ESM-sec:range-proof}).
 \end{proof}
 
 Lemma~\ref{lem:range} concerns the coupling that the certificate simulates; by Theorem~\ref{thm:paired-coupling} no other coupling has a smaller essential support width.
@@ -189,32 +161,12 @@ By Lemma~\ref{lem:range} and Hoeffding's inequality, \(\Pr\{|\widehat G_a-\E G_a
 \[
  \underline G\le V(\rho)-V(\hat a)\le V(\rho)-V^*\le\overline G ,
 \]
-because \(V^*\) is attained among the retained plans. The deterministic bound \eqref{eq:total-opportunity} can tighten \(\overline G\). If \(\overline G=\widehat G_{a'}+r(a')>0\), then \(\underline G\ge\widehat G_{a'}-r(a')\) by the choice of \(\hat a\), or \(\underline G=0\ge\widehat G_{a'}-r(a')\), so \(\overline G-\underline G\le2\max_ar(a)\). The statement is conditional on the model: the draws are simulated from the fitted law, so the certificate is a computation inside that law and cannot detect a law that is misspecified or has drifted, and a positive \(\underline G\) is not evidence that the change pays on a realised day (Section~\ref{sec:realised}).
+because \(V^*\) is attained among the retained plans. The deterministic bound \eqref{eq:total-opportunity} can tighten \(\overline G\). If \(\overline G=\widehat G_{a'}+r(a')>0\), then \(\underline G\ge\widehat G_{a'}-r(a')\) by the choice of \(\hat a\), or \(\underline G=0\ge\widehat G_{a'}-r(a')\), so \(\overline G-\underline G\le2\max_ar(a)\). The statement is conditional on the model: the draws are simulated from the fitted law, so the certificate is a computation inside that law, and a positive \(\underline G\) does not show that the change pays on a realised day (Section~\ref{sec:realised}).
 
-\emph{Sample size.} Lemma~\ref{lem:range} gives \(\Delta(a)\le2kR_{\max}\), and \(\log(2|\mathcal X|/\delta)\le k\log A+\log(2/\delta)\). Hence
-\(\overline G-\underline G\le 2\max_ar(a)\le4kR_{\max}\sqrt{(k\log A+\log(2/\delta))/(2m)}\), which is at most \(\epsilon\) as soon as
+\emph{Sample size.} Lemma~\ref{lem:range} gives \(\Delta(a)\le2n_{\rm o}R_{\max}\), and \(\log(2|\mathcal X|/\delta)\le n_{\rm o}\log L+\log(2/\delta)\). Hence \(\overline G-\underline G\le2\max_ar(a)\le\epsilon\) as soon as
 \[
- m\ \ge\ \frac{8k^2R_{\max}^2\,\bigl(k\log A+\log(2/\delta)\bigr)}{\epsilon^2},
+ m\ \ge\ \frac{8n_{\rm o}^2R_{\max}^2\,\bigl(n_{\rm o}\log L+\log(2/\delta)\bigr)}{\epsilon^2}.
 \]
-that is, \(m=O\bigl(k^2R_{\max}^2(k\log A+\log(1/\delta))/\epsilon^2\bigr)\). The number of fleet replicates depends on the number \(k\) of open routes, on \(A\) and on the reward scale, not on the number of frozen routes; the matching work per draw still grows with the fleet. If enumerating \(\mathcal X\) is impractical, both \(\widehat G_a\pm r(a)\) can be optimized over plans, because \(r(a)\) is a sum of route terms, by adding these terms to a sampled matching formulation. The probability concerns simulation under the planning laws and is separate from the calibration of those laws.
+The number of draws depends on the open routes and the reward scale and not on the number of frozen routes, although the matching work per draw still grows with the fleet.
 
-We verified both confidence bounds on 12 fully enumerated
-small menus, and checked the convex-order inequalities
-against 126 crossed independent couplings on 18 menus.
-To test positive gains without making the entire problem
-small, we change four groups in the connected screening
-family of Section~\ref{sec:appointment-evidence}. Keeping
-the original visit earns 5 at either dedicated standby.
-Paying 0.25 for the common standby earns 24 with probability
-one half and zero otherwise. There is also a fixed route
-earning 8 at the common standby. The prior plan retains all
-original visits. Changing \(j\) of the four profitable
-candidates gives an improvement of
-\(16(1-2^{-j})-5.25j\), so the optimal gain is 2.75 at
-\(j=1\). Screening leaves 16 plans for each total fleet size.
-On the largest case with 97 routes and \(2^{32}\) options
-for the complete plan, 4,096 paired draws give the selected
-change a lower gain bound of 2.28 and bound the best possible
-gain by 3.63, jointly at 95\% confidence. This is a controlled
-example with a profitable stochastic decision. It tests the
-certification procedure under known laws.
+Online Resource~1 (Section~\ref{ESM-sec:certificate-checks}) reports checks of the certificate on 12 fully enumerated small menus and on a controlled connected family with 97 routes and $2^{32}$ complete plans, in which 4,096 paired draws give the selected change a lower gain bound of 2.28 and bound the best possible gain by 3.63, jointly at 95\% confidence.
