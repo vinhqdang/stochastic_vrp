@@ -304,3 +304,34 @@ reported as it is, including the failed rule.
   bound, and the better price policy recovers at least 25% more recourse value
   (none − cost) than FCFS. Also reported: how often a vehicle is reused, and the cost of
   ignoring return-time randomness (policy tuned on deterministic return, run on random).
+
+## 14. G-A2 result (2026-12-09): FAIL
+
+`code/results/fleet/ga2_summary.md` (R = 20, routes leaving in waves, 2,000 test days;
+prices tuned on separate days). Recourse value V = none − cost.
+
+| variant | K | FCFS cost | V(price)/V(FCFS) | V(rent)/V(FCFS) | FCFS above best bound | best price policy above bound |
+|---|---|---|---|---|---|---|
+| one-shot | 2 | 626.5 | 1.35 (0.04) | 1.31 (0.04) | 7.6% | 5.6% |
+| deterministic return | 2 | 579.5 | 1.07 (0.02) | 1.09 (0.02) | 9.2% | 7.9% |
+| random return | 1 | 615.1 | 1.14 (0.03) | 1.15 (0.03) | 7.8% | 6.6% |
+| random return | 2 | 576.8 | 1.08 (0.01) | 1.09 (0.02) | 12.8% | 11.2% |
+| random return | 4 | 515.9 | 1.02 (0.01) | 1.03 (0.01) | 17.2% | 16.3% |
+| any | 20 | 429.0 | 1 | 1 | 10.7% | 10.7% |
+
+- Pass rule (random return, K = 2): FCFS ≥ 3% above the bound: met (12.8%). Price policy
+  recovers ≥ 25% more value than FCFS: **not met** (9%).
+- Once vehicles return (about half of all handoffs are served by a reused vehicle), a
+  static price or rent adds little to FCFS; the one-shot gain of 31–35% does not carry
+  over.
+- Randomness of the return time does not matter measurably: a policy tuned on
+  deterministic return loses 0.9 ± 0.8 at K = 2 and nothing at K = 4.
+- The remaining gaps to the bound (11–17%) cannot be attributed: the same bound is 10.7%
+  below the policy at K = R, where there is no scarcity at all.
+
+Standing after one day: G0 (predictive training) failed; G-A1 (one-shot) failed its
+pre-stated rule although a price on standby use is clearly useful there; G-A2 (reusable)
+failed. What holds: scarcity of standby vehicles costs money under FCFS; a per-use price
+helps when vehicles are one-shot; guaranteed lower bounds are computable and valid.
+What does not hold: a new policy that is demonstrably near-optimal, or a material gain
+in the reusable-vehicle model. No further stage is started without the author's decision.
