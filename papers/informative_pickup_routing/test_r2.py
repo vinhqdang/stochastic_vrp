@@ -6,7 +6,7 @@ import pytest
 
 import run_lade_appointment_audit as A
 from r2_lib import (FIXED_DAYS, HORIZON, NewBookings, capacity_rule, day_labels, read_new_bookings,
-                    recorded_choice, training_range)
+                    recorded_choice, training_range, edd_choice)
 
 HEAD = "order_id,region_id,city,courier_id,accept_time,time_window_start,time_window_end,lng,lat,aoi_id,aoi_type," \
        "pickup_time,pickup_gps_time,pickup_gps_lng,pickup_gps_lat,accept_gps_time,accept_gps_lng,accept_gps_lat,ds\n"
@@ -99,6 +99,36 @@ def test_recorded_choice_maps_earliest_pickup_to_menu_option():
     order[1] = _job(0, 5)                                          # now index 1 is earliest
     assert recorded_choice(order, menu) == 1
     assert recorded_choice(order, ((1, "b", 1.0), (2, "c", 1.0))) == 0   # menu without option 0 shifts the index
+
+
+def test_horizon_20_window_and_default(tmp_path):
+    rows = [("08-01", "07:59", "7", "11:00"), ("08-01", "08:00", "7", "20:00"), ("08-01", "08:19", "7", "09:00"),
+            ("08-01", "08:20", "7", "09:05"), ("08-01", "08:59", "7", "09:10"), ("08-01", "10:19", "7", "10:30"),
+            ("08-01", "10:20", "7", "10:40")]
+    p = write(tmp_path, rows)
+    labels = day_labels()
+    nb, _ = read_new_bookings(p, horizon=20)
+    assert nb.series(8, "5", "7", labels)[labels.index("08-01")] == 2
+    assert nb.series(10, "5", "7", labels)[labels.index("08-01")] == 1
+    nb.check()
+    for h in (8, 10):
+        assert nb.span[h][0] >= h * 60 and nb.span[h][1] < h * 60 + 20
+    nb60, _ = read_new_bookings(p)
+    assert nb60.horizon == 60 == HORIZON
+    assert nb60.series(8, "5", "7", labels)[labels.index("08-01")] == 4
+
+
+def test_edd_choice_smallest_edf_index():
+    assert edd_choice(((0, "a", 1.0), (1, "b", 1.0), (2, "c", 1.0))) == 0
+    assert edd_choice(((2, "c", 1.0), (1, "b", 1.0), (3, "d", 1.0))) == 1   # EDF index 0 absent from the menu
+    assert edd_choice(((3, "d", 1.0),)) == 0
+
+
+def test_capacity_quantiles_p30_p40():
+    total = np.arange(1.0, 93.0)
+    c = {m: capacity_rule(total, m) for m in ("p30", "p40", "p50")}
+    assert c["p30"] <= c["p40"] <= c["p50"] <= capacity_rule(total, "p75")
+    assert c["p30"] == round(float(np.quantile(total, 0.3))) and c["p40"] == round(float(np.quantile(total, 0.4)))
 
 
 JL = Path(__file__).resolve().parent.parent / "pickcast" / "code" / "data_cache" / "pickup_jl.csv"
