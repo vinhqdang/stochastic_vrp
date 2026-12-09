@@ -170,3 +170,38 @@ clearing policy closes at least half of that gap), judged on the random-return v
   Lagrangian bound. Pass rule as in §5, at K = 2.
 - **G-A2 (only if G-A1 passes):** reusable vehicles with deterministic and random return
   (§7), time-binned dual.
+
+## 9. G-A1 result (2026-12-09): FAIL as pre-stated; scarcity is real, the clearing rule is wrong
+
+R = 20, a = 0.3, 2,000 joint test days (`code/results/fleet/ga1_summary.md`). At K = 2:
+
+| | mean cost |
+|---|---|
+| none | 660.4 |
+| FCFS | 625.9 |
+| static price | 610.2 |
+| clearing (as specified) | 621.5 |
+| clairvoyant top-K bound (valid, loose) | 568.6 |
+| Lagrangian estimate, test / train | 555.6 / 579.9 |
+
+- Scarcity matters: FCFS is 10.1% above the only guaranteed bound (the unlimited policy
+  wants 7.4 handoffs a day, 16 at the 90th percentile).
+- The pass rule fails: the clearing policy closes 6–9% of the gap; the static price closes
+  22–34% depending on the reference. At K = 1 clearing is worse than FCFS.
+- Cause (design error in the brief, not in the code): the rule "smallest λ with the other
+  routes' expected demand ≤ j − 1" reserves a whole vehicle for the others and prices far
+  too high when j is small. §2's clearing condition is Σ π = j over all running routes.
+- The regression-based Lagrangian estimates are not bounds: the test-day estimate falls
+  below the clairvoyant bound at K = 1, 2. A guaranteed tighter bound needs the
+  information relaxation with penalties.
+
+**G-A1b (decided after seeing G-A1; disclosed as such).** Two corrected dynamic policies,
+same data, same pass rule, no other change:
+- `clearing_all`: λ† = smallest grid λ with Σ over all running routes (the deciding route
+  included, its own term being 1{Ĉ − H > λ}) of expected demand ≤ j;
+- `resolve`: λ† = argmax over the grid of Σ over running routes of the fitted value at the
+  current state under λ (for the deciding route, min(Ĉ^λ, H + λ)) − λ·j, i.e. the dual is
+  re-solved at every event.
+If neither closes half of the FCFS gap to the clairvoyant bound, the remaining lever is
+the bound (it may simply be loose), to be checked by exact DP on tiny fleets before the
+direction is dropped.
