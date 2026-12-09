@@ -1,0 +1,111 @@
+# TRANSVRP v3: recourse with a limited standby fleet (design, 2026-12-09)
+
+Status: **design, before any code.** Supersedes `ALGORITHM_V2.md` as the main direction
+(v2's predictive training may survive as a component; its G0 is still running).
+
+## 1. Problem
+
+A depot runs R planned routes on the same day. Route r has m_r stops, slack B_r, handoff
+prices H_{r,k} and emergency prices E_{r,k} (as now). New: the depot holds **K standby
+vehicles**. A handoff consumes one for the rest of the day. Emergency (surge) vehicles are
+unlimited and expensive. Routes run in parallel on a common clock: route r finishes stop k
+at time t_{r,k} (planned travel and service times). At each such event the dispatcher sees
+every route's records so far and decides: continue, or hand off (only if a standby vehicle
+is left). Objective: minimum expected total recourse cost of the day.
+
+Handing off now is a stochastic investment: it removes a vehicle that a later, more
+valuable handoff on another route may need. With K ≥ R the problem separates into the R
+single-route stopping problems of the current paper; with K = 0 it is "never hand off".
+The joint state (all routes' records, vehicles left) is too large for backward induction.
+
+## 2. Bounds on the company's expected cost
+
+Let V*(K) be the optimal expected cost.
+
+- **Lower bound (Lagrangian).** Price each standby use at λ ≥ 0 and drop the constraint.
+  The problem separates: route r solves its own stopping problem with handoff prices
+  H_{r,k} + λ, value V_r^λ. Then for every λ ≥ 0
+      V*(K) ≥ L(λ) = Σ_r V_r^λ − λK,
+  and L is concave in λ, so the best bound is a one-dimensional maximisation.
+- **Envelope.** V_r^λ is a minimum of functions affine in λ, hence concave, with slope
+  π_r^λ = probability that route r hands off under price λ. The best λ therefore solves
+  the **clearing condition** Σ_r π_r^λ = K: expected demand for standby vehicles equals
+  supply.
+- **Upper bound.** The simulated cost of any feasible policy. The reported gap
+  (policy cost − L(λ*)) is a certificate on every instance: no policy can be better than
+  the policy by more than this gap.
+- **Tighter lower bound (optional).** Information relaxation with the Lagrangian values as
+  penalty (clairvoyant dispatcher charged a martingale penalty), evaluated per day.
+- **Asymptotics (target theorem).** With R routes and K = κR, the gap of the clearing
+  policy below is o(R) (expected O(√R) when routes are independent given the day factor).
+
+Regression error makes the computed V_r^λ approximate, so the lower bound is estimated,
+not exact; the paper must report it with its simulation error and say so (the same
+caveat as low-biased/high-biased estimators in option pricing).
+
+## 3. Algorithm: clearing-price handoff
+
+Offline, per route (independent, cheap):
+1. On a grid of prices λ_1 < … < λ_G, run the paper's backward induction with handoff
+   prices H + λ_g on the same training paths (common random numbers). Store, for each
+   stage and λ_g, the fitted continuation value Ĉ_r^λ(k, s) and the fitted handoff
+   probability π̂_r^λ(k, s) (regression of the future-handoff indicator on the state).
+   The rich state of the current paper is kept: the deviations so far inform about the
+   day's common factor, hence about fleet-wide scarcity later in the day.
+2. Enforce the shape in λ (concave value, slope in [0, 1], π non-increasing) by isotonic
+   projection across the grid.
+
+Online, at event (r, k) with j vehicles left and current states s_1..s_R:
+1. **Clear:** find λ† ≥ 0 with Σ_{r' still running} π̂_{r'}^{λ†}(s_{r'}) = j (bisection on
+   the interpolated grid; λ† = 0 if demand at price 0 is below j).
+2. **Decide:** hand off route r iff j ≥ 1 and Ĉ_r^{λ†}(k, s_r) − H_{r,k} ≥ λ†
+   (the saving from handing off now exceeds the vehicle's current market value).
+
+Policies compared:
+- FCFS: per-route BATON, first come first served until vehicles run out (today's method
+  under scarcity);
+- static price: λ* from the day-start clearing, fixed all day;
+- **clearing price (proposed)**: λ† re-cleared at every event;
+- reserve-level heuristics (keep the last vehicle unless saving > threshold);
+- lower bound L(λ*) and the information-relaxation bound; exact DP on tiny cases
+  (R ≤ 3, short routes) to check the policy and the bounds.
+
+## 4. Theory targets (prove or drop)
+
+- T1 weak duality and concavity (§2). T2 envelope and clearing characterisation of λ*.
+- T3 monotonicity: λ† is non-increasing in j and the handoff region shrinks as vehicles
+  run out.
+- T4 limits: K ≥ R gives the single-route policy; K = 0 gives none.
+- T5 asymptotic optimality of the clearing policy for K = κR, with a day factor common
+  to the routes (conditional independence given the factor).
+- T6 value of a vehicle: V*(K) is convex non-increasing in K and −ΔV*(K) ≈ λ*(K): the
+  dual price tells the operator what one more standby vehicle is worth (fleet sizing).
+
+## 5. Experiments (outline; a full pre-specification follows if G-A passes)
+
+- The benchmark instances have only 4 routes each, so fleets are built at city scale:
+  R ∈ {10, 20, 40} routes drawn from the eligible routes, K/R ∈ {5%, 10%, 20%, ∞},
+  simulated days with a common factor (experiments A–C generator) and recorded days
+  (LaDe, Divvy: the same city-day for every route of the fleet, so bad days are common).
+- Clock: stop times from planned distances and a service time.
+- **G-A (go/no-go, cheap):** simulated days, R = 20, K = 2. Pass if FCFS is at least 3%
+  above the lower bound (scarcity matters) and the clearing policy closes at least half
+  of that gap. If FCFS is already within 1% of the bound, the direction is dropped.
+
+## 6. Nearest prior work (first search 2026-12-09; all to be verified)
+
+- Ak & Erera (2007), paired-vehicle recourse, Transportation Science,
+  doi 10.1287/trsc.1060.0180; Erera, Savelsbergh & Uyar, fixed routes with backup
+  vehicles: backup capacity is planned per pair/route, not a shared pool allocated online.
+- Brown & Smith (2020), index policies and performance bounds for dynamic selection
+  problems; finite-horizon restless bandits (Hu & Frazier, arXiv:1707.00205): the general
+  Lagrangian-index theory. Our problem is a new instance (stopping arms, continuous rich
+  states, common day factor, simulation-regression values) and the re-cleared price via
+  envelope slopes is the algorithmic step to position against their dynamic policies.
+- Multiple stopping / swing options (Meinshausen–Hambly; Bender; Schoenmakers duality):
+  one process with several rights; here many processes share the rights.
+- Revenue management bid prices and re-solving heuristics: same economics, different
+  problem.
+- No paper found on a limited standby pool shared online across VRPSD/VRPSPD routes.
+- TEMPO (own, under review) shares information across the fleet; here the fleet shares a
+  resource. No shared code or results.

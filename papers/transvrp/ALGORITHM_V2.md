@@ -1,6 +1,6 @@
 # TRANSVRP v2: predictive recourse (design, 2026-12-09)
 
-Status: **design draft, go/no-go G0 running.** Nothing here is in the manuscript yet.
+Status: **superseded as main direction by `ALGORITHM_V3_STANDBY.md` (2026-12-09); G0 kept as a component test.** Nothing here is in the manuscript yet.
 
 ## 1. Why a new algorithm
 
