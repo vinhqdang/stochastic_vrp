@@ -99,4 +99,16 @@ All of these go through `VERIFY_CITATIONS.md` before they are cited.
 
 ## 7. G0 result
 
-(pending)
+**FAIL (2026-12-09). Design dropped.** Dev days, 62 routes, mapping q = 0, N = 2·10⁴,
+28-day window. Pooled cost as a fraction of "none":
+
+| source | BATON plug-in | BATON bootstrap | BATON bootstrap+drift | F3 plug-in | F3 bootstrap | F3 bootstrap+drift |
+|---|---|---|---|---|---|---|
+| hz | 0.993 | 0.981 | 0.990 | 1.009 | 1.012 | 1.008 |
+| sh | 0.802 | 0.799 | 0.806 | 0.810 | 0.821 | 0.810 |
+| cq | 0.930 | 0.936 | 0.925 | 0.935 | 0.943 | 0.935 |
+| divvy | 0.812 | 0.806 | 0.811 | 0.828 | 0.823 | 0.818 |
+
+Predictive training changes the cost by less than 1% in either direction on every source:
+no gain. (The single-route smoke result that looked large was not representative.)
+Side observation: on these dev days Boost-F3 is not cheaper than BATON on any source.
