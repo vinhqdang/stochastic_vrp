@@ -36,3 +36,38 @@ known at the depot:
   free and would flatter re-sequencing.
 - Rule: if the travel-aware clairvoyant gain at the time-priced c_km is below 3% of the
   expected online BATON recourse cost on the same routes, D1 is dropped.
+
+## 4. G-R0 result (2026-12-10): GO, with caveats
+
+`code/results/reseq/gr0_summary.md` (62 routes × 1,000 days, one-factor lognormal, a = 0.3).
+- **Min-peak rule.** The rule stated in §2 is wrong (fails on 17% of random instances; e.g.
+  p = (4, 7), d = (5, 9)). Under the engine convention the peak after stop k is the prefix
+  sum of g_j = p_j − d_j, so the exact deterministic rule is simply ascending g (verified on
+  2,000 brute-force instances). This is elementary; the deterministic case carries no
+  theorem. The theory must be about the stochastic order (random g, revealed online).
+- **Clairvoyant value.** Mean per route-day: BATON online 24.29, fixed-order clairvoyant
+  19.12, re-sequencing clairvoyant gain 4.93 at 0.90 $/km (6.11 at 0.10 $/km, 6.91 ignoring
+  travel). Pooled gain / BATON = 20.3% (95% CI over routes 15.6–24.8%); 16.0% on routes with
+  breach rate 5–50%. Exact search agrees with the heuristic on 99.3–100% of days (m = 8, 9).
+- Only 10.7% of breach days can avoid the breach by re-ordering; the rest of the gain comes
+  from moving the breach or the handoff to a cheaper position (E_k and H_k fall along the
+  route). The chosen order differs from the plan on 22% of days, +2.9 km on those days.
+- Caveat: a clairvoyant quantity divided by an online cost. GO means "worth an online
+  policy", not "an online policy will pay".
+
+## 5. G-R1: online value, and the control that decides novelty
+The gain could come from better *planning* (the plan is travel-optimal, not peak-aware)
+rather than from *recourse*. G-R1 separates the two with one common decision engine.
+- Decision engine (same for every variant): one-step rollout. At each stop, with the
+  revealed demands, draw S = 256 scenarios of the remaining stops from the posterior
+  predictive of the one-factor model; for each candidate action estimate
+  extra travel + cost of the base policy "continue in this order, never hand off" (E at the
+  first breach), and compare with handing off now (H_k). Pick the cheapest.
+- Variants: (a) planned order fixed; (b) static peak-aware order chosen once at the depot
+  (scenario-average objective, local search), then fixed; (c) dynamic re-sequencing:
+  candidates at each stop = current order, ascending conditional-mean g, and a travel-aware
+  local search on the scenario average.
+- Reference: BATON on the planned order; fixed-order clairvoyant.
+- Rule (stated before the run, 0.90 $/km): GO for a recourse paper iff (c) beats (b) by at
+  least 3% of (b)'s cost, pooled, with a 95% route-bootstrap CI excluding 0. If (b) captures
+  most of the gain, the finding is "peak-aware planning", and the paper changes shape.
