@@ -333,14 +333,18 @@ def main() -> None:
         for K in K_G3:
             ct = W["ctx_tune"][v]
             cs = W["ctx_test"][v]
-            gS, _ = ga2.tune(ct, "price", K, N_LAMBDA)
-            gR, _ = ga2.tune(ct, "rent", K, N_LAMBDA)
+            gS, mS = ga2.tune(ct, "price", K, N_LAMBDA)
+            gR, mR = ga2.tune(ct, "rent", K, N_LAMBDA)
             static_g[(v, K)] = gS
             base_res[(v, K)] = {
                 "none": ga2.simulate(cs, "none", K),
                 "fcfs": ga2.simulate(cs, "fcfs", K),
                 "static": ga2.simulate(cs, "price", K, g=gS),
                 "rent": ga2.simulate(cs, "rent", K, g=gR),
+            }
+            base_res[(v, K)]["tune_means"] = {
+                "none": float(ga2.simulate(ct, "none", K)["cost"].mean()),
+                "fcfs": float(mS[0]), "static": float(mS[gS]), "rent": float(mR[gR]),
             }
             for name in ("fcfs", "static", "rent"):
                 ref = rows2[(v, K, name if name != "static" else "price")][0]
@@ -457,12 +461,14 @@ def _summary(W, rows2, base_res, static_g, fam_res, check, runtime):
                 L.append(f"| {name} | {tune} | {m_:.3f} ({se_:.3f}) | {V:.3f} | {ratio_s} | "
                          f"{pr_s} | {ho:.3f} | {re_:.3f} | {tail} |")
 
-            row("none", "-", none_c, 0.0, 0.0)
-            row("fcfs", "-", fc_c, b["fcfs"]["handoffs"].mean(), b["fcfs"]["reuses"].mean())
+            tm = b["tune_means"]
             gS = static_g[(v, K)]
-            row("static price", f"lam {grid[gS]:.3f} (idx {gS})", st_c, b["static"]["handoffs"].mean(),
-                b["static"]["reuses"].mean())
-            row("rent", "", b["rent"]["cost"], b["rent"]["handoffs"].mean(), b["rent"]["reuses"].mean())
+            row("none", f"{tm['none']:.3f}", none_c, 0.0, 0.0)
+            row("fcfs", f"{tm['fcfs']:.3f}", fc_c, b["fcfs"]["handoffs"].mean(), b["fcfs"]["reuses"].mean())
+            row(f"static price (lam {grid[gS]:.3f}, idx {gS})", f"{tm['static']:.3f}", st_c,
+                b["static"]["handoffs"].mean(), b["static"]["reuses"].mean())
+            row("rent", f"{tm['rent']:.3f}", b["rent"]["cost"], b["rent"]["handoffs"].mean(),
+                b["rent"]["reuses"].mean())
             for fam in FAMILY_NAMES:
                 if (v, K, fam) not in fam_res:
                     continue
@@ -546,7 +552,8 @@ def _summary(W, rows2, base_res, static_g, fam_res, check, runtime):
           "- Reserve theta is the grid value on the same 21-point grid as the prices (the brief specifies the "
           "grid, not the theta range).",
           "- The rent baseline is the G-A2 tuned rent; the static price baseline is the G-A2 tuned price. "
-          "Both are recomputed here and reproduce `ga2_table.csv` exactly (see the reproduction table).",
+          "Both are recomputed here; the test means agree with `ga2_table.csv` to within 5e-7 (the CSV "
+          "rounding), see the reproduction table.",
           "- Only the constraint busy <= K is enforced by vehicle assignment (first free vehicle), as in "
           "G-A2; a handoff with no free vehicle does not end the route.",
           "", f"Runtime: {runtime:.1f} s."]

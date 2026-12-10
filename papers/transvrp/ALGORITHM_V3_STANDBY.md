@@ -335,3 +335,28 @@ failed. What holds: scarcity of standby vehicles costs money under FCFS; a per-u
 helps when vehicles are one-shot; guaranteed lower bounds are computable and valid.
 What does not hold: a new policy that is demonstrably near-optimal, or a material gain
 in the reusable-vehicle model. No further stage is started without the author's decision.
+
+## 15. G-A3 result (2026-12-10): headroom by direct policy search
+
+`code/results/fleet/ga3_summary.md`. Price tables indexed by the number of free vehicles
+and the time of day (and, for random return, a "vehicle nearly back" flag), and reserve
+rules, tuned by coordinate descent on tuning days, evaluated once on test days. K = 2:
+
+| variant | FCFS | static price | best table (family) | gain over static (paired se) | V(best)/V(FCFS) | best above bound |
+|---|---|---|---|---|---|---|
+| one-shot | 626.5 | 614.7 | 609.2 (free × time) | 5.5 (0.6), 9.5 se | 1.51 | 4.6% |
+| random return | 576.8 | 569.8 | 568.7 (free × time × busy) | 1.2 (0.7), 1.6 se | 1.10 | 11.2% |
+
+- One-shot vehicles: a price that depends on vehicles left and time of day recovers 51%
+  more recourse value than FCFS and 12% more than the static price, with almost no
+  overfitting (tuning gain 5.8, test gain 5.5). At K = 4 the table gains 6.5 (0.5) over
+  static.
+- Reusable vehicles with random return: no family in this search beats the static price
+  significantly (K = 2: 1.6 se; K = 4: 2.9 (0.6)), and the tuning gain shrinks by 60% on
+  test days. The 11% distance to the bound is therefore most likely looseness of the
+  bound, not room for a better dispatch rule.
+- Reserve rules ("protect the last vehicle") are worse than a price in both variants.
+
+Reading: dispatch policy matters when a standby vehicle is effectively irrevocable for
+the day (all routes in one departure wave), and stops mattering once vehicles come back
+within the day (departures spread over two route durations, as in §13).
