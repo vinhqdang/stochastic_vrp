@@ -1,7 +1,7 @@
 variant,changed_input,csv_files,done,needed,used
-feelo,transfer fee 2.5 (default 5),4,0,12,SKIPPED (incomplete)
+feelo,transfer fee 2.5 (default 5),12,12,12,yes
 feehi,transfer fee 10,12,12,12,yes
-spd15,speed 15 km/h (default 25),0,0,12,SKIPPED (incomplete)
-spd40,speed 40 km/h,0,0,12,SKIPPED (incomplete)
-resp4,response 4 min (default 8),0,0,12,SKIPPED (incomplete)
-resp15,response 15 min,0,0,12,SKIPPED (incomplete)
+spd15,speed 15 km/h (default 25),12,12,12,yes
+spd40,speed 40 km/h,12,12,12,yes
+resp4,response 4 min (default 8),7,3,12,SKIPPED (incomplete)
+resp15,response 15 min,12,12,12,yes
