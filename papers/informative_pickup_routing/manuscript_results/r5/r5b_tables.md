@@ -25,25 +25,31 @@ Default run: 12 city/part files done. A variant is used only when all of the sam
 
 | variant | changed_input | csv_files | done | needed | used |
 |---|---|---|---|---|---|
-| feelo | transfer fee 2.5 (default 5) | 0 | 0 | 12 | SKIPPED (incomplete) |
-| feehi | transfer fee 10 | 4 | 0 | 12 | SKIPPED (incomplete) |
+| feelo | transfer fee 2.5 (default 5) | 4 | 0 | 12 | SKIPPED (incomplete) |
+| feehi | transfer fee 10 | 12 | 12 | 12 | yes |
 | spd15 | speed 15 km/h (default 25) | 0 | 0 | 12 | SKIPPED (incomplete) |
 | spd40 | speed 40 km/h | 0 | 0 | 12 | SKIPPED (incomplete) |
 | resp4 | response 4 min (default 8) | 0 | 0 | 12 | SKIPPED (incomplete) |
 | resp15 | response 15 min | 0 | 0 | 12 | SKIPPED (incomplete) |
 
-Variants used: none; skipped as incomplete: feelo, feehi, spd15, spd40, resp4, resp15.
+Variants used: feehi; skipped as incomplete: feelo, spd15, spd40, resp4, resp15.
 
 Headline per variant: gain per base cell (cost units) and % of prior cost, each variant on its own base cells; day-cluster CI (10,000 resamples, seed 0), wk7 = 7-day block CI of the % statistic.  Contrast = variant minus default on cells that are base in both (join on KEY), in cost units per matched cell and in percentage points of prior cost.  Status = certified / searched (exact search run) / skipped (graph product > 16384); 'status changed' counts cells present in both files (base or not) whose status differs.
 
-| variant | city | base cells | gain/cell [CI] | % prior [CI day] | wk7 CI | cert/searched/skipped % |
-|---|---|---|---|---|---|---|
-| default | Jilin | 2810 | 1.090 [0.135, 2.061] | 2.003 [0.255, 3.743] | [0.127, 3.911] | 25.5/73.0/1.5 |
-| default | Yantai | 2886 | 1.927 [1.111, 2.731] | 1.484 [0.854, 2.101] | [0.979, 1.992] | 15.3/63.0/21.7 |
-| default | Shanghai | 2730 | 0.441 [-0.220, 1.092] | 0.148 [-0.074, 0.370] | [-0.130, 0.434] | 14.2/35.2/50.5 |
-| default | Hangzhou | 2814 | 0.487 [-0.431, 1.397] | 0.230 [-0.205, 0.660] | [-0.088, 0.558] | 16.8/57.4/25.8 |
-| default | Chongqing | 2266 | -0.511 [-1.379, 0.326] | -0.323 [-0.873, 0.206] | [-0.778, 0.135] | 10.8/44.6/44.7 |
-| default | Pooled | 13506 | 0.743 [0.391, 1.092] | 0.438 [0.230, 0.647] | [0.238, 0.658] | 16.7/55.2/28.0 |
+| variant | city | base cells | gain/cell [CI] | % prior [CI day] | wk7 CI | cert/searched/skipped % | matched base | contrast gain/cell [CI] | contrast pp [CI] | p | wk7 pp CI | status changed (n, %) | Holm p (pooled) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| default | Jilin | 2810 | 1.090 [0.135, 2.061] | 2.003 [0.255, 3.743] | [0.127, 3.911] | 25.5/73.0/1.5 |  |  |  |  |  |  |  |
+| default | Yantai | 2886 | 1.927 [1.111, 2.731] | 1.484 [0.854, 2.101] | [0.979, 1.992] | 15.3/63.0/21.7 |  |  |  |  |  |  |  |
+| default | Shanghai | 2730 | 0.441 [-0.220, 1.092] | 0.148 [-0.074, 0.370] | [-0.130, 0.434] | 14.2/35.2/50.5 |  |  |  |  |  |  |  |
+| default | Hangzhou | 2814 | 0.487 [-0.431, 1.397] | 0.230 [-0.205, 0.660] | [-0.088, 0.558] | 16.8/57.4/25.8 |  |  |  |  |  |  |  |
+| default | Chongqing | 2266 | -0.511 [-1.379, 0.326] | -0.323 [-0.873, 0.206] | [-0.778, 0.135] | 10.8/44.6/44.7 |  |  |  |  |  |  |  |
+| default | Pooled | 13506 | 0.743 [0.391, 1.092] | 0.438 [0.230, 0.647] | [0.238, 0.658] | 16.7/55.2/28.0 |  |  |  |  |  |  |  |
+| feehi | Jilin | 2810 | 1.438 [0.534, 2.349] | 2.428 [0.919, 3.912] | [0.393, 4.627] | 25.7/73.4/0.9 | 2810.000 | 0.348 [-0.308, 1.027] | 0.425 [-0.734, 1.621] | 0.4802 | [-0.620, 1.362] | 327 (11.6%) |  |
+| feehi | Yantai | 2886 | 1.948 [1.146, 2.759] | 1.434 [0.842, 2.046] | [0.855, 2.002] | 12.7/68.3/19.0 | 2886.000 | 0.020 [-0.622, 0.675] | -0.050 [-0.526, 0.439] | 0.8495 | [-0.528, 0.391] | 321 (11.1%) |  |
+| feehi | Shanghai | 2730 | 0.782 [0.039, 1.513] | 0.253 [0.013, 0.489] | [0.055, 0.468] | 15.5/45.1/39.4 | 2730.000 | 0.341 [-0.278, 0.988] | 0.104 [-0.098, 0.317] | 0.3304 | [-0.126, 0.330] | 461 (16.9%) |  |
+| feehi | Hangzhou | 2814 | 1.562 [0.682, 2.426] | 0.703 [0.305, 1.095] | [0.302, 1.123] | 18.1/66.3/15.6 | 2814.000 | 1.075 [0.333, 1.829] | 0.473 [0.129, 0.825] | 0.0060 | [0.272, 0.677] | 436 (15.5%) |  |
+| feehi | Chongqing | 2266 | 0.487 [-0.506, 1.478] | 0.287 [-0.300, 0.872] | [-0.177, 0.759] | 9.7/50.6/39.7 | 2266.000 | 0.998 [0.190, 1.825] | 0.609 [0.123, 1.104] | 0.0140 | [0.315, 0.860] | 190 (8.4%) |  |
+| feehi | Pooled | 13506 | 1.280 [0.884, 1.679] | 0.717 [0.492, 0.939] | [0.439, 0.998] | 16.6/61.3/22.1 | 13506.000 | 0.537 [0.202, 0.869] | 0.279 [0.089, 0.466] | 0.0032 | [0.140, 0.410] | 1735 (12.8%) | 0.0032 |
 
 
 ## B. Cells the exact search skips (S1/S2)
