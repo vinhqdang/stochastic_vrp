@@ -1,0 +1,7 @@
+comparison,city,n_cells,diff_cost,lo,hi,p,diff_pct_points,pp_lo,pp_hi
+"H20 minus H60 (p50), common cells",Jilin,2810,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+"H20 minus H60 (p50), common cells",Yantai,2886,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+"H20 minus H60 (p50), common cells",Shanghai,2730,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+"H20 minus H60 (p50), common cells",Hangzhou,2814,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+"H20 minus H60 (p50), common cells",Chongqing,2266,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+"H20 minus H60 (p50), common cells",Pooled,13506,0.0,0.0,0.0,1.0,0.0,0.0,0.0

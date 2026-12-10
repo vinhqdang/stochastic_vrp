@@ -1,0 +1,7 @@
+level,even_files_done,odd_files_done,days,days_even,days_odd,base_cells,cities_odd
+p30,12,12,92,46,46,13506,"Chongqing,Hangzhou,Jilin,Shanghai,Yantai"
+p40,12,12,92,46,46,13506,"Chongqing,Hangzhou,Jilin,Shanghai,Yantai"
+p50,12,0,92,46,46,13506,all (h20 covers all days)
+p75,12,12,92,46,46,13506,"Chongqing,Hangzhou,Jilin,Shanghai,Yantai"
+p90,12,12,92,46,46,13506,"Chongqing,Hangzhou,Jilin,Shanghai,Yantai"
+uncap,12,12,92,46,46,13506,"Chongqing,Hangzhou,Jilin,Shanghai,Yantai"

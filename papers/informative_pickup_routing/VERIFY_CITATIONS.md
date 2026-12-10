@@ -69,7 +69,7 @@ specific results is used. Several DOIs guessed from memory during the search wer
 Response to the literature section of `reviews/internal_review_2026-12-07.md`. Each record was fetched from
 `api.crossref.org/works/<DOI>` and the authors, title, journal, year, volume, issue and pages were read back from the
 response (the DOI was first found by a bibliographic Crossref query, then fetched directly). BibTeX is in
-`submission_orsp/refs_candidates.bib`; `references.bib` and the `.tex` files are untouched. Verification covers existence
+`submission_orsp/refs_candidates.bib` (since merged into `references.bib` and the file removed from the package, 2026-12-09). Verification covers existence
 and bibliographic data only; the relation sentences cite each work at the level of its title and topic.
 
 | Key | Reference | DOI | Relation to this paper |
@@ -104,3 +104,9 @@ Names with accents (Mitrovic-Minic, Francois Margot) are stored as Unicode, as r
   (10.1016/j.cor.2020.105144): exists, optional online follow-up.
 - A standby/backup-vehicle paper by name: none located on Crossref with confidence; occasional-driver papers above are
   the nearest verified work.
+
+## Round-3 addition (2026-12-09)
+
+| Key | Reference | DOI | Status |
+| --- | --- | --- | --- |
+| lorentz1953 | G. G. Lorentz, "An Inequality for Rearrangements", American Mathematical Monthly 60(3):176-179, 1953 | 10.2307/2307574 | Bibliographic data as supplied with the revision instructions; not re-fetched from Crossref. Cited in Online Resource S4 (rearrangement step) together with Tchen 1980 (`tchen1980marginals`). |

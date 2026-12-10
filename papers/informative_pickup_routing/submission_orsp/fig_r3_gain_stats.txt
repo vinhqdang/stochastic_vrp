@@ -1,0 +1,6 @@
+changed cells 6799
+share |gain|<0.1 0.4761
+below -80: 6
+above 80: 11
+min -104.89 max 117.20 mean 1.477 median -0.0391
+share gain>0 0.2618

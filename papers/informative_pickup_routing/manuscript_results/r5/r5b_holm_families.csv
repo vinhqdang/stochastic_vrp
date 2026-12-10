@@ -1,0 +1,9 @@
+family,bootstrap,tests,n_holm_sig_0.05,min_holm_p,holm_p90-p75_pooled,holm_uncap-p90_pooled,holm_p75-p50_pooled
+F1: 5 pooled adjacent contrasts (paper's Table 6),day,5,0,0.058994100589941006,0.058994100589941006,0.058994100589941006,0.9803019698030196
+"F2: 4 pooled adjacent contrasts, excluding the by-construction uncap-minus-p90",day,4,1,0.0471952804719528,0.0471952804719528,,0.9803019698030196
+F4: all 30 adjacent contrasts (pooled + 5 cities),day,30,0,0.311968803119688,0.3421657834216578,0.35276472352764726,1.0
+F5: F4 plus 30 level-vs-zero tests (pooled + 5 cities x 5 levels),day,60,0,0.5303469653034696,0.58994100589941,0.6173382661733827,1.0
+F1: 5 pooled adjacent contrasts (paper's Table 6),wk7,5,1,0.03899610038996101,0.03899610038996101,0.23517648235176483,1.0
+"F2: 4 pooled adjacent contrasts, excluding the by-construction uncap-minus-p90",wk7,4,1,0.031196880311968805,0.031196880311968805,,1.0
+F4: all 30 adjacent contrasts (pooled + 5 cities),wk7,30,1,0.017998200179982,0.21837816218378164,1.0,1.0
+F5: F4 plus 30 level-vs-zero tests (pooled + 5 cities x 5 levels),wk7,60,1,0.030596940305969402,0.37436256374362564,1.0,1.0

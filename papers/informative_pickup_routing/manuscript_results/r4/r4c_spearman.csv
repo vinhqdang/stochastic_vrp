@@ -1,0 +1,13 @@
+gain_measure,measure,spearman_rho,n_cities
+gain_per_base_cell_all,skip_share,-0.7999999999999999,5
+gain_per_base_cell_all,mean_fitted_regret_changed,0.3,5
+gain_per_base_cell_all,mean_fitted_regret_searched,0.3,5
+gain_per_base_cell_all,realised_over_fitted_changed,0.8999999999999998,5
+gain_per_base_cell_all,plan_change_share_of_base,0.7999999999999999,5
+gain_per_base_cell_all,plan_change_share_of_searched,0.6,5
+gain_per_base_cell_nonskipped,skip_share,-0.6,5
+gain_per_base_cell_nonskipped,mean_fitted_regret_changed,0.39999999999999997,5
+gain_per_base_cell_nonskipped,mean_fitted_regret_searched,0.39999999999999997,5
+gain_per_base_cell_nonskipped,realised_over_fitted_changed,0.9999999999999999,5
+gain_per_base_cell_nonskipped,plan_change_share_of_base,0.6,5
+gain_per_base_cell_nonskipped,plan_change_share_of_searched,0.7,5
