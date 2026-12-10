@@ -71,3 +71,19 @@ rather than from *recourse*. G-R1 separates the two with one common decision eng
 - Rule (stated before the run, 0.90 $/km): GO for a recourse paper iff (c) beats (b) by at
   least 3% of (b)'s cost, pooled, with a 95% route-bootstrap CI excluding 0. If (b) captures
   most of the gain, the finding is "peak-aware planning", and the paper changes shape.
+
+## 6. G-R1 result (2026-12-10): NO-GO for re-sequencing as recourse
+
+`code/results/reseq/gr1_summary.md` (62 routes × 500 days; one-step rollout engine shared by
+all variants; 0.90 $/km). Mean cost per route-day: BATON (planned order) 24.33; rollout with
+(a) planned order 26.77, (b) one peak-aware order chosen at the depot 25.44, (c) dynamic
+re-sequencing 25.31.
+- (c) vs (b): −0.50% of (b), 95% CI [−1.32%, +0.37%]; on routes with breach rate 5–50%
+  −0.76% [−1.56%, −0.06%]. Pre-stated rule (≥ 3% and CI below 0): **not met**.
+- (b) delivers 91% of (c)'s improvement over (a). Online re-sequencing captures 29% of the
+  clairvoyant gain of G-R0, a static order 27%.
+- The value is in planning (a plan that accounts for the load peak), which the planning
+  layer of BATON's paper (CVaR peak gates) already addresses. Re-sequencing as a new recourse
+  action is not supported.
+- Caveat: the shared rollout engine is 10% worse than BATON on the planned order, so the
+  comparison is made with a weaker decision engine than BATON.
