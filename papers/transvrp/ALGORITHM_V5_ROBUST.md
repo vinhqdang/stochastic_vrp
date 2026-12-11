@@ -39,3 +39,23 @@ Q4 Is the frontier useful in practice: on benchmark routes with P̂ fitted from 
 Go if Q1 yields a non-trivial structure or algorithm (budget-state DP that beats
 per-stage clipping by a margin on some instance family) and Q4 shows a material effect;
 drop otherwise.
+
+## 4. G-H0 result (2026-12-11)
+
+Theory notes: `THEORY_V5.md` (claims labelled PROVED / CHECKED NUMERICALLY / CONJECTURE);
+code `code/transvrp/robust/`, tests `code/tests/test_robust_v5.py`.
+- **Constant handoff cost H (any breach cost):** solved. Robustness ≤ r is a per-state box on
+  the survival probability (T1); r* = H(E−H)/E for constant E, independent of m (T2); an
+  exact DP over (k, W, survival level), equivalently one coin drawn at the start of the day
+  followed by a deterministic (k, W) rule (T3); with constant E the frontier policy mixes
+  three rules (stubborn, Bayes, cautious) and F(r) has a closed form (T4); per-stage
+  clipping is not robust (robustness → H with the number of danger stages, P5). The
+  sequence-form LP grows as |G|^m (0.19 s at m = 6); the DP takes 0.02–0.14 s at m = 22
+  on a 451-point load grid. Assessment: close to ski rental plus bookkeeping; T4 may be
+  seen as folklore.
+- **Handoff cost varying along the route:** open. r* has no two-path formula (counterexample
+  5/3 vs 4/3); the exact policy needs a two-dimensional budget; no polynomial method and no
+  hardness proof found; certified bounds exist but are loose near r*.
+- **Benchmark check (62 eligible routes):** H varies within a route by a median 51% (max
+  119%), E by a median 104% (max 204%). The solved constant-H case does not describe the
+  benchmark; the realistic case is the open one.
