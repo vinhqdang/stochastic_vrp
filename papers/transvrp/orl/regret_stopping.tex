@@ -1,6 +1,7 @@
-\documentclass[preprint,review,12pt]{elsarticle}
+\documentclass[5p,times]{elsarticle}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{graphicx}
+\usepackage{microtype}
 \usepackage[hidelinks]{hyperref}
 
 \newtheorem{theorem}{Theorem}
@@ -145,8 +146,7 @@ cost of plan $c$ is
 \]
 with $L=\min(f,m)-1$. The clairvoyant cost is
 \[
-\mathrm{OPT}(g)=\min\{E_f(W_f),\Hlow_{f-1}\}\ \text{if } f\le m,\qquad
-\mathrm{OPT}(g)=0\ \text{otherwise},
+\mathrm{OPT}(g)=\begin{cases}\min\{E_f(W_f),\Hlow_{f-1}\}, & f\le m,\\ 0, & \text{otherwise},\end{cases}
 \]
 where $\Hlow_k=\min_{j\le k}H_j$ and $\Hlow_0=+\infty$. The regret of $c$ is
 $R(c)=\max_{g\in\prod_kG_k}\{\mathrm{cost}(c,g)-\mathrm{OPT}(g)\}$, and the minimax regret
@@ -201,21 +201,22 @@ $\rho$ on $[0,1]$, let $\check\rho(c)=\min_{0\le c'\le c}\rho(c')$. Define, back
 $k$, the \emph{requirement functions}
 \begin{align*}
 \rho_{m-1,w}&=\lambda_{m-1,w},\\
-\rho_{k,w}(c)&=\max\Big\{\lambda_{k,w}(c),\ \max_{g\in G_{k+1}:\,w+g\le B}
-\big[\check\rho_{k+1,w+g}(c)-(H_k-H_{k+1})c\big]\Big\},\quad 1\le k\le m-2,
+\rho_{k,w}(c)&=\max\Big\{\lambda_{k,w}(c),\\
+&\qquad\max_{\substack{g\in G_{k+1}\\ w+g\le B}}
+\big[\check\rho_{k+1,w+g}(c)-(H_k-H_{k+1})c\big]\Big\},
 \end{align*}
-for $w\in\Omega_k$. Here $\lambda_{k,w}$ is $-\infty$ when it has no term; every
+for $1\le k\le m-2$ and $w\in\Omega_k$. Here $\lambda_{k,w}$ is $-\infty$ when it has no term; every
 $\rho_{k,w}$ is nevertheless finite.
 
 \begin{theorem}\label{thm:main}
 Let $H$ depend on the stop only, with $E$ arbitrary.
 \begin{enumerate}
-\item[(a)] There is a plan with $R(c)\le r$ if and only if
-  $\min_{c\in[0,1]}\rho_{1,w}(c)\le r$ for all $w\in\Omega_1$. Hence
-  $r^*=\max\{0,\max_{w\in\Omega_1}\min_{c\in[0,1]}\rho_{1,w}(c)\}$.
+\item[(a)] There is a plan with $R(c)\le r$ if and only if, for all $w\in\Omega_1$,
+  \[\min_{c\in[0,1]}\rho_{1,w}(c)\le r.\] Hence
+  \[r^*=\max\Big\{0,\ \max_{w\in\Omega_1}\min_{c\in[0,1]}\rho_{1,w}(c)\Big\}.\]
 \item[(b)] For $r\ge r^*$, the following online rule has $R\le r$: at decision point $h$
   with $|h|=k\ge1$ and load $w$, choose any
-  $c(h)\in I(h)=\{c\in[0,c(h^-)]:\rho_{k,w}(c)\le\Phi(h)+r\}$. Every $I(h)$ it meets is a
+  \[c(h)\in I(h)=\{c\in[0,c(h^-)]:\rho_{k,w}(c)\le\Phi(h)+r\}.\] Every $I(h)$ it meets is a
   non-empty interval; this uses the convexity in (c).
 \item[(c)] Each $\rho_{k,w}$ is convex and piecewise linear, and every slope has the form
   $X-H_k$ with $X\in\mathcal E_{>k}\cup\{H_{k+1},\dots,H_{m-1}\}\cup\{0\}$, where
