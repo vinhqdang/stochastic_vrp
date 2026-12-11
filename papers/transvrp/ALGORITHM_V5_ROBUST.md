@@ -78,3 +78,21 @@ code `code/transvrp/robust/`, tests `code/tests/test_robust_v5.py`.
   per route; certified gap at r = r* + 0.1 H̄: median 0.015 H̄, max 0.051 H̄.
 - OPEN: exact polynomial frontier; no hardness (r* and robustness checking are polynomial).
 - Next: Q4 (material effect on drifted real days and simulated misspecification).
+
+## 6. Q4 result (2026-12-11): NO material effect
+
+`code/results/robust/q4_summary.md` (62 routes; simulated misspecification A0–A4, 20,000
+paths each; recorded dev days of hz, cq, sh, Divvy with advice fitted on the full history).
+- With correct advice the robust policy costs 13% (r = r* + 0.5 H̄) to 44% (r = r*) more
+  than Bayes; no r on the grid is within the pre-stated 2%.
+- Under simulated misspecification (pickups ×1.2, ×1.4, deliveries ×0.8, unmodelled common
+  factor) Bayes still beats never handing off by 29–32%; the robust policy only moves cost
+  toward the cautious rule.
+- On recorded days where Bayes loses to never handing off (hz: 1279 vs 1118; sh: 1462 vs
+  1352), every robust policy is worse than both (1630–2253).
+- Reading: regret against the clairvoyant over a support box is the wrong notion of
+  robustness for this problem. The adversary can always make a handoff look wasted or a
+  continuation look fatal, so the minimax-regret policy hedges by handing off at random,
+  which is expensive; the failure under drift is the opposite one (too many handoffs).
+- The pre-stated rule fails at every r. The theory of §4–§5 stands, but without a material
+  effect it does not support a computational C&OR paper.
