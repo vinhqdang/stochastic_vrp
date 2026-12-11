@@ -10,7 +10,12 @@
   (`ALGORITHM_V2.md`, `ALGORITHM_V3_STANDBY.md`, `ALGORITHM_V4_RESEQ.md`; literature scans
   `LIT_GAPS_*.md`). **Author decision 2026-12-11:** pursue direction D2 of
   `LIT_GAPS_SYNTHESIS.md` (consistency–robustness for multi-stage first-passage stopping;
-  design `ALGORITHM_V5_ROBUST.md`), **target venue Computers & Operations Research**.
+  design `ALGORITHM_V5_ROBUST.md`), **target venue Computers & Operations Research**. The C&OR direction failed its
+  practical test (Q4, 11 Dec); **author decision 11 Dec: write a short theory note for
+  Operations Research Letters** (`orl/regret_stopping.tex`, *Minimax-regret stopping before a
+  barrier crossing with stage-dependent stopping costs*; online appendix with proofs;
+  novelty record `NOVELTY_ORL.md`; independent proof check passed). Submission files in
+  `orl/submission/` (built by `make_package.sh`). **Not yet submitted.**
 
 ### Submission history
 
