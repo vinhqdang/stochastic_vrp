@@ -1,0 +1,85 @@
+\begin{thebibliography}{10}
+\expandafter\ifx\csname url\endcsname\relax
+  \def\url#1{\texttt{#1}}\fi
+\expandafter\ifx\csname urlprefix\endcsname\relax\def\urlprefix{URL }\fi
+\expandafter\ifx\csname href\endcsname\relax
+  \def\href#1#2{#2} \def\path#1{#1}\fi
+
+\bibitem{dror1989vrpsd}
+M.~Dror, G.~Laporte, P.~Trudeau, Vehicle routing with stochastic demands:
+  properties and solution frameworks, Transportation Science 23~(3) (1989)
+  166--176.
+\newblock \href {https://doi.org/10.1287/trsc.23.3.166}
+  {\path{doi:10.1287/trsc.23.3.166}}.
+
+\bibitem{dang2027baton}
+Q.-V. Dang, H.-V. Vu, P.-S. Nguyen, Optimal-stopping recourse for vehicle
+  routing with simultaneous pickup, delivery, and stochastic demands, Computers
+  \& Operations Research 197 (2027) 107752.
+\newblock \href {https://doi.org/10.1016/j.cor.2026.107752}
+  {\path{doi:10.1016/j.cor.2026.107752}}.
+
+\bibitem{bertazzi2020restocking}
+L.~Bertazzi, N.~Secomandi, Technical note---{W}orst-case benefit of restocking
+  for the vehicle routing problem with stochastic demands, Operations Research
+  68 (2020) 671--675.
+\newblock \href {https://doi.org/10.1287/opre.2019.1901}
+  {\path{doi:10.1287/opre.2019.1901}}.
+
+\bibitem{karlin1994nonuniform}
+A.~R. Karlin, M.~S. Manasse, L.~A. McGeoch, S.~Owicki, Competitive randomized
+  algorithms for nonuniform problems, Algorithmica 11~(6) (1994) 542--571.
+\newblock \href {https://doi.org/10.1007/BF01189993}
+  {\path{doi:10.1007/BF01189993}}.
+
+\bibitem{lotker2012multislope}
+Z.~Lotker, B.~Patt-Shamir, D.~Rawitz, Rent, lease, or buy: randomized
+  algorithms for multislope ski rental, SIAM Journal on Discrete Mathematics
+  26~(2) (2012) 718--736.
+\newblock \href {https://doi.org/10.1137/100794018}
+  {\path{doi:10.1137/100794018}}.
+
+\bibitem{chawla2019pandora}
+S.~Chawla, E.~Gergatsouli, Y.~Teng, C.~Tzamos, R.~Zhang, Pandora's box with
+  correlations: learning and approximation, Preprint, arXiv:1911.01632 (2019).
+
+\bibitem{rigter2021minimax}
+M.~Rigter, B.~Lacerda, N.~Hawes, Minimax regret optimisation for robust
+  planning in uncertain {M}arkov decision processes, in: Proceedings of the
+  AAAI Conference on Artificial Intelligence, Vol.~35, 2021, pp. 11930--11938.
+\newblock \href {https://doi.org/10.1609/aaai.v35i13.17417}
+  {\path{doi:10.1609/aaai.v35i13.17417}}.
+
+\bibitem{poursoltani2022regret}
+M.~Poursoltani, E.~Delage, Adjustable robust optimization reformulations of
+  two-stage worst-case regret minimization problems, Operations Research
+  (2022).
+\newblock \href {https://doi.org/10.1287/opre.2021.2159}
+  {\path{doi:10.1287/opre.2021.2159}}.
+
+\bibitem{riedel2009multiple}
+F.~Riedel, Optimal stopping with multiple priors, Econometrica 77~(3) (2009)
+  857--908.
+\newblock \href {https://doi.org/10.3982/ECTA7594}
+  {\path{doi:10.3982/ECTA7594}}.
+
+\bibitem{koller1996sequence}
+D.~Koller, N.~Megiddo, B.~von Stengel, Efficient computation of equilibria for
+  extensive two-person games, Games and Economic Behavior 14~(2) (1996)
+  247--259.
+\newblock \href {https://doi.org/10.1006/game.1996.0051}
+  {\path{doi:10.1006/game.1996.0051}}.
+
+\bibitem{baxter1977stopping}
+J.~R. Baxter, R.~V. Chacon, Compactness of stopping times, Zeitschrift f{\"u}r
+  Wahrscheinlichkeitstheorie und verwandte Gebiete 40~(3) (1977) 169--181.
+\newblock \href {https://doi.org/10.1007/BF00736045}
+  {\path{doi:10.1007/BF00736045}}.
+
+\bibitem{bauerle2011avar}
+N.~B{\"a}uerle, J.~Ott, Markov decision processes with average-value-at-risk
+  criteria, Mathematical Methods of Operations Research 74~(3) (2011) 361--379.
+\newblock \href {https://doi.org/10.1007/s00186-011-0367-0}
+  {\path{doi:10.1007/s00186-011-0367-0}}.
+
+\end{thebibliography}

@@ -1,0 +1,279 @@
+\documentclass[preprint,12pt]{elsarticle}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{lemma}{Lemma}[section]
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\Hlow}{\underline{H}}
+
+\begin{document}
+
+\begin{frontmatter}
+\title{Online appendix to ``Minimax-regret stopping before a barrier crossing with
+stage-dependent stopping costs''}
+\author{Quang-Vinh Dang}
+\affiliation{organization={British University Vietnam}, city={Hung Yen}, country={Vietnam}}
+\end{frontmatter}
+
+Notation follows the main text. Lemma~1, Theorem~1, Theorem~2, Proposition~1,
+Corollary~1 and Remark~1 refer to the main text.
+
+\section{Proof of Theorem 1(c)}
+
+\begin{lemma}\label{lem:runmin}
+Let $f(c)=\max_{i\in I}(\beta_i+s_ic)$ be a finite maximum of affine functions on $[0,1]$,
+and let $\check f(c)=\min_{0\le c'\le c}f(c')$. Then
+\[
+\check f(c)=\max\Big\{\min_{[0,1]}f,\ \max_{i:\,s_i<0}(\beta_i+s_ic)\Big\},
+\]
+where an empty maximum is $-\infty$.
+\end{lemma}
+
+\begin{proof}
+$f$ is convex and continuous. Let $c^*$ be its smallest minimiser on $[0,1]$, and let
+$m^*=f(c^*)$. Then $f$ is non-increasing on $[0,c^*]$ and $\check f=f$ there, while
+$\check f=m^*$ on $[c^*,1]$.
+
+Take $c\le c^*$. For every $i$ with $s_i\ge0$,
+$\beta_i+s_ic\le\beta_i+s_ic^*\le f(c^*)=m^*\le f(c)$. Hence
+$f(c)=\max\{\max_{s_i<0}(\beta_i+s_ic),\,\max_{s_i\ge0}(\beta_i+s_ic)\}$ with the second
+term at most $m^*$. Consider the two cases:
+\begin{itemize}
+\item If $\max_{s_i<0}(\beta_i+s_ic)\ge m^*$, it equals $f(c)$.
+\item Otherwise both terms are at most $m^*$, so $f(c)\le m^*\le f(c)$, and $f(c)=m^*$.
+\end{itemize}
+In both cases $f(c)$ equals the right-hand side.
+
+Take $c\ge c^*$. For $s_i<0$, $\beta_i+s_ic\le\beta_i+s_ic^*\le m^*$, so the
+right-hand side equals $m^*=\check f(c)$. \qedhere
+\end{proof}
+
+\begin{lemma}\label{lem:pieces}
+A convex piecewise-linear function on $[0,1]$ whose slopes lie in a finite set $\Sigma$
+has at most $|\Sigma|$ linear pieces. It equals the maximum of the affine extensions of
+its pieces.
+\end{lemma}
+
+\begin{proof}
+For a convex function, the slopes of consecutive maximal pieces are strictly increasing,
+so no slope is repeated. A convex function lies above each of its tangent lines and
+touches the tangent line of each piece on that piece. \qedhere
+\end{proof}
+
+\paragraph{Proof of Theorem 1(c)} Let $\mathcal E_{f}$ be the set of values
+$E_f(w)$ over reachable breach loads $w>B$ at stop $f$, and $\mathcal
+E_{>k}=\bigcup_{f>k}\mathcal E_f$. Put
+\[
+\mathcal X_k=\mathcal E_{>k}\cup\{H_{k+1},\dots,H_{m-1}\}\cup\{0\},
+\]
+with the convention $\{H_{k+1},\dots,H_{m-1}\}=\emptyset$ for $k=m-1$. We prove by
+backward induction on $k$ that, for every $w\in\Omega_k$:
+\begin{itemize}
+\item $\rho_{k,w}$ is finite, convex and piecewise linear on $[0,1]$;
+\item every slope of $\rho_{k,w}$ has the form $X-H_k$ with $X\in\mathcal X_k$.
+\end{itemize}
+
+\emph{Base, $k=m-1$.} $G_m\ne\emptyset$, and each $g\in G_m$ contributes an affine term:
+\begin{itemize}
+\item a breach line with slope $E-H_{m-1}$, where $E\in\mathcal E_m$;
+\item or the safe line with slope $-H_{m-1}=0-H_{m-1}$.
+\end{itemize}
+A finite maximum of affine functions is finite, convex and piecewise linear, and each of
+its pieces lies on one of the lines.
+
+\emph{Step, $k<m-1$.} Each $g\in G_{k+1}$ contributes one of two terms.
+\begin{itemize}
+\item A breach line with slope $E-H_k$, where $E\in\mathcal E_{k+1}$.
+\item A term $q_g(c)=\check\rho_{k+1,w+g}(c)-(H_k-H_{k+1})c$.
+  \begin{itemize}
+  \item By the induction hypothesis and Lemma~\ref{lem:pieces}, $\rho_{k+1,w+g}$ is a
+    maximum of affine functions with slopes $X-H_{k+1}$, $X\in\mathcal X_{k+1}$.
+  \item By Lemma~\ref{lem:runmin}, $\check\rho_{k+1,w+g}$ is a maximum of the affine
+    functions with negative slope among them and of a constant. The constant has slope
+    $0=H_{k+1}-H_{k+1}$.
+  \item Subtracting $(H_k-H_{k+1})c$ maps a slope $X-H_{k+1}$ to $X-H_k$. So $q_g$ is a
+    maximum of affine functions with slopes $X-H_k$, $X\in\mathcal
+    X_{k+1}\cup\{H_{k+1}\}$.
+  \end{itemize}
+\end{itemize}
+Hence $\rho_{k,w}$ is a finite maximum of affine functions whose slopes are $X-H_k$ with
+$X\in\mathcal E_{k+1}\cup\mathcal X_{k+1}\cup\{H_{k+1}\}=\mathcal X_k$. Every piece of
+such a maximum lies on one of its terms, which proves the claim.
+
+Since $|\mathcal X_k|\le n_E+(m-1-k)+1\le n_E+m$, Lemma~\ref{lem:pieces} bounds the number
+of pieces.
+
+\emph{Algorithm and time.} Store $\rho_{k,w}$ as a vector of intercepts $(b_X)_{X\in\mathcal
+X_k}$, with $b_X=-\infty$ for absent slopes, so that
+$\rho_{k,w}(c)=\max_X(b_X+(X-H_k)c)$. Let $N=n_E+m$. For each state $(k+1,w')$:
+\begin{itemize}
+\item compute $\min_{[0,1]}\rho_{k+1,w'}$ once, in $O(N\log N)$ time, by building the
+  upper envelope of its at most $N$ lines and evaluating it at its breakpoints and at
+  $0,1$;
+\item by Lemma~\ref{lem:runmin}, obtain the representation of $q_g$ from it in $O(N)$:
+  drop the non-negative slopes, add the constant with label $X=H_{k+1}$, and keep the
+  labels $X$.
+\end{itemize}
+Then $\rho_{k,w}$ is the entrywise maximum of at most $|G_{k+1}|$ such vectors and of
+the breach lines, in $O(\bar gN)$ time. Over at most $m|\mathcal W|$ states the total is
+$O(m|\mathcal W|N(\bar g+\log N))$. The minimum $r^*$ needs one more minimisation per
+stage-1 state. \qed
+
+\section{Proof of Theorem 2}
+
+Let $H_k=H_k(W_k)$, and write $H_j$ for the price on the realised path. For a sequence
+$g$ breaching at $f\ge2$, $\mathrm{OPT}(g)=\min\{E_f(W_f),\eta(h_{f-1})\}$, where
+$\eta(h)=\min_{j\le|h|}H_j$ along $h$. Identity (1) of the main text holds path-wise
+with these prices, since its proof is the summation-by-parts identity
+\[
+\sum_{j=1}^k(c_{j-1}-c_j)H_j=c_0H_1-c_kH_k+\sum_{j=1}^{k-1}c_j(H_{j+1}-H_j),
+\qquad c_0=1.
+\]
+With $\Psi(h)=\sum_{j<k}(H_j-H_{j+1})c_j-H_1$, the proof of Lemma~1 shows that $R(c)\le
+r$ iff, at every decision point $h$ with $1\le|h|=k\le m-1$, load $w$ and every $g\in
+G_{k+1}$, two conditions hold:
+\begin{itemize}
+\item[(i)] if $w+g>B$, with $E=E_{k+1}(w+g)$:
+  $\Psi(h)\ge-\min\{E,\eta(h)\}-r+c(h)(E-H_k(w))$;
+\item[(ii)] if $w+g\le B$ and $k=m-1$: $\Psi(h)\ge-r-c(h)H_{m-1}(w)$.
+\end{itemize}
+The right-hand sides depend on $h$ through the state $\sigma=(k,w,\eta(h))$ and $c(h)$
+only. Along an edge to a non-breached child $(h,g)$:
+\begin{itemize}
+\item $\Psi(h,g)=\Psi(h)+(H_k(w)-H_{k+1}(w+g))c(h)$;
+\item $\eta(h,g)=\min\{\eta(h),H_{k+1}(w+g)\}$.
+\end{itemize}
+At stop~1, $\Psi=-H_1(w)$ and $\eta=H_1(w)$.
+
+Define $\rho_\sigma$ by the recursion of the main text over the reachable states
+$\sigma$, with $\lambda_\sigma$ taken from (i)–(ii) at $r=0$, and with the shift
+$(H_k(w)-H_{k+1}(w'))c$ on the edge to $\sigma'=(k+1,w',\eta')$. The extendability
+argument of Theorem~1(a) applies verbatim, with $(c,\psi)$ in place of $(c,\varphi)$. At stop~1 the
+condition $\Psi\ge\rho_\sigma(c)-r$ with $\Psi=-H_1(w)$ reads
+$\rho_{(1,w,H_1(w))}(c)+H_1(w)\le r$. So a plan with $R\le r$ exists iff
+$\min_c\rho_{(1,w,H_1(w))}(c)+H_1(w)\le r$ for every $w\in\Omega_1$, i.e.
+\[
+r^*=\max\Big\{0,\ \max_{w\in\Omega_1}\big[\min_c\rho_{(1,w,H_1(w))}(c)+H_1(w)\big]\Big\}.
+\]
+
+Slopes telescope as before. A slope $X-H_{k+1}(w')$ becomes
+$X-H_{k+1}(w')-(H_k(w)-H_{k+1}(w'))=X-H_k(w)$, and the constant added by the running
+minimum becomes $H_{k+1}(w')-H_k(w)$. So every slope of $\rho_\sigma$ is $X-H_k(w)$
+with $X$ a breach cost, a handoff price or $0$. Each $\rho_\sigma$ therefore has at most
+$n_E+n_H+1$ pieces, where $n_H$ is the number of distinct handoff prices.
+
+There are at most $m|\mathcal W|n_H$ states. The time is
+$O(m|\mathcal W|n_H(n_E+n_H+1)(\bar g+\log(n_E+n_H+1)))$. \qed
+
+\section{Proof of Corollary 1}
+
+Let $H_k\equiv H$ and $E\equiv E>H$. Then $\Phi\equiv0$ and $\Hlow_k=H$. Let $\mathcal D$
+be the set of decision points $h$ with $|h|\ge1$ from which some $g\in G_{|h|+1}$
+breaches. Let $\mathcal S$ be the set of decision points with $|h|\ge1$ that have a
+breach-free completion to stop $m$.
+
+\emph{(a)} Constraint (i) of Lemma~1 reads $0\ge H-H-r+c(h)(E-H)$, i.e.\ $c(h)\le
+r/(E-H)$ for $h\in\mathcal D$. Constraint (ii) reads $c(h)\ge1-r/H$ at decision points
+of length $m-1$ with a non-breaching last increment. These are exactly the points of
+$\mathcal S$ of length $m-1$.
+
+If $h\in\mathcal S$, the length-$(m-1)$ prefix $h'$ of a breach-free completion of $h$
+satisfies $h'\in\mathcal S$, and $c(h)\ge c(h')$. So requiring $c\ge1-r/H$ on all of
+$\mathcal S$ is equivalent.
+
+\emph{(b) Lower bound.} Let $h$ be a decision point at a critical state, so
+$h\in\mathcal D\cap\mathcal S$. By (a), $1-r/H\le c(h)\le r/(E-H)$, which forces $r\ge
+H(E-H)/E$.
+
+\emph{(b) Upper bound.} Define $c(\emptyset)=1$ and, for $|h|\ge1$:
+\begin{itemize}
+\item $c(h)=0$ if $h\notin\mathcal S$;
+\item $c(h)=H/E$ if $h\in\mathcal S$ and some prefix $h''$ of $h$ with $|h''|\ge1$
+  (possibly $h$ itself) lies in $\mathcal D\cap\mathcal S$;
+\item $c(h)=1$ otherwise.
+\end{itemize}
+This is a plan. Membership in the complement of $\mathcal S$ and the existence of such
+an $h''$ are both inherited by descendants, so $c$ is non-increasing along paths.
+
+At $r=H(E-H)/E$ we have $r/(E-H)=1-r/H=H/E$, and the conditions of (a) hold:
+\begin{itemize}
+\item $h\in\mathcal D\cap\mathcal S$ gives $c=H/E$;
+\item $h\in\mathcal D\setminus\mathcal S$ gives $c=0$;
+\item on $\mathcal S$, $c\in\{H/E,1\}$.
+\end{itemize}
+If no critical state exists, use the same plan at $r=0$. Then $\mathcal
+D\cap\mathcal S=\emptyset$, so $c=1$ on $\mathcal S$ and $c=0$ on $\mathcal D$, and the
+conditions of (a) with $r/(E-H)=0$ and $1-r/H=1$ hold. Hence $r^*=0$, since $R\ge0$.
+
+\emph{(c)} Consider a breach-free sequence $g$ whose decision points $h_{j_1},\dots,h_{j_n}$
+are at critical states. There the conditional handoff probabilities satisfy $q\ge
+1-r/(E-H)$. So $c_{m-1}\le\prod_i(1-q_{j_i})\le(r/(E-H))^n$, and the regret on $g$ is
+$H(1-c_{m-1})\ge H(1-(r/(E-H))^n)$.
+
+For an example where $n=m-1$, take $G_k=\{0,1\}$ and $B=0$: every decision point on
+the all-zero sequence is critical. \qed
+
+\section{Proof of Remark 1}
+
+Assume constant prices with $E>H$, a critical state, and $r\ge r^*=H(E-H)/E$. Let
+$a=\min\{1,r/(E-H)\}$ and $b=\max\{0,1-r/H\}$. Then $b\le a$, because $1-r/H\le
+r/(E-H)\iff r\ge H(E-H)/E$. Write $J(c)=\sum_g\hat P(g)\,\mathrm{cost}(c,g)$, which is
+linear in $c$. By Corollary~1(a), the feasible plans are
+\[
+\mathcal C=\{c: c\le a\text{ on }\mathcal D,\ c\ge b\text{ on }\mathcal S\}.
+\]
+
+\emph{Lower bound.} For a plan $c$ and $\theta\in[0,1)$, let $\tau_\theta$ be the
+deterministic rule that hands off at the first decision point $h$ with $|h|\ge1$ and
+$c(h)\le\theta$. On any $g$, rule $\tau_\theta$:
+\begin{itemize}
+\item hands off at $h_j$ for $\theta\in[c_j,c_{j-1})$, an interval of length
+  $c_{j-1}-c_j$;
+\item is still on the route after $h_{f-1}$ for $\theta\in[0,c_{f-1})$.
+\end{itemize}
+Hence $\mathrm{cost}(c,g)=\int_0^1\mathrm{cost}(\tau_\theta,g)\,d\theta$, and
+$J(c)=\int_0^1J(\tau_\theta)\,d\theta$.
+
+Now let $c\in\mathcal C$.
+\begin{itemize}
+\item For $\theta<b$, $\tau_\theta$ never hands off at a point of $\mathcal S$, because
+  $c\ge b>\theta$ there.
+\item For $\theta\ge a$, $\tau_\theta$ hands off at or before every point of $\mathcal D$
+  that it reaches, because $c\le a\le\theta$ there.
+\end{itemize}
+Let $V_S$, $V^*$ and $V_C$ be the minimal values of $J$ over three classes of
+deterministic rules: those never handing off on $\mathcal S$, all rules, and those
+handing off at or before every reached point of $\mathcal D$. Then
+\[
+J(c)\ge bV_S+(a-b)V^*+(1-a)V_C .
+\]
+
+\emph{Attainment.} Membership in $\mathcal D$ or $\mathcal S$ depends on $h$ only
+through its state $(k,W_k)$. $\hat P$ is a product law. So each class is the set of
+policies of a finite-horizon Markov decision problem on states $(k,w)$ with
+state-dependent admissible actions. Hence each minimum is attained by a deterministic
+Markov rule, found by backward induction: $S^*$, $B^*$ and $C^*$.
+
+Let $\bar c=b\,c^{S^*}+(a-b)\,c^{B^*}+(1-a)\,c^{C^*}$, where $c^\tau$ is the 0/1 plan of
+rule $\tau$. It is a plan, since plans form a convex set. It lies in $\mathcal C$:
+\begin{itemize}
+\item On $\mathcal D$, $C^*$ has handed off, so $\bar c\le b+(a-b)=a$.
+\item On $\mathcal S$, $S^*$ is still on the route, because every prefix of a point of
+  $\mathcal S$ is in $\mathcal S$ (or is the root). So $\bar c\ge b$.
+\end{itemize}
+Its cost is $J(\bar c)=bV_S+(a-b)V^*+(1-a)V_C$, so it is optimal. Drawing one uniform
+coin and following $S^*$, $B^*$ or $C^*$ on $[0,b)$, $[b,a)$ or $[a,1)$ realises
+$\bar c$. \qed
+
+\section{Proof that two-sequence subgames have the stated values (Proposition 1)}
+The proof in the main text is complete. We record the minimisers for convenience.
+\begin{itemize}
+\item $\{A,C\}$: $x_1=1/3$, $x_2=0$.
+\item $\{B',C\}$: $x_1=0$, $x_2=2/3$.
+\item $\{A,B'\}$: $x_1=x_2=1/2$, value $1$.
+\end{itemize}
+Each lower bound is a convex combination of the two regrets that is constant in $x$.
+Linear programming duality for $\min_x\max\{\cdot,\cdot\}$ then makes the bound exact
+once the stated $x$ attains it. \qed
+
+\end{document}

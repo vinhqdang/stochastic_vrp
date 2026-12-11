@@ -1,0 +1,452 @@
+\documentclass[preprint,review,12pt]{elsarticle}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+\newtheorem{remark}{Remark}
+
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Hlow}{\underline{H}}
+
+\journal{Operations Research Letters}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Minimax-regret stopping before a barrier crossing with stage-dependent stopping costs}
+
+\author{Quang-Vinh Dang\corref{cor1}}
+\ead{vinh.dq4@buv.edu.vn}
+\cortext[cor1]{Corresponding author. ORCID: 0000-0002-3877-8024.}
+\affiliation{organization={British University Vietnam},
+            city={Hung Yen},
+            country={Vietnam}}
+
+\begin{abstract}
+A vehicle serving a route with pickups and deliveries carries a load that moves by an
+increment at every stop. If the load exceeds a capacity margin, the route fails at a cost
+that depends on the stop and the load. Before that, the dispatcher may hand the rest of the
+route to another vehicle at a price that depends on the stop. We study randomised handoff
+policies that minimise the worst-case additive regret against a clairvoyant who knows the
+whole increment sequence, chosen by an oblivious adversary from finite per-stop supports.
+The sequence-form linear programme for this problem has one constraint per increment
+sequence, which is exponential in the number of stops. We show that summation by parts
+turns every regret constraint into a constraint at a single decision point on two numbers:
+the probability of still being on the route, and a resource that accumulates the price
+differences between consecutive stops, weighted by that probability. A backward recursion over (stop, load) of convex
+piecewise-linear requirement functions then gives the exact minimax regret, and a policy
+attaining it, in time polynomial in the number of stops, the load range and the support
+size. The slopes of these functions telescope, which bounds their number of pieces. A
+three-sequence example shows that the survival probability alone is not a sufficient
+budget and that the minimax regret can exceed the value of every two-sequence subgame,
+so the one-decision (ski-rental) argument does not extend. For constant prices the
+recursion collapses to a closed form. We verify the algorithm against the exact linear
+programme on 700 random instances and report run times on routes of realistic size.
+\end{abstract}
+
+\begin{keyword}
+Optimal stopping \sep Minimax regret \sep Dynamic programming \sep Vehicle routing \sep
+Recourse \sep Ski rental
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction}
+
+In vehicle routing with simultaneous pickups and deliveries under stochastic demand, the
+load of a vehicle moves up and down along its route, and a planned route can fail when the
+load exceeds the vehicle capacity~\cite{dror1989vrpsd}. A recourse policy may hand the rest
+of the route to a standby vehicle before the failure. When the demand law is known, the
+best handoff time is an optimal stopping problem~\cite{dang2027baton}. When the law is
+uncertain, a natural safeguard is to bound the worst-case regret against a clairvoyant who
+knows the realised demands. Worst-case analysis of routing recourse has so far used
+ratios~\cite{bertazzi2020restocking}.
+
+This note studies that regret problem. The adversary is oblivious: it fixes the whole
+increment sequence in advance, within known finite per-stop supports. The dispatcher sees
+each increment as it is revealed and may randomise. With one decision, this is the
+two-point game behind randomised ski rental~\cite{karlin1994nonuniform}, in additive
+form. With stage-dependent buy prices and a free end time, it is a multi-slope or
+time-varying ski rental~\cite{lotker2012multislope,chawla2019pandora}, which is usually
+analysed in ratio form. Our setting adds a load process. Which failures and safe
+completions the adversary can reach depends on the current load, so the problem has to
+be solved over states (stop, load) rather than over stops alone.
+
+Minimax regret in sequential problems is known to require randomised, history-dependent
+policies~\cite{rigter2021minimax}. Two-stage worst-case regret problems admit adjustable
+robust reformulations~\cite{poursoltani2022regret}. Robust stopping with multiple priors
+is a different, max-min criterion~\cite{riedel2009multiple}. Randomised policies are
+conveniently written as realisation plans in sequence form~\cite{koller1996sequence}, or
+equivalently as a uniform coin followed by a stopping rule~\cite{baxter1977stopping}.
+Augmenting the state with an accumulated quantity to handle a non-additive criterion is a
+standard device~\cite{bauerle2011avar}.
+
+\paragraph{Contributions}
+\begin{enumerate}
+\item With stage-dependent handoff prices, summation by parts reduces every regret
+  constraint to a constraint at one decision point on the pair (survival $c$, resource
+  $\Phi$). The resource is monotone: more is never worse (Lemma~\ref{lem:abel}).
+\item The minimax regret $r^*$ and a policy attaining it follow from one backward pass of
+  convex piecewise-linear requirement functions over (stop, load). Their slopes
+  telescope, so each has at most $n_E+m$ pieces, and the total time is
+  $O(m\,|\mathcal W|\,(n_E+m)(|G|+\log m))$ (Theorem~\ref{thm:main}). With load-dependent
+  handoff prices, one more state coordinate keeps the algorithm polynomial
+  (Theorem~\ref{thm:general}).
+\item An explicit three-sequence instance shows that $c$ alone is not a sufficient
+  budget, and that $r^*$ can exceed the value of every two-sequence subgame
+  (Proposition~\ref{prop:example}).
+\end{enumerate}
+For constant prices the problem collapses to a closed form. We record this as
+Corollary~\ref{cor:const}, together with two remarks: per-stage hedging is not robust,
+and a single coin can select among robust policies.
+
+\section{Model}
+
+A route has stops $k=1,\dots,m$, with $m\ge 2$. The increment at stop $k$ is $g_k\in G_k$,
+a finite non-empty set of integers. The load is $W_0=0$ and $W_k=\sum_{j\le k}g_j$, and
+the capacity margin is $B\ge 0$. The route \emph{breaches} at $f(g)=\min\{k:W_k>B\}$, with
+$f=\infty$ if there is no such $k$. A breach at stop $f$ costs $E_f(W_f)\ge 0$ and ends
+the route. After observing stop $k\in\{1,\dots,m-1\}$ with no breach so far, the
+dispatcher may hand off the rest of the route at cost $H_k\ge 0$. There is no decision
+before stop~1, after the last stop, or after a breach. Completing the route costs nothing.
+
+A decision point is a prefix $h=(g_1,\dots,g_k)$ with $0\le k\le m-1$ and $W_j\le B$ for
+all $j\le k$. Let $\cP$ be the set of decision points and $h^-$ the parent of $h$. A
+behavioural randomised policy is equivalent to its \emph{realisation plan}
+$c:\cP\to[0,1]$, where $c(h)$ is the probability that the dispatcher is still on the
+route after the decision at $h$. Thus $c(\emptyset)=1$ and $c(h)\le c(h^-)$. Conversely,
+every such $c$ is realised by handing off at $h$ with conditional probability
+$1-c(h)/c(h^-)$ whenever $c(h^-)>0$~\cite{koller1996sequence}.
+
+Against a fixed sequence $g$, write $h_j=(g_1,\dots,g_j)$ and $c_j=c(h_j)$. The expected
+cost of plan $c$ is
+\[
+\mathrm{cost}(c,g)=\sum_{j=1}^{L}(c_{j-1}-c_j)H_j+\mathbf 1[f\le m]\,c_{f-1}E_f(W_f),
+\]
+with $L=\min(f,m)-1$. The clairvoyant cost is
+\[
+\mathrm{OPT}(g)=\min\{E_f(W_f),\Hlow_{f-1}\}\ \text{if } f\le m,\qquad
+\mathrm{OPT}(g)=0\ \text{otherwise},
+\]
+where $\Hlow_k=\min_{j\le k}H_j$ and $\Hlow_0=+\infty$. The regret of $c$ is
+$R(c)=\max_{g\in\prod_kG_k}\{\mathrm{cost}(c,g)-\mathrm{OPT}(g)\}$, and the minimax regret
+is $r^*=\min_cR(c)$. The minimum exists because $R$ is a maximum of finitely many affine
+functions on a compact polytope. Every pure policy pays at least $\mathrm{OPT}(g)$ on
+every $g$, so $R\ge 0$.
+
+The sequence-form linear programme $\min\{r: \mathrm{cost}(c,g)-\mathrm{OPT}(g)\le r\
+\forall g,\ c \text{ a plan}\}$ is exact. However, it has $|\cP|$ variables and up to
+$\prod_k|G_k|$ constraints. The rest of the note removes this exponential dependence.
+
+\section{Reduction to one decision point}
+
+For $h\in\cP$ with $|h|=k\ge1$, define the \emph{resource}
+\[
+\Phi(h)=\sum_{j=1}^{k-1}(H_j-H_{j+1})\,c(h_j),
+\]
+so that $\Phi(h)=0$ when $k=1$. Summation by parts gives, for every path,
+\begin{equation}\label{eq:abel}
+\sum_{j=1}^{k}(c_{j-1}-c_j)H_j \;=\; H_1-c_kH_k-\Phi(h_k).
+\end{equation}
+
+\begin{lemma}\label{lem:abel}
+$R(c)\le r$ if and only if, for every $h\in\cP$ with $1\le|h|=k\le m-1$, load $w=W(h)$
+and $g\in G_{k+1}$:
+\begin{itemize}
+\item[(i)] if $w+g>B$, with $E=E_{k+1}(w+g)$:
+  $\ \Phi(h)\ \ge\ H_1-\min\{E,\Hlow_k\}-r+c(h)\,(E-H_k)$;
+\item[(ii)] if $w+g\le B$ and $k=m-1$: $\ \Phi(h)\ \ge\ H_1-r-c(h)\,H_{m-1}$.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+Every $g$ is of one of three kinds.
+\begin{itemize}
+\item It breaches at $f=1$. Then the cost is $E_1(W_1)=\mathrm{OPT}$ and the regret is~$0$.
+\item It breaches at $f\ge2$. With $h=h_{f-1}$, (\ref{eq:abel}) gives regret
+  $H_1-c(h)H_{f-1}-\Phi(h)+c(h)E-\min\{E,\Hlow_{f-1}\}$, which is constraint (i) with
+  $k=f-1$.
+\item It is safe. With $h=h_{m-1}$, (\ref{eq:abel}) gives regret
+  $H_1-c(h)H_{m-1}-\Phi(h)$, which is constraint (ii).
+\end{itemize}
+Conversely, every pair $(h,g)$ in (i) or (ii) arises from some full sequence, obtained by
+completing it arbitrarily after a breach. \qedhere
+\end{proof}
+
+Since $H$ depends only on the stop, the right-hand sides in (i)–(ii) depend on $h$ only
+through $k$, $w$ and $c(h)$. Let $\lambda_{k,w}(c)$ be their maximum at $r=0$; it is a
+maximum of affine functions of $c$. The left-hand side $\Phi$ appears only on the larger
+side, so a larger resource never hurts. The resource also updates locally:
+$\Phi(h,g)=\Phi(h)+(H_k-H_{k+1})c(h)$.
+
+\section{Exact minimax regret}
+
+Let $\Omega_k$ be the set of loads reachable at stop $k$ without breach. For a function
+$\rho$ on $[0,1]$, let $\check\rho(c)=\min_{0\le c'\le c}\rho(c')$. Define, backwards in
+$k$, the \emph{requirement functions}
+\begin{align*}
+\rho_{m-1,w}&=\lambda_{m-1,w},\\
+\rho_{k,w}(c)&=\max\Big\{\lambda_{k,w}(c),\ \max_{g\in G_{k+1}:\,w+g\le B}
+\big[\check\rho_{k+1,w+g}(c)-(H_k-H_{k+1})c\big]\Big\},\quad 1\le k\le m-2,
+\end{align*}
+for $w\in\Omega_k$. Here $\lambda_{k,w}$ is $-\infty$ when it has no term; every
+$\rho_{k,w}$ is nevertheless finite.
+
+\begin{theorem}\label{thm:main}
+Let $H$ depend on the stop only, with $E$ arbitrary.
+\begin{enumerate}
+\item[(a)] There is a plan with $R(c)\le r$ if and only if
+  $\min_{c\in[0,1]}\rho_{1,w}(c)\le r$ for all $w\in\Omega_1$. Hence
+  $r^*=\max\{0,\max_{w\in\Omega_1}\min_{c\in[0,1]}\rho_{1,w}(c)\}$.
+\item[(b)] For $r\ge r^*$, the following online rule has $R\le r$: at decision point $h$
+  with $|h|=k\ge1$ and load $w$, choose any
+  $c(h)\in I(h)=\{c\in[0,c(h^-)]:\rho_{k,w}(c)\le\Phi(h)+r\}$. Every $I(h)$ it meets is a
+  non-empty interval.
+\item[(c)] Each $\rho_{k,w}$ is convex and piecewise linear, and every slope has the form
+  $X-H_k$ with $X\in\mathcal E_{>k}\cup\{H_{k+1},\dots,H_{m-1}\}\cup\{0\}$, where
+  $\mathcal E_{>k}$ is the set of breach-cost values at stops $f>k$. So $\rho_{k,w}$ has at
+  most $n_E+m$ pieces, where $n_E$ is the number of distinct breach-cost values. All
+  $\rho_{k,w}$, and hence $r^*$, can be computed in
+  $O\big(m\,|\mathcal W|\,(n_E+m)(\bar g+\log(n_E+m))\big)$ time, where
+  $|\mathcal W|=\max_k|\Omega_k|$ and $\bar g=\max_k|G_k|$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) For a decision point $h$ with $|h|=k\ge1$ and load $w$, call $(c,\varphi)$
+\emph{extendable} if the plan can be completed on the subtree below $h$ with $c(h)=c$ and
+$\Phi(h)=\varphi$, so that all constraints of Lemma~\ref{lem:abel} at $h$ and its
+descendants hold. We claim $(c,\varphi)$ is extendable iff $\varphi\ge\rho_{k,w}(c)-r$,
+and prove it by backward induction on $k$.
+
+For $k=m-1$ only the constraints at $h$ apply. For $k<m-1$, $(c,\varphi)$ is extendable
+iff two things hold:
+\begin{itemize}
+\item the constraints at $h$ hold, i.e.\ $\varphi\ge\lambda_{k,w}(c)-r$;
+\item for every child $(h,g)$ with $w+g\le B$, some $c'\in[0,c]$ makes
+  $(c',\varphi+(H_k-H_{k+1})c)$ extendable.
+\end{itemize}
+The children's subtrees are disjoint, so their completions are independent. By the
+induction hypothesis the second condition reads
+$\varphi+(H_k-H_{k+1})c\ge\check\rho_{k+1,w+g}(c)-r$. The minimum in $\check\rho$ is
+attained because $\rho_{k+1,w+g}$ is continuous. This proves the claim.
+
+A plan with $R\le r$ exists iff every stage-1 decision point $(g_1)$, with
+$w=g_1\in\Omega_1$ and $\Phi=0$, admits some $c\in[0,1]$ with $(c,0)$ extendable, that is
+$\min_c\rho_{1,w}(c)\le r$. If $\Omega_1=\emptyset$, every sequence breaches at stop~1 and
+$r^*=0$.
+
+(b) Every point chosen by the rule is extendable. At stop~1 this follows from (a). At a
+child, it follows from the second condition above, applied to the extendable parent.
+Extendability implies $\varphi\ge\lambda_{k,w}(c)-r$, so all constraints hold. $I(h)$ is
+an interval because $\rho_{k,w}$ is convex, by (c).
+
+(c) The proof is in the online appendix. Convexity is preserved by maxima of affine
+functions, by running minima of convex functions, and by adding affine functions. The
+slope claim follows by induction. Running minima keep the negative slopes, of the form
+$X-H_{k+1}$, and add slope $0=H_{k+1}-H_{k+1}$. Subtracting $(H_k-H_{k+1})c$ maps every
+slope $X-H_{k+1}$ to $X-H_k$. \qedhere
+\end{proof}
+
+The rule in (b) uses $O(n_E+m)$ arithmetic per stop online. With $r=r^*$ it is an exact
+minimax-regret policy. It needs the history only through the two numbers $c(h^-)$ and
+$\Phi(h)$.
+
+\begin{theorem}\label{thm:general}
+Let $H_k=H_k(W_k)$ also depend on the load. Augment the state with
+$\eta=\min_{j\le k}H_j(W_j)$ and use the resource
+$\Psi(h)=\sum_{j<k}(H_j(W_j)-H_{j+1}(W_{j+1}))c(h_j)-H_1(W_1)$. Then $r^*$ is obtained
+by the same recursion over states $(k,w,\eta)$. The time is polynomial in $m$,
+$|\mathcal W|$, $\bar g$ and the numbers of distinct handoff and breach costs.
+\end{theorem}
+The proof, in the online appendix, repeats that of Theorem~\ref{thm:main}. Identity
+(\ref{eq:abel}) holds path-wise with path-dependent prices, and the clairvoyant cost of a
+breach after $h$ is $\min\{E,\eta(h)\}$.
+
+\section{Survival alone is not a sufficient budget}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.5\linewidth]{fig_requirement.pdf}
+\caption{Requirement functions in Example~\ref{ex:three}. The minimax regret is the
+minimum of $\rho_{1,0}$, $5/3$ at $c=5/6$. It exceeds every two-sequence value, of which
+the largest is $4/3$.}
+\label{fig:req}
+\end{figure}
+
+\begin{example}\label{ex:three}
+Let $m=3$, $G_1=\{0\}$, $G_2=\{0,2\}$, $G_3=\{1,2\}$ and $B=1$, with $H_1=4$, $H_2=2$
+and $E\equiv6$. Up to irrelevant completions there are three sequences:
+\begin{itemize}
+\item $A=(0,2)$ breaches at stop~2, with $\mathrm{OPT}=4$;
+\item $B'=(0,0,2)$ breaches at stop~3, with $\mathrm{OPT}=2$;
+\item $C=(0,0,1)$ is safe.
+\end{itemize}
+Write $x_1=1-c_1$ and $x_2=c_1-c_2$. The regrets are $2-2x_1$,
+$4-2x_1-4x_2$ and $4x_1+2x_2$.
+\end{example}
+
+\begin{proposition}\label{prop:example}
+In Example~\ref{ex:three}:
+\begin{enumerate}
+\item[(a)] $r^*=5/3$, attained only by $c_1=5/6$, $c_2=1/3$;
+\item[(b)] every subgame restricted to two of the three sequences has value at most
+  $4/3$;
+\item[(c)] the set of extendable pairs at the stage-2 decision point is
+  $\{(c,\varphi):\varphi\ge\max\{4-2c,2+4c\}-r\}$, with $\varphi=2c_1$. So whether a
+  survival $c_2$ can be continued depends on the history through $c_1$, not only
+  through $(k,w,c_2)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a)
+\begin{itemize}
+\item Lower bound: the weights $(1/2,1/6,1/3)$ on $(A,B',C)$ give average regret
+  $\tfrac12(2-2x_1)+\tfrac16(4-2x_1-4x_2)+\tfrac13(4x_1+2x_2)=5/3$ for every plan.
+\item Upper bound: $x_1=1/6$, $x_2=1/2$ gives regret $5/3$ on all three sequences.
+\item Uniqueness: equal regrets are necessary, because all three weights are positive.
+\end{itemize}
+(b) The three pairs:
+\begin{itemize}
+\item $\{A,C\}$: $\max\{2-2x_1,4x_1+2x_2\}\ge\max\{2-2x_1,4x_1\}\ge4/3$, with equality at
+  $x_1=1/3$, $x_2=0$.
+\item $\{B',C\}$: weights $(1/3,2/3)$ give $4/3+2x_1\ge4/3$, with equality at $x_1=0$,
+  $x_2=2/3$.
+\item $\{A,B'\}$: weights $(1/2,1/2)$ give $3-2x_1-2x_2\ge1$.
+\end{itemize}
+(c) This is Theorem~\ref{thm:main} at $k=2$, $w=0$:
+\begin{itemize}
+\item the safe line is $4-2c$;
+\item the breach line is $4-\min\{6,2\}+4c$;
+\item $\Phi=(H_1-H_2)c_1=2c_1$.
+\end{itemize}
+For instance, with $r=5/3$ the survival $c_2=1/3$ can be continued iff $c_1\ge5/6$. \qedhere
+\end{proof}
+
+Figure~\ref{fig:req} shows the recursion on this example. The two hedges, against the
+breach at stop~2 and against the breach at stop~3, have different cheapest handoff
+stops, and the safe sequence pays for both. This coupling is what $\Phi$ records. It is
+absent when prices are constant, and then the one-decision value is exact.
+
+\section{Constant prices}
+
+\begin{corollary}\label{cor:const}
+Let $H_k\equiv H$ and $E\equiv E>H$, and call a reachable decision state $(k,w)$ with
+$k\ge1$ \emph{critical} if some $g\in G_{k+1}$ breaches from it and some completion from
+it never breaches.
+\begin{enumerate}
+\item[(a)] $R(c)\le r$ iff $c(h)\le r/(E-H)$ at decision points from which a breach is
+  possible, and $c(h)\ge1-r/H$ at decision points with a breach-free completion.
+\item[(b)] $r^*=H(E-H)/E$ if a critical state exists, and $r^*=0$ otherwise,
+  independently of $m$ and of the supports.
+\item[(c)] Per-stage hedging is not robust. Clip the conditional handoff probability at
+  each critical state into the one-decision interval $[1-r/(E-H),r/H]$. If the route can
+  pass $n$ critical states and still finish, the regret is at least
+  $H(1-(r/(E-H))^n)$, which tends to $H$ whenever $r<E-H$.
+\end{enumerate}
+\end{corollary}
+
+Part (a) is Lemma~\ref{lem:abel} with $\Phi\equiv0$. Part (b) is the additive form of the
+two-point ski-rental value~\cite{karlin1994nonuniform}. Part (c) follows because
+survival compounds multiplicatively. The proofs are in the online appendix.
+
+\begin{remark}[Selecting among robust policies]
+Suppose a reference product law $\hat P$ of the increments is available, as in the
+recourse policies of~\cite{dang2027baton}, and we minimise expected cost under $\hat P$
+subject to $R\le r$. With constant prices, the optimum draws one uniform coin at the
+start and follows one of three deterministic Markov rules in (stop, load):
+\begin{itemize}
+\item with probability $\max\{0,1-r/H\}$, never hand off at a state with a breach-free
+  completion;
+\item with probability $\min\{1,r/(E-H)\}-\max\{0,1-r/H\}$, follow the
+  $\hat P$-optimal rule;
+\item otherwise, always hand off at a state from which a breach is possible.
+\end{itemize}
+This holds for every $r\ge r^*$. Off these constraints each rule acts $\hat P$-optimally. The proof (online appendix) uses
+the representation of randomised stopping by a coin~\cite{baxter1977stopping}. With
+stage-dependent prices no such reduction to a scalar budget is possible, by
+Proposition~\ref{prop:example}.
+\end{remark}
+
+\section{Computation}
+
+We implemented the sequence-form linear programme and the recursion of
+Theorems~\ref{thm:main}–\ref{thm:general}, solving the linear programme with HiGHS.
+
+\paragraph{Verification} We compared $r^*$ from the recursion with the linear programme
+on random instances. In all of them, $m\in\{2,\dots,6\}$, the supports are random subsets
+of $\{-2,\dots,2\}$ with at most three elements, and $B\in\{0,1,2,3\}$.
+\begin{itemize}
+\item 400 instances with stage prices $H_k\sim U[1,5]$ and breach costs
+  $E_f(w)\sim U[0.5,15]$, drawn independently per stop and load. In half of them the
+  $H_k$ were sorted to be non-increasing. The maximum absolute difference was
+  $4.4\times10^{-15}$, and every $\rho_{k,w}$ had at most 5 pieces.
+\item 300 instances with load-dependent prices $H_k(w)\sim U[1,5]$ and breach costs
+  $E_f(w)\sim U[0.2s,4s]$ for a random scale $s\in[1,5]$, using
+  Theorem~\ref{thm:general}. The maximum difference was $4.4\times10^{-16}$.
+\item 200 instances with constant prices. The closed form of Corollary~\ref{cor:const}(b)
+  was exact.
+\end{itemize}
+Consider the lower bound obtained by applying the one-decision value to every decision
+point and every pair of next increments, which is exact for constant prices. In 41 of the
+400 stage-price instances it was strictly below $r^*$, by up to $0.48$.
+
+\paragraph{Scale} The linear programme becomes impractical beyond about seven stops with
+five increment values: at $m=6$, $|G_k|=5$ it has 10\,917 constraints and solves in
+$0.19$\,s, and the count grows as $|G|^m$. We applied the recursion to 62 routes of the
+benchmark instances of~\cite{dang2027baton}, with their stop-dependent handoff and
+failure costs, which are non-increasing along every route, and an illustrative
+independent demand law discretised to a load grid of 402 points. The routes have 8 to 22
+stops and 79 to 146 increment values per stop. Computing $r^*$ took a median of 0.07\,s
+per route (maximum 0.24\,s) on one core. The minimax regret was between 0.53 and 0.78
+times the mean handoff price.
+
+\paragraph{Limitation} Regret against a clairvoyant over a support box is a demanding
+notion of robustness, and on routing data it is conservative. On the same 62 routes we
+ran a policy with $R\le r$ that follows the action optimal under a fitted demand law
+whenever the rule of Theorem~\ref{thm:main}(b) allows it.
+\begin{itemize}
+\item When the law was correct, this policy cost 13\% more than the law-optimal policy at
+  $r=r^*+0.5\bar H$, and 44\% more at $r=r^*$.
+\item On recorded operating days where the law-optimal policy lost to never handing off,
+  the regret-bounded policy was worse than both.
+\end{itemize}
+The adversary of this note can make any handoff look wasted or any continuation look
+fatal, so the minimax-regret policy hedges by handing off at random. Ambiguity sets of
+distributions around a fitted law, rather than a box of sequences, are the natural next
+step. A second open question is whether the cheapest policy under a reference law
+subject to $R\le r$ can be computed in polynomial time when prices vary by stop. Its
+natural state is $(k,w,c,\Phi)$, with a convex piecewise-linear value in $(c,\Phi)$, but
+we have no polynomial bound on the number of pieces.
+
+\section*{Declaration of competing interest}
+The author declares that he has no known competing financial interests or personal
+relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Funding}
+This research did not receive any specific grant from funding agencies in the public,
+commercial, or not-for-profit sectors.
+
+\section*{Data availability}
+The benchmark instances are those of~\cite{dang2027baton}. The random test instances are
+fully described above and can be regenerated.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+During the preparation of this work the author used generative AI tools to support the
+writing. All ideas, methods and results are the author's own. After using these tools,
+the author reviewed and edited the content as needed and takes full responsibility for
+the content of the published article.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+
+\end{document}
