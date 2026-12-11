@@ -155,3 +155,52 @@ multislope ski rental (#1) as the stage-only special case. Avoid "learning-augme
 routing application in one paragraph (route-failure recourse; for
 context see #23 and, e.g., Dror, Laporte, Trudeau, Transp. Sci. 23 (1989) 166-176,
 doi:10.1287/trsc.23.3.166, VERIFIED). Lead with the two-path counterexample and Theorem 8.
+
+---
+
+## Follow-up checks (2026-12-11)
+
+**(1) Shin et al. and Bienkowski.**
+- Shin, Lee, Lee, An (arXiv:2302.06832): full text downloaded and keyword-searched
+  (additive, regret, random walk, time-varying, first passage, adversar*). Nothing.
+  Model: fixed option prices (setup price, rental rate), one unknown end time, competitive ratio, ML
+  prediction of the end time. No load process, no additive regret, no stage-varying handoff
+  price, no budget/Abel-type reduction, no 3-path example. The follow-up arXiv:2312.02547 was
+  not read in full (abstract only).
+- Bienkowski (doi:10.1007/978-3-642-12450-1_3): only the abstract was accessible (the
+  Springer full text returned an HTML paywall page). It extends ski rental to a **fluctuating
+  rental price**, competitive ratio, up to constant/logarithmic factors, with various
+  knowledge of the duration. Nothing about additive regret, a constrained adversary or a
+  buy price that varies by stage. I cannot exclude content beyond the abstract.
+
+**(2) Forward citations** (Semantic Scholar for Lotker et al. and Poursoltani-Delage; OpenAlex for
+Kim-Fan and Rigter et al.; Semantic Scholar was rate-limited for Kim-Fan and had no record of
+Rigter's DOI). Titles scanned, abstracts read only for the ones below.
+- Lotker et al. (about 75 citing items): all ski-rental/leasing/multislope variants (ratio
+  objective). Closest by title: "To rent or to buy in the presence of statistical
+  information: the constrained ski-rental problem" (2015; constrains the horizon
+  **distribution** by moments, not by a state process), "Rent or buy problems with a fixed
+  time horizon" (2013), "Competitive analysis of the online leasing problem with a piecewise
+  price function" (2026), "Multislope ski rental: the deterministic ratio tends to 4"
+  (arXiv:2612.13287, 2026, ratio). Not read beyond titles. None looks like a stopping
+  problem on a load process.
+- Kim-Fan (4 citing items, OpenAlex): Lee, Lee, Lee, "Optimal learning-augmented algorithm
+  for online bidding" (arXiv:2605.07349, ratio, abstract read), Cardas et al. (arXiv:2610.26214),
+  Banerjee et al. (arXiv:2611.15711), "Tree search with distributional predictions". Nothing relevant.
+- Rigter et al. (about 25 citing items): robust RL and UMDP papers. Closest:
+  Lutz, Vos, Spaan, "Optimizing minimax regret in uncertain MDPs with small sets of
+  policies" (arXiv:2608.02509, 2026; abstract read: k policies, the model is revealed
+  before execution), a different problem. Nothing on stopping or stage-varying handoff cost.
+- Poursoltani-Delage (about 45 citing items): two-stage regret applications. Nearest by
+  title: "Technical Note: Risk-averse regret minimization in multistage stochastic
+  programs" (Oper. Res. 2023; not read, multistage regret with a stochastic, not
+  oblivious, model) and "Protect the decision, not the disaster: regret-robust capacity
+  sizing ... with transportation recourse" (arXiv:2610.33361, 2026; not read, two-stage).
+  Neither is a stopping problem.
+
+**(3) Verdict.** Unchanged. No source found for the polynomial additive-regret r* with a
+constrained (load-process) adversary, the (c, Phi) reduction, or the 3-path counterexample.
+Two to flag in the submission checks: read "Technical Note: Risk-averse regret
+minimization in multistage stochastic programs" and arXiv:2312.02547 in full. Residual
+uncertainty: Bienkowski and the 2013-2015 rent-or-buy variants were judged by abstract/title only,
+and Google Scholar and DBLP were not queried.
