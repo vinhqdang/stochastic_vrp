@@ -1,5 +1,5 @@
-\documentclass[11pt]{article}
-\usepackage[a4paper,margin=2.5cm]{geometry}
+\documentclass[10pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[colorlinks=true,allcolors=blue!55!black]{hyperref}
 \input{preamble_common}
@@ -39,20 +39,21 @@ E-mail: vinh.dq4@buv.edu.vn
 \end{center}
 \vspace{1em}
 
-\noindent This Online Resource accompanies the article. It contains the algorithms, proofs and computational experiments that support Sections~\ref{main-sec:data}, \ref{main-sec:screen}, \ref{main-sec:search} and~\ref{main-sec:appointment-evidence} of the article. Section~\ref{sec:r3} documents the recorded-data experiments of Section~\ref{main-sec:realised} of the article (the $H=20$ construct, which uses only information available at the dispatch epoch), together with the round-4 checks of Sections~\ref{sec:r3-e}--\ref{sec:r3-h} (day split, concentration, cities, certificate at $H=20$); Section~\ref{sec:r2} keeps the $H=60$ version of the previous revision as a look-ahead sensitivity, and its numbers are superseded by Section~\ref{sec:r3} wherever the two differ; Sections~\ref{sec:fivecity} and~\ref{sec:r1} keep the workload replays, the audit tables and the independence check, and their snapshot results from the whole-morning construct are superseded by Sections~\ref{sec:r2} and~\ref{sec:r3}. Sections, equations, theorems and tables are numbered with the prefix S; a bare number refers to the article. Statements that are proved in the article are not repeated here.
+\noindent This Online Resource accompanies the article. It contains the algorithms, proofs and computational experiments that support Sections~\ref{main-sec:data}, \ref{main-sec:screen}, \ref{main-sec:search} and~\ref{main-sec:appointment-evidence} of the article. Sections~\ref{sec:r3} and~\ref{sec:r2} document the recorded-data experiments of Section~\ref{main-sec:realised} of the article: the snapshot experiments with the dispatch-time construct ($H=20$), and the $H=60$ look-ahead sensitivity. Sections~\ref{sec:fivecity} and~\ref{sec:r1} hold the workload replays, the sensitivity of the audit, the independence check and the published-tour panel. Sections, equations, theorems and tables are numbered with the prefix S; a bare number refers to the article. Statements that are proved in the article are not repeated here.
 
 \tableofcontents
 \bigskip
 
+\input{esm_notation}
 \input{esm_screen}
 \input{esm_exact}
 \input{esm_hardness}
 \input{esm_exante}
 \input{esm_experiments}
 \input{esm_lade}
-\input{esm_r1}
-\input{esm_r2}
-\input{esm_r3}
+\input{esm_audit}
+\input{esm_snapshot}
+\input{esm_lookahead}
 
 \bibliographystyle{sn-basic}
 \bibliography{references}

@@ -1,34 +1,8 @@
 \section{The two-stage dispatch model}\label{sec:model}
 
-\subsection{Setting and notation}
+\subsection{Setting}
 
-Consider a set of operating routes, each with a fixed customer set and a menu of feasible next pickups. The dispatcher observes the pickup volumes at the selected first stops, and a shared pool of standby vehicles can then take over the remaining stops of routes that would otherwise overflow. Table~\ref{tab:notation} lists the notation used in the main text. A symbol that appears only inside one proof is defined there. The model is stated precisely below.
-
-\begin{table}[htbp]
-\caption{Notation used in the main text}\label{tab:notation}
-\scriptsize
-\begin{tabular}{@{}lp{9.9cm}@{}}
-\toprule
-Symbol & Meaning\\
-\midrule
-\(I,\ J\) & Operating routes, \(|I|=n\); standby vehicles, \(|J|=B\)\\
-\(A_i\); \(\tau\) & Menu of feasible early visits (options) for route \(i\); common dispatch epoch\\
-\(h_{ia},\ \ell_{ia}\) & Handoff location and latest admissible handoff time under option \(a\)\\
-\(s_b,\ t(s_b,h_{ia})\) & Staging site of standby \(b\); transfer travel time\\
-\(E_{ia}\); \(c_{ia}\) & Standbys that can reach route \(i\) under option \(a\) in time; expected primary cost of option \(a\)\\
-\(C^0_{ia},\ C^1_{ia},\ d_{iab}\) & Cost without help; cost of a reference intervention; standby-specific adjustment\\
-\(S_{ia},\ Z_{ia}\) & Signal observed by \(\tau\); posterior saving (score) \(\E[C^0_{ia}-C^1_{ia}\mid S_{ia}]\)\\
-\(R_{iab}(z)\); \(\MW(\cdot)\) & Edge reward \(\pos{z-d_{iab}}\) for \(b\in E_{ia}\); maximum weight of a partial matching\\
-\(V(a),\ V^*\); \(\rho=(\rho_i)\) & Expected cost of visit plan \(a\); optimal expected cost; reference plan (for instance the prior-mean plan), \(\rho_i\in A_i\)\\
-\(T(E),\ \Gamma(t)\) & Dispatch threshold for eligibility set \(E\); value of observing a score instead of its mean at threshold \(t\) (Propositions~\ref{prop:interaction}, \ref{prop:general_interaction})\\
-\(\Lambda_{ia}(t)\); \(\beta_b\) & Stop-loss transform \(\E[(Z_{ia}-t)_+]\); deletion price of standby \(b\), \(H-H^{-b}\), for the best matching values \(H\), \(H^{-b}\) of the other routes with and without \(b\)\\
-\(\bar R_{jb},\ \bar\beta_b\) & Largest reward of rival \(j\) at \(b\) over its options; price cap \(\max_j\bar R_{jb}\). \(\mathcal B_i,\mathcal P_i\): price box and supporting-matching set (Section~\ref{sec:screen})\\
-\(g_{ia}\); \(\Omega_{ib}\) & Valid upper bound on the gain from replacing \(\rho_i\) by \(a\), for all choices on the other routes; advance-information envelope row \eqref{eq:envelope}\\
-\(V^{\rm AI},V^{\rm LP},V_{\rm rd}\) & Advance-information bound; linear-program bound; cost of the rounded proposal (Section~\ref{sec:search})\\
-\(G_a,\Delta(a),\varphi^{\pm}_{ia}\) & Paired improvement of plan \(a\) over \(\rho\); bound on its range; one-route bounds on the reward change (Section~\ref{sec:paired-search})\\
-\bottomrule
-\end{tabular}
-\end{table}
+Consider a set of operating routes, each with a fixed customer set and a menu of feasible next pickups. The dispatcher observes the pickup volumes at the selected first stops, and a shared pool of standby vehicles can then take over the remaining stops of routes that would otherwise overflow. Online Resource~1 (Table~\ref{ESM-tab:notation}) lists the notation of the main text; a symbol that appears only inside one proof is defined there.
 
 \subsection{Model}
 

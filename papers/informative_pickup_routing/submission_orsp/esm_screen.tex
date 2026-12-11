@@ -101,7 +101,7 @@ Every recorded pair \((q,\bar t)\) lies in \(F_b\), because \(\bar t\) is feasib
 
 \paragraph{Running time.} We have \(|E_a|\le B\), \(|\mathcal T|\le1+B(n-1)+B\) and \(|\mathcal Q^{\rm mat}_b|=O(Bn+s)\). Each matching test is a bipartite matching on at most \(B\) left and \(n-1\) right vertices and at most \(B(n-1)\) edges, which takes \(O(Bn\sqrt{n+B})\) time with the Hopcroft--Karp algorithm. With the binary search, Algorithm~S2 takes \(O\bigl(B(Bn+s)\log(Bn)\cdot Bn\sqrt{n+B}\bigr)\) time, polynomial in the input size. This proves statement (ii) of Theorem~\ref{main-thm:opportunity-screen}.
 
-\subsection{The one-route bounds \texorpdfstring{\(\varphi^\pm\)}{phi-plus-minus}}
+\subsection{The one-route bounds \texorpdfstring{\(\varphi^\pm\)}{phi-plus-minus}}\label{sec:phi}
 
 For a state \(s\) of the coupled pair of scores \((z^a_s,z^\rho_s)\) apply Algorithm~S2 with the point-mass laws \(Z_{ia}\equiv z^a_s\) and \(Z_{i\rho}\equiv z^\rho_s\) and \(\Delta c=0\). Then \(\Lambda_a(t)=[z^a_s-t]_+\), \(\Lambda_\rho(t)=[z^\rho_s-t]_+\), and the output is \(\max_{\beta\in\mathcal P_i}\psi_{ias}(\beta)\). Exchanging the roles of \(a\) and \(\rho_i\) gives \(\max_{\beta\in\mathcal P_i}(-\psi_{ias}(\beta))\). Taking the maximum over the at most \(s\) states and with \(0\) gives \(\varphi^+_{ia}\) and \(\varphi^-_{ia}\) in time \(s\) times the cost of Algorithm~S2. Replacing \(\mathcal P_i\) by \(\mathcal B_i\) and Algorithm~S2 by Algorithm~S1 gives larger values that still satisfy Lemma~\ref{main-lem:range} and are cheaper to compute.
 

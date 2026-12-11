@@ -538,22 +538,9 @@ one digit. This composes with the single-query reduction
 above and completes the proof.
 
 
-\subsection{A polynomial valuation oracle on a corridor}
+\subsection{A polynomial valuation oracle on a corridor}\label{app:corridor}
 
-In one dimension with common reach radius, sorting the handoff locations puts the intervals of reachable standby indices in nondecreasing order of both endpoints. Suppose scores are route-specific, so that any reachable standby offers the same saving for a given route and realization. A set of routes is independent if it can be matched to distinct standbys. These sets form a transversal matroid. The weight of an optimal matching equals the integral over positive thresholds of the rank of active routes. At each threshold rank is a cardinality problem with independent Bernoulli route inclusion. A pointer recursion computes its expectation in \(O(nB)\) time. For \(L\) distinct positive support levels, a fixed visit plan can thus be valued in \(O(nBL)\) operations after sorting and constructing its intervals. Section~\ref{app:corridor} gives the proof. The visit optimization can be done exactly by enumerating menus separately over union-eligibility components. The number of plans still grows exponentially with a component's route count in general.
-
-\subsection{Proof of the corridor valuation oracle}
-\label{app:corridor}
-
-Let \(r_i\ge0\) be a fixed realization of the route rewards. The sets of routes that can be assigned to distinct standbys are the independent sets of a transversal matroid. Let \(A_t=\{i:r_i>t\}\). For a deterministic reward vector, the greedy algorithm for weighted matroids simultaneously achieves the rank of each strict threshold set at its insertion boundary. Indeed, the greedy set restricted to \(A_t\) is maximal independent in \(A_t\), so its cardinality is the rank of \(A_t\). Summing each selected weight as the integral of an indicator gives
-\[
- \MW(\Omega)=\int_0^\infty \operatorname{rank}(A_t)\,dt .
-\]
-Taking expectations and using the finite support reduces the integral to a sum over intervals between successive positive support levels.
-
-At a fixed threshold, the active set has independent Bernoulli indicators. Consider the nonempty intervals of reachable standbys in the sorted order of route locations. Both left and right endpoints are nondecreasing. For each active route, a greedy cardinality matching uses the earliest available standby in its interval, if one exists. To verify it, fix earlier assignments. If a maximum matching places the current route at \(q\) and the greedy position is \(p\le q\), move the current route to \(p\). If \(p\) was assigned to a later route, reassign that route to \(q\). Its interval contains \(q\) because its left endpoint is at most \(p\), and its right endpoint is no earlier than the current route's. If the current route was unmatched, replacing a later assignment at \(p\) preserves cardinality. If \(p\) was free, assigning the current route increases cardinality, contradicting maximality of the original cardinality. This proves that an optimal matching can share each successive greedy choice. An active route with no free eligible standby must be skipped.
-
-Maintain the probability that the scan pointer has each possible standby index. At an interval with left endpoint \(\ell\), replace the pointer by its maximum with \(\ell\), since earlier positions cannot serve a later interval. If the resulting index lies in the interval, an active route advances the pointer by one and contributes one to the cardinality. An inactive route keeps the pointer. If the index is beyond the right endpoint, the pointer stays. Independence gives the transition probabilities directly from the current route's score tail at threshold \(t\). The expected increment is its activation probability times the probability of an eligible pointer. Summing the increments computes the expected rank in \(O(nB)\) operations per threshold.
+For a common reach radius on a line, sorting the handoff locations puts the reachable standby indices of the routes in nondecreasing order of both endpoints. With route-specific scores a dynamic program over the sorted routes that tracks the scan pointer evaluates the expected matching value in time polynomial in the number of routes and standbys; we do not use this oracle in the experiments and omit the proof.
 
 \subsection{Approximate visit selection on the union eligibility graph}
 \label{sec:selection-width}

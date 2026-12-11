@@ -14,7 +14,7 @@
 
 \affil*[1]{\orgname{British University Vietnam}, \orgaddress{\city{Hung Yen}, \country{Vietnam}}}
 
-\abstract{A courier with several open pickups chooses which customer to serve first. The first stop reveals some of the volume still to come and fixes which standbys can take over. We ask when optimising this choice is worth it in a two-stage standby-dispatch model. More standby access can raise or lower the value of observing the first pickup. Prices of displaced standby assignments give polynomial-time bounds that certify when the prior-mean plan cannot be improved. Choosing visits is NP-complete even with one standby; we give a search lower bound, a bicriteria proposal with a certified gap, and a sample certificate. The logs of five cities contain no volume, standbys or transfers, so these are modelled, and results are in model cost units. The screen certifies 16.7 percent of 13,506 cells. Searching the first visit gains 0.74 cost units per cell [0.41, 1.11], 0.44 percent of route cost, at median capacity. The gain comes from a minority of large wins: the median changed cell loses slightly. After Holm adjustment it is significant in one of five cities, Yantai. Across capacity levels it is roughly flat, 0.4 to 1.0 percent of cost, while capacity binds on more than a fifth of routes, and falls as overflow becomes rare. Searching beats the recorded courier order by 0.76 percent of cost. A regret threshold tuned on earlier days has comparable value with about half the changes.}
+\abstract{A courier with several open pickups chooses which customer to serve first. The first stop reveals part of the volume still to come and fixes the standbys that can take over. We ask when optimising this choice is worth it in a two-stage standby-dispatch model and propose a screen to run first. Prices of displaced standby assignments give polynomial-time bounds that certify when the prior-mean plan cannot be improved and rank the remaining cases. Choosing visits is NP-complete even with one standby; where exact search cannot run, a linear-programming proposal with a sample certificate supplies a plan. The logs of five cities hold no volume, standbys or transfers; these are modelled, and results are in model cost units. The screen certifies 16.7 percent of 13,506 cells. Searching the first visit gains 0.74 cost units per cell [0.41, 1.11], 0.44 percent of route cost, at median capacity. Two of five cities carry the estimate, and wins and losses are of similar size. It is stable to the assumed speed and response allowance and rises with the transfer charge. In cost units it is 0.7 to 1.0 per cell at overflow frequencies of 18 to 44 percent and 0.43 at 8 percent. The proposal recovers 92 percent of the exact gain and, on the 28 percent of cells beyond exact search, lifts the pooled gain to 0.76 percent of cost. Recorded data support the screen and a small average gain; they cannot say which change pays.}
 
 \keywords{last-mile logistics, parcel pickup, standby dispatch, value of information, data-driven screening, stochastic vehicle routing}
 
@@ -27,7 +27,6 @@
 \input{sec_screen}
 \input{sec_search}
 \input{sec_evidence}
-\input{sec_insights}
 \input{sec_discussion}
 
 \backmatter

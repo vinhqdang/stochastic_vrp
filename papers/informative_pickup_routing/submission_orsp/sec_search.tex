@@ -9,7 +9,7 @@ When the regret certificate \eqref{eq:total-opportunity} is positive, some route
 The cost-threshold decision problem in \eqref{eq:model} is NP-complete for one standby with two options per route, complete eligibility, zero standby adjustments, and rewards supported on \(\{0,1\}\).
 \end{theorem}
 
-The proof reduces from \textsc{Partition} and is given, with the strong NP-completeness result for a variable number of standbys and the polynomial special case with uniform probabilities within each standby, in Online Resource~1 (Section~\ref{ESM-app:profile-hardness}). Evaluating the cost of a fixed plan is also hard in general: for sparse standby graphs the dichotomy between degree-two and degree-three structures is in Section~\ref{ESM-sec:sparse-rank} of Online Resource~1.
+The proof reduces from \textsc{Partition} and is given, with the strong NP-completeness result for a variable number of standbys and the polynomial special case with uniform probabilities within each standby, in Online Resource~1 (Section~\ref{ESM-app:profile-hardness}). Evaluating the cost of a fixed plan is also hard in general (Section~\ref{ESM-sec:sparse-rank} of Online Resource~1).
 
 \subsection{The best lower bound within an advance-information relaxation}
 \label{sec:bound}
@@ -47,7 +47,7 @@ The proof uses a scalar maximum after conditioning on the other routes. It there
 
 \subsection{Search and exact algorithms}\label{sec:algorithms}
 
-A branch-and-bound over visit menus uses the bound of this section on each node. It starts from the better of the original and prior-mean plans, orders nodes by lower bound, and tightens a node with the matching-aware refinement only when it reaches the front of the queue. Two cheaper bounds, one using support maxima and one treating standbys as interchangeable within a component, serve as defaults. Alternative exact formulations are a scenario-expanded integer program and a Benders decomposition whose cuts use only the joint states of the selected visits; for a fixed number of standbys the cuts can be separated in polynomial time, and an additive approximation scheme exists on bounded-width union eligibility graphs. Details, proofs and matched-budget comparisons are in Online Resource~1 (Sections~\ref{ESM-sec:bnb}--\ref{ESM-sec:profiles} and~\ref{ESM-sec:selection-width}). In the matched two-second comparison on eight road-derived cases the refined bound certifies seven and the cheap bound five, while the Benders method and the expanded program certify all eight. Which method wins depends on the structure of the instance, and the comparisons say little about relative performance when many first-stage choices interact.
+A branch-and-bound over visit menus uses the bound of this section on each node. It starts from the better of the original and prior-mean plans and orders nodes by lower bound; two cheaper bounds serve as defaults. Alternative exact formulations are a scenario-expanded integer program and a Benders decomposition whose cuts use only the joint states of the selected visits; for a fixed number of standbys the cuts can be separated in polynomial time, and an additive approximation scheme exists on bounded-width union eligibility graphs. Details, proofs and matched-budget comparisons are in Online Resource~1 (Sections~\ref{ESM-sec:bnb}--\ref{ESM-sec:profiles} and~\ref{ESM-sec:selection-width}). In the matched two-second comparison on eight road-derived cases the refined bound certifies seven and the cheap bound five, while the Benders method and the expanded program certify all eight; which method wins depends on the structure of the instance.
 
 \subsection{A local-state bound and a deterministic proposal on unrestricted graphs}
 \label{sec:ex-ante}
@@ -123,18 +123,7 @@ The proof, a convex-order uncrossing argument, is in Online Resource~1 (Section~
 \emph{One-route bounds on the change in matching reward.}
 Let \(\rho\) be the reference plan and delete from every menu the options with a negative valid gain bound from Theorem~\ref{thm:opportunity-screen}; no optimal plan uses them, so \(V^*\) is attained among the retained plans. A route is \emph{open} if it retains an option other than \(\rho_i\). Let \(n_{\rm o}\) be the number of open routes, \(L\) the largest number of retained options on an open route, and \(\mathcal X\) the set of retained plans other than \(\rho\), so \(|\mathcal X|\le L^{n_{\rm o}}-1\). For \(a\in\mathcal X\) let \(U(a)=\{i:a_i\ne\rho_i\}\) be the set of routes on which \(a\) differs from \(\rho\).
 
-Under the common-quantile coupling the scores of route \(i\) under \(a_i\) and \(\rho_i\) form finitely many pairs \((z^a_s,z^\rho_s)\), \(s\in\mathcal Y_{ia}\), one for each interval between the merged breakpoints of the two distribution functions, so \(|\mathcal Y_{ia}|\le|\operatorname{supp}Z_{ia_i}|+|\operatorname{supp}Z_{i\rho_i}|-1\). For \(\beta\ge0\) put
-\begin{align*}
- \psi_{ias}(\beta)&=\max_b\bigl[R_{ia_ib}(z^a_s)-\beta_b\bigr]_+-\max_b\bigl[R_{i\rho_ib}(z^\rho_s)-\beta_b\bigr]_+\\
- &=\bigl[z^a_s-t_{ia_i}(\beta)\bigr]_+-\bigl[z^\rho_s-t_{i\rho_i}(\beta)\bigr]_+ ,
-\end{align*}
-and, with the price set \(\mathcal P_i\) and the caps of Section~\ref{sec:price-classes},
-\begin{equation}
- \varphi^+_{ia}=\max\Bigl\{0,\ \max_{s\in\mathcal Y_{ia}}\ \max_{\beta\in\mathcal P_i}\psi_{ias}(\beta)\Bigr\},\qquad
- \varphi^-_{ia}=\max\Bigl\{0,\ \max_{s\in\mathcal Y_{ia}}\ \max_{\beta\in\mathcal P_i}\bigl(-\psi_{ias}(\beta)\bigr)\Bigr\}.
- \label{eq:phi-pm}
-\end{equation}
-These are the envelope \(g^{\rm mat}\) of Theorem~\ref{thm:opportunity-screen} for the point-mass scores \(z^a_s,z^\rho_s\) and a zero cost difference, at the worst state; \(\varphi^-\) exchanges \(a_i\) and \(\rho_i\). Algorithm~S2 of Online Resource~1 computes them in polynomial time. Both are at most \(R_{\max}\), the largest edge reward, since both terms of \(\psi_{ias}\) lie in \([0,R_{\max}]\).
+Under the common-quantile coupling the scores of route \(i\) under \(a_i\) and \(\rho_i\) form finitely many pairs \((z^a_s,z^\rho_s)\), one for each interval between the merged breakpoints of the two distribution functions. For a price vector \(\beta\in\mathcal P_i\) (Section~\ref{sec:price-classes}) route \(i\)'s reward changes by \(\psi_{ias}(\beta)=[z^a_s-t_{ia_i}(\beta)]_+-[z^\rho_s-t_{i\rho_i}(\beta)]_+\) when it switches from \(\rho_i\) to \(a_i\). Let \(\varphi^+_{ia}\) and \(\varphi^-_{ia}\) be the largest values of \(\psi_{ias}(\beta)\) and of \(-\psi_{ias}(\beta)\) over the pairs \(s\) and over \(\beta\in\mathcal P_i\), and at least zero. They are the envelope \(g^{\rm mat}\) of Theorem~\ref{thm:opportunity-screen} for point-mass scores, Algorithm~S2 of Online Resource~1 computes them in polynomial time (Section~\ref{ESM-sec:phi}), and both are at most \(R_{\max}\), the largest edge reward.
 
 \begin{lemma}[Range of the paired improvement]
 \label{lem:range}
@@ -169,4 +158,4 @@ because \(V^*\) is attained among the retained plans. The deterministic bound \e
 \]
 The number of draws depends on the open routes and the reward scale and not on the number of frozen routes, although the matching work per draw still grows with the fleet.
 
-Online Resource~1 (Section~\ref{ESM-sec:certificate-checks}) reports checks of the certificate on 12 fully enumerated small menus and on a controlled connected family with 97 routes and $2^{32}$ complete plans, in which 4,096 paired draws give the selected change a lower gain bound of 2.28 and bound the best possible gain by 3.63, jointly at 95\% confidence.
+Online Resource~1 (Section~\ref{ESM-sec:certificate-checks}) reports checks of the certificate on 12 fully enumerated small menus and on a controlled connected family with 97 routes and $2^{32}$ complete plans, in which 4,096 paired draws give the selected change a lower gain bound of 2.28 and bound the best possible gain by 3.63, jointly at 95\% confidence. Section~\ref{sec:real-methods} applies the proposal and the certificate to the recorded snapshot cells where exact search is skipped.

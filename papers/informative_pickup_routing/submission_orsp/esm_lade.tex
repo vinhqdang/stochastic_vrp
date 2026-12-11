@@ -1,6 +1,6 @@
-\section{Recorded pickup counts in five cities}\label{sec:fivecity}
+\section{Recorded pickup counts: laws, workload replays and sensitivity of the audit}\label{sec:fivecity}
 
-This section documents the evidence of Sections~\ref{main-sec:data} and~\ref{main-sec:appointment-evidence} of the article that rests on recorded pickup counts: the calibration of the fitted pickup law, the workload replays, the sensitivity to assumed inputs and the screen on appointment snapshots. Section~\ref{sec:r1} adds the whole-morning realised-gain distribution, the de-duplicated rerun, the decision rule and the independence check; the snapshot results of this section and of Section~\ref{sec:r1} use the whole-morning count and are superseded by Section~\ref{sec:r2}, which is the construct of the article. The data are the pickup files of the five LaDe cities named in the article, at the pinned commit given there. The delivery files are not used, and pickups are never linked to deliveries. Jilin rows repeat the archived runs, which the new code reproduces exactly.
+This section documents the evidence of Sections~\ref{main-sec:data} and~\ref{main-sec:appointment-evidence} of the article that rests on recorded pickup counts: the calibration of the fitted pickup law, the workload replays and the sensitivity of the audit and the screen to assumed inputs. The snapshot experiments of the article are in Section~\ref{sec:r3}. The data are the pickup files of the five LaDe cities named in the article, at the pinned commit given there. The delivery files are not used, and pickups are never linked to deliveries.
 
 \subsection{Selection rules and fitted laws}\label{sec:fc-rules}
 
@@ -50,37 +50,4 @@ The variants are the standby speed (15, 20, 25, 30 and 40 km/h), the placement o
 \caption{Sensitivity to assumed quantities, one change at a time. Workload columns pool the five cities (600 settings): certified share of the prior-mean plan and count of settings with a strictly better fitted plan. New-edge settings: tight profile. Audit: newly opened edge and joint event, summed over five cities and the eight design cells (fleet rows: four cells at that fleet size). Published tours: 768 settings (384 for the fleet-size rows). A dash marks a variant that the pipeline does not use.}
 \label{tab:fc-sens}
 \resizebox{\textwidth}{!}{\input{tab_sens_full}}
-\end{table}
-
-\subsection{Screen on appointment snapshots (first version, superseded)}\label{sec:fc-snapshots}
-
-This subsection describes the first snapshot screen, whose volume is the whole-morning count of an area. It is superseded by Sections~\ref{sec:r2} and~\ref{sec:r3}, which keep the menus, eligibility, staging, costs and search below and replaces the load construct in items 1, 2, 4 and 5. The menus, eligibility sets, regions, 20-minute epoch, eight-minute response allowance and staging are those of the audit with two and four standbys and both designs. The snapshot code copies the menu construction of the audit with the index of the first stop and asserts that it equals the audit's menu on every snapshot. The base of the shares is the set of snapshots with a route that has more than one feasible first visit, which equals the audit's count of flexible snapshots in every city and design. The following modelling choices go beyond what the audit makes, were added minimally and were not tuned.
-\begin{enumerate}
-\item Each pending task is a stop. Its pickup-count law is the empirical law of the area of the task, looked up from the task coordinates over the training days 1 May to 31 July, with a zero law for an unseen area and days aligned across stops.
-\item The capacity of a route is the rounded median training-day route load, at least 1, and pickups are clipped at the capacity. The depot is the median of the region's order coordinates.
-\item Distances are straight lines at 111.2 km per degree with the cosine of the latitude. Costs are those of the replays, and a transfer costs 5 plus the per-kilometre cost of the extra distance, available when the audit's reach test holds.
-\item Score laws are the binary high or low signals of Section~\ref{sec:fc-rules}.
-\item Several pending tasks in one area each carry the area's full count series, without de-duplication, so an area with several pending tasks is counted several times and the load of a route is overstated. Section~\ref{sec:r1} reruns the screen with the area count divided equally among its pending tasks.
-\item The holdout uses one day per snapshot: the realised morning counts of that day, for all areas, replace the training draws, dispatch uses the predicted scores, cost uses the realised standby savings, and the standbys are assigned by a linear assignment over positive net rewards.
-\end{enumerate}
-The screen is the combined price-envelope bound of the article. Exact search uses the quantile bound with 4,096 scenarios and two seconds, and it is skipped when the state space of a component exceeds 16,384. An uncertified snapshot on which the search is skipped is not counted as improvable. An unfinished search that returns an incumbent different from the prior-mean plan is counted, although that plan is not known to be the exact one; 528 of the 7,938 changed cells are of this kind (Table~\ref{tab:r1-e4status}). The counts of improvable snapshots are lower bounds, because skipped cells are not counted. Table~\ref{tab:fc-snap} gives all cells. The numbers of uncertified snapshots with skipped or unfinished search per city are 12 in Jilin out of 1,553, 303 of 2,209 in Yantai, 727 of 2,048 in Shanghai, 523 of 2,168 in Hangzhou and 575 of 1,937 in Chongqing.
-
-\begin{table}[htbp]
-\centering
-\scriptsize
-\caption{Screen on visit menus built from LaDe appointment snapshots (response 8 minutes). Snapshots: those with a route that has more than one feasible first visit. Certified: the combined price-envelope bound certifies the prior-mean plan. Improvable: exact search finds a strictly better fitted plan. Not finished: uncertified snapshots with exact search skipped or unfinished. Mean regret: mean fitted improvement among the improvable. Holdout: changed snapshots in which the exact plan beats or loses to the prior-mean plan on the realised morning counts of the snapshot day, and the mean gain with its 95\% interval (days resampled).}
-\label{tab:fc-snap}
-\resizebox{\textwidth}{!}{\input{tab_esm_snap}}
-\end{table}
-
-\subsection{Bootstrap interval for the realised gain (first version, superseded)}\label{sec:fc-ci}
-
-For the changed snapshots (those on which the exact plan differs from the prior-mean plan), the realised gain is the cost of the prior-mean plan minus the cost of the exact plan on the realised morning counts of the snapshot day, so a positive value favours the exact plan. The unit of resampling is the calendar day, because the snapshots of one day share the realised counts across regions, designs and fleets. We draw the 92 days with replacement 2,000 times with seed 0, take all changed snapshots of each drawn day, and report the 2.5 and 97.5 percentiles of the mean. The pooled row resamples days jointly across cities, and its count is the number of snapshot-design-fleet cells, so one snapshot enters up to four times. Table~\ref{tab:fc-ci} gives the result by city. The interval excludes zero for the pooled sample and for each city, the exact plan has a positive gain in 25--34\% of changed snapshots and the median gain is slightly negative in every city, so the positive mean comes from a minority of snapshots with large gains. By design cell the interval includes zero in five of the 20 cells (Table~\ref{tab:fc-snap}): both ends with two and four standbys in Jilin, both ends with two standbys in Shanghai and with four standbys in Chongqing, and closing only with four standbys in Chongqing. The gain is in cost units of a model whose loads are overstated by choice 5, and it uses one realised day per snapshot. The bootstrap of Section~\ref{sec:r1} (Table~\ref{tab:r1-e4all}) resamples days within each sample and gives 3.31 [2.42, 4.19] for the same 7,938 cells, a small difference in the second decimal from the pooled interval above, which resamples days jointly over cells; the realised-day results are reported there with their distribution.
-
-\begin{table}[htbp]
-\centering
-\footnotesize
-\caption{Realised gain of the exact plan over the prior-mean plan on changed snapshots (cost units). Changed: snapshot-design-fleet cells with a different exact plan. Gain $>0$: share of those in which the exact plan is cheaper. Interval: percentile bootstrap of the mean, days resampled (2,000 resamples, seed 0).}
-\label{tab:fc-ci}
-\input{tab_esm_ci}
 \end{table}

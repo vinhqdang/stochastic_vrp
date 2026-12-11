@@ -1,0 +1,19 @@
+\begin{tabular}{lrrr}
+\toprule
+Rule & \shortstack{Gain per cell\\{[}95\% CI{]}} & \shortstack{\% of route cost\\{[}95\% CI{]}} & \shortstack{Difference per cell\\{[}95\% CI{]} ($p$)}\\
+\midrule
+\multicolumn{4}{l}{\emph{Cells beyond exact search (graph product above 16,384): 3,788 cells}}\\
+LP proposal & 1.95 [0.69, 3.18] & 0.63 [0.23, 1.03] & \\
+Paired sample certificate & 1.80 [0.78, 2.80] & 0.59 [0.26, 0.91] & \\
+\midrule
+\multicolumn{4}{l}{\emph{Cells in which exact search runs: 7,457 cells}}\\
+Exact search & 1.35 [0.71, 1.98] & 0.98 & \\
+LP proposal & 1.24 [0.55, 1.94] & 0.90 & $-$0.11 [$-$0.30, 0.09] (0.27)\\
+Paired sample certificate & 1.35 [0.76, 1.93] & 0.98 & 0.01 [$-$0.33, 0.33] (0.96)\\
+\midrule
+\multicolumn{4}{l}{\emph{All 13,506 cells, skipped cells handled by the rule named}}\\
+Prior-mean plan (headline) & 0.74 [0.39, 1.09] & 0.44 [0.23, 0.65] & \\
+LP proposal & 1.29 [0.81, 1.76] & 0.76 [0.48, 1.03] & 0.55 [0.19, 0.89] ($<$0.01)\\
+Paired sample certificate & 1.25 [0.81, 1.68] & 0.74 [0.48, 0.99] & 0.51 [0.22, 0.79] ($<$0.01)\\
+\bottomrule
+\end{tabular}

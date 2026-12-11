@@ -1,0 +1,111 @@
+sensitivity default: cells 13506 gain 0.743 [0.391,1.092] pct 0.438 [0.230,0.647] contrast nan [nan,nan] p nan status changed nan
+sensitivity feelo: cells 13506 gain 0.513 [0.178,0.846] pct 0.314 [0.108,0.515] contrast -0.230 [-0.454,0.000] p 0.0504 status changed 0.0629
+sensitivity feehi: cells 13506 gain 1.280 [0.884,1.679] pct 0.717 [0.492,0.939] contrast 0.537 [0.202,0.869] p 0.0016 status changed 0.1283
+sensitivity spd15: cells 13474 gain 0.780 [0.439,1.126] pct 0.455 [0.256,0.659] contrast 0.033 [-0.269,0.325] p 0.8257 status changed 0.1429
+sensitivity spd40: cells 13506 gain 0.650 [0.344,0.954] pct 0.384 [0.204,0.566] contrast -0.093 [-0.287,0.097] p 0.3408 status changed 0.0717
+sensitivity resp4: cells 13506 gain 0.903 [0.524,1.279] pct 0.510 [0.296,0.723] contrast 0.160 [-0.275,0.580] p 0.4708 status changed 0.3151
+sensitivity resp15: cells 13506 gain 0.681 [0.375,0.988] pct 0.404 [0.222,0.588] contrast -0.062 [-0.256,0.133] p 0.5301 status changed 0.0754
+sensitivity min lower bound over variants: 0.178
+sensitivity feelo significant (CI excludes 0) cities: Yantai
+sensitivity feehi significant (CI excludes 0) cities: Jilin, Yantai, Shanghai, Hangzhou
+sensitivity default significant (CI excludes 0, 10,000 resamples) cities: Jilin, Yantai
+leave out all five: cells 13506 gain 0.743 [0.391,1.092] p 0.0002 pct 0.438 [0.230,0.647]; weekly blocks [0.412,1.090]
+leave out excluding Yantai: cells 10620 gain 0.422 [0.018,0.847] p 0.0408 pct 0.233 [0.010,0.469]; weekly blocks [0.017,0.816]
+leave out excluding Jilin: cells 10696 gain 0.652 [0.276,1.015] p 0.0006 pct 0.326 [0.137,0.510]; weekly blocks [0.385,0.904]
+leave out excluding Yantai and Jilin: cells 7810 gain 0.181 [-0.260,0.616] p 0.4302 pct 0.080 [-0.115,0.273]; weekly blocks [-0.221,0.546]
+city share of net gain Jilin: 0.305 (net 3061.8, cells 2810)
+city share of net gain Yantai: 0.554 (net 5562.4, cells 2886)
+city share of net gain Shanghai: 0.120 (net 1203.5, cells 2730)
+city share of net gain Hangzhou: 0.136 (net 1370.1, cells 2814)
+city share of net gain Chongqing: -0.115 (net -1157.4, cells 2266)
+without Yantai and Jilin at p75 [r5_tables.md]: 0.827 [0.271, 1.371] cells 7810
+without Yantai and Jilin at p90 [r5_tables.md]: 0.546 [0.048, 1.056] cells 7810
+contrast p40 minus p30: -0.078 [-0.232,0.079] p 0.3268 holm4 0.9803 weekly [-0.252,0.081] p_wk7 0.3482 pp -0.014 [-0.094,0.067]
+contrast p50 minus p40: 0.024 [-0.213,0.258] p 0.8547 holm4 0.9803 weekly [-0.166,0.194] p_wk7 0.7535 pp 0.060 [-0.074,0.193]
+contrast p75 minus p50: 0.233 [-0.274,0.737] p 0.3646 holm4 0.9803 weekly [-0.272,0.740] p_wk7 0.3826 pp 0.591 [0.136,1.038]
+contrast p90 minus p75: -0.551 [-0.958,-0.123] p 0.0118 holm4 0.0472 weekly [-0.918,-0.154] p_wk7 0.0078 pp -0.174 [-0.790,0.466]
+contrast uncap minus p90 (by construction; not in the table): -0.426 [-0.764,-0.094] p 0.0126
+holm family F1: 5 pooled adjacent contrasts (paper's Table 6) [day]: tests 5 min holm 0.0590 p90-p75 0.0590
+holm family F2: 4 pooled adjacent contrasts, excluding the by-construction uncap-minus-p90 [day]: tests 4 min holm 0.0472 p90-p75 0.0472
+holm family F4: all 30 adjacent contrasts (pooled + 5 cities) [day]: tests 30 min holm 0.3120 p90-p75 0.3422
+holm family F5: F4 plus 30 level-vs-zero tests (pooled + 5 cities x 5 levels) [day]: tests 60 min holm 0.5303 p90-p75 0.5899
+holm family F1: 5 pooled adjacent contrasts (paper's Table 6) [wk7]: tests 5 min holm 0.0390 p90-p75 0.0390
+holm family F2: 4 pooled adjacent contrasts, excluding the by-construction uncap-minus-p90 [wk7]: tests 4 min holm 0.0312 p90-p75 0.0312
+holm family F4: all 30 adjacent contrasts (pooled + 5 cities) [wk7]: tests 30 min holm 0.0180 p90-p75 0.2184
+holm family F5: F4 plus 30 level-vs-zero tests (pooled + 5 cities x 5 levels) [wk7]: tests 60 min holm 0.0306 p90-p75 0.3744
+skipped cells: 3788 of 13506 = 0.2805; LP median seconds 0.0072 total 30.9; LP changes plan 0.9939
+skipped LP: 1.948 [0.687,3.180] pct 0.633 [0.226,1.026] share of LP changes losing 0.702
+skipped paired certificate: 1.805 [0.782,2.804] pct 0.587 [0.257,0.907] adopt 0.619 adopted share negative 0.676
+searched cells: 7457; exact 1.346 LP 1.237 pc 1.353; LP/exact 0.918; LP minus exact -0.110 [-0.303,0.087] p 0.2678; pc minus exact 0.007 [-0.332,0.332] p 0.9613; pc adopt 0.644; exact changes 0.899 LP changes 0.953
+augmented headline LP: 1.290 [0.809,1.763] pct 0.760 [0.477,1.034] change 0.546 [0.194,0.885]
+augmented headline pc: 1.250 [0.807,1.677] pct 0.736
+skipped Jilin: cells 43 LP -3.123 [-13.299,7.945] pct -2.103; augmented change -0.048 [-0.223,0.108]
+skipped Yantai: cells 626 LP 7.743 [4.393,10.891] pct 3.222; augmented change 1.679 [0.923,2.419]
+skipped Shanghai: cells 1380 LP 1.149 [-1.347,3.679] pct 0.286; augmented change 0.581 [-0.689,1.860]
+skipped Hangzhou: cells 727 LP -0.234 [-2.954,2.347] pct -0.082; augmented change -0.061 [-0.757,0.613]
+skipped Chongqing: cells 1012 LP 1.234 [-1.437,4.012] pct 0.508; augmented change 0.551 [-0.642,1.802]
+operating curve (-1.0, 1e-09]: cells 2261 mean gain 0.000 mean bound 0.000
+operating curve (1e-09, 0.1]: cells 422 mean gain -0.012 mean bound 0.016
+operating curve (0.1, 0.5]: cells 456 mean gain -0.059 mean bound 0.301
+operating curve (0.5, 1.0]: cells 535 mean gain -0.111 mean bound 0.739
+operating curve (1.0, 2.0]: cells 1086 mean gain -1.155 mean bound 1.472
+operating curve (2.0, 5.0]: cells 2419 mean gain 1.223 mean bound 3.369
+operating curve (5.0, 10.0]: cells 1791 mean gain 3.322 mean bound 7.106
+operating curve (10.0, 1000000000.0]: cells 748 mean gain 3.311 mean bound 13.679
+operating curve cells total (non-skipped): 9718
+mean gain over bins with bound in (0,2]: -0.538 on 2499 cells
+mean gain over bins with bound above 5: 3.319 on 2539 cells
+tightness pooled: n 6353 median ratio 1.259 within10 0.402 within50 0.618 within2x 0.766 within5x 0.932 exact 0.153
+tightness median Hangzhou: 1.850
+tightness median Chongqing: 1.575
+tightness median Jilin: 1.010
+tightness median Yantai: 1.433
+tightness median Shanghai: 1.083
+bound validity [parsed from r5_tables.md]: (combined_bound >= exact_regret on exactly solved cells): violations 0.
+certified cells: 2279 (cert file); screen seconds 53.0; exact search the screen avoided 13.3; fitted regret violations 0 of 2279; max regret 0.00e+00
+screen seconds all cells: 34608; skipped 30258; searched 4297; certified 53.0
+exact search seconds on searched cells: 2574; mean 0.345; median 0.0221
+LP seconds on skipped cells: 30.9
+graph product median certified / searched / skipped: 3 / 288 / 186624
+certified share: 0.1674; non-skipped 0.233
+status Jilin: cert 0.255 skipped 0.015
+status Yantai: cert 0.153 skipped 0.217
+status Shanghai: cert 0.142 skipped 0.505
+status Hangzhou: cert 0.168 skipped 0.258
+status Chongqing: cert 0.108 skipped 0.447
+headline bootstrap day-cluster (existing): 0.743 [0.391,1.092] pct 0.438 [0.230,0.647]
+headline bootstrap weekly blocks, 7 days: 0.743 [0.412,1.090] pct 0.438 [0.238,0.658]
+headline bootstrap blocks of 14 days: 0.743 [0.424,1.173] pct 0.438 [0.241,0.723]
+headline bootstrap moving blocks, 7 days: 0.743 [0.393,1.013] pct 0.438 [0.228,0.607]
+headline bootstrap moving blocks, 14 days: 0.743 [0.389,0.899] pct 0.438 [0.225,0.541]
+capacity p30 bootstraps: day [0.462,1.137] wk7 [0.501,1.113] wk14 [0.610,1.039] gain 0.798
+capacity p40 bootstraps: day [0.389,1.060] wk7 [0.380,1.055] wk14 [0.520,0.993] gain 0.720
+capacity p50 bootstraps: day [0.391,1.092] wk7 [0.412,1.090] wk14 [0.424,1.173] gain 0.743
+capacity p75 bootstraps: day [0.547,1.396] wk7 [0.561,1.328] wk14 [0.501,1.341] gain 0.976
+capacity p90 bootstraps: day [0.094,0.764] wk7 [-0.013,0.876] wk14 [-0.077,0.899] gain 0.426
+daily gain pooled: n 92 mean 0.736 sd 1.719 min -4.345 q25 -0.432 median 0.836 q75 1.873 max 4.653 negative days 31 (0.337)
+lag-1 autocorrelation of the pooled daily gain: -0.225 (permutation p 0.027; 95% band [-0.206,0.186])
+even/odd permutation: random 46/46 split of the 92 days (100,000 draws): p 0.0087 (null sd 0.356)
+even/odd permutation: swap labels within adjacent day pairs (2k,2k+1), 100,000 draws: p 0.0163 (null sd 0.392)
+large changes |gain| > 1: n 2261 wins 1316 losses 945 win share 0.582 mean win 30.54 mean loss -31.55
+large changes |gain| > 10: n 2112 wins 1225 losses 887 win share 0.580 mean win 32.69 mean loss -33.43
+large changes |gain| > 30: n 1264 wins 707 losses 557 win share 0.559 mean win 46.69 mean loss -45.41
+top decile of |g|: share of net gain 0.675; deciles 8-10 1.035
+robust mean (all base cells): 0.743 [0.391,1.092]
+robust rank-symmetric trimming 1% each tail of per-cell g (-51.6, 51.7): 0.714 [0.435,0.984]
+robust rank-symmetric trimming 2% each tail of per-cell g (-40.1, 51.3): 0.703 [0.462,0.942]
+robust rank-symmetric trimming 5% each tail of per-cell g (-13.2, 38.3): 0.439 [0.336,0.542]
+robust symmetric winsorising: clip g to [-100, 100]: 0.741 [0.390,1.088]
+robust symmetric winsorising: clip g to [-50, 50]: 0.687 [0.362,1.008]
+robust symmetric winsorising: clip g to [-30, 30]: 0.505 [0.280,0.725]
+robust symmetric winsorising: clip g to [-10, 10]: 0.224 [0.131,0.317]
+robust symmetric winsorising: clip g to [-1, 1]: 0.003 [-0.007,0.012]
+winsorising thresholds 5/95: -13.19 and 38.29
+5/95 winsorising mass [parsed from r5_tables.md]: -13.19, 38.29, 676, -40.13, 18209.6, 676, 47.08, 5940.5
+quantiles of the per-cell gain, changed cells (median / q25 / q75): -0.039 / -0.145 / 0.005
+p90 minus p75 Jilin: -0.979 [-1.730,-0.246] p 0.0104; pp -2.505 [-5.844,0.714]
+p90 minus p75 Yantai: -0.862 [-1.598,-0.139] p 0.0186; pp -0.878 [-2.262,0.473]
+p90 minus p75 Shanghai: -0.415 [-1.539,0.717] p 0.4840; pp 0.018 [-1.095,1.152]
+p90 minus p75 Hangzhou: -0.572 [-1.532,0.427] p 0.2532; pp -0.066 [-1.119,1.011]
+p90 minus p75 Chongqing: 0.240 [-0.872,1.345] p 0.6563; pp 0.868 [-0.936,2.640]
+p90 minus p75 Pooled: -0.551 [-0.958,-0.123] p 0.0118; pp -0.174 [-0.790,0.466]

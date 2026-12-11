@@ -1,0 +1,14 @@
+\begin{tabular}{lllr}
+\toprule
+Family of tests & Bootstrap & Tests & \shortstack{Holm $p$ of\\p90 vs p75}\\
+\midrule
+F1: 5 pooled adjacent contrasts (Table 6 of the article) & resampled days & 5 & 0.059\\
+F2: 4 pooled adjacent contrasts, excluding the by-construction uncap-minus-p90 & resampled days & 4 & 0.047\\
+F4: all 30 adjacent contrasts (pooled + 5 cities) & resampled days & 30 & 0.34\\
+F5: F4 plus 30 level-vs-zero tests (pooled + 5 cities x 5 levels) & resampled days & 60 & 0.59\\
+F1: 5 pooled adjacent contrasts (Table 6 of the article) & weekly blocks & 5 & 0.039\\
+F2: 4 pooled adjacent contrasts, excluding the by-construction uncap-minus-p90 & weekly blocks & 4 & 0.031\\
+F4: all 30 adjacent contrasts (pooled + 5 cities) & weekly blocks & 30 & 0.22\\
+F5: F4 plus 30 level-vs-zero tests (pooled + 5 cities x 5 levels) & weekly blocks & 60 & 0.37\\
+\bottomrule
+\end{tabular}

@@ -57,7 +57,7 @@ Headline (pooled, H = 20, p50, 13,506 base cells) under five bootstraps:
 
 ## M6. City contributions
 
-- Yantai carries 55% of the pooled net gain and Jilin 31%.
+- Yantai carries 55% of the pooled net gain and Jilin 30%.
 - Leaving cities out at p50:
 
 | cities left out | gain per base cell |
@@ -75,7 +75,7 @@ One input changes per row; all other inputs stay at their defaults. "Contrast" i
 | variant | gain per base cell | % of prior cost | contrast (cost units), p | status changed |
 |---|---|---|---|---|
 | default (fee 5, 25 km/h, response 8 min) | 0.74 [0.39, 1.09] | 0.44 | — | — |
-| transfer fee 2.5 | 0.51 [0.18, 0.85] | — | −0.23 [−0.45, 0.00], p = 0.07 | 6.3% |
+| transfer fee 2.5 | 0.51 [0.18, 0.85] | — | −0.23 [−0.45, 0.00], p = 0.05 (pp contrast p = 0.07) | 6.3% |
 | transfer fee 10 | 1.28 [0.88, 1.68] | 0.72 [0.49, 0.94] | +0.54 [0.20, 0.87], p = 0.003 | 12.8% |
 | speed 15 km/h | 0.78 [0.44, 1.13] | — | +0.03, p = 0.85 | 14.3% |
 | speed 40 km/h | 0.65 [0.34, 0.95] | — | −0.09, p = 0.35 | 7.2% |
@@ -151,7 +151,7 @@ Reading:
 
 - Certification saves no compute: the cells it certifies are tiny (median graph product 3).
 - The screen is most expensive on the cells that are then skipped.
-- The screen's value is in classification, not speed. It proves that 17% of cells need no change. Its bound also ranks cells: the realised gain is about 0 for bound ≤ 2 and positive above.
+- The screen's value is in classification, not speed. It proves that 17% of cells need no change. Its bound also ranks cells: the realised gain is zero or negative for bound ≤ 2 and positive above.
 - The cheap LP proposal makes a stronger operational case than the certificate's compute saving.
 
 **Operating curve** (non-skipped cells; realised gain by combined-bound bin):

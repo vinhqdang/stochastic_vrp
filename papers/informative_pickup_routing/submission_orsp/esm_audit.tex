@@ -1,0 +1,149 @@
+\section{Independence check, audit counts and published-tour panel}\label{sec:r1}
+
+This section documents three supporting analyses of the article: the check of the product-of-marginals screen against the day-aligned joint law on the workload replays (Section~\ref{main-sec:lade-screen}), the joint-event ceiling and the full counts of the appointment audit (Section~\ref{main-sec:lade-audit}), and the construction and results of the published-tour panel (Section~\ref{main-sec:gh-panel}). Tables are generated from the archived CSV files in \texttt{manuscript\_results/r1} by \texttt{make\_orsp\_r1\_tables.py}. The code is in the directory of the working manuscript.
+
+\subsection{Independence across routes}\label{sec:r1-indep}
+
+The screen draws each route's signal from its own marginal law and treats routes as independent (product law); within a route, the stops of an area are day-aligned, which the route load needs. The day-aligned joint law over the 92 training days, in which all routes' fitted scores on day \(d\) occur together, enters only the replay. To measure the mismatch we evaluate the expected cost of a plan under the aligned joint law by day-by-day matching and compute the regret of the prior-mean plan under it: exactly by enumeration per matching component (up to 20,000 plans for the workload settings) and otherwise by coordinate descent, which gives a lower bound on the regret. Joint regrets are exact in all 600 workload settings. The evaluator is tested against the product-law cost and against a two-route matching. The check at the snapshot cells is in Section~\ref{sec:r3-h}.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Correlation of daily morning counts between areas of the same region (areas with mean count at least one, training window).}
+\label{tab:r1-corr}
+\input{tab_r1_corr}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Workload settings: certificate of the product-law screen against the regret under the aligned joint law. Certified, product law: the combined bound is zero. Zero regret, joint law: the prior-mean plan is optimal under the aligned law. Positive joint regret: certified under the product law but not optimal under the aligned law.}
+\label{tab:r1-e1}
+\resizebox{\textwidth}{!}{\input{tab_r1_e1flips}}
+\end{table}
+
+In the other direction, some uncertified workload settings are certified under the aligned law (63 of 360), and the joint-law regret exceeds the product-law combined bound in 6 workload settings, so the bound does not carry over to the joint law. The product-law screen is therefore an approximation to the aligned-law regret on this workload, and no theorem covers the aligned law.
+
+\subsection{Joint-event ceiling and the full audit table}\label{sec:r1-ceiling}
+
+Table~\ref{tab:r1-ceiling8} sums the joint events over the eight design cells of the audit (both screens, eight and fifteen minutes, two and four standbys). The bays of the audit are chosen greedily near the first stops of each snapshot, a placement that favours joint events; three random placements and depot bays give the comparison. Table~\ref{tab:appointment-lade} gives the counts of the audit by cell.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Joint events summed over the eight design cells of the audit (1,104 snapshots per city and cell).}
+\label{tab:r1-ceiling8}
+\input{tab_r1_ceiling8}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{LaDe appointment audit in five cities, 1,104 snapshots per design in each. Cells give the number of snapshots with an alternative that adds an edge, followed by the number with joint access and contention (the new edge, at least two distinct original neighborhoods, and a positive matching shortage if all routes reachable somewhere in their menus requested a standby), by response allowance in minutes and number of standbys. Flexible counts snapshots with multiple feasible visits.}
+\label{tab:appointment-lade}
+\footnotesize
+\input{tab_audit}
+\end{table}
+
+\subsection{Published-tour panel: menu construction and replay}\label{sec:r1-gh}
+
+The panel of Section~\ref{main-sec:gh-panel} is built as follows.
+
+To construct the menus, consider up to five fixed prefix lengths per route. At each prefix the three next stops are candidates for the first service after the prefix, followed by the remaining stops in their original order. We test 39 equally spaced interior epochs over the depot schedule, with the depot or an original anchor address as candidate bay. In the \emph{flexibility} design we choose the epoch and reference bay that admit the most distinct routes with a feasible alternative and at least one reachable option. In the \emph{new-edge} design we first maximize the number of routes for which an alternative opens access to the reference bay. Both designs use geometry and published time windows before any pickup draw; ties are broken deterministically, a single prefix is chosen per route, and the remaining bays are selected by coverage. These designs were explored after a calendar screen found little useful choice, so the panel serves as a robustness check and says nothing about prevalence; we cross both designs with both replicates.
+
+We use two or four standbys at distinct sites, a response allowance of 80 source time units, and a two-unit transfer duration. Every primary continuation and every enabled standby continuation is checked again with a forward service schedule, and the primary can return to the depot by closing if it hands off the route. Replayed emergency depot unloading can still make customer service late; we count those starts separately.
+
+For each timing design, cross standby count with volume
+multipliers \(1.15,1.45\) and additional transfer fees \(0,5\).
+Use the pickup, clipping and cost model from
+Section~\ref{sec:external-vrptw}, with 2,048 independent
+training draws and 2,048 separate holdout draws for each route.
+Prices and stochastic demand are modeled. At each tested policy
+the same posterior matching rule acts after pickups, so the
+prior-policy comparison isolates the first-stage use of
+information. The prior plan optimizes against mean scores.
+The fitted stochastic optimum is computed by branch-and-bound,
+and the LP plan is computed independently. Each replay uses
+paired holdout draws. We count positive means and negative means
+descriptively, since settings within a source tour share draws
+and design inputs.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Public appointments. Each row contains 192 modeled settings.
+The last four columns count settings where the prior-mean plan is
+certified optimal by each upper bound or by exact stochastic search.
+The access column requires a positive modeled reward on a newly
+reachable standby edge. The shortage column counts settings with
+at least one replay draw with more positive-reward requests than
+can be matched under the prior plan.}
+\label{tab:appointment-vrptw}
+\begin{tabular}{llrrrrrr}
+\toprule
+Design & Replicate & Access & Shortage & Row bound & Price box & Combined & Exact\\
+\midrule
+Flexibility & 1 & 4  & 39 & 184 & 184 & 184 & 187\\
+Flexibility & 2 & 24 & 50 & 152 & 156 & 161 & 173\\
+New edge    & 1 & 27 & 29 & 170 & 186 & 186 & 186\\
+New edge    & 2 & 68 & 42 & 130 & 149 & 162 & 183\\
+\midrule
+Total & & 123 & 160 & 636 & 675 & 693 & 729\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection{Controlled connected menus}\label{sec:r1-controlled}
+
+The fitted public panel is easy for exact search, so it cannot
+establish a computational advantage. For a separate controlled
+test, each group has three routes. One route can keep its
+first stop and choose either of two dedicated standbys, or
+pay to use a common third standby. A second route competes
+stochastically for the dedicated pair, and a third competes
+for the common standby. All groups share the same common
+standby, so the union graph is connected. The two visit options
+of the first route earn the same reward before detour cost.
+The static box can price both dedicated standbys, whereas
+only one competing route can support a positive price on the
+pair. Hence the matching envelope certifies that the prior
+plan is optimal, while the box leaves possible gains. The
+ex-ante LP leaves a positive gap in every trial.
+
+Table~\ref{tab:screen-runtime} reports medians over three fixed
+seeds for each group count. The price calculation certifies a
+given prior plan without evaluating its total cost. The comparison gives that plan's exact cost
+to the Benders bound if it returns no incumbent. Benders
+streams selected states without a scenario cap. Branch-and-bound
+uses common quantiles and at most 1,024 envelope scenarios per
+component for the bound. Both search methods target two
+seconds. Atomic computations can overrun the time target.
+These are single-trial times per seed.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Certification on controlled connected menus. Each search
+entry reports certifications out of three and median wall seconds.
+The price envelope certifies all twelve trials.}
+\label{tab:screen-runtime}
+\begin{tabular}{rrrrcc}
+\toprule
+Routes & Standbys & Visit plans & Price seconds & Branch-and-bound & Benders\\
+\midrule
+12 & 9  & \(2^4\)  & 0.001 & \(3,\ 0.003\) & \(3,\ 0.033\)\\
+24 & 17 & \(2^8\)  & 0.002 & \(3,\ 0.067\) & \(0,\ 2.060\)\\
+48 & 33 & \(2^{16}\) & 0.005 & \(3,\ 0.516\) & \(0,\ 2.400\)\\
+96 & 65 & \(2^{32}\) & 0.010 & \(0,\ 2.012\) & \(0,\ 3.602\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The controlled comparison isolates an exploitable price
+substitution structure. It gives a case where screening can be
+valuable even on one large connected graph. The public panel
+answers a separate prevalence question about fitted gains under
+real appointment calendars.
+
+
