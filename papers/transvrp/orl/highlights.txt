@@ -1,0 +1,5 @@
+Minimax-regret stopping before a barrier crossing, with stage-dependent prices
+Summation by parts reduces every regret constraint to one decision point
+Exact minimax regret by a pseudo-polynomial recursion over (stage, state)
+A survival budget alone is insufficient; two-sequence bounds are not tight
+Verified against the exact sequence-form LP on 700 random instances

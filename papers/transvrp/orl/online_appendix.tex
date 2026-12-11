@@ -167,57 +167,66 @@ $O(m|\mathcal W|n_H(n_E+n_H+1)(\bar g+\log(n_E+n_H+1)))$. \qed
 
 \section{Proof of Corollary 1}
 
-Let $H_k\equiv H$ and $E\equiv E>H$. Then $\Phi\equiv0$ and $\Hlow_k=H$. Let $\mathcal D$
+Let $H_k\equiv\bar H>0$ and $E_f(w)\equiv\bar E>\bar H$. Then $\Phi\equiv0$ and $\Hlow_k=\bar H$. Let $\mathcal D$
 be the set of decision points $h$ with $|h|\ge1$ from which some $g\in G_{|h|+1}$
 breaches. Let $\mathcal S$ be the set of decision points with $|h|\ge1$ that have a
 breach-free completion to stop $m$.
 
-\emph{(a)} Constraint (i) of Lemma~1 reads $0\ge H-H-r+c(h)(E-H)$, i.e.\ $c(h)\le
-r/(E-H)$ for $h\in\mathcal D$. Constraint (ii) reads $c(h)\ge1-r/H$ at decision points
+\emph{(a)} Constraint (i) of Lemma~1 reads $0\ge \bar H-\bar H-r+c(h)(\bar E-\bar H)$, i.e.\ $c(h)\le
+r/(\bar E-\bar H)$ for $h\in\mathcal D$. Constraint (ii) reads $c(h)\ge1-r/\bar H$ at decision points
 of length $m-1$ with a non-breaching last increment. These are exactly the points of
 $\mathcal S$ of length $m-1$.
 
 If $h\in\mathcal S$, the length-$(m-1)$ prefix $h'$ of a breach-free completion of $h$
-satisfies $h'\in\mathcal S$, and $c(h)\ge c(h')$. So requiring $c\ge1-r/H$ on all of
+satisfies $h'\in\mathcal S$, and $c(h)\ge c(h')$. So requiring $c\ge1-r/\bar H$ on all of
 $\mathcal S$ is equivalent.
 
 \emph{(b) Lower bound.} Let $h$ be a decision point at a critical state, so
-$h\in\mathcal D\cap\mathcal S$. By (a), $1-r/H\le c(h)\le r/(E-H)$, which forces $r\ge
-H(E-H)/E$.
+$h\in\mathcal D\cap\mathcal S$. By (a), $1-r/\bar H\le c(h)\le r/(\bar E-\bar H)$, which forces $r\ge
+\bar H(\bar E-\bar H)/\bar E$.
 
 \emph{(b) Upper bound.} Define $c(\emptyset)=1$ and, for $|h|\ge1$:
 \begin{itemize}
 \item $c(h)=0$ if $h\notin\mathcal S$;
-\item $c(h)=H/E$ if $h\in\mathcal S$ and some prefix $h''$ of $h$ with $|h''|\ge1$
+\item $c(h)=\bar H/\bar E$ if $h\in\mathcal S$ and some prefix $h''$ of $h$ with $|h''|\ge1$
   (possibly $h$ itself) lies in $\mathcal D\cap\mathcal S$;
 \item $c(h)=1$ otherwise.
 \end{itemize}
 This is a plan. Membership in the complement of $\mathcal S$ and the existence of such
 an $h''$ are both inherited by descendants, so $c$ is non-increasing along paths.
 
-At $r=H(E-H)/E$ we have $r/(E-H)=1-r/H=H/E$, and the conditions of (a) hold:
+At $r=\bar H(\bar E-\bar H)/\bar E$ we have $r/(\bar E-\bar H)=1-r/\bar H=\bar H/\bar E$, and the conditions of (a) hold:
 \begin{itemize}
-\item $h\in\mathcal D\cap\mathcal S$ gives $c=H/E$;
+\item $h\in\mathcal D\cap\mathcal S$ gives $c=\bar H/\bar E$;
 \item $h\in\mathcal D\setminus\mathcal S$ gives $c=0$;
-\item on $\mathcal S$, $c\in\{H/E,1\}$.
+\item on $\mathcal S$, $c\in\{\bar H/\bar E,1\}$.
 \end{itemize}
 If no critical state exists, use the same plan at $r=0$. Then $\mathcal
 D\cap\mathcal S=\emptyset$, so $c=1$ on $\mathcal S$ and $c=0$ on $\mathcal D$, and the
-conditions of (a) with $r/(E-H)=0$ and $1-r/H=1$ hold. Hence $r^*=0$, since $R\ge0$.
+conditions of (a) with $r/(\bar E-\bar H)=0$ and $1-r/\bar H=1$ hold. Hence $r^*=0$, since $R\ge0$.
 
 \emph{(c)} Consider a breach-free sequence $g$ whose decision points $h_{j_1},\dots,h_{j_n}$
 are at critical states. There the conditional handoff probabilities satisfy $q\ge
-1-r/(E-H)$. So $c_{m-1}\le\prod_i(1-q_{j_i})\le(r/(E-H))^n$, and the regret on $g$ is
-$H(1-c_{m-1})\ge H(1-(r/(E-H))^n)$.
+1-r/(\bar E-\bar H)$. So $c_{m-1}\le\prod_i(1-q_{j_i})\le(r/(\bar E-\bar H))^n$, and the regret on $g$ is
+$\bar H(1-c_{m-1})\ge \bar H(1-(r/(\bar E-\bar H))^n)$.
 
 For an example where $n=m-1$, take $G_k=\{0,1\}$ and $B=0$: every decision point on
 the all-zero sequence is critical. \qed
 
+\emph{The case $\bar E\le\bar H$.} The plan $c\equiv1$ (never hand off) has regret
+$0$ on every sequence:
+\begin{itemize}
+\item a safe sequence costs $0=\mathrm{OPT}$;
+\item a breach at $f$ costs $\bar E=\min\{\bar E,\Hlow_{f-1}\}=\mathrm{OPT}$, because
+  $\Hlow_{f-1}\in\{\bar H,+\infty\}$.
+\end{itemize}
+Hence $r^*=0$. \qed
+
 \section{Proof of Remark 1}
 
-Assume constant prices with $E>H$, a critical state, and $r\ge r^*=H(E-H)/E$. Let
-$a=\min\{1,r/(E-H)\}$ and $b=\max\{0,1-r/H\}$. Then $b\le a$, because $1-r/H\le
-r/(E-H)\iff r\ge H(E-H)/E$. Write $J(c)=\sum_g\hat P(g)\,\mathrm{cost}(c,g)$, which is
+Assume constant prices with $\bar E>\bar H$, a critical state, and $r\ge r^*=\bar H(\bar E-\bar H)/\bar E$. Let
+$a=\min\{1,r/(\bar E-\bar H)\}$ and $b=\max\{0,1-r/\bar H\}$. Then $b\le a$, because $1-r/\bar H\le
+r/(\bar E-\bar H)\iff r\ge \bar H(\bar E-\bar H)/\bar E$. Write $J(c)=\sum_g\hat P(g)\,\mathrm{cost}(c,g)$, which is
 linear in $c$. By Corollary~1(a), the feasible plans are
 \[
 \mathcal C=\{c: c\le a\text{ on }\mathcal D,\ c\ge b\text{ on }\mathcal S\}.
@@ -265,8 +274,21 @@ Its cost is $J(\bar c)=bV_S+(a-b)V^*+(1-a)V_C$, so it is optimal. Drawing one un
 coin and following $S^*$, $B^*$ or $C^*$ on $[0,b)$, $[b,a)$ or $[a,1)$ realises
 $\bar c$. \qed
 
-\section{Proof that two-sequence subgames have the stated values (Proposition 1)}
-The proof in the main text is complete. We record the minimisers for convenience.
+\paragraph{Discussion}
+\begin{itemize}
+\item The assumption that a critical state exists matters. Without one, $r^*=0$ and, for
+  small $r$, $b>a$, so the middle weight $a-b$ would be negative. The constraints $c\le a$ on
+  $\mathcal D$ and $c\ge b$ on $\mathcal S$ then act on disjoint sets of decision points,
+  and the three-rule statement is not claimed in that case.
+\item The coin representation is the randomised-stopping-time representation of
+  Baxter and Chacon; Kuhn's theorem (perfect recall) makes it equivalent to behavioural
+  randomisation.
+\item With stage-dependent prices no reduction to a scalar budget is possible, by
+  Proposition~1(c).
+\end{itemize}
+
+\section{Proposition 1(b): attaining plans}
+The main text gives the lower bounds. The following plans attain them.
 \begin{itemize}
 \item $\{A,C\}$: $x_1=1/3$, $x_2=0$.
 \item $\{B',C\}$: $x_1=0$, $x_2=2/3$.
