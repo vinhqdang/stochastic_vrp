@@ -1,0 +1,11 @@
+variant,changed_input,source,csv_files,done,needed,used
+feelo,transfer fee 2.5 (default 5),r5,12,12,12,yes
+feehi,transfer fee 10,r5,12,12,12,yes
+spd15,speed 15 km/h (default 25),r5,12,12,12,yes
+spd40,speed 40 km/h,r5,12,12,12,yes
+resp4,response 4 min (default 8),r5,12,12,12,yes
+resp15,response 15 min,r5,12,12,12,yes
+bayrnd,bays at random places (default: next to first stops),r6,8,6,12,SKIPPED (incomplete)
+emghi,emergency unloading fee 80 (default 50),r6,0,0,12,SKIPPED (incomplete)
+kmhi,price per km 0.20 (default 0.10),r6,0,0,12,SKIPPED (incomplete)
+emglo,emergency unloading fee 20 (default 50),r6,0,0,12,SKIPPED (incomplete)
