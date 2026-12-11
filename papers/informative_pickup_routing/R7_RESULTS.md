@@ -27,12 +27,13 @@ Answers internal review round 7, MUST 1 (what the screen time contains) and MUST
 By status, the combined-bound share is 97.0% on certified cells, 99.5% on searched cells and 99.9% on skipped cells.
 The screen's cost is therefore the combined bound alone, and on skipped cells it is spent with no use: those cells are never searched.
 
-Compared with the exact search, on the same machine:
+Compared with the exact search, on the headline machine (each status's headline screen seconds split by the new run's part shares; exact search 2,574 s on searched plus 13 s on certified cells):
 
-- On cells where the search runs (searched + certified), the combined bound costs **0.88×** the exact search.
-- Over all cells it costs **7.1×**, because 88% of it is spent on the 3,788 skipped cells.
+- On cells where the search runs (searched + certified), the combined bound costs **1.7×** the exact search.
+- Over all cells it costs **13.4×**, and 87% of it is spent on the 3,788 skipped cells.
+- The 0.88× / 7.1× in table T3 and `r7_t_ratios.csv` divide new-machine bound seconds by headline-machine search seconds. Do not quote them.
 
-By menu-product decile, the bound is 0.5–1.9× the search up to decile 7. In decile 8 it is 7.4×. In deciles 9–10 there is no search at all, yet those two deciles take 14,155 s of bound time (77% of the total).
+By menu-product decile (new-machine bound over headline search, so understated by about 1.9×), the bound is 0.5–1.9× the search up to decile 7. In decile 8 it is 7.4×. In deciles 9–10 there is no search at all, yet those two deciles take 14,155 s of bound time (77% of the total).
 
 ## 2. LP proposal and certificate on the certified cells (MUST 2, measured)
 
@@ -100,4 +101,4 @@ Yantai contributes **65.7%** of the pooled increment. The pooled contrast surviv
    - most LP proposals on large cells lose (R5: 70%);
    - the −22% … +7% non-equivalence interval.
 4. **Wording.** "Adds 0.55 per base cell (1.95 per skipped cell)".
-5. **Certified cells.** LP and certificate change nothing there (3 changes, 0 gain, 0 adoptions; exact regret ≤ 0 throughout). This supports keeping a cheap certification step only if it is cheap. The combined bound is not cheap: 0.88× the search where the search runs.
+5. **Certified cells.** LP and certificate change nothing there (3 changes, 0 gain, 0 adoptions; exact regret ≤ 0 throughout). This supports keeping a cheap certification step only if it is cheap. The combined bound is not cheap: 1.7× the search where the search runs.
