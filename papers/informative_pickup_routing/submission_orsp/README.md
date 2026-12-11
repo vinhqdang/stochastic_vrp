@@ -7,12 +7,13 @@ parcel collection*. Single author. The working manuscript one directory up is un
 
 | File | Content |
 | --- | --- |
-| `ipr_orsp.tex` | Main article: front matter, abstract (244 words), keywords, Statements and Declarations, bibliography |
+| `ipr_orsp.tex` | Main article: front matter, abstract (249 words), keywords, Statements and Declarations, bibliography |
 | `sec_intro.tex`, `sec_model.tex`, `sec_data.tex`, `sec_mechanism.tex`, `sec_screen.tex`, `sec_search.tex`, `sec_evidence.tex`, `sec_discussion.tex` | Sections 1-8 of the article (`\input` by `ipr_orsp.tex`); Section 8 holds the implications, limitations and conclusion |
 | `ESM_1.tex` | Online Resource 1 (compiles to `ESM_1.pdf`; 10 pt, 2.2 cm margins) |
 | `esm_notation.tex`, `esm_screen.tex`, `esm_exact.tex`, `esm_hardness.tex`, `esm_exante.tex`, `esm_experiments.tex`, `esm_lade.tex`, `esm_audit.tex`, `esm_snapshot.tex`, `esm_lookahead.tex` | Sections S1-S17 of Online Resource 1: notation (S1); price-envelope algorithms, sharpness, refinements and proofs (S2-S9); exact algorithms (S10); hardness (S11); proof for the proposal (S12); additional computational experiments (S13); recorded pickup counts (S14); independence check, audit counts and published-tour panel (S15); snapshot experiments at H = 20 (S16); look-ahead sensitivity at H = 60 (S17) |
 | `../make_orsp_r1_tables.py`, `make_orsp_r2_tables.py`, `make_orsp_r3_tables.py`, `make_orsp_r4_tables.py`, `make_orsp_r5_tables.py` | Table generators, one per analysis stage; each reads CSV files in `../manuscript_results/` and writes `tab_*.tex` and a numbers file (`r2_numbers.txt`, `r3_numbers.txt`, `r4_numbers.txt`, `r5_numbers.txt`). Never edit the tables by hand. Run in numerical order |
 | `make_orsp_r6_tables.py` | Writes `tab_r6_*.tex` (sensitivity, split, operating curve, pipelines, headline, capacity, and the Online Resource tables) and `r6_numbers.txt` from `../manuscript_results/r6/*.csv` and the r3 to r5 files. The r6 bootstraps use 10,000 resamples (seed 0). Run it last |
+| `make_orsp_r7_tables.py` | Writes `tab_r7_*.tex` (the pipeline table of the article; the timing shares, pipeline contrasts, increment by city, proposal and certificate on certified cells, and the two combined-bound-only pipelines of Online Resource S16.15) and `r7_numbers.txt` from `../manuscript_results/r7/*.csv` and `../manuscript_results/r5/r5b_c_screen_timing.csv`. All absolute seconds are headline-machine seconds (`r7_d_pipelines_headline_machine.csv`); the faster machine of the r7 rerun contributes only shares and measured gains. Run it after `make_orsp_r6_tables.py` |
 | `make_orsp_r5_tables.py` | Writes `tab_r5_*.tex`, `fig_r5_daily.pdf` and `r5_numbers.txt` from `../manuscript_results/r5/*.csv`. It also parses `../manuscript_results/r5/r5_tables.md` for the leave-two-cities-out gains at p75 and p90, the bound-validity line and the winsorising mass (no CSV holds them); `r5_numbers.txt` flags these. The r5 bootstraps use 10,000 resamples (seed 0), the earlier tables 2,000, so a last digit can differ |
 | `tab_r1_*.tex` ... `tab_r5_*.tex` | Generated tables (the main article uses `tab_r3_screen`, `tab_r4_head`, `tab_r4_cap`, `tab_r4_decomp`, `tab_r5_curve`, `tab_r5_sens`, `tab_r5_contrast`, `tab_r5_methods`; the others are in Online Resource 1; some older files are no longer input) |
 | `fig_r3_gain.pdf`, `fig_r5_daily.pdf` | Histogram of the realised gain of changed cells; histogram of the daily gain |
@@ -78,7 +79,12 @@ Files that go to the journal (the article is `ipr_orsp.tex`; Online Resource 1 i
 - `tab_r6_curve_city.tex`
 - `tab_r6_deciles.tex`
 - `tab_r6_head.tex`
-- `tab_r6_pipes.tex`
+- `tab_r7_certlp.tex`
+- `tab_r7_contrasts.tex`
+- `tab_r7_incr.tex`
+- `tab_r7_parts.tex`
+- `tab_r7_pipes.tex`
+- `tab_r7_pipes_c.tex`
 - `tab_r6_rule.tex`
 - `tab_r6_sens.tex`
 - `tab_r6_sens_city.tex`
@@ -88,7 +94,7 @@ Files that go to the journal (the article is `ipr_orsp.tex`; Online Resource 1 i
 - `tab_r6_split_city_levels.tex`
 - `tab_sens_full.tex`
 
-Do not upload: this `README.md`, `r*_numbers.txt`, the `make_*.py` scripts, `build.sh`, the unused `tab_r*.tex` and `fig_*` files (every `tab_*.tex` and `fig_*` file that is not listed above, including `fig_r2_gain.pdf`, `fig_r3_gain_stats.txt` and the older `tab_r1` to `tab_r5` files no longer input), and the build files (`*.aux`, `*.log`, `*.bbl`, `*.blg`, `*.out`, `*.toc`).
+Do not upload: this `README.md`, `r*_numbers.txt`, the `make_*.py` scripts, `build.sh`, the unused `tab_r*.tex` (including `tab_r6_pipes.tex`, replaced by `tab_r7_pipes.tex`) and `fig_*` files (every `tab_*.tex` and `fig_*` file that is not listed above, including `fig_r2_gain.pdf`, `fig_r3_gain_stats.txt` and the older `tab_r1` to `tab_r5` files no longer input), and the build files (`*.aux`, `*.log`, `*.bbl`, `*.blg`, `*.out`, `*.toc`).
 
 ## How to build
 
@@ -104,8 +110,8 @@ as "S2" and so on, and the Online Resource cites article equations), so each is 
 
 ## Page counts (2026-12-11 build)
 
-Article: 30 pages in total (`ipr_orsp.pdf`); the text, including the Statements and Declarations, ends on page 28 and the references follow.
-Online Resource 1: 52 pages.
+Article: 30 pages in total (`ipr_orsp.pdf`); the text, including the Statements and Declarations, ends on page 28 and the references follow (2026-12-11 round-7 build).
+Online Resource 1: 54 pages.
 
 ## What moved where
 

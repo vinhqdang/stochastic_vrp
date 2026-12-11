@@ -68,8 +68,8 @@ Non-skipped base cells (9,718), realised gain per cell by combined-bound bin (po
 | bin | cells | mean gain [day CI] | changed share | changed with a loss |
 |---|---|---|---|---|
 | certified (0) | 2,261 | 0 | 0 | — |
-| (0, 1] | 1,413 | −0.07 [−1.02, 0.89] | 0.80 | 0.71 |
-| (1, 2] | 1,086 | −1.16 [−2.60, 0.24] | 0.94 | 0.80 |
+| (0, 1] | 1,413 | −0.06 [−1.01, 0.89] | 0.80 | 0.71 |
+| (1, 2] | 1,086 | −1.15 [−2.60, 0.24] | 0.94 | 0.80 |
 | (2, 5] | 2,419 | 1.22 [0.02, 2.41] | 0.94 | 0.75 |
 | (5, 10] | 1,791 | 3.32 [2.01, 4.60] | 0.95 | 0.69 |
 | > 10 | 748 | 3.31 [0.80, 5.80] | 0.93 | 0.64 |
@@ -124,7 +124,7 @@ cells (median 6 ms per cell).
    cells; 0.76% with LP on the large ones), positive under all ten input variants, but its size varies
    by a factor of about three with assumed inputs (transfer fee, emergency fee, bay placement) and it is
    carried by two of five cities (Jilin, Yantai).  Most individual plan changes lose on the holdout; the
-   gain comes from a minority of large wins.
+   net gain comes from wins and losses of similar size, with slightly more wins among the large changes.
 3. **Practical pipeline:** exact search on small cells, LP proposal (optionally with the paired sample
    certificate) on large cells; recommended as pipeline (v), with its time table.
 4. **Sensitivity:** one table of ten variants (Sec. 1 above), plus the standby/window split table.

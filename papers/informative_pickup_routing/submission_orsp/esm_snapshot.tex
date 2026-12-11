@@ -203,7 +203,7 @@ Table~\ref{tab:r3-trim} removes extreme cells from the gain per cell of all 13,5
 \begin{table}[htbp]
 \centering
 \footnotesize
-\caption{Gain per cell of the headline after removing extreme cells (pooled, $H=20$, median-load capacity). Per-city rows are in the archived file \texttt{r4b\_trimmed.csv}}
+\caption{Gain per cell of the headline after removing extreme cells (pooled, $H=20$, median-load capacity). Per-city rows are in the archived result files}
 \label{tab:r3-trim}
 \resizebox{\textwidth}{!}{\input{tab_r4_trim}}
 \end{table}
@@ -349,7 +349,7 @@ Table~\ref{tab:lade-screen} summarises the status of the cells by city for the w
 
 The combined bound exceeded the exact fitted regret on every one of the 6,689 cells solved exactly. Of these, 6,353 have positive regret and 336 have regret zero although the bound did not certify (mean bound 1.19). Table~\ref{tab:r5-tight} gives the ratio of the bound to the regret on the 6,353 cells and the time used. The bound is exact (within $10^{-9}$ of the regret) on 15\% of these cells, within 50\% on 62\%, within a factor 2 on 77\% and within a factor 5 on 93\%. The median ratios to the regret are 2.06 for the row-state bound, 1.50 for the box bound and 1.26 for the combined bound.
 
-Time. The screen took 53 seconds on the 2,279 certified rows and 34,555 seconds on the rows that are not certified (4,297 seconds on the 7,457 searched cells and 30,258 seconds on the 3,788 skipped cells). The exact search on the searched cells took 2,574 seconds, a mean of 0.35 seconds and a median of 0.02 seconds. The exact search that the certified cells would have needed took about 13 seconds when run, and an estimate from the searched cells of the same city and menu size gives 20 to 21 seconds (0.8\% of the search time). Certification therefore saves no compute here; the certified cells have a median graph product of 3 against 288 for the searched cells and 186,624 for the skipped cells. The screen is more expensive than exact search on the cells it cannot certify and that are searched afterwards (about 0.6 seconds on average against 0.3 seconds).
+Time. The timed interval (row-state bound, box bound, combined bound and graph audit; Section~\ref{sec:r7-time}) took 53 seconds on the 2,279 certified rows and 34,555 seconds on the rows that are not certified (4,297 seconds on the 7,457 searched cells and 30,258 seconds on the 3,788 skipped cells). The exact search on the searched cells took 2,574 seconds, a mean of 0.35 seconds and a median of 0.02 seconds. The exact search that the certified cells would have needed took about 13 seconds when run, and an estimate from the searched cells of the same city and menu size gives 20 to 21 seconds (0.8\% of the search time). Certification therefore saves no compute here, and the combined bound is 99.9\% of the timed interval (Table~\ref{tab:r7-parts}); the certified cells have a median graph product of 3 against 288 for the searched cells and 186,624 for the skipped cells. The timed interval is more expensive than exact search on the cells it cannot certify and that are searched afterwards (about 0.6 seconds on average against 0.3 seconds).
 
 \begin{table}[htbp]
 \centering
@@ -402,7 +402,7 @@ Table~\ref{tab:r6-curve-city} repeats Table~\ref{main-tab:r5-curve} by city. The
 
 \subsection{Time of the bound and of the searches by menu size}\label{sec:r6-time}
 
-Table~\ref{tab:r6-deciles} splits the 13,524 cells of the run into deciles of the menu product. The bound certifies most cells in the two smallest deciles (78\% and 52\%) and 3\% or fewer from the fifth decile on; its time grows with the menu product, and 30,840 of its 34,608 seconds are spent in the three deciles with the largest products, where exact search is mostly or entirely skipped. Exact search takes 2,574 seconds in total, mostly in deciles 5 to 8. The linear-programming proposal takes 76 seconds in total on the uncertified cells.
+Table~\ref{tab:r6-deciles} splits the 13,524 cells of the run into deciles of the menu product. The bound certifies most cells in the two smallest deciles (78\% and 52\%) and 3\% or fewer from the fifth decile on; its time (the timed interval of Section~\ref{sec:r7-time}) grows with the menu product, and 30,840 of its 34,608 seconds are spent in the three deciles with the largest products, where exact search is mostly or entirely skipped. Exact search takes 2,574 seconds in total, mostly in deciles 5 to 8. The linear-programming proposal takes 76 seconds in total on the uncertified cells.
 
 \begin{table}[htbp]
 \centering
@@ -412,3 +412,51 @@ Table~\ref{tab:r6-deciles} splits the 13,524 cells of the run into deciles of th
 \resizebox{\textwidth}{!}{\input{tab_r6_deciles}}
 \end{table}
 
+\subsection{What the timed interval contains, and the corrected pipelines}\label{sec:r7-time}
+
+The interval that Table~\ref{main-tab:pipes} and Section~\ref{sec:r6-time} call the time of the bound is the wall time of the row-state bound, the box bound, the combined (probability-tier) bound and the graph audit of one cell. The menu product that decides whether a cell is small is a product of integers computed from the menu sizes and is not timed. Table~\ref{tab:r7-parts} gives the share of each part, measured by timing the four parts separately on all 13,524 cells in a rerun on a faster machine (the shares are dimensionless; the cell statuses, bounds, menus and plans of the rerun are identical to those of the headline run). The combined bound is 99.9\% of the interval, 97.0\% on certified cells and 99.9\% on skipped cells. Seconds in this article are those of the headline run: the rerun took 0.53 of the headline time for the interval, so its seconds are not mixed in. The ratios below use the headline seconds of the interval split by these shares. On the cells where exact search runs (the certified and the searched cells), the combined bound costs 1.7 times the exact search (about 4,300 seconds against 2,588); over all cells it costs 13.4 times, and 87\% of its time is spent on the 3,788 skipped cells.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Share of the timed interval taken by each part, by search status of the cell ($H=20$, median-load capacity; 13,524 cells; shares of the sum of the four part times, measured in a rerun)}
+\label{tab:r7-parts}
+\input{tab_r7_parts}
+\end{table}
+
+Table~\ref{main-tab:pipes} labels the pipelines as follows. In (i) and (ii) the bounds and the audit run on all cells and on small cells only, respectively; in (ii) the proposal is used directly on large cells, so the bound is not computed there. In (iv) the proposal is run on the certified cells as well, and was measured there. It solves 99.2\% of them and changes the plan on 3 of the 2,279 (0.13\%), all with zero holdout gain; the sample certificate adopts none, and exact search finds a regret of zero on every certified cell (Table~\ref{tab:r7-certlp}). Dropping the row-state bound, the box bound and the audit (variants \mbox{-c}) saves 43 seconds in (i) and 22 seconds in (ii) and changes no gain (Table~\ref{tab:r7-pipes-c}).
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Proposal and sample certificate on the 2,279 certified cells, by city ($H=20$, median-load capacity). LP solved: share of cells on which the proposal was computed. Plan changed: cells on which the proposal differs from the prior-mean plan. Gains per cell are holdout gains, unchanged cells counting as zero}
+\label{tab:r7-certlp}
+\input{tab_r7_certlp}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{The two pipelines of Table~\ref{main-tab:pipes} that drop the row-state bound, the box bound and the audit (same conventions)}
+\label{tab:r7-pipes-c}
+\setlength{\tabcolsep}{2pt}
+\input{tab_r7_pipes_c}
+\end{table}
+
+Table~\ref{tab:r7-contrasts} gives the paired contrasts between pipelines, in percentage points of the cost of the prior-mean plan, pooled and by city. The pooled contrasts are adjusted by Holm's method over the three of them. Pipeline (iv) differs from (v) by $-0.04$ percentage points ($p$ not significant, Yantai $-0.13$, $p=0.054$); (iv-c) differs from (v) by $-0.02$ pooled and by $-0.76$ in Yantai; (v) exceeds (0) by $+0.32$ pooled and by $+1.29$ in Yantai, the only city with a significant difference. Table~\ref{tab:r7-incr} splits the increment of (v) over (0), which is the holdout gain of the proposal on the 3,788 skipped cells and zero elsewhere, by city: Yantai contributes 66\% of it, and the other four cities have intervals that include zero. Per skipped cell the increment is 1.95 [0.69, 3.18], which is 0.63\% [0.23, 1.03] of the prior cost of those cells.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Paired contrasts between pipelines ($H=20$, median-load capacity, 13,506 base cells), in percentage points of the cost of the prior-mean plan. Intervals resample days (10,000 resamples) or, weekly, 7-day blocks; $p$: bootstrap $p$-value of a zero difference; Holm: over the three pooled contrasts}
+\label{tab:r7-contrasts}
+\input{tab_r7_contrasts}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Increment of pipeline (v) over pipeline (0): realised gain of the proposal on the cells in which exact search is skipped, by city (kept plans and cells with exact search count as zero in the increment; intervals resample days, 10,000 resamples)}
+\label{tab:r7-incr}
+\resizebox{\textwidth}{!}{\input{tab_r7_incr}}
+\end{table}

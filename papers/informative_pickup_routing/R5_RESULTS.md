@@ -100,7 +100,7 @@ Reading:
 | rule on skipped cells | realised gain per skipped cell | % of prior cost |
 |---|---|---|
 | LP proposal | 1.95 [0.69, 3.18] | 0.63 [0.23, 1.03] |
-| paired sample certificate (adopt if lower bound > 0) | 1.81 [0.78, 2.80] | 0.59 [0.26, 0.91] |
+| paired sample certificate (adopt if lower bound > 0) | 1.80 [0.78, 2.80] | 0.59 [0.26, 0.91] |
 
 - The sample certificate adopts the LP plan on 62% of skipped cells.
 - 70% of LP changes lose money on the holdout, and 68% of the adopted ones do. As with exact search, the net gain comes from losses and wins of similar size, with slightly more wins.
@@ -160,7 +160,7 @@ Reading:
 |---|---|
 | 0 (certified) | 0 |
 | ≤ 1 | about −0.1 |
-| (1, 2] | −1.16 |
+| (1, 2] | −1.15 |
 | (2, 5] | +1.22 |
 | > 5 | about +3.3 |
 

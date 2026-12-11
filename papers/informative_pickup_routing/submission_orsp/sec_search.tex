@@ -93,7 +93,7 @@ reward.
 
 The guarantee is bicriteria. The bound charges the primary cost of the LP in full and credits only a fraction \(\alpha\) of its recourse reward, and the certified gap is the additive quantity \(R_f/e\), computed from the LP solution, so no bound on the ratio of \(V(\hat a)\) to \(V^*\) follows. Online Resource~1 (Section~\ref{ESM-sec:ex-ante-proof}) gives the proof, shows that the factor \(1-1/e\) cannot be improved relative to \(R_f\), and shows that rounding the unscaled LP has no multiplicative guarantee on net savings.
 
-\subsection{A fitted-law sample certificate after screening}
+\subsection{A fitted-law sample certificate}
 \label{sec:paired-search}
 
 When the screen leaves a few routes with genuine alternatives,
@@ -158,4 +158,4 @@ because \(V^*\) is attained among the retained plans. The deterministic bound \e
 \]
 The number of draws depends on the open routes and the reward scale and not on the number of frozen routes, although the matching work per draw still grows with the fleet.
 
-Online Resource~1 (Section~\ref{ESM-sec:certificate-checks}) reports checks of the certificate on 12 fully enumerated small menus and on the largest controlled connected family, which has 97 routes (the 96 routes of the family of Section~\ref{sec:gh-panel} plus one fixed route) and $2^{32}$ complete plans, in which 4,096 paired draws give the selected change a lower gain bound of 2.28 and bound the best possible gain by 3.63, jointly at 95\% confidence. Section~\ref{sec:real-methods} applies the proposal and the certificate to the recorded snapshot cells where exact search is skipped.
+Online Resource~1 (Section~\ref{ESM-sec:certificate-checks}) reports checks of the certificate on 12 fully enumerated small menus and on the largest controlled connected family, which has 97 routes (the 96 routes of the family of Section~\ref{sec:gh-panel} plus one fixed route) and $2^{32}$ complete plans, in which 4,096 paired draws give the selected change a lower gain bound of 2.28 and bound the best possible gain by 3.63, jointly at 95\% confidence. Section~\ref{sec:real-methods} applies the proposal and the certificate to the recorded snapshot cells where exact search is skipped, in the single-candidate form: $\mathcal X$ holds only the proposal, with 2,000 draws and $\delta=0.05$. The simultaneous certificate over all retained plans is checked only on the small menus and on the 97-route family.

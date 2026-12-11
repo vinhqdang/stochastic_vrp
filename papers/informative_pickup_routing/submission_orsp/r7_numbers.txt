@@ -1,0 +1,60 @@
+pipeline (0) (headline-machine seconds): total 2588 s (new machine, mixed with headline exact times: 2588); gain 0.743 [0.391,1.092] pct 0.438 [0.230,0.647] wk7 [0.238,0.658]
+pipeline (i) (headline-machine seconds): total 37183 s (new machine, mixed with headline exact times: 21017); gain 0.743 [0.391,1.092] pct 0.438 [0.230,0.647] wk7 [0.238,0.658]
+pipeline (i-c) (headline-machine seconds): total 37139 s (new machine, mixed with headline exact times: 20994); gain 0.743 [0.391,1.092] pct 0.438 [0.230,0.647] wk7 [0.238,0.658]
+pipeline (ii) (headline-machine seconds): total 6956 s (new machine, mixed with headline exact times: 4889); gain 1.290 [0.809,1.763] pct 0.760 [0.477,1.034] wk7 [0.430,1.077]
+pipeline (ii-c) (headline-machine seconds): total 6934 s (new machine, mixed with headline exact times: 4877); gain 1.290 [0.809,1.763] pct 0.760 [0.477,1.034] wk7 [0.430,1.077]
+pipeline (v) (headline-machine seconds): total 2619 s (new machine, mixed with headline exact times: 2619); gain 1.290 [0.809,1.763] pct 0.760 [0.477,1.034] wk7 [0.430,1.077]
+pipeline (iii) (headline-machine seconds): total 34684 s (new machine, mixed with headline exact times: 18519); gain 1.229 [0.715,1.732] pct 0.724 [0.424,1.020] wk7 [0.387,1.076]
+pipeline (iv) (headline-machine seconds): total 89 s (new machine, mixed with headline exact times: 83); gain 1.229 [0.715,1.732] pct 0.724 [0.424,1.020] wk7 [0.387,1.076]
+pipeline (iv-c) (headline-machine seconds): total 1767 s (new machine, mixed with headline exact times: 1761); gain 1.253 [0.824,1.673] pct 0.738 [0.485,0.985] wk7 [0.489,0.998]
+ratio of total time of pipeline (i) to (0) (headline machine): 14.4
+ratio of total time of pipeline (v) to (iv) (headline machine): 29.4
+ratio of total time of pipeline (iv-c) to (v): 0.67
+saving of the '-c' variants over their parent (s, headline machine): (i) 43, (ii) 22
+contrast (v) minus (0), Jilin: -0.088 [-0.413,0.196] wk7 [-0.399,0.191] p 0.5723; per cell -0.048 [-0.223,0.108]
+contrast (v) minus (0), Yantai: 1.293 [0.718,1.865] wk7 [0.781,1.851] p 0.0002; per cell 1.679 [0.923,2.419]
+contrast (v) minus (0), Shanghai: 0.195 [-0.232,0.623] wk7 [-0.112,0.466] p 0.3710; per cell 0.581 [-0.689,1.860]
+contrast (v) minus (0), Hangzhou: -0.029 [-0.357,0.292] wk7 [-0.351,0.297] p 0.8527; per cell -0.061 [-0.757,0.613]
+contrast (v) minus (0), Chongqing: 0.348 [-0.413,1.122] wk7 [-0.365,1.008] p 0.3788; per cell 0.551 [-0.642,1.802]
+contrast (v) minus (0), Pooled: 0.322 [0.114,0.519] wk7 [0.141,0.494] p 0.0022 Holm 0.0066; per cell 0.546 [0.194,0.885]
+contrast (iv) minus (v), Jilin: 0.050 [-0.101,0.214] wk7 [-0.147,0.242] p 0.5401; per cell 0.027 [-0.055,0.118]
+contrast (iv) minus (v), Yantai: -0.131 [-0.274,0.002] wk7 [-0.243,-0.033] p 0.0538; per cell -0.170 [-0.355,0.003]
+contrast (iv) minus (v), Shanghai: -0.017 [-0.081,0.048] wk7 [-0.082,0.048] p 0.6121; per cell -0.050 [-0.240,0.144]
+contrast (iv) minus (v), Hangzhou: -0.062 [-0.231,0.102] wk7 [-0.275,0.151] p 0.4632; per cell -0.131 [-0.486,0.218]
+contrast (iv) minus (v), Chongqing: 0.027 [-0.104,0.143] wk7 [-0.116,0.150] p 0.6377; per cell 0.043 [-0.164,0.226]
+contrast (iv) minus (v), Pooled: -0.036 [-0.098,0.028] wk7 [-0.117,0.039] p 0.2678 Holm 0.5355; per cell -0.061 [-0.167,0.048]
+contrast (iv-c) minus (v), Jilin: 0.360 [-0.489,1.226] wk7 [-0.346,0.990] p 0.4020; per cell 0.196 [-0.272,0.655]
+contrast (iv-c) minus (v), Yantai: -0.759 [-1.181,-0.342] wk7 [-1.284,-0.218] p 0.0006; per cell -0.987 [-1.541,-0.442]
+contrast (iv-c) minus (v), Shanghai: -0.007 [-0.273,0.265] wk7 [-0.265,0.272] p 0.9515; per cell -0.022 [-0.813,0.789]
+contrast (iv-c) minus (v), Hangzhou: 0.067 [-0.272,0.409] wk7 [-0.225,0.370] p 0.6973; per cell 0.142 [-0.580,0.864]
+contrast (iv-c) minus (v), Chongqing: 0.409 [-0.060,0.899] wk7 [-0.072,0.921] p 0.0872; per cell 0.647 [-0.096,1.416]
+contrast (iv-c) minus (v), Pooled: -0.021 [-0.185,0.140] wk7 [-0.196,0.161] p 0.8139 Holm 0.8139; per cell -0.036 [-0.313,0.236]
+increment of (v) over (0), Jilin: per base cell -0.048 [-0.223,0.108]; per skipped cell -3.123 [-13.299,7.945] (43 skipped); pp of prior -0.088 [-0.413,0.196]; pp of the prior cost of the skipped cells -2.103 [-10.017,5.346]; share of pooled increment -0.018
+increment of (v) over (0), Yantai: per base cell 1.679 [0.923,2.419]; per skipped cell 7.743 [4.393,10.891] (626 skipped); pp of prior 1.293 [0.718,1.865]; pp of the prior cost of the skipped cells 3.222 [1.827,4.562]; share of pooled increment 0.657
+increment of (v) over (0), Shanghai: per base cell 0.581 [-0.689,1.860]; per skipped cell 1.149 [-1.347,3.679] (1380 skipped); pp of prior 0.195 [-0.232,0.623]; pp of the prior cost of the skipped cells 0.286 [-0.338,0.908]; share of pooled increment 0.215
+increment of (v) over (0), Hangzhou: per base cell -0.061 [-0.757,0.613]; per skipped cell -0.234 [-2.954,2.347] (727 skipped); pp of prior -0.029 [-0.357,0.292]; pp of the prior cost of the skipped cells -0.082 [-1.039,0.829]; share of pooled increment -0.023
+increment of (v) over (0), Chongqing: per base cell 0.551 [-0.642,1.802]; per skipped cell 1.234 [-1.437,4.012] (1012 skipped); pp of prior 0.348 [-0.413,1.122]; pp of the prior cost of the skipped cells 0.508 [-0.599,1.653]; share of pooled increment 0.169
+increment of (v) over (0), Pooled: per base cell 0.546 [0.194,0.885]; per skipped cell 1.948 [0.687,3.180] (3788 skipped); pp of prior 0.322 [0.114,0.519]; pp of the prior cost of the skipped cells 0.633 [0.226,1.026]; share of pooled increment 1.000
+Yantai share of the pooled increment of (v) over (0): 0.6570
+LP and certificate on certified cells, Jilin: cells 730, LP solved 0.981, plan changed 2 (0.0027), LP gain per cell 0.0000 [0.0000,0.0000], certificate adopts 0, certificate gain 0.0000
+LP and certificate on certified cells, Yantai: cells 441, LP solved 1.000, plan changed 0 (0.0000), LP gain per cell 0.0000 [0.0000,0.0000], certificate adopts 0, certificate gain 0.0000
+LP and certificate on certified cells, Shanghai: cells 390, LP solved 0.995, plan changed 1 (0.0026), LP gain per cell 0.0000 [0.0000,0.0000], certificate adopts 0, certificate gain 0.0000
+LP and certificate on certified cells, Hangzhou: cells 472, LP solved 1.000, plan changed 0 (0.0000), LP gain per cell 0.0000 [0.0000,0.0000], certificate adopts 0, certificate gain 0.0000
+LP and certificate on certified cells, Chongqing: cells 246, LP solved 0.992, plan changed 0 (0.0000), LP gain per cell 0.0000 [0.0000,0.0000], certificate adopts 0, certificate gain 0.0000
+LP and certificate on certified cells, Pooled: cells 2279, LP solved 0.992, plan changed 3 (0.0013), LP gain per cell 0.0000 [0.0000,0.0000], certificate adopts 0, certificate gain 0.0000
+certified cells: LP changed / adopted by the certificate / gain: 3 of 2279; 0; 0.000
+share of the timed interval, Row-state bound: certified 0.00804, searched 0.00127, skipped 0.00018, all 0.00033
+share of the timed interval, Box bound: certified 0.00987, searched 0.00148, skipped 0.00023, all 0.00040
+share of the timed interval, Combined bound: certified 0.97003, searched 0.99528, skipped 0.99930, all 0.99875
+share of the timed interval, Graph audit: certified 0.01206, searched 0.00197, skipped 0.00028, all 0.00051
+headline machine: screen seconds (all parts) certified / searched / skipped / all: 53 / 4297 / 30258 / 34608
+headline machine: combined-bound seconds certified / searched / skipped / all: 51 / 4277 / 30237 / 34565 (screen seconds x share of the combined bound in the new run)
+headline machine: exact search seconds, searched / certified (cert_exact) / both: 2574 / 13 / 2588
+headline machine: combined bound on cells where search runs / exact search there (certified + searched): 1.673
+headline machine: combined bound on all cells / exact search: 13.358
+headline machine: share of the combined bound spent on skipped cells: 0.8748
+headline machine: whole timed interval (screen) over exact search, all cells: 13.37
+share of the combined bound in the timed interval (all cells; part shares of the new run): 0.99875
+MIXED-MACHINE ratios of r7_tables.md T3 (new-machine bound time over headline-machine search time; do not quote): 0.878 (search runs), 7.118 (all cells)
+new-machine ratio of the screen total to the headline total: 0.533
+decile 9-10: share of the combined bound time (new machine shares): 0.768
