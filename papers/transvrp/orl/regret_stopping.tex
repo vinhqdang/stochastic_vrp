@@ -32,27 +32,7 @@
             country={Vietnam}}
 
 \begin{abstract}
-An integer-valued state moves by one increment per stage. The process fails, at a cost
-that depends on the stage and the state, the first time the state exceeds a barrier.
-Before that, the decision maker may stop at a price that depends on the stage. An
-adversary fixes the increments in advance within finite per-stage supports, and the
-decision maker sees them one at a time and may randomise, minimising worst-case additive
-regret against a clairvoyant. The motivating application is handing off the
-rest of a vehicle route with pickups and deliveries before its load exceeds capacity.
-
-The sequence-form linear programme has one constraint per increment sequence,
-exponentially many in the horizon. Summation by parts turns every regret constraint into
-a constraint at a single decision point on two numbers: the probability of not having
-stopped, and a resource that accumulates price differences weighted by that probability.
-A backward recursion of convex piecewise-linear requirement functions over (stage,
-state) then gives the exact minimax regret, and a policy attaining it, in time polynomial
-in the horizon, the state-grid size and the support size (pseudo-polynomial).
-
-A three-sequence example shows two things. The survival probability alone is not a
-sufficient budget, and the minimax regret can exceed the value of every two-sequence
-subgame, so the one-decision (ski-rental) argument does not extend. For constant prices
-the recursion collapses to a closed form. The algorithm matches the exact linear
-programme on 700 random instances.
+We study finite-horizon stopping before a barrier crossing: an integer state moves by adversarial increments, failure costs depend on stage and state, and stopping prices depend on the stage. Minimising worst-case additive regret against a clairvoyant gives a linear programme of exponential size. Summation by parts reduces it to a two-coordinate recursion that computes the exact minimax regret in pseudo-polynomial time. A three-sequence example shows that survival probability alone is not a sufficient budget. Application: handoffs in vehicle routing.
 \end{abstract}
 
 \begin{keyword}
