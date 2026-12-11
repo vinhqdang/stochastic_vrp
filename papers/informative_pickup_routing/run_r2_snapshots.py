@@ -60,7 +60,9 @@ METHOD_FIELDS = ("sk_lp_status", "sk_lp_seconds", "sk_lp_plan", "sk_lp_changed",
                  "sk_pc_status", "sk_pc_seconds", "sk_pc_est", "sk_pc_span", "sk_pc_lower", "sk_pc_upper",
                  "sk_pc_adopt", "sk_pc_holdout_gain",
                  "sk_ps_status", "sk_ps_plans", "sk_ps_seconds", "sk_ps_lower", "sk_ps_upper", "sk_ps_prior_certified")
-ALL_FIELDS = FIELDS + PARAM_FIELDS + SCREEN_FIELDS + METHOD_FIELDS
+# ---- R7 appended columns: per-part screen timing (--timing-split; empty otherwise)
+TIMING_FIELDS = ("t_row_bound", "t_box_bound", "t_combined_bound", "t_graph_audit")
+ALL_FIELDS = FIELDS + PARAM_FIELDS + SCREEN_FIELDS + METHOD_FIELDS + TIMING_FIELDS
 BAYS = ("adjacent", "depot", "random")
 ROWS = ("all", "uncertified", "skipped", "certified")
 MAX_PRODUCT = 16384
@@ -127,7 +129,7 @@ def skipped_methods(model, prior, holdouts, charges, prior_cost, samples, seed=0
 def _run(path, city, output, limit, costs, variant, window, cap_mode, cap_source, time_limit, day_from, day_to,
         day_step, horizon=HORIZON, day_offset=0, transfer_fee=5.0, speed=None, response=RESPONSE, dwell=None,
         bays="adjacent", rows="all", skipped_methods_on=False, method_samples=2000, no_exact=False, no_joint=False,
-        time_certified=False, simultaneous=False):
+        time_certified=False, simultaneous=False, timing_split=False, lp_certified=False):
     if speed is not None:
         A.VEHICLE_SPEED = speed   # A.minutes reads this module global at call time
     if dwell is not None:
@@ -248,8 +250,28 @@ def _run(path, city, output, limit, costs, variant, window, cap_mode, cap_source
                     prior = model.prior_plan()
                     multi = sum(len(o) > 1 for o in models)
                     t_screen = perf_counter()
-                    old, box, combined = reference_certificates(model, prior)
-                    graph = graph_audit(model)
+                    tparts = (None,) * len(TIMING_FIELDS)
+                    if timing_split:
+                        # same computation as reference_certificates + graph_audit, each part timed on its own
+                        from dispatch_milp import option_rows
+                        from dispatch_screening import plan_gains
+                        t0 = perf_counter()
+                        old = 0.0
+                        for menu_, fees_, c_ in zip(model.menus, model.charges, prior):
+                            law_ = option_rows(menu_, fees_)
+                            old += max(sum(p_ * max(0, max(x - y for x, y in zip(r_[a_], r_[c_]))) for r_, p_ in law_)
+                                       - (o_.cost - menu_[c_].cost) for a_, o_ in enumerate(menu_))
+                        t1 = perf_counter()
+                        box = plan_gains(model, prior)[1]
+                        t2 = perf_counter()
+                        combined = plan_gains(model, prior, probabilistic=True, compatible=True)[1]
+                        t3 = perf_counter()
+                        graph = graph_audit(model)
+                        t4 = perf_counter()
+                        tparts = (t1 - t0, t2 - t1, t3 - t2, t4 - t3)
+                    else:
+                        old, box, combined = reference_certificates(model, prior)
+                        graph = graph_audit(model)
                     screen_secs = perf_counter() - t_screen
                     status = "certified" if combined <= TOL else ("skipped" if graph[2] > MAX_PRODUCT else "uncertified")
                     if rows != "all" and status != rows and not (rows == "uncertified" and status == "skipped"):
@@ -307,7 +329,8 @@ def _run(path, city, output, limit, costs, variant, window, cap_mode, cap_source
                         edd_cost = replay(holdouts, charges, edd) if edd_diff else prior_cost
                         edd_plan = "-".join(map(str, edd))
                     sk = dict.fromkeys(METHOD_FIELDS)
-                    if skipped_methods_on and multi and status != "certified":
+                    if multi and ((skipped_methods_on and status != "certified")
+                                  or (lp_certified and status == "certified")):
                         sk = skipped_methods(model, prior, holdouts, charges, prior_cost, method_samples,
                                              simultaneous=simultaneous)
                     writer.writerow((city, variant, int(strict), fleet, label, region, hour, len(models), multi,
@@ -319,7 +342,7 @@ def _run(path, city, output, limit, costs, variant, window, cap_mode, cap_source
                                      float(np.mean(caps)), float(np.mean(ovf)), edd_cost, edd_diff, edd_plan, horizon)
                                     + (transfer_fee, speed, response, dwell, bays, costs.c_km, costs.F_emg,
                                        screen_secs, graph[2], graph[3], graph[4], exact_lower, cert_secs, cert_regret)
-                                    + tuple(sk[k] for k in METHOD_FIELDS))
+                                    + tuple(sk[k] for k in METHOD_FIELDS) + tparts)
             stream.flush()
 
 
@@ -368,6 +391,10 @@ if __name__ == "__main__":
     parser.add_argument("--simultaneous", action="store_true",
                         help="with --skipped-methods also run the simultaneous paired search (dispatch_paired_search, "
                              "<= 256 retained plans; slow on large cells)")
+    parser.add_argument("--timing-split", action="store_true",
+                        help="time the row, box and combined bounds and the graph audit separately (t_* columns)")
+    parser.add_argument("--lp-certified", action="store_true",
+                        help="run the LP proposal + sample certificate (sk_* columns) on certified cells as well")
     parser.add_argument("--method-samples", type=int, default=2000, help="paired draws of the sample certificate")
     parser.add_argument("--first", default="00-00")
     parser.add_argument("--last", default="99-99")
@@ -380,4 +407,5 @@ if __name__ == "__main__":
         a.cap_source, a.time_limit, a.first, a.last, a.day_step, a.horizon, a.day_offset,
         transfer_fee=a.transfer_fee, speed=a.speed, response=a.response, dwell=a.dwell, bays=a.bays, rows=a.rows,
         skipped_methods_on=a.skipped_methods, method_samples=a.method_samples, no_exact=a.no_exact,
-        no_joint=a.no_joint, time_certified=a.time_certified, simultaneous=a.simultaneous)
+        no_joint=a.no_joint, time_certified=a.time_certified, simultaneous=a.simultaneous,
+        timing_split=a.timing_split, lp_certified=a.lp_certified)
