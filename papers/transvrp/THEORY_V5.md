@@ -553,3 +553,262 @@ cheap, provably r-robust safety layer around BATON. Two conditions:
 A cheaper alternative check before Q4: measure the spread of H(k, W) and the number of
 distinct E levels on the benchmark routes. If H varies a lot, the theory that applies
 is the unsolved part.
+
+---
+
+## 10. Variable handoff cost (the benchmark case), added 2026-12-11
+
+**Scope.** The author's question: on the 62 benchmark routes, H_k and E_f vary along the
+route.
+
+**Checked on the routes (`route_specs`):**
+- H_k is non-increasing in k on 62/62 routes.
+- E_f is non-increasing on 62/62 routes.
+- Both depend on the stop only, not on the load.
+- E_{k+1}/H_k ≥ 1.57 everywhere.
+- The within-route H spread has median 51% and max 119%.
+
+Then OPT for a breach at f is H_{f−1}.
+
+**Headline.**
+- **(A) holds for r\*.** r* is computable exactly in polynomial time, for stage-only H of
+  any shape. With an augmented state it also works for fully general H(k,W) and E(f,W).
+  Monotonicity is not needed.
+- **(A) does not fully hold for the frontier.** The exact frontier policy needs a
+  two-dimensional continuous budget. I give an exact-in-the-limit cutting-plane DP that
+  converged to the LP optimum within 4 iterations on all 170 small instances tested, with
+  polynomial work per iteration. I also give a polynomial robust policy and a certified
+  lower bound with a small gap. I have no polynomial bound on the exact frontier.
+- **(B) hardness: none found, and none of the subset-sum type is possible for r\***,
+  because r* is polynomial.
+
+Code:
+- `code/transvrp/robust/varh.py`: exact recursion, greedy budget policy, relaxations;
+- `pl.py`: exact piecewise-linear arithmetic;
+- `fast2.py`: vectorised grid version;
+- `sddp.py`, `sddp_grid.py`: cutting-plane DP;
+- `realistic.py`: scale check on the 62 routes.
+
+Tests: 6 more in `code/tests/test_robust_v5.py` (16 total, about 2 s).
+
+### 10.1 Answer to (i): the counterexamples are monotone
+
+The 3-path counterexample of §3 (H_1 = 4 ≥ H_2 = 2, E = 6, r* = 5/3 against a two-path
+value of 4/3) **is monotone in H**. So monotonicity does not make the two-path formula
+tight, nor does it make the survival c a sufficient budget. CHECKED: random monotone
+instances also show non-tight pair bounds (`test_three_path_counterexample_monotone_H`).
+
+Monotonicity matters in two places only:
+- it makes OPT local (OPT = min(E, H_{f−1})), which removes the "path minimum of H" state
+  when H depends on the load;
+- it appears in the conjecture of §10.4.
+
+### 10.2 The Abel resource. PROVED
+
+Fix a path and write H_j for H(j, W_j) along it, with c_0 = 1. Abel summation gives
+
+  Σ_{j≤k} (c_{j−1} − c_j) H_j = H_1 − c_k H_k − Φ_k,   Φ_k := Σ_{j<k} (H_j − H_{j+1}) c_j.
+
+Every robustness constraint therefore sits at **one** prefix h of depth k, on the pair
+(c, Φ) = (c(h), Φ(h)). Let hmin = min_{j≤k} H_j along the path.
+
+| terminal | constraint |
+|---|---|
+| breach via g from h | Φ ≥ H_1 − min(E_g, hmin) − r + c (E_g − H_k) |
+| safe sequence ending after h (k = m−1) | Φ ≥ H_1 − r − c H_{m−1} |
+
+Φ updates locally: Φ(child) = Φ(h) + (H_k − H_{k+1}) c(h). Φ only appears on the larger
+side of these inequalities, so **Φ is a resource: more is never worse.**
+
+Interpretation: Φ is the cost saved by having kept mass on the route while handing off
+got cheaper. A handoff now "spends" future savings. This is why the survival c alone is
+not a sufficient budget, which explains the 3-path counterexample.
+
+### 10.3 Exact r* in polynomial time. PROVED; CHECKED
+
+**Theorem 8 (requirement functions).** For stage-only H, define req_k(W, c) as the least
+Φ(h) for which a robust continuation exists from a prefix at (k, W) with c(h) = c.
+
+(a) req depends only on (k, W) and c. It satisfies the backward recursion
+
+  req_k(W, c) = max( { breach lines at (k,W) },  [k = m−1] safe line,
+                     max over safe children W' of  runmin(req_{k+1}(W', ·))(c) − (H_k − H_{k+1}) c ),
+
+where runmin f(c) = min_{c'≤c} f(c').
+
+(b) A robust plan with robustness r exists iff, for every reachable stage-1 load W_1,
+min_c req_1(W_1, c) ≤ r. Every local term is affine in r with slope −1, so
+**r\* = max(0, max_{W_1} min_c req_1(W_1, c; r = 0))**, obtained in one backward pass.
+
+*Proof of (a).*
+- With product advice and an oblivious adversary, the set of robust continuations from a
+  prefix depends only on (k, W, c, Φ).
+- That set is upward closed in Φ, because Φ is a resource. It is closed, because it is a
+  projection of a polyhedron. So feasibility ⟺ Φ ≥ req_k(W, c).
+- A choice c' ≤ c at the child is possible iff Φ + Δ_k c ≥ req_{k+1}(W', c') for some
+  c' ≤ c, which is the running minimum.
+- The adversary picks any child, hence the max over children.
+
+(b) follows by evaluating at the root. ∎
+
+**Lemma 9 (size). PROVED.**
+- req_k(W, ·) is convex piecewise linear: lines are convex, running minima of convex
+  functions are convex, and maxima of convex functions are convex.
+- Its slopes telescope. A slope that originates at stage j and is carried to stage k
+  becomes X − H_k, with X ∈ {breach costs} ∪ {handoff costs} ∪ {0}.
+- So req_k has at most n_E + n_H + 1 pieces, where n_E and n_H count the distinct breach
+  and handoff costs. That is O(m) for the benchmark structure.
+- Total time: **O(m·|W|·|G|·(n_E + n_H))**.
+
+**Theorem 8′ (general H(k, W), E(f, W)). PROVED.** Augment the state with hmin, which takes
+at most n_H values. Use the resource Ψ = Φ − H(1, W_1). Then r* = max_{W_1} [min_c req_1 +
+H(1, W_1)]. Time: O(m·|W|·n_H·|G|·(n_E + n_H)).
+
+**CHECKED NUMERICALLY:**
+- `rstar_varh` equals the LP r* on 400 random stage-H instances (200 monotone, 200 not),
+  max error 4e−15. Max breakpoints are 5.
+- `rstar_general` equals the LP on 300 random H(k,W), E(f,W) instances (error 4e−16).
+- The slope lemma holds on random instances (test).
+- `fast2.StageGrid` is an exact vectorised implementation that stores req as max-affine
+  functions on the slope set. It agrees with the tree recursion to 6e−13.
+
+**Scale (CHECKED, `realistic.py`).**
+- Setup: 62 benchmark routes, real H_k and E_f, an illustrative product demand law (cv 0.3,
+  load grid 402 points), |G| = 79–146, m = 8–22.
+- r* per route takes median 0.07 s and max 0.24 s.
+- r*/H̄ has median 0.67, range 0.53–0.78.
+
+### 10.4 The frontier
+
+**Proposition 10 (structure). PROVED.**
+- Under product advice the frontier policy is Markov in (k, W, c, Φ). Add hmin for
+  general H.
+- V_k(W, c_in, Φ) is jointly convex and piecewise linear: it is a parametric LP in its
+  right-hand side.
+- The survival c alone is not sufficient. The 3-path instance shows histories that end in
+  the same (k, W, c) but need different decisions through Φ.
+
+A one-dimensional budget therefore does not exist in general (PROVED by that instance).
+
+**Greedy budget policy (Proposition 11). PROVED robust.**
+- Rule: target survival = c_parent if Bayes continues, 0 if Bayes hands off. Clip it into
+  the exact robust interval {c ≤ c_parent : req_k(W, c) − r ≤ Φ}. This set is an interval
+  because req is convex.
+- It is robust for every r ≥ r*: by definition of req, the interval is non-empty whenever
+  the state is feasible, and any choice inside keeps every child feasible.
+- Cost: O(1) per step after the backward pass.
+
+**CHECKED (optimality):**
+- On benchmark-like instances (H non-increasing with spread ≤ 50%, E ≥ 1.6 H), the greedy
+  is exactly optimal on 98% of 600 frontier points. The max gap is 0.015 H̄ at r = r* + 0.5.
+- **At r = r\* it is exact on 150/150 monotone-H instances, but on only 145/150 non-monotone
+  ones** (max gap 0.149).
+- CONJECTURE: for non-increasing H the greedy budget policy is frontier-optimal at r = r*.
+- Smallest failure: G = ({0},{1,2},{0,2}), B = 1, H = (2, 1), E = 4. Bayes hands off at
+  stop 1, and the greedy cuts survival to its floor there. The optimum keeps more mass at
+  stop 1 (0.633 instead of 0.483) and hands off at the cheaper stop 2. Keeping mass
+  "earns" Φ, which relaxes the stop-2 floor.
+
+**Exact-in-the-limit algorithm: budget-state dual DP (`sddp.py`, `sddp_grid.py`).**
+- The node LP at (k, W; c_in, Φ) decides c, with:
+  - its own robustness constraint (the pieces of req_k ≤ Φ + r);
+  - exact child feasibility (the pieces of runmin req_{k+1} ≤ Φ + Δ_k c + r, for every
+    child in the support);
+  - cut models θ_g ≥ a + u c + v (Φ + Δ_k c) for V_{k+1}.
+- Cuts come from the LP duals, as in SDDP (Pereira & Pinto 1991) on a Markov state space.
+- Valid at every iteration (PROVED):
+  - the lower bound, because cuts under-estimate a convex V;
+  - the robustness of the cut policy, because feasibility is exact.
+- Finite convergence holds for PL convex values when the forward pass visits all states.
+  This is a PROOF SKETCH via Philpott & Guan (2008). The iteration count has no polynomial
+  bound.
+- CHECKED on full-tree forward passes:
+  - 80 benchmark-like instances: LB = UB = LP F(r), max gap 4e−16, mean 1.0 iterations.
+  - 90 harder instances (m ≤ 6, |G| ≤ 5, non-monotone H, E sometimes below H): all closed
+    to 1e−14 in at most 4 iterations (mean 1.4).
+- Sampled version on grids: on 6 synthetic grid instances (m = 5), LB is within 0.0008 of
+  F after 6 iterations.
+
+**Certified polynomial lower bound (`fast2.StageGrid.lower_bound`). PROVED valid.**
+- Relaxation: Φ(h) ≤ Φmax_k(W), from a forward max-DP. So c(h) lies in {c : req(c) − r ≤
+  Φmax}, which gives per-state boxes.
+- The box problem is then solved by the layered DP with binned θ. Coarse bins only relax
+  further.
+- CHECKED: valid on 120 small points. Mean gap to F is 0.007; max is 0.07.
+
+**Scale (CHECKED, 62 routes, r = r* + 0.1 H̄).**
+- Consistency/H̄: greedy (Monte Carlo, se ≤ 0.007) median 0.257; certified lower bound
+  median 0.241.
+- Certified gap: median 0.015 H̄, max 0.051 H̄.
+- Time per route: r* 0.07 s, greedy 0.07 s, lower bound 0.07 s.
+- DDP on three routes (short, median, long): see §10.6 (slow, weak lower bound).
+
+### 10.5 What remains open
+
+- A **polynomial bound for the exact frontier** with varying H. The value is a 2-D convex
+  PL function per (k, W); the number of its pieces is unbounded so far.
+  - CONJECTURE (weak): polynomially many pieces, since only ≤ 4 cut iterations were needed
+    on every tested instance.
+- **Hardness.** Exact r* is polynomial, and deciding R(π) ≤ r for a Markov (k, W, level)
+  policy is a longest-path DP. So a subset-sum reduction cannot work for r* or for
+  robustness checking. For the frontier I see no reduction either. NP-hardness of the
+  exact frontier is unlikely to be provable by grid encodings, and I make no claim.
+
+### 10.6 Cutting-plane DP at scale (CHECKED; disappointing)
+
+Setup (`realistic.ddp_demo`): three routes (m = 8, 15, 22), r = r* + 0.1 H̄, 10 iterations
+with 20 sampled forward paths each, 3–6 minutes per route.
+
+| m | DDP lower bound | box lower bound | DDP policy | greedy |
+|---|---|---|---|---|
+| 8 | 0.000 | 0.0004 | 0.0005 | 0.0005 |
+| 15 | 0.034 | 0.235 | 0.258 ± 0.007 | 0.251 ± 0.007 |
+| 22 | 0.056 | 0.164 | 0.169 ± 0.009 | 0.166 ± 0.008 |
+
+All values are consistency/H̄; the two policy columns are Monte Carlo estimates with
+common random numbers. Findings:
+- With sampling, the cut lower bound converges far too slowly to be useful.
+- The DDP policy is statistically indistinguishable from the greedy.
+- **The practical tool at scale is greedy + box lower bound.** It certifies a gap of
+  about 0.006–0.023 H̄ on these routes, and median 0.015 H̄ (max 0.051 H̄) over all 62.
+- DDP is only an exactness check on small trees.
+
+### 10.7 Literature that may already cover parts (confidence flagged)
+
+- **Sequence form:** Koller–Megiddo–von Stengel (1996); von Stengel (1996), GEB 14.
+  Confident.
+- **SDDP:**
+  - Pereira & Pinto, Math. Programming 52 (1991). Confident.
+  - Philpott & Guan, Oper. Res. Letters 36 (2008), finite convergence. Confident.
+  - Markov-chain SDDP: Philpott & de Matos, EJOR 218 (2012). Fairly confident.
+- **Multi-option ski rental:**
+  - Shin, Lee, Lee & An, ICML 2023 (learning-augmented, multi-option). Fairly confident.
+  - Older competitive multi-option / multislope ski rental: Lotker, Patt-Shamir & Rawitz,
+    "Rent, lease or buy: randomized algorithms for multislope ski rental", STACS 2008 /
+    SIAM J. Discrete Math. Fairly confident.
+  - These have **one** unknown end time and ratio objectives. Our multi-stage first
+    passage with load-dependent breach and additive regret is not, to my knowledge, there.
+  - "Ski rental with time-varying buy prices": I believe work exists, but I cannot name a
+    reference with confidence. **Must search.**
+- **Regret constraints carried as a resource in DP:**
+  - Poursoltani & Delage, "Adjustable robust optimization reformulations of two-stage
+    worst-case regret minimization problems", Oper. Res. (2022). Fairly confident. Two
+    stages only.
+- **Minimax-regret / robust stopping:** Riedel (2009) for maxmin. I know no multi-stage
+  additive-regret first-passage result; flagged as uncertain.
+
+### 10.8 Recommendation for the varying-H case
+
+- **Theory: now a modest but genuine contribution.**
+  - The Abel resource and exact requirement functions give a polynomial r* for the
+    realistic case. The answer is a DP over (k, W) with convex PL functions whose slopes
+    telescope. It is not the ski-rental formula, and the two-path game is provably
+    insufficient.
+  - The frontier is a 2-D budget DP with exact feasibility: exact-in-the-limit with
+    certified bounds, plus a one-pass robust policy with a polynomial certified lower bound.
+- **Missing:** a polynomial exact frontier algorithm, and any hardness result.
+- **Go/no-go:** this lifts the earlier no-go to a **conditional go** for a C&OR paper whose
+  computational core is "exact robust certification and near-exact frontier policies for
+  multi-stage first-passage recourse". That still requires Q4 to show a material effect.
+  If Q4 fails, the theory alone is too thin for C&OR: the frontier is not closed and the
+  constant-cost case is folklore-adjacent.

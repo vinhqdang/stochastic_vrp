@@ -59,3 +59,22 @@ code `code/transvrp/robust/`, tests `code/tests/test_robust_v5.py`.
 - **Benchmark check (62 eligible routes):** H varies within a route by a median 51% (max
   119%), E by a median 104% (max 204%). The solved constant-H case does not describe the
   benchmark; the realistic case is the open one.
+
+## 5. Varying-H attack (2026-12-11, inside the time box): conditional GO
+
+`THEORY_V5.md` §10; code `code/transvrp/robust/{varh,pl,fast2,sddp,sddp_grid,realistic}.py`.
+- Benchmark structure (62 routes): H_k and E_f depend on the stop only, both non-increasing
+  along the route, E_{k+1} ≥ 1.57 H_k.
+- PROVED: a summation-by-parts reduction puts every robustness constraint on one prefix and
+  two state coordinates (survival c and a monotone resource Φ); **exact r* in polynomial
+  time** by one backward pass of convex piecewise-linear requirement functions,
+  O(m·|W|·|G|·(n_E + n_H)) (checked against the exact LP on 700 instances, error ≤ 4e−15);
+  the optimal frontier policy is Markov in (k, W, c, Φ) and a one-dimensional budget is
+  provably insufficient; a greedy budget policy (clip the Bayes survival into the exact
+  robust interval) is robust by construction; a polynomial box relaxation gives a certified
+  lower bound on the frontier.
+- CHECKED: greedy exact on 98% of benchmark-like frontier points (max gap 0.015 H̄); at
+  realistic scale (m = 8–22, 402 load points) r*, greedy and the lower bound take ≈ 0.07 s
+  per route; certified gap at r = r* + 0.1 H̄: median 0.015 H̄, max 0.051 H̄.
+- OPEN: exact polynomial frontier; no hardness (r* and robustness checking are polynomial).
+- Next: Q4 (material effect on drifted real days and simulated misspecification).

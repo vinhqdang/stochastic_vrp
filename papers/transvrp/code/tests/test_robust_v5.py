@@ -130,3 +130,90 @@ def test_fast_grid_matches_layered():
         gr = Grid(m, g, P, B, 1.0, Ef, -2 * m)
         for r in [rs + 0.05, rs + 0.4]:
             assert gr.frontier(r)[0] == pytest.approx(layered_frontier(inst, r)[0], abs=1e-9)
+
+
+# ------------------------------------------------------------------ section 10: variable H
+from transvrp.robust.fast2 import StageGrid
+from transvrp.robust.sddp import solve_ddp
+from transvrp.robust.sddp_grid import GridDDP
+from transvrp.robust.varh import (greedy_budget_plan, requirement_functions,
+                                  rstar_general, rstar_varh)
+
+
+def _stage_instance(rng, m, mono=True, g=None):
+    G = [g or sorted(set(rng.integers(-2, 3, size=rng.integers(2, 4)).tolist())) for _ in range(m)]
+    P = [list(rng.dirichlet(np.ones(len(x)))) for x in G]
+    H = rng.uniform(1, 5, size=m + 1)
+    if mono:
+        H = np.sort(H)[::-1]
+    E = rng.uniform(0.5, 12, size=m + 1)
+    return make_instance(G, int(rng.integers(0, 3)), lambda k, w, H=H: float(H[k]),
+                         lambda f, w, E=E: float(E[f]), P=P), H, E
+
+
+def test_rstar_exact_stage_H():
+    rng = np.random.default_rng(1)
+    for mono in (True, False):
+        for _ in range(25):
+            inst, _, _ = _stage_instance(rng, int(rng.integers(2, 6)), mono)
+            assert rstar_varh(inst) == pytest.approx(solve_rstar(inst)[0], abs=1e-8)
+
+
+def test_rstar_exact_general_H():
+    rng = np.random.default_rng(4)
+    for _ in range(25):
+        inst = random_instance(rng, m_lo=2, m_hi=5, var_E=True, var_H=True)
+        assert rstar_general(inst) == pytest.approx(solve_rstar(inst)[0], abs=1e-8)
+
+
+def test_three_path_counterexample_monotone_H():
+    """H_1 = 4 >= H_2 = 2 (monotone), E = 6: r* = 5/3 although every two-path game is 4/3."""
+    inst = make_instance([[0], [0, 2], [1, 2]], 1, lambda k, w: [0, 4.0, 2.0][k], 6.0)
+    assert solve_rstar(inst)[0] == pytest.approx(5 / 3)
+    assert rstar_varh(inst) == pytest.approx(5 / 3)
+    assert pair_lower_bound(inst) == pytest.approx(4 / 3)
+
+
+def test_requirement_slopes_telescoping():
+    """Lemma 9: every slope of req_k(W, .) is X - H_k with X a breach cost, 0 or an H."""
+    rng = np.random.default_rng(2)
+    for _ in range(10):
+        inst, H, E = _stage_instance(rng, 5, mono=False, g=[-1, 0, 1])
+        X = set(np.round(np.concatenate([E[1:], H[1:], [0.0]]), 9))
+        for (k, w), f in requirement_functions(inst).items():
+            sl = np.diff(f.y) / np.diff(f.x)
+            for s in sl:
+                assert any(abs(s + H[k] - x) < 1e-7 for x in X)
+
+
+def test_greedy_budget_robust_and_ddp_exact():
+    rng = np.random.default_rng(5)
+    for _ in range(8):
+        inst, _, _ = _stage_instance(rng, int(rng.integers(3, 5)))
+        tree = build_tree(inst)
+        r = rstar_varh(inst) + 0.2
+        F, _ = solve_frontier(inst, r, tree)
+        R, C = evaluate(inst, greedy_budget_plan(inst, r, tree), tree)
+        assert R <= r + 1e-7 and C >= F - 1e-8
+        lb, ub, Rd = solve_ddp(inst, r, iters=10, tree=tree)[-1]
+        assert Rd <= r + 1e-7
+        assert lb == pytest.approx(F, abs=1e-6) and ub == pytest.approx(F, abs=1e-6)
+
+
+def test_stagegrid_matches_tree():
+    rng = np.random.default_rng(8)
+    for _ in range(8):
+        m = int(rng.integers(2, 5))
+        g = [-2, -1, 0, 1, 2]
+        P = [rng.dirichlet(np.ones(5)) for _ in range(m)]
+        B = int(rng.integers(0, 3))
+        H = np.concatenate([[0], np.sort(rng.uniform(1, 4, size=m))[::-1]])
+        E = np.concatenate([[0], rng.uniform(1, 10, size=m)])
+        inst = make_instance([g] * m, B, lambda k, w, H=H: float(H[k]),
+                             lambda f, w, E=E: float(E[f]), P=[list(p) for p in P])
+        sg = StageGrid(m, g, P, B, H, E, -2 * m - 2)
+        assert sg.rstar() == pytest.approx(rstar_varh(inst), abs=1e-9)
+        if m >= 3:
+            r = sg.rstar() + 0.2
+            F, _ = solve_frontier(inst, r)
+            assert sg.lower_bound(r, bins=50) <= F + 1e-8
