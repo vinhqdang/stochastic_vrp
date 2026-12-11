@@ -27,7 +27,7 @@
 |---|---|---|---|---|
 | 1 | 1 Dec 2026 | Transportation Research Part C | Rejected at prescreening 3 Dec 2026 (not enough theory or emerging-technology angle) | `submission_trc/` (tag `transvrp-trc-submitted`), `reviews/trc_decision_2026-12-03.md` |
 | 2 | 3 Dec 2026 | Computers & Industrial Engineering | Desk-rejected 8 Dec 2026 (not a significant contribution to industrial engineering) | `submission_caie/` (commit `e010702`), `reviews/caie_decision_2026-12-08.md` |
-| 3 | 11 Dec 2026 | Operations Research Letters (new short theory note, *Minimax-regret stopping before a barrier crossing with stage-dependent stopping costs*) | Under review | `orl/submission/` (tag `transvrp-orl-submitted`) |
+| 3 | 11 Dec 2026 | Operations Research Letters (new short theory note, *Minimax-regret stopping before a barrier crossing with stage-dependent stopping costs*) | Under review | `orl/submission/` (package commit `4893fb9`) |
 
 - **Venue:** Transportation Research Part C: Emerging Technologies (decided
   2026-12-01; was Transportation Science, judged a stretch: modest effect, simulated
