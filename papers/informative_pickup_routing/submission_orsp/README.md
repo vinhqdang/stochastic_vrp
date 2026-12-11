@@ -1,8 +1,7 @@
 # OR Spectrum submission package (special issue "Data-Driven Optimization")
 
-Title: *When is it worth optimising the first visit? Screening standby dispatch from appointment logs in last-mile
-parcel collection*. Single author. The working manuscript one directory up (`informative_pickup_routing.tex` and its
-`\input` files) is untouched and remains the research record; this folder is the submission version.
+Title: *When is it worth optimising the first visit? What appointment logs can decide about standby dispatch in last-mile
+parcel collection*. Single author. The working manuscript one directory up is untouched and remains the research record; this folder is the submission version.
 
 ## Manifest
 
@@ -13,6 +12,7 @@ parcel collection*. Single author. The working manuscript one directory up (`inf
 | `ESM_1.tex` | Online Resource 1 (compiles to `ESM_1.pdf`; 10 pt, 2.2 cm margins) |
 | `esm_notation.tex`, `esm_screen.tex`, `esm_exact.tex`, `esm_hardness.tex`, `esm_exante.tex`, `esm_experiments.tex`, `esm_lade.tex`, `esm_audit.tex`, `esm_snapshot.tex`, `esm_lookahead.tex` | Sections S1-S17 of Online Resource 1: notation (S1); price-envelope algorithms, sharpness, refinements and proofs (S2-S9); exact algorithms (S10); hardness (S11); proof for the proposal (S12); additional computational experiments (S13); recorded pickup counts (S14); independence check, audit counts and published-tour panel (S15); snapshot experiments at H = 20 (S16); look-ahead sensitivity at H = 60 (S17) |
 | `../make_orsp_r1_tables.py`, `make_orsp_r2_tables.py`, `make_orsp_r3_tables.py`, `make_orsp_r4_tables.py`, `make_orsp_r5_tables.py` | Table generators, one per analysis stage; each reads CSV files in `../manuscript_results/` and writes `tab_*.tex` and a numbers file (`r2_numbers.txt`, `r3_numbers.txt`, `r4_numbers.txt`, `r5_numbers.txt`). Never edit the tables by hand. Run in numerical order |
+| `make_orsp_r6_tables.py` | Writes `tab_r6_*.tex` (sensitivity, split, operating curve, pipelines, headline, capacity, and the Online Resource tables) and `r6_numbers.txt` from `../manuscript_results/r6/*.csv` and the r3 to r5 files. The r6 bootstraps use 10,000 resamples (seed 0). Run it last |
 | `make_orsp_r5_tables.py` | Writes `tab_r5_*.tex`, `fig_r5_daily.pdf` and `r5_numbers.txt` from `../manuscript_results/r5/*.csv`. It also parses `../manuscript_results/r5/r5_tables.md` for the leave-two-cities-out gains at p75 and p90, the bound-validity line and the winsorising mass (no CSV holds them); `r5_numbers.txt` flags these. The r5 bootstraps use 10,000 resamples (seed 0), the earlier tables 2,000, so a last digit can differ |
 | `tab_r1_*.tex` ... `tab_r5_*.tex` | Generated tables (the main article uses `tab_r3_screen`, `tab_r4_head`, `tab_r4_cap`, `tab_r4_decomp`, `tab_r5_curve`, `tab_r5_sens`, `tab_r5_contrast`, `tab_r5_methods`; the others are in Online Resource 1; some older files are no longer input) |
 | `fig_r3_gain.pdf`, `fig_r5_daily.pdf` | Histogram of the realised gain of changed cells; histogram of the daily gain |
@@ -22,6 +22,73 @@ parcel collection*. Single author. The working manuscript one directory up (`inf
 | `sn-jnl.cls`, `sn-basic.bst` | Template files (see "Template status") |
 | `build.sh` | Builds everything |
 | `ipr_orsp.pdf`, `ESM_1.pdf`, `title_page.pdf` | Compiled output |
+
+## Upload list
+
+Files that go to the journal (the article is `ipr_orsp.tex`; Online Resource 1 is `ESM_1.pdf`):
+
+- Article source: `ipr_orsp.tex`, `title_page.tex`, `preamble_common.tex`, `sec_intro.tex`, `sec_model.tex`, `sec_data.tex`, `sec_mechanism.tex`, `sec_screen.tex`, `sec_search.tex`, `sec_evidence.tex`, `sec_discussion.tex`, `references.bib`, `sn-jnl.cls`, `sn-basic.bst`
+- Online Resource source: `ESM_1.tex`, `esm_notation.tex`, `esm_screen.tex`, `esm_exact.tex`, `esm_hardness.tex`, `esm_exante.tex`, `esm_experiments.tex`, `esm_lade.tex`, `esm_audit.tex`, `esm_snapshot.tex`, `esm_lookahead.tex`
+- Figures: `fig_r3_gain.pdf`, `fig_r5_daily.pdf`
+- Cover letter: `cover_letter.pdf` (source `cover_letter.tex`)
+- Compiled files: `ipr_orsp.pdf`, `ESM_1.pdf`
+- Tables that are `\input` by the sources above:
+- `tab_audit.tex`
+- `tab_esm_calib.tex`
+- `tab_esm_dispatch.tex`
+- `tab_esm_screen.tex`
+- `tab_r1_ceiling8.tex`
+- `tab_r1_corr.tex`
+- `tab_r1_e1flips.tex`
+- `tab_r2_e.tex`
+- `tab_r2_flips.tex`
+- `tab_r3_cmp_city.tex`
+- `tab_r3_decomp_city.tex`
+- `tab_r3_dist.tex`
+- `tab_r3_joint.tex`
+- `tab_r3_rule.tex`
+- `tab_r3_screen.tex`
+- `tab_r3_status.tex`
+- `tab_r4_cap_city_h20.tex`
+- `tab_r4_cert.tex`
+- `tab_r4_city.tex`
+- `tab_r4_daysplit.tex`
+- `tab_r4_decomp.tex`
+- `tab_r4_missing.tex`
+- `tab_r4_trim.tex`
+- `tab_r5_boot.tex`
+- `tab_r5_cityshare.tex`
+- `tab_r5_contrast.tex`
+- `tab_r5_daily.tex`
+- `tab_r5_deciles.tex`
+- `tab_r5_evenodd.tex`
+- `tab_r5_holm.tex`
+- `tab_r5_levels.tex`
+- `tab_r5_loo.tex`
+- `tab_r5_methods.tex`
+- `tab_r5_p90p75.tex`
+- `tab_r5_robust.tex`
+- `tab_r5_searchcity.tex`
+- `tab_r5_skipcity.tex`
+- `tab_r5_tails.tex`
+- `tab_r5_tight.tex`
+- `tab_r6_cap.tex`
+- `tab_r6_capstatus.tex`
+- `tab_r6_curve.tex`
+- `tab_r6_curve_city.tex`
+- `tab_r6_deciles.tex`
+- `tab_r6_head.tex`
+- `tab_r6_pipes.tex`
+- `tab_r6_rule.tex`
+- `tab_r6_sens.tex`
+- `tab_r6_sens_city.tex`
+- `tab_r6_sens_con_city.tex`
+- `tab_r6_split.tex`
+- `tab_r6_split_city.tex`
+- `tab_r6_split_city_levels.tex`
+- `tab_sens_full.tex`
+
+Do not upload: this `README.md`, `r*_numbers.txt`, the `make_*.py` scripts, `build.sh`, the unused `tab_r*.tex` and `fig_*` files (every `tab_*.tex` and `fig_*` file that is not listed above, including `fig_r2_gain.pdf`, `fig_r3_gain_stats.txt` and the older `tab_r1` to `tab_r5` files no longer input), and the build files (`*.aux`, `*.log`, `*.bbl`, `*.blg`, `*.out`, `*.toc`).
 
 ## How to build
 
@@ -37,8 +104,8 @@ as "S2" and so on, and the Online Resource cites article equations), so each is 
 
 ## Page counts (2026-12-11 build)
 
-Article: 30 pages in total (`ipr_orsp.pdf`); the conclusion ends on page 28, the Statements and Declarations start on page 29 and the references follow.
-Online Resource 1: 48 pages.
+Article: 30 pages in total (`ipr_orsp.pdf`); the text, including the Statements and Declarations, ends on page 28 and the references follow.
+Online Resource 1: 52 pages.
 
 ## What moved where
 

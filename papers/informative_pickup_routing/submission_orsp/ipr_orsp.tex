@@ -8,15 +8,15 @@
 
 \begin{document}
 
-\title[When is it worth optimising the first visit?]{When is it worth optimising the first visit? Screening standby dispatch from appointment logs in last-mile parcel collection}
+\title[When is it worth optimising the first visit?]{When is it worth optimising the first visit? What appointment logs can decide about standby dispatch in last-mile parcel collection}
 
 \author*[1]{\fnm{Quang-Vinh} \sur{Dang}}\email{vinh.dq4@buv.edu.vn}
 
 \affil*[1]{\orgname{British University Vietnam}, \orgaddress{\city{Hung Yen}, \country{Vietnam}}}
 
-\abstract{A courier with several open pickups chooses which customer to serve first. The first stop reveals part of the volume still to come and fixes the standbys that can take over. We ask when optimising this choice is worth it in a two-stage standby-dispatch model and propose a screen to run first. Prices of displaced standby assignments give polynomial-time bounds that certify when the prior-mean plan cannot be improved and rank the remaining cases. Choosing visits is NP-complete even with one standby; where exact search cannot run, a linear-programming proposal with a sample certificate supplies a plan. The logs of five cities hold no volume, standbys or transfers; these are modelled, and results are in model cost units. The screen certifies 16.7 percent of 13,506 cells. Searching the first visit gains 0.74 cost units per cell [0.41, 1.11], 0.44 percent of route cost, at median capacity. Two of five cities carry the estimate, and wins and losses are of similar size. It is stable to the assumed speed and response allowance and rises with the transfer charge. In cost units it is 0.7 to 1.0 per cell at overflow frequencies of 18 to 44 percent and 0.43 at 8 percent. The proposal recovers 92 percent of the exact gain and, on the 28 percent of cells beyond exact search, lifts the pooled gain to 0.76 percent of cost. Recorded data support the screen and a small average gain; they cannot say which change pays.}
+\abstract{A courier with several open pickups chooses which customer to serve first. The first stop reveals part of the volume still to come and fixes the standbys that can take over. We ask when optimising this choice is worth it in a two-stage standby-dispatch model. Prices of displaced standby assignments give polynomial-time bounds that can certify that the prior-mean plan cannot be improved; on these data they take longer to compute than the exact search they precede, so they certify but do not save time. Choosing visits is NP-complete even with one standby; where exact search cannot run, a linear-programming proposal supplies a plan. The logs of five cities hold no volume, standbys or transfers, which are modelled; results are in model cost units. The bounds certify 16.7 percent of 13,506 cells. At the default transfer charge and median capacity, searching the first visit gains 0.74 cost units per cell [0.39, 1.09], 0.44 percent of route cost [0.23, 0.65]. Two of five cities carry the estimate, and wins and losses are of similar size. The gain has the same sign under ten input variants but varies in size by a factor of about three. Where both run, the proposal is not detectably different from exact search; on the 28 percent of cells beyond exact search it adds 0.55 per cell [0.19, 0.89], entirely from Yantai, in runs not pre-specified, with 70 percent of proposals losing. Recorded data support a small average gain; they cannot say which change pays.}
 
-\keywords{last-mile logistics, parcel pickup, standby dispatch, value of information, data-driven screening, stochastic vehicle routing}
+\keywords{last-mile logistics, parcel pickup, standby dispatch, value of information, data-driven certification, stochastic vehicle routing}
 
 \maketitle
 

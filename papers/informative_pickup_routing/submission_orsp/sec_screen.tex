@@ -1,6 +1,6 @@
-\section{Screening: certifying when changing the visit has little value}\label{sec:screen}
+\section{A price-envelope bound: certifying when changing the visit has little value}\label{sec:screen}
 
-A nominally feasible early visit can open an edge without changing the assignments that matter economically. The screen in this section upper-bounds the gain from changing a first visit using only the menus, the eligibility sets and the score laws of the options, that is, the inputs of Section~\ref{sec:data}. It requires neither the stochastic matching nor the choices on the rival routes. This is the first test an operator can run, and the later sections handle the cases it leaves open.
+A nominally feasible early visit can open an edge without changing the assignments that matter economically. The bound in this section, which we also call the screen, upper-bounds the gain from changing a first visit using only the menus, the eligibility sets and the score laws of the options, that is, the inputs of Section~\ref{sec:data}. It requires neither the stochastic matching nor the choices on the rival routes. It is a certificate and a diagnostic: Section~\ref{sec:lade-screen} shows that on recorded cells it is valid and moderately tight, certifies a minority of cells, does not rank cells by realised gain, and costs more to compute than the exact search it would precede. The later sections handle the cases it leaves open.
 
 \subsection{Price classes and the certificate}\label{sec:price-classes}
 
@@ -74,6 +74,6 @@ The proof of (ii) is in Online Resource~1. It rests on two facts. First, \(\Psi_
 \[
  g^{\rm row}_{ia}=\E\max_b\bigl[R_{iab}(Z_{ia})-R_{i\rho_ib}(Z_{i\rho_i})\bigr]_+-(c_{ia}-c_{i\rho_i}).
 \]
-It is valid because, in any realization, a matching that is optimal with route \(i\) at \(a\) is also feasible with route \(i\) at \(\rho_i\), and re-pricing the edge of route \(i\) lowers its value by at most \(\max_b[R_{iab}-R_{i\rho_ib}]_+\), while the other routes are unaffected. It does not use the rival routes. The box envelope never exceeds it, \(g^{\rm box}_{ia}\le g^{\rm row}_{ia}\) (Online Resource~1, Section~\ref{ESM-sec:sharpness-proof}). The tables report \(g^{\rm row}\) as the row-state screen.
+It is valid because a matching that is optimal with route \(i\) at \(a\) is also feasible with route \(i\) at \(\rho_i\), and the other routes are unaffected. It does not use the rival routes, and \(g^{\rm box}_{ia}\le g^{\rm row}_{ia}\) (Online Resource~1, Section~\ref{ESM-sec:sharpness-proof}). The tables report \(g^{\rm row}\) as the row-state screen.
 
-\emph{Refinements.} Online Resource~1 (Section~\ref{ESM-sec:refinements}) proves three refinements: a probability-tier bound \(g^{\rm prob}_{ia}\) that couples the options of each rival at common quantiles and is at least as tight as \(g^{\rm box}_{ia}\); a conservative bound when only the mean and range of each score are known; and Hoeffding radii for a sampled signal alphabet together with brackets for uncertain eligibility and charges. The recorded-data tests of this paper use the bounds without the radii.
+\emph{Refinements.} Online Resource~1 (Section~\ref{ESM-sec:refinements}) proves three refinements: a probability-tier bound \(g^{\rm prob}_{ia}\) at least as tight as \(g^{\rm box}_{ia}\), a conservative bound when only the mean and range of each score are known, and Hoeffding radii for a sampled signal alphabet with brackets for uncertain eligibility and charges. The recorded-data tests use the bounds without the radii.

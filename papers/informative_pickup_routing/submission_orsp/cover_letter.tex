@@ -1,0 +1,50 @@
+\documentclass[10.5pt,a4paper]{article}
+\usepackage[top=1.8cm,bottom=1.8cm,left=2.3cm,right=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\pagestyle{empty}
+
+\begin{document}
+
+Quang-Vinh Dang\\
+British University Vietnam\\
+Hung Yen, Vietnam\\
+vinh.dq4@buv.edu.vn\\
+ORCID: 0000-0002-3877-8024
+
+\smallskip
+11 December 2026
+
+\medskip
+To the Guest Editors\\
+\emph{OR Spectrum}, Special Issue ``Data-Driven Optimization''
+
+\smallskip
+\textbf{Submission: ``When is it worth optimising the first visit? What appointment logs can decide about standby dispatch in last-mile parcel collection''}
+
+Dear Guest Editors,
+
+I submit the above manuscript for consideration in the special issue ``Data-Driven Optimization''.
+
+\textbf{Problem.} A courier collecting parcels has a list of pending pickups with appointment windows, and a few standby vehicles can take over stops when the courier's load would otherwise overflow. The choice of the first visit changes which later stops need a standby. The manuscript asks when it is worth optimising that choice, and what an operator can learn about this from the logs it already keeps.
+
+\textbf{Data.} The evidence comes from real recorded operations: the pickup files of five cities of the public LaDe dataset, 13,506 snapshot cells over 92 days, replayed chronologically with the information available at the dispatch epoch. Costs, standby fleets and the observation revealed by the first visit are modelled, and the manuscript says which parts are assumed and which are recorded.
+
+\textbf{Contribution.} The paper gives a model of the first-visit choice with a polynomial-time price-envelope bound on the most that changing the visit can gain, an NP-completeness result for the exact problem, a linear-programming proposal with a bicriteria guarantee and a paired-sample certificate. On the recorded data the average gain of searching the first visit is small (0.44\% of route cost, 95\% interval 0.23 to 0.65 by day resampling) and has the same sign under ten input variants, but its size varies by a factor of about three and it is carried by two of the five cities. The bound certifies a minority of the cells, takes longer to compute than the exact search it would precede, and does not rank the remaining cells, so I report it as a certificate and diagnostic and not as a time saver. I report the pipelines that I defined after seeing the results as not pre-specified.
+
+\textbf{Fit with the special issue.} The paper uses recorded operational data to decide how much optimisation effort a practical routing decision deserves, with honest inference on correlated days, and with the exact and approximate algorithms and the theory needed to certify the answer. Online Resource 1 holds the proofs, the algorithms and the additional analyses.
+
+\textbf{Originality and related work.} The manuscript is not under review elsewhere, has not been published, and is not a version of a paper submitted elsewhere. I am the sole author. A related paper of mine on online recourse in stochastic vehicle routing with simultaneous pickup and delivery (BATON) is published as Computers \& Operations Research 197 (2027) 107752, \href{https://doi.org/10.1016/j.cor.2026.107752}{doi:10.1016/j.cor.2026.107752}. It addresses a different problem, mid-route handoff under demand uncertainty. The road-network replays in Online Resource 1 reuse city instances and saved plans generated for that work; its results are not reused.
+
+Thank you for considering the manuscript.
+
+\bigskip
+Sincerely,
+
+\medskip
+Quang-Vinh Dang
+
+\end{document}

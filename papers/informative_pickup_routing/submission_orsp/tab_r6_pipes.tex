@@ -1,0 +1,13 @@
+\begin{tabular}{lrrrr}
+\toprule
+Pipeline & \shortstack{Total\\time (s)} & \shortstack{Gain per cell\\{[}95\% CI{]}} & \shortstack{\% of route cost\\{[}95\% CI{]}} & \shortstack{\% of cost,\\weekly blocks}\\
+\midrule
+(0) Exact search on small cells only & 2,588 & 0.74 [0.39, 1.09] & 0.44 [0.23, 0.65] & [0.24, 0.66]\\
+(i) Bound on all cells, exact on small cells & 37,183 & 0.74 [0.39, 1.09] & 0.44 [0.23, 0.65] & [0.24, 0.66]\\
+(v) Exact on small, LP on large cells, no bound & 2,619 & 1.29 [0.81, 1.76] & 0.76 [0.48, 1.03] & [0.43, 1.08]\\
+(ii) Bound on all, exact on small, LP on large & 6,956 & 1.29 [0.81, 1.76] & 0.76 [0.48, 1.03] & [0.43, 1.08]\\
+\midrule
+(iii) Bound on all cells, LP on uncertified cells & 34,684 & 1.23 [0.72, 1.73] & 0.72 [0.42, 1.02] & [0.39, 1.08]\\
+(iv) LP on all cells, no bound & 90 & 1.23 [0.72, 1.73] & 0.72 [0.42, 1.02] & [0.39, 1.08]\\
+\bottomrule
+\end{tabular}

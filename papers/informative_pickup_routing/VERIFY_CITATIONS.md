@@ -110,3 +110,14 @@ Names with accents (Mitrovic-Minic, Francois Margot) are stored as Unicode, as r
 | Key | Reference | DOI | Status |
 | --- | --- | --- | --- |
 | lorentz1953 | G. G. Lorentz, "An Inequality for Rearrangements", American Mathematical Monthly 60(3):176-179, 1953 | 10.2307/2307574 | Bibliographic data as supplied with the revision instructions; not re-fetched from Crossref. Cited in Online Resource S4 (rearrangement step) together with Tchen 1980 (`tchen1980marginals`). |
+
+## Round-6 additions (2026-12-11)
+
+| Key | Reference | DOI | Status |
+| --- | --- | --- | --- |
+| holm1979 | S. Holm, "A simple sequentially rejective multiple test procedure", Scandinavian Journal of Statistics 6(2):65-70, 1979 | none (JSTOR 4615733) | Bibliographic data as supplied (volume, issue, pages, JSTOR number); title from the journal's own record; no DOI exists, so no Crossref check. |
+| cameron2008 | A. C. Cameron, J. B. Gelbach, D. L. Miller, "Bootstrap-based improvements for inference with clustered errors", Review of Economics and Statistics 90(3):414-427, 2008 | 10.1162/rest.90.3.414 | Verified against Crossref (title, journal, volume, issue, pages, authors). |
+| mak1999 | W.-K. Mak, D. P. Morton, R. K. Wood, "Monte Carlo bounding techniques for determining solution quality in stochastic programs", Operations Research Letters 24(1-2):47-56, 1999 | 10.1016/S0167-6377(98)00054-6 | Verified against Crossref (title, journal, volume, issue, pages, authors). |
+
+Not cited, bibliographic data not confirmed from any bib file in the repository (no entry found by grep) and not fetched:
+Escudero et al., TOP 15:109-130, 2007 (authors and title to be confirmed); Maggioni and Wallace, Annals of Operations Research 200:5-19, 2012 (title to be confirmed). Both are named in internal review 6 (S6) as candidates for value-of-stochastic-solution bounds; add only after a Crossref check.
