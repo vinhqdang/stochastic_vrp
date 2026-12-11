@@ -2,7 +2,9 @@
 
 - **Title:** *Recorded pickups and deliveries improve learned recourse in
   stochastic vehicle routing* (single author, Quang-Vinh Dang).
-- **State (8 Dec 2026):** **DESK-REJECTED at Computers & Industrial
+- **State (11 Dec 2026):** **UNDER REVIEW at Operations Research Letters** (short theory
+  note, single author, submitted 11 Dec 2026; frozen while under review). Earlier:
+  **DESK-REJECTED at Computers & Industrial
   Engineering** ("not a significant contribution to the literature of
   industrial engineering"; no review; `reviews/caie_decision_2026-12-08.md`).
   **OPEN** while the next venue is chosen.
@@ -15,7 +17,9 @@
   Operations Research Letters** (`orl/regret_stopping.tex`, *Minimax-regret stopping before a
   barrier crossing with stage-dependent stopping costs*; online appendix with proofs;
   novelty record `NOVELTY_ORL.md`; independent proof check passed). Submission files in
-  `orl/submission/` (built by `make_package.sh`). **Not yet submitted.**
+  `orl/submission/` (built by `make_package.sh`). **Submitted to Operations Research
+  Letters on 11 Dec 2026** (subject area: Stochastic Optimization and Machine Learning,
+  Area Editor A. Georghiou); frozen while under review.
 
 ### Submission history
 
@@ -23,6 +27,7 @@
 |---|---|---|---|---|
 | 1 | 1 Dec 2026 | Transportation Research Part C | Rejected at prescreening 3 Dec 2026 (not enough theory or emerging-technology angle) | `submission_trc/` (tag `transvrp-trc-submitted`), `reviews/trc_decision_2026-12-03.md` |
 | 2 | 3 Dec 2026 | Computers & Industrial Engineering | Desk-rejected 8 Dec 2026 (not a significant contribution to industrial engineering) | `submission_caie/` (commit `e010702`), `reviews/caie_decision_2026-12-08.md` |
+| 3 | 11 Dec 2026 | Operations Research Letters (new short theory note, *Minimax-regret stopping before a barrier crossing with stage-dependent stopping costs*) | Under review | `orl/submission/` (tag `transvrp-orl-submitted`) |
 
 - **Venue:** Transportation Research Part C: Emerging Technologies (decided
   2026-12-01; was Transportation Science, judged a stretch: modest effect, simulated

@@ -232,7 +232,7 @@ results with the papers under review; all code in `papers/sortie/code/`
 `papers/sortie/submission_ejor/`). **Frozen while under review** (see its
 STATUS.md). Report: `papers/sortie/REPORT.md`.
 
-### Paper 10 — TRANSVRP (papers/transvrp/, DESK-REJECTED at Computers & Industrial Engineering 2026-12-08 — choose a venue)
+### Paper 10 — TRANSVRP (papers/transvrp/, UNDER REVIEW at Operations Research Letters as a short theory note, submitted 2026-12-11)
 
 Transformer / LLM methods for stochastic VRP (SVRPSPD), seeded by
 OR-Transformer (Liu et al., arXiv 2609.01933v2: permutation-equivariant
@@ -240,7 +240,7 @@ Transformer + pathwise gradients through a differentiable simulator, for
 stochastic joint replenishment). Candidate directions (amortised
 continuation value vs BATON; hybrid pathwise training; LLM heuristic design;
 LLM weight-space editing) and go/no-go tests are in `papers/transvrp/PROJECT.md`.
-Self-contained code in `papers/transvrp/code/` (copied BATON baseline, parity-tested); submitted to Transportation Research Part C on 2026-12-01 (elsarticle; *Recorded pickups and deliveries improve learned recourse in stochastic vehicle routing*; package in `submission_trc/`, tag `transvrp-trc-submitted`); **rejected at prescreening on 2026-12-03** (not enough theory or emerging-technology angle for Part C; `reviews/trc_decision_2026-12-03.md`); submitted to Computers & Industrial Engineering on 2026-12-03 (Elsevier, double-anonymised; package `submission_caie/`); **desk-rejected there on 2026-12-08** ("not a significant contribution to the literature of industrial engineering"; `reviews/caie_decision_2026-12-08.md`); **open** while the next venue is chosen. Submission history table in its STATUS.md. The weight-space
+Self-contained code in `papers/transvrp/code/` (copied BATON baseline, parity-tested); submitted to Transportation Research Part C on 2026-12-01 (elsarticle; *Recorded pickups and deliveries improve learned recourse in stochastic vehicle routing*; package in `submission_trc/`, tag `transvrp-trc-submitted`); **rejected at prescreening on 2026-12-03** (not enough theory or emerging-technology angle for Part C; `reviews/trc_decision_2026-12-03.md`); submitted to Computers & Industrial Engineering on 2026-12-03 (Elsevier, double-anonymised; package `submission_caie/`); **desk-rejected there on 2026-12-08** ("not a significant contribution to the literature of industrial engineering"; `reviews/caie_decision_2026-12-08.md`). After five redesigns failed their go/no-go tests (`ALGORITHM_V2`–`V5`), the surviving theory result became a short note, *Minimax-regret stopping before a barrier crossing with stage-dependent stopping costs* (`orl/regret_stopping.tex`), **submitted to Operations Research Letters on 2026-12-11; frozen while under review**. Submission history table in its STATUS.md. The weight-space
 programming idea's primary source is an MIT CSAIL blog post (2026-11-02,
 not peer reviewed) — see its `VERIFY_CITATIONS.md` before citing numbers.
 
@@ -288,16 +288,17 @@ goes to *informative pickup routing* (`papers/informative_pickup_routing/`).
 - `papers/parcel/` — paper 6 (PARCEL), **under review at AAMAS 2027
   (submission 106), manuscript frozen**; rebuttal in `rebuttal/`
   (see its STATUS.md). Self-contained.
-- `papers/transvrp/` — paper 10 (TRANSVRP), **open**: desk-rejected at TR Part C
-  (2026-12-03) and Computers & Industrial Engineering (2026-12-08); see its STATUS.md.
+- `papers/transvrp/` — paper 10 (TRANSVRP), **under review at Operations Research Letters,
+  frozen** (short theory note in `orl/`, submitted 2026-12-11; the original paper was
+  desk-rejected at TR Part C and Computers & Industrial Engineering); see its STATUS.md.
 - `papers/pickcast/` — paper 11 (PICKCAST), **stopped 2026-12-07** (negative result kept).
 - **Parallel papers, independent review clocks** — always check each
   paper's own `STATUS.md` before touching it; "frozen" is a per-paper
   state, not a repo-wide one, and a paper can move from editable to
   frozen mid-session the moment the author submits it. As of now
-  papers 1 (BATON, published; closed), 2 (TEMPO, TR Part E), 3, 7 (QUASAR, Discover Quantum Science), 8
+  papers 1 (BATON, published; closed), 2 (TEMPO, TR Part E), 10 (TRANSVRP, ORL), 3, 7 (QUASAR, Discover Quantum Science), 8
   (RARECERT, Queueing Systems), 9 (SORTIE, EJOR) and 6 (PARCEL, AAMAS 2027) are closed to edits while
-  under review, paper 4 is abandoned, paper 11 (PICKCAST) is stopped, and papers 5 (ECLAIR), 10 (TRANSVRP, choosing a venue) and *informative pickup routing* (target: OR Spectrum SI, deadline 2026-12-31) are **open**.
+  under review, paper 4 is abandoned, paper 11 (PICKCAST) is stopped, and papers 5 (ECLAIR) and *informative pickup routing* (target: OR Spectrum SI, deadline 2026-12-31) are **open**.
   Manuscript files are named after the paper (`rarecert.tex`, `quasar.tex`,
   `eclair.tex`, `parcel.tex`), never `main.*`.
 - **Adding a new paper:** create `papers/<shortname>/` holding the
