@@ -87,7 +87,7 @@ Reading:
 - Speed and response allowance do not move the headline.
 - The transfer fee does: the gain rises with it, from 0.51 to 0.74 to 1.28. With a costlier transfer, getting the first visit right matters more.
 - The pooled gain is positive with an interval excluding zero in every variant.
-- At fee 10 Hangzhou and Chongqing turn significantly positive. This is the only variant where the city pattern changes.
+- At fee 10 the gain is significantly positive in Jilin, Yantai, Shanghai and Hangzhou; the contrast with the default is significant in Hangzhou (+1.08) and Chongqing (+1.00). This is the only variant where the city pattern changes.
 - Bay placement "depot" adds no new edges, so its gain is zero by construction.
 - Per-city tables: `r5b_tables.md` A.
 
