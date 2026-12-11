@@ -6,6 +6,11 @@
   Engineering** ("not a significant contribution to the literature of
   industrial engineering"; no review; `reviews/caie_decision_2026-12-08.md`).
   **OPEN** while the next venue is chosen.
+- **Redesign (9–11 Dec 2026):** five redesign directions were tested and dropped
+  (`ALGORITHM_V2.md`, `ALGORITHM_V3_STANDBY.md`, `ALGORITHM_V4_RESEQ.md`; literature scans
+  `LIT_GAPS_*.md`). **Author decision 2026-12-11:** pursue direction D2 of
+  `LIT_GAPS_SYNTHESIS.md` (consistency–robustness for multi-stage first-passage stopping;
+  design `ALGORITHM_V5_ROBUST.md`), **target venue Computers & Operations Research**.
 
 ### Submission history
 

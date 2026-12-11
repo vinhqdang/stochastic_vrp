@@ -1,0 +1,41 @@
+# TRANSVRP v5: robust recourse with advice (design, 2026-12-11)
+
+Author decision 2026-12-11 (direction D2 of `LIT_GAPS_SYNTHESIS.md`); target venue
+Computers & Operations Research.
+
+## 1. Model
+One route, stops k = 1..m, load W_k = Σ_{j≤k} g_j, g_j = p_j − d_j revealed after stop j.
+Breach at the first f with W_f > B costs E_f; a handoff after stop k < f costs H_k; finishing
+without breach costs 0. The clairvoyant cost is OPT(g) = min(c_0(g), min_{k<f} H_k) with
+c_0 = E_f (breach) or 0. The dispatcher receives **advice**: a predicted law P̂ of g (in
+practice BATON's fitted model, or BATON's policy itself).
+
+Measures of a (possibly randomised) policy π:
+- **robustness** R(π) = sup over sequences g in the support box Π_j [ℓ_j, u_j] of
+  E_π[cost(π, g)] − OPT(g) (additive regret; ratios are meaningless because OPT can be 0);
+- **consistency** C(π) = E_{P̂}[cost(π)] − V*(P̂) (excess over the Bayes policy when the
+  advice is right).
+Frontier F(r) = min{C(π) : R(π) ≤ r}, r ≥ r* = min_π R(π).
+
+## 2. What is known for one decision (ski-rental-like)
+One danger stop: handing off costs H; continuing costs E if the adversary breaches, else 0.
+Randomising with handoff probability q gives worst regret max(qH, (1−q)(E−H)), so
+q* = (E−H)/E and r* = H(E−H)/E. With advice π̂ = P̂(breach), the frontier is attained by
+clipping the Bayes action into the interval of q with regret ≤ r:
+q ∈ [1 − r/(E−H), r/H]. Elementary.
+
+## 3. Questions that decide whether there is a paper (G-H0)
+Q1 Multi-stage structure: is the optimal frontier policy Markov in (k, W) plus a scalar
+   "regret budget" state? Is per-stage clipping of the Bayes action (each stage treated as
+   the one-decision game) optimal, and if not, how large can its loss be (an instance
+   family with a provable gap)?
+Q2 Minimax regret r* for multi-stage first passage: closed form or a DP; how does it scale
+   with m and with the support width?
+Q3 Lower bound: a matching impossibility result for the frontier (no policy with
+   consistency below F(r) at robustness r), ideally on an explicit instance.
+Q4 Is the frontier useful in practice: on benchmark routes with P̂ fitted from history and
+   a drifted true law (the LaDe situation where BATON cost more than never handing off),
+   does a frontier policy at a small consistency price remove most of the loss?
+Go if Q1 yields a non-trivial structure or algorithm (budget-state DP that beats
+per-stage clipping by a margin on some instance family) and Q4 shows a material effect;
+drop otherwise.
