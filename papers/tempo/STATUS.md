@@ -166,3 +166,8 @@
   author (title page, anonymised manuscript PDF, cover letter, highlights).
   Submitted version: commit `a76e074`. Manuscript number: to be recorded.
   **Frozen while under review.**
+
+- **Pending at the next revision or proofs (noted 2026-12-11):** BATON is published,
+  *Computers & Operations Research* 197 (2027) 107752, doi:10.1016/j.cor.2026.107752;
+  `tempo.bib` entry `dang2026baton` still says "In press". Not changed now because the
+  manuscript is frozen while under review at TR-E.

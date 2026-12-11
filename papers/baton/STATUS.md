@@ -3,7 +3,11 @@
 - **Title:** Optimal-stopping recourse for vehicle routing with
   simultaneous pickup, delivery, and stochastic demands
 - **Venue:** Computers & Operations Research (Elsevier), manuscript
-  CAOR-D-26-01885 — **ACCEPTED (24 November 2026)** as CAOR-D-26-01885R3.
+  CAOR-D-26-01885 — **ACCEPTED (24 November 2026)** as CAOR-D-26-01885R3;
+  **PUBLISHED**: *Computers & Operations Research* 197 (April 2027) 107752,
+  doi:10.1016/j.cor.2026.107752 (authors Q.-V. Dang, H.-V. Vu, P.-S. Nguyen; checked in
+  Crossref 2026-12-11). Cite with these details in every paper; papers under review
+  (TEMPO at TR-E) update their entry at the next revision or proof stage.
   Reviewer 3 recommended acceptance, Reviewer 2 a minor revision; the AE
   recommended acceptance with Reviewer 2's remaining suggestions to be
   incorporated at the proof stage. Pending: read those comments in the

@@ -10,7 +10,7 @@ shared engine (`svrpspd_wdro/`) plus one directory per paper under
 in a subpackage of `svrpspd_wdro/` (e.g. `core/`, `ev/`) so everything
 shares the same instances, simulator, cost model, and test suite.
 
-### Paper 1 — BATON (papers/baton/, ACCEPTED 2026-11-24 at Computers & OR)
+### Paper 1 — BATON (papers/baton/, PUBLISHED: Computers & OR 197 (2027) 107752, doi:10.1016/j.cor.2026.107752)
 
 SVRPSPD with two coupled layers:
 
@@ -295,7 +295,7 @@ goes to *informative pickup routing* (`papers/informative_pickup_routing/`).
   paper's own `STATUS.md` before touching it; "frozen" is a per-paper
   state, not a repo-wide one, and a paper can move from editable to
   frozen mid-session the moment the author submits it. As of now
-  papers 1 (BATON, accepted; proof corrections only), 2 (TEMPO, TR Part E), 3, 7 (QUASAR, Discover Quantum Science), 8
+  papers 1 (BATON, published; closed), 2 (TEMPO, TR Part E), 3, 7 (QUASAR, Discover Quantum Science), 8
   (RARECERT, Queueing Systems), 9 (SORTIE, EJOR) and 6 (PARCEL, AAMAS 2027) are closed to edits while
   under review, paper 4 is abandoned, paper 11 (PICKCAST) is stopped, and papers 5 (ECLAIR), 10 (TRANSVRP, choosing a venue) and *informative pickup routing* (target: OR Spectrum SI, deadline 2026-12-31) are **open**.
   Manuscript files are named after the paper (`rarecert.tex`, `quasar.tex`,
