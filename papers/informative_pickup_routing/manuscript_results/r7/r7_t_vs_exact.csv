@@ -1,0 +1,6 @@
+quantity,total,median,n
+"exact search seconds, searched cells (total / median / n)",2574.4325225959883,0.022102039999936,7457
+"exact search seconds, certified cells (cert_exact_seconds)",13.253935918971138,0.0005697799997506,2279
+"combined bound alone, searched+certified cells",2272.1490878700133,0.029257151000024302,9736
+"combined bound alone, all cells",18420.039531279013,0.09606197249993895,13524
+"all three bounds + audit, all cells",18443.010768322027,0.09784985049998315,13524

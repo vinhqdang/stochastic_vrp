@@ -1,0 +1,10 @@
+pipeline,total_seconds_headline_machine,median_s_per_cell,p90_s_per_cell,total_seconds_new_machine
+"(0) exact search where graph_product <= 16384, nothing else",2587.686458514959,0.0019353999997662,0.5840718913001421,2587.686458514959
+"(i) three bounds + audit on all cells, exact where small (paper)",37182.56839259002,0.35599931349992164,6.9769830843006355,21017.443290918014
+"(i-c) combined bound only on all cells, exact where small and not certified",37139.338147397255,0.35233096643414097,6.970964113559711,20994.472053875004
+"(ii) bounds + audit on small cells only, exact where small and not certified, LP on large cells",6955.659020847053,0.01490469999998815,1.7656187627003428,4889.13400175202
+"(ii-c) as (ii), combined bound only",6933.703312426636,0.014444547721332522,1.761568184068799,4877.459936922038
+"(v) exact where small, LP where large, no bound",2618.564784970996,0.0071865484997033005,0.5840718913001421,2618.564784970996
+"(iii) all bounds on all cells, LP on every uncertified cell",34684.182206439014,0.1939977529991665,6.7240038382998195,18519.057104767002
+"(iv) LP on every cell, no bound (measured LP time and gain on certified cells)",89.02496196413416,0.006026616500093901,0.00975817289986473,82.96280890898582
+"(iv-c) LP on every cell plus the sample certificate (adopt only if lower > 0), measured",1767.0637964689593,0.022719369000242202,0.30998806070019774,1760.9363176150391

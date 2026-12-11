@@ -1,0 +1,25 @@
+check,value
+rows in h20tim files (done),13524.0
+matched to headline (KEY),13524.0
+unmatched,0.0
+duplicate KEYs in h20tim,0.0
+duplicate KEYs in headline,0.0
+mismatches row_bound (max abs diff 0),0.0
+mismatches box_bound (max abs diff 0),0.0
+mismatches combined_bound (max abs diff 0),0.0
+mismatches prior_cost (max abs diff 0),0.0
+mismatches multioption (max abs diff 0),0.0
+mismatches routes (max abs diff 0),0.0
+mismatches components (max abs diff 0),0.0
+t_row_bound: missing values,0.0
+t_box_bound: missing values,0.0
+t_combined_bound: missing values,0.0
+t_graph_audit: missing values,0.0
+sum of t_* total (s),18443.010768322027
+"screen_seconds total, new run (s)",18443.110052154
+"sum t_* / screen_seconds, new run",0.9999946167521805
+max abs (sum t_* - screen_seconds) per cell (s),0.0008090999999697014
+cells of the new run with a headline-run screen time (R5 skm/cert),13524.0
+"screen_seconds total, headline run, same cells (s)",34608.13586999403
+"screen_seconds total, new run, same cells (s)",18443.110052154
+ratio new / headline (machine noise),0.5329125533208668

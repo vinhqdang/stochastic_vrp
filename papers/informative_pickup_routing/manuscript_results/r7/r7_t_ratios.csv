@@ -1,0 +1,6 @@
+ratio,value
+combined bound alone (searched+certified cells) / exact search (searched + certified),0.8780619770967039
+combined bound alone (all cells) / exact search (searched + certified),7.11834290072764
+combined bound alone (searched+certified cells) / exact search on searched cells only,0.8825824984446823
+combined bound alone (all cells) / exact search on searched cells only,7.154990223905632
+three bounds + audit (all cells) / exact search (searched + certified),7.1272200338004765

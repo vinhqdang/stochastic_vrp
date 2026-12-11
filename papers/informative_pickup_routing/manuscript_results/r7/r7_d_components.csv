@@ -1,0 +1,11 @@
+component,s
+t_row_bound,6.10744759801848
+t_box_bound,7.458211278968914
+t_combined_bound,18420.039531279013
+t_graph_audit,9.405578166024053
+"exact search, searched cells",2574.4325225959883
+"exact search, certified cells (cert_exact_seconds)",13.253935918971138
+"LP, uncertified cells",76.04633644497574
+"LP, certified cells",6.91647246401007
+"LP, large cells",30.878326456036163
+"certificate, all cells (beyond LP)",1677.9735087060533

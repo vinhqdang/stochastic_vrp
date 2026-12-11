@@ -106,9 +106,9 @@ def cell_table(D, N, S, C, dates):
     nsk = ["sk_lp_status", "sk_lp_seconds", "sk_lp_changed", "sk_lp_holdout_gain", "sk_pc_seconds", "sk_pc_adopt", "sk_pc_holdout_gain"]
     X = N[KEY + TCOLS + ["screen_seconds", "graph_product", "multioption"] + nsk].rename(columns={c: c + "_n" for c in nsk}).merge(
         D[KEY + keep], on=KEY, how="inner", validate="one_to_one")
-    S2 = S[KEY + ["sk_lp_status", "sk_lp_seconds", "sk_lp_changed", "sk_lp_holdout_gain", "sk_pc_seconds", "sk_pc_adopt", "sk_pc_holdout_gain",
+    S2 = S[KEY + ["screen_seconds", "sk_lp_status", "sk_lp_seconds", "sk_lp_changed", "sk_lp_holdout_gain", "sk_pc_seconds", "sk_pc_adopt", "sk_pc_holdout_gain",
                   "graph_product"]].add_suffix("_u").rename(columns={k + "_u": k for k in KEY})
-    C2 = C[KEY + ["cert_exact_seconds", "cert_exact_regret"]]
+    C2 = C[KEY + ["cert_exact_seconds", "cert_exact_regret", "screen_seconds"]].rename(columns={"screen_seconds": "screen_seconds_c"})
     X = X.merge(S2, on=KEY, how="left", validate="one_to_one").merge(C2, on=KEY, how="left", validate="one_to_one")
     present = sorted(set(X.date))
     X["didx"] = X.date.map({d: i for i, d in enumerate(present)}).astype(int)
@@ -127,6 +127,16 @@ def cell_table(D, N, S, C, dates):
     X["tb_all"] = X[TCOLS].sum(axis=1)                                                      # three bounds + audit
     X["tb_comb"] = X.t_combined_bound
     X["gp"] = X.graph_product.fillna(X.graph_product_u)
+    # headline-machine times: the headline screen time of each cell, split into parts by the new run's shares;
+    # times measured only on the new machine (LP/certificate on certified cells) scaled by the global machine ratio
+    X["screen_h"] = X.screen_seconds_u.fillna(X.screen_seconds_c).astype(float)
+    X.attrs["machine_ratio"] = float(X.screen_seconds.sum() / X.screen_h.sum())
+    sh = np.where(X.tb_all > 0, X.t_combined_bound / X.tb_all.where(X.tb_all > 0, 1.0), 1.0)
+    X["tb_all_h"] = X.screen_h
+    X["tb_comb_h"] = X.screen_h * sh
+    r = X.attrs["machine_ratio"]
+    X["lp_t_h"] = np.where(cert, X.lp_t / r, X.lp_t)
+    X["pc_t_h"] = np.where(cert, X.pc_t / r, X.pc_t)
     return X, present
 
 
@@ -234,7 +244,9 @@ PIPES = ["(0) exact search where graph_product <= 16384, nothing else",
          "(iv-c) LP on every cell plus the sample certificate (adopt only if lower > 0), measured"]
 
 
-def pipelines(X):
+def pipelines(X, h=False):
+    if h:   # headline-machine times
+        X = X.assign(tb_all=X.tb_all_h, tb_comb=X.tb_comb_h, lp_t=X.lp_t_h, pc_t=X.pc_t_h)
     big = (X.gp > MAXP).values
     cert = X.certc.values
     unc = X.unc.values
@@ -287,9 +299,20 @@ def sec_d(X, T, out):
     out.append(md(pd.DataFrame([{"pipeline": r.pipeline.split(")")[0] + ")", "city": r.city, "base": int(r.base_cells), "total s": f"{r.total_seconds:.0f}",
                                  "gain/base cell [CI]": fc((r.gain_per_base_cell, r.gpc_lo, r.gpc_hi)), "% prior [CI]": fc((r.pct_of_prior, r.pct_lo, r.pct_hi), 2)}
                                 for _, r in PD[PD.city != "Pooled"].iterrows()])) + "\n")
-    # contrasts
-    for k in ("_t", "_g"):
-        pass
+    # headline-machine time version (gains identical)
+    Ph = pipelines(X, h=True)
+    rows = []
+    for name, (t, g) in Ph.items():
+        tt = pd.Series(np.asarray(t, float))
+        rows.append({"pipeline": name, "total_seconds_headline_machine": tt.sum(), "median_s_per_cell": tt.median(), "p90_s_per_cell": tt.quantile(.9),
+                     "total_seconds_new_machine": float(np.asarray(P[name][0], float).sum())})
+    PH = pd.DataFrame(rows)
+    save(PH, "d_pipelines_headline_machine")
+    out.append(f"### D1h. Times on the headline machine (bounds: each cell's headline screen time split by the new run's part shares; LP and certificate "
+               f"on certified cells scaled by 1/{X.attrs['machine_ratio']:.3f}; everything else was measured on the headline machine). Gains as in D1.\n")
+    out.append(md(pd.DataFrame([{"pipeline": r.pipeline, "total s (headline machine)": f"{r.total_seconds_headline_machine:.0f}",
+                                 "median s/cell": f"{r.median_s_per_cell:.5f}", "p90 s/cell": f"{r.p90_s_per_cell:.4f}",
+                                 "total s (D1, mixed)": f"{r.total_seconds_new_machine:.0f}"} for _, r in PH.iterrows()])) + "\n")
     for i, name in enumerate(P):
         X[f"G{i}"] = np.asarray(P[name][1], float)
     cons = [("(iv) minus (v)", 5, 7), ("(iv-c) minus (v)", 5, 8), ("(v) minus (0)", 0, 5)]
