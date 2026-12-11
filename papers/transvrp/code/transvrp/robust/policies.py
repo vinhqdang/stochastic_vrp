@@ -51,13 +51,14 @@ def box_bounds(inst: Instance, r: float):
     return out
 
 
-def budget_dp(inst: Instance, r: float, tree: Tree | None = None):
+def budget_dp(inst: Instance, r: float, tree: Tree | None = None, box=None,
+              return_value=False):
     """Exact frontier for a constant handoff cost by DP over (k, W, survival level),
     levels in {0, 1} U {all box bounds}.  Returns (consistency, plan) or (inf, None)
     if r < r*."""
-    H = inst.const_H
-    assert H is not None, "budget_dp needs a constant handoff cost"
-    box = box_bounds(inst, r)
+    if box is None:
+        assert inst.const_H is not None, "budget_dp needs a constant H or a box"
+        box = box_bounds(inst, r)
     m, Bc = inst.m, inst.B
     levels = sorted({0.0, 1.0} | {v for lu in box.values() for v in lu})
 
@@ -76,8 +77,9 @@ def budget_dp(inst: Instance, r: float, tree: Tree | None = None):
                 return float("inf"), None
             choices = [c for c in levels + [cin] if L - 1e-12 <= c <= hi + 1e-12]
         best = (float("inf"), None)
+        Hk = inst.H(k, w) if k >= 1 else 0.0
         for c in choices:
-            v = (cin - c) * H
+            v = (cin - c) * Hk
             for g, p in zip(inst.G[k], inst.P[k]):
                 w2 = w + g
                 if w2 > Bc:
@@ -91,6 +93,8 @@ def budget_dp(inst: Instance, r: float, tree: Tree | None = None):
     val, _ = V(0, 0, 1.0)
     if not np.isfinite(val):
         return float("inf"), None
+    if return_value:
+        return val - bayes(inst)[0], None
     tree = tree or build_tree(inst)
     c = np.zeros(len(tree.prefixes))
     for i, h in enumerate(tree.prefixes):
@@ -392,3 +396,80 @@ def layered_frontier(inst: Instance, r: float):
         pieces.append((lo, hi, v - vstar))
         total += (hi - lo) * (v - vstar)
     return total, pieces
+
+
+# ------------------------------------------------------------------ variable handoff cost
+def sandwich_boxes(inst: Instance, r: float):
+    """Variable H(k, W) and E(f, W).  Per-state survival boxes such that
+      inner box  =>  robustness <= r            (sufficient; Proposition 6)
+      robustness <= r  =>  outer box            (necessary)
+    using Hmax_k / Hmin_k = max / min of H over reachable decision states at stages <= k.
+    Both equal box_bounds when H is constant."""
+    S = safe_completable(inst)
+    reach = reachable_loads(inst)
+    m = inst.m
+    Hmax, Hmin, hi, lo = {}, {}, -np.inf, np.inf
+    for k in range(1, m):
+        for w in reach[k]:
+            hi, lo = max(hi, inst.H(k, w)), min(lo, inst.H(k, w))
+        Hmax[k], Hmin[k] = hi, lo
+
+    def one(c_coef, rhs, L, U):
+        # constraint c * c_coef <= rhs
+        if c_coef > 1e-12:
+            U = min(U, rhs / c_coef)
+        elif c_coef < -1e-12:
+            L = max(L, rhs / c_coef)
+        elif rhs < -1e-12:
+            L, U = 1.0, 0.0
+        return L, U
+
+    inner, outer = {}, {}
+    for k in range(1, m):
+        for w in reach[k]:
+            Li, Ui, Lo, Uo = 0.0, 1.0, 0.0, 1.0
+            if S[(k, w)]:
+                Li = max(Li, 1.0 - r / Hmax[m - 1])
+                Lo = max(Lo, 1.0 - r / Hmin[k])
+                if k == m - 1:
+                    Lo = max(Lo, 1.0 - r / Hmin[m - 1])
+            for g in inst.G[k]:
+                if w + g <= inst.B:
+                    continue
+                Eg = inst.E(k + 1, w + g)
+                Li, Ui = one(Eg - Hmax[k], r + min(Eg, Hmin[k]) - Hmax[k], Li, Ui)
+                Lo, Uo = one(Eg - Hmin[k], r + min(Eg, inst.H(k, w)) - Hmin[k], Lo, Uo)
+            inner[(k, w)] = (max(Li, 0.0), min(Ui, 1.0))
+            outer[(k, w)] = (max(Lo, 0.0), min(Uo, 1.0))
+    return inner, outer
+
+
+def sandwich_frontier(inst: Instance, r: float, tree: Tree | None = None):
+    """Polynomial certified bounds  lower <= F(r) <= upper  for variable costs.
+    upper comes with a plan (robust by construction); lower is the box-LP relaxation."""
+    inner, outer = sandwich_boxes(inst, r)
+    lo, _ = budget_dp(inst, r, None, box=outer, return_value=True)
+    up, plan = budget_dp(inst, r, tree, box=inner)
+    return lo, up, plan
+
+
+def calibrated_outer(inst: Instance, r: float, tree: Tree, iters: int = 40):
+    """Heuristic upper bound for variable costs: the outer-box DP plan at parameter
+    r' <= r, with r' the largest value (bisection) whose plan has true robustness <= r.
+    Robustness is evaluated on the tree here (small instances); see THEORY_V5.md 6.3
+    for the polynomial evaluator when H depends on the stage only."""
+    def plan(rp):
+        _, outer = sandwich_boxes(inst, rp)
+        return budget_dp(inst, rp, tree, box=outer)
+    lo, hi, best = 0.0, r, (float("inf"), None)
+    C, c = plan(hi)
+    if c is not None and robustness(tree, c) <= r + 1e-9:
+        return evaluate(inst, c, tree)[1], hi
+    for _ in range(iters):
+        mid = 0.5 * (lo + hi)
+        C, c = plan(mid)
+        if c is not None and robustness(tree, c) <= r + 1e-9:
+            best, lo = (evaluate(inst, c, tree)[1], mid), mid
+        else:
+            hi = mid
+    return best

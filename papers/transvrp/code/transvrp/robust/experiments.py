@@ -172,7 +172,40 @@ def sec_q3():
         print(f"  r={r}: max F found={best:.4f}   Phi_1(r)={phi(r):.4f}")
 
 
-SECTIONS = {"dp": sec_dp, "rstar": sec_rstar, "clip": sec_clip, "markov": sec_markov,
+def sec_timing():
+    import time
+    from .fast import Grid
+    from .policies import layered_frontier
+    print("[timing] exact LP vs budget-level DP vs single-coin layered DP (constant H, E)")
+    rng = np.random.default_rng(9)
+    for m, ng in [(4, 5), (5, 5), (6, 4), (6, 5)]:
+        G = [list(range(-(ng // 2), ng - ng // 2))] * m
+        P = [list(rng.dirichlet(np.ones(ng))) for _ in range(m)]
+        inst = make_instance(G, 2, 1.0, 3.0, P=P)
+        r = rstar_formula(inst) + 0.2
+        t0 = time.perf_counter(); tree = build_tree(inst); F, _ = solve_frontier(inst, r, tree)
+        t1 = time.perf_counter(); D, _ = budget_dp(inst, r, None, return_value=True)
+        t2 = time.perf_counter(); Lf, _ = layered_frontier(inst, r); t3 = time.perf_counter()
+        print(f"  m={m} |G|={ng}: prefixes={len(tree.prefixes)} sequences={len(tree.terminals)}"
+              f"  LP {t1 - t0:.2f}s  level-DP {t2 - t1:.4f}s  layered {t3 - t2:.4f}s"
+              f"  |F_LP-F_DP|={abs(F - D):.1e} |F_LP-F_lay|={abs(F - Lf):.1e}")
+    print("[timing] vectorised layered DP on realistic grids (g in -40..40 with drift +8, "
+          "B=150, loads -300..B, H=1, r=0.8)")
+    for m in [8, 15, 22]:
+        for B, kind in [(150, "constant E"), (150, "E grows with overflow")]:
+            gv = np.arange(-40, 41)
+            P = [np.exp(-0.5 * ((gv - 8) / 15.0) ** 2) for _ in range(m)]
+            P = [p / p.sum() for p in P]
+            if kind == "constant E":
+                Ef = lambda f, W: 3.0 + 0.0 * np.asarray(W)
+            else:
+                Ef = lambda f, W, B=B: 2.0 + 0.02 * (np.asarray(W) - B)
+            gr = Grid(m, gv, P, B, 1.0, Ef, -300)
+            t0 = time.perf_counter(); F, nl = gr.frontier(0.8); t1 = time.perf_counter()
+            print(f"  m={m} grid={gr.nW} |G|={len(gv)} {kind}: layers={nl} F={F:.4f} time {t1 - t0:.2f}s")
+
+
+SECTIONS = {"timing": sec_timing, "dp": sec_dp, "rstar": sec_rstar, "clip": sec_clip, "markov": sec_markov,
             "q3": sec_q3}
 
 if __name__ == "__main__":
