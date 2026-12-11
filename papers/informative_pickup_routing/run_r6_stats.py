@@ -32,8 +32,8 @@ E3, E5, E6 = B5.E3, B5.E5, R6 / "e4"
 CITIES = list(NAMES.values()) + ["Pooled"]
 VARS5 = ["feelo", "feehi", "spd15", "spd40", "resp4", "resp15"]
 VARS6 = ["bayrnd", "emghi", "kmhi", "emglo"]
-DESC = {**B5.DESC, "bayrnd": "bays at random places (default: next to first stops)", "emghi": "emergency unloading fee 80 (default 50)",
-        "kmhi": "price per km 0.20 (default 0.10)", "emglo": "emergency unloading fee 20 (default 50)"}
+DESC = {**B5.DESC, "bayrnd": "bays at random places (default: next to first stops)", "emghi": "emergency callout fee 80 (default 40)",
+        "kmhi": "price per km 0.20 (default 0.10)", "emglo": "emergency callout fee 20 (default 40)"}
 MAX_PRODUCT = 16384
 f, fc, sel = B5.f, B5.fc, B5.sel
 NOTES = []
@@ -397,6 +397,8 @@ def sec_d(D, S, C, T, out):
     P["(i) screen all, exact search where graph_product <= 16384 (paper)"] = (scr + X.exact_t, X.g_searched.values)
     P["(ii) tiered: LP direct if graph_product > 16384, else screen + exact"] = (
         np.where(big, X.lp_t, scr + X.exact_t), np.where(big, X.lp_g, X.g_searched.values))
+    P["(v) exact search where graph_product <= 16384, LP where larger, no screen"] = (
+        np.where(big, X.lp_t, np.where(X.cat == "certified", cert_ex, X.exact_t)), np.where(big, X.lp_g, X.g_searched.values))
     P["(iii) screen all, LP on every uncertified cell, no exact search"] = (scr + np.where(unc, X.lp_t, 0.0), np.where(unc, X.lp_g, 0.0))
     P["(iv) LP on all cells, no screen (certified cells: time imputed, gain assumed 0)"] = (X.lp_all_t.values, np.where(unc, X.lp_g, 0.0))
     rows = []
