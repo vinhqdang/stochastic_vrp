@@ -1,0 +1,20 @@
+quantity,value
+changed base cells,6799.0
+uncertified base cells,11245.0
+changed / uncertified base cells,0.6046242774566474
+"searched (uncertified, search run) base cells",7457.0
+changed among searched base cells,6799.0
+changed / searched base cells,0.9117607617004158
+changed among skipped/certified base cells (should be 0),0.0
+Jilin: changed / searched base cells,0.9351535836177475
+Jilin: changed / uncertified base cells,0.9159503342884432
+Yantai: changed / searched base cells,0.954370533260033
+Yantai: changed / uncertified base cells,0.7100204498977505
+Shanghai: changed / searched base cells,0.8981288981288982
+Shanghai: changed / uncertified base cells,0.36891545687446625
+Hangzhou: changed / searched base cells,0.8402476780185758
+Hangzhou: changed / uncertified base cells,0.5794192997438087
+Chongqing: changed / searched base cells,0.9148514851485149
+Chongqing: changed / uncertified base cells,0.456973293768546
+Pooled: changed / searched base cells,0.9117607617004158
+Pooled: changed / uncertified base cells,0.6046242774566474

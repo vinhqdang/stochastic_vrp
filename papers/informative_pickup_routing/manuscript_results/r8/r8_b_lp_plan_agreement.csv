@@ -1,0 +1,13 @@
+cells,city,n,LP plan = exact-search plan
+finished search,Jilin,2035,0.9479115479115479
+finished search,Yantai,1768,0.8218325791855203
+finished search,Shanghai,793,0.8738965952080706
+finished search,Hangzhou,1134,0.6984126984126984
+finished search,Chongqing,959,0.8018769551616267
+finished search,Pooled,6689,0.842577365824488
+unfinished search (exact plan = best found in 2 s),Jilin,16,0.6875
+unfinished search (exact plan = best found in 2 s),Yantai,51,0.3333333333333333
+unfinished search (exact plan = best found in 2 s),Shanghai,169,0.22485207100591717
+unfinished search (exact plan = best found in 2 s),Hangzhou,481,0.18711018711018712
+unfinished search (exact plan = best found in 2 s),Chongqing,51,0.19607843137254902
+unfinished search (exact plan = best found in 2 s),Pooled,768,0.21614583333333334
