@@ -26,9 +26,15 @@ s = re.sub(r"\\includegraphics(\[[^]]*\])?\{submission_trip/figures/([^}]+)\}",
 bib = "\\bibliographystyle{elsarticle-harv}\n\\bibliography{tempo_trip}\n"
 assert bib in s
 s = s.replace(bib, bbl.read_text())
-for bad in ("Quang", "buv.edu", "British University", "github.com/vinhqdang",
-            "Dat Le", "Dinh", "datla", "uef.edu", "UEF", "Economics and Finance",
-            "Millennia", "maeducation", "\\input{", "\\ifanon", "\\bibliography{"):
-    assert bad not in s, bad
+# Author names may appear only in the third-person BATON reference (Dang, Vu and Nguyen 2027).
+chk = re.sub(r"\\bibitem\[\{Dang et~al\.\(2027\).*?(?=\\bibitem|\\end\{thebibliography\})", "", s, flags=re.S)
+assert "Optimal-stopping recourse" not in chk  # the BATON item was found and removed for the check
+for bad in ("Quang", "Dang", "buv.edu", "BUV", "British University", "github.com/vinhqdang",
+            "Dat Le", "Dinh", "datla", "uef.edu", "UEF", "UEH", "ueh.edu", "Economics and Finance",
+            "University of Economics Ho Chi Minh City", "Millennia", "maeducation", "Nguyen",
+            "Hoang-Viet", "Phuc-Son", "\\input{", "\\ifanon", "\\bibliography{"):
+    assert bad not in chk, bad
+assert not re.search(r"\bVu\b", chk), "Vu"
+assert "did not receive any specific grant" not in s
 dst.write_text(s)
 print(f"resolved {n} anonymisation blocks -> {dst}")
