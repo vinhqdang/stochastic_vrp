@@ -103,8 +103,8 @@ def prow(k):
 # grouped by what runs on which cells; within a group the version without the bound comes first
 rows = ([prow(k) for k in ["(0)", "(i)"]] + [r"\midrule"] + [prow(k) for k in ["(v)", "(ii)"]] + [r"\midrule"]
         + [prow(k) for k in ["(iv)", "(iii)", "(iv-c)"]])
-write("tab_r7_pipes.tex", tabular(rows, r"p{6.1cm}rrrr", HDR))
-write("tab_r7_pipes_c.tex", tabular([prow(k) for k in ["(i-c)", "(ii-c)"]], r"p{6.1cm}rrrr", HDR))
+write("tab_r7_pipes.tex", tabular(rows, r"p{5.0cm}rrrr", HDR))
+write("tab_r7_pipes_c.tex", tabular([prow(k) for k in ["(i-c)", "(ii-c)"]], r"p{5.0cm}rrrr", HDR))
 for k in ["(0)", "(i)", "(i-c)", "(ii)", "(ii-c)", "(v)", "(iii)", "(iv)", "(iv-c)"]:
     x = pi.loc[k]
     note(f"pipeline {k} (headline-machine seconds)",
