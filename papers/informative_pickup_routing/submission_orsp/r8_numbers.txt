@@ -1,0 +1,48 @@
+city gain, pipeline (0), Jilin (percent of prior cost): 2.003 [0.255,3.743] raw p 0.0252 Holm(5) 0.1008
+city gain, pipeline (v), Jilin (percent of prior cost): 1.915 [0.133,3.671] raw p 0.0328 Holm(5) 0.1312
+city gain, pipeline (iv), Jilin (percent of prior cost): 1.965 [0.163,3.744] raw p 0.0304 Holm(5) 0.1216
+city gain, pipeline (0), Yantai (percent of prior cost): 1.484 [0.854,2.101] raw p 0.0002 Holm(5) 0.0010
+city gain, pipeline (v), Yantai (percent of prior cost): 2.776 [1.896,3.617] raw p 0.0002 Holm(5) 0.0010
+city gain, pipeline (iv), Yantai (percent of prior cost): 2.646 [1.758,3.491] raw p 0.0002 Holm(5) 0.0010
+city gain, pipeline (0), Shanghai (percent of prior cost): 0.148 [-0.074,0.370] raw p 0.1852 Holm(5) 0.5555
+city gain, pipeline (v), Shanghai (percent of prior cost): 0.344 [-0.139,0.819] raw p 0.1656 Holm(5) 0.4968
+city gain, pipeline (iv), Shanghai (percent of prior cost): 0.327 [-0.162,0.808] raw p 0.1876 Holm(5) 0.5627
+city gain, pipeline (0), Hangzhou (percent of prior cost): 0.230 [-0.205,0.660] raw p 0.2972 Holm(5) 0.5555
+city gain, pipeline (v), Hangzhou (percent of prior cost): 0.202 [-0.339,0.745] raw p 0.4734 Holm(5) 0.9467
+city gain, pipeline (iv), Hangzhou (percent of prior cost): 0.140 [-0.462,0.732] raw p 0.6525 Holm(5) 1.0000
+city gain, pipeline (0), Chongqing (percent of prior cost): -0.323 [-0.873,0.206] raw p 0.2368 Holm(5) 0.5555
+city gain, pipeline (v), Chongqing (percent of prior cost): 0.026 [-0.922,0.933] raw p 0.9527 Holm(5) 0.9527
+city gain, pipeline (iv), Chongqing (percent of prior cost): 0.053 [-0.884,0.957] raw p 0.9109 Holm(5) 1.0000
+city gain, pipeline (0), Pooled (percent of prior cost): 0.438 [0.230,0.647]
+city gain, pipeline (v), Pooled (percent of prior cost): 0.760 [0.477,1.034]
+city gain, pipeline (iv), Pooled (percent of prior cost): 0.724 [0.424,1.020]
+LP plan = exact-search plan, Jilin: finished 2035 cells 0.9479; unfinished 16 cells 0.6875
+LP plan = exact-search plan, Yantai: finished 1768 cells 0.8218; unfinished 51 cells 0.3333
+LP plan = exact-search plan, Shanghai: finished 793 cells 0.8739; unfinished 169 cells 0.2249
+LP plan = exact-search plan, Hangzhou: finished 1134 cells 0.6984; unfinished 481 cells 0.1871
+LP plan = exact-search plan, Chongqing: finished 959 cells 0.8019; unfinished 51 cells 0.1961
+LP plan = exact-search plan, Pooled: finished 6689 cells 0.8426; unfinished 768 cells 0.2161
+bound against search, Search finished: n 6689; bound 2988 s; search 1033 s; ratio 2.893; bound faster on 0.1887
+bound against search, Search finished or certified: n 8968; bound 3040 s; search 1046 s; ratio 2.906; bound faster on 0.2122
+bound against search, Search capped at two seconds: n 768; bound 1288 s; search 1542 s; ratio 0.836; bound faster on 0.7539
+bound against search, All cells with a search or a certificate: n 9736; bound 4328 s; search 2588 s; ratio 1.673; bound faster on 0.2549
+improvable: changed base cells: 6799.0000
+improvable: uncertified base cells: 11245.0000
+improvable: changed / uncertified base cells: 0.6046
+improvable: searched (uncertified, search run) base cells: 7457.0000
+improvable: changed among searched base cells: 6799.0000
+improvable: changed / searched base cells: 0.9118
+improvable: changed among skipped/certified base cells (should be 0): 0.0000
+improvable: Jilin: changed / searched base cells: 0.9352
+improvable: Jilin: changed / uncertified base cells: 0.9160
+improvable: Yantai: changed / searched base cells: 0.9544
+improvable: Yantai: changed / uncertified base cells: 0.7100
+improvable: Shanghai: changed / searched base cells: 0.8981
+improvable: Shanghai: changed / uncertified base cells: 0.3689
+improvable: Hangzhou: changed / searched base cells: 0.8402
+improvable: Hangzhou: changed / uncertified base cells: 0.5794
+improvable: Chongqing: changed / searched base cells: 0.9149
+improvable: Chongqing: changed / uncertified base cells: 0.4570
+improvable: Pooled: changed / searched base cells: 0.9118
+improvable: Pooled: changed / uncertified base cells: 0.6046
+share of the adopted certificate changes that lose (skipped cells; r5_numbers.txt): 0.676

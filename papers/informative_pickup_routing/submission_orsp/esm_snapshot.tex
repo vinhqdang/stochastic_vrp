@@ -9,7 +9,7 @@ This section documents the recorded-data experiments reported in Section~\ref{ma
 \begin{table}[htbp]
 \centering
 \footnotesize
-\caption{Status of the snapshot cells at $H=20$ (all 92 days, 13,506 cells with more than one feasible first visit, median-load capacity). Certified: combined price bound zero. Skipped (size): exact search not started because the menu product exceeds 16,384. Unfinished: search stopped at two seconds. Improvable: share of the uncertified cells with a strictly better fitted plan. Changed: cells with a plan that differs from the prior-mean plan. Overflow frequency: share of training days with route load above capacity, averaged over routes}
+\caption{Status of the snapshot cells at $H=20$ (all 92 days, 13,506 cells with more than one feasible first visit, median-load capacity). Certified: combined price bound zero. Skipped (size): exact search not started because the menu product exceeds 16,384. Unfinished: search stopped at two seconds. Improvable: share of the uncertified cells (skipped cells are in the denominator) with a strictly better fitted plan; pooled, 60.5\% of the 11,245 uncertified cells and 91.2\% of the 7,457 in which search ran. Changed: cells with a plan that differs from the prior-mean plan. Overflow frequency: share of training days with route load above capacity, averaged over routes}
 \label{tab:r3-status}
 \resizebox{\textwidth}{!}{\input{tab_r3_status}}
 \end{table}
@@ -295,6 +295,14 @@ Table~\ref{tab:r6-sens-city} gives the gain per cell by city for the ten variant
 \input{tab_r6_sens_con_city}
 \end{table}
 
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Pooled gain as a percentage of the cost of the prior-mean plan under the ten variants of Table~\ref{main-tab:r5-sens}: day-cluster interval (10,000 resamples) and weekly-block interval (7-day blocks)}
+\label{tab:r8-sens-wk}
+\input{tab_r6_sens_wk}
+\end{table}
+
 \subsection{Number of standbys and window design by city}\label{sec:r6-split}
 
 Table~\ref{tab:r6-split-city-levels} gives the gain per cell by city for each level of the two design attributes and Table~\ref{tab:r6-split-city} the contrasts of Table~\ref{tab:split} by city. The number of standbys matters in Jilin (four minus two standbys $+1.16$ percentage points [0.02, 2.33], $p=0.046$, without multiplicity adjustment) and in no other city; in Chongqing both levels are negative. No window-design contrast is significant in any city.
@@ -349,7 +357,7 @@ Table~\ref{tab:lade-screen} summarises the status of the cells by city for the w
 
 The combined bound exceeded the exact fitted regret on every one of the 6,689 cells solved exactly. Of these, 6,353 have positive regret and 336 have regret zero although the bound did not certify (mean bound 1.19). Table~\ref{tab:r5-tight} gives the ratio of the bound to the regret on the 6,353 cells and the time used. The bound is exact (within $10^{-9}$ of the regret) on 15\% of these cells, within 50\% on 62\%, within a factor 2 on 77\% and within a factor 5 on 93\%. The median ratios to the regret are 2.06 for the row-state bound, 1.50 for the box bound and 1.26 for the combined bound.
 
-Time. The timed interval (row-state bound, box bound, combined bound and graph audit; Section~\ref{sec:r7-time}) took 53 seconds on the 2,279 certified rows and 34,555 seconds on the rows that are not certified (4,297 seconds on the 7,457 searched cells and 30,258 seconds on the 3,788 skipped cells). The exact search on the searched cells took 2,574 seconds, a mean of 0.35 seconds and a median of 0.02 seconds. The exact search that the certified cells would have needed took about 13 seconds when run, and an estimate from the searched cells of the same city and menu size gives 20 to 21 seconds (0.8\% of the search time). Certification therefore saves no compute here, and the combined bound is 99.9\% of the timed interval (Table~\ref{tab:r7-parts}); the certified cells have a median graph product of 3 against 288 for the searched cells and 186,624 for the skipped cells. The timed interval is more expensive than exact search on the cells it cannot certify and that are searched afterwards (about 0.6 seconds on average against 0.3 seconds).
+Time. The timed interval (row-state bound, box bound, combined bound and graph audit; Section~\ref{sec:r7-time}) took 53 seconds on the 2,279 certified rows and 34,555 seconds on the rows that are not certified (4,297 seconds on the 7,457 searched cells and 30,258 seconds on the 3,788 skipped cells). The exact search on the searched cells took 2,574 seconds, a mean of 0.35 seconds and a median of 0.02 seconds. The exact search that the certified cells would have needed took about 13 seconds when run, and an estimate from the searched cells of the same city and menu size gives 20 to 21 seconds (0.8\% of the search time). Against search capped at two seconds per cell, certification therefore saves no compute in this implementation (Table~\ref{tab:r8-ratio}), and the combined bound is 99.9\% of the timed interval (Table~\ref{tab:r7-parts}); the certified cells have a median graph product of 3 against 288 for the searched cells and 186,624 for the skipped cells. The timed interval is more expensive than exact search on the cells it cannot certify and that are searched afterwards (about 0.6 seconds on average against 0.3 seconds).
 
 \begin{table}[htbp]
 \centering
@@ -414,7 +422,15 @@ Table~\ref{tab:r6-deciles} splits the 13,524 cells of the run into deciles of th
 
 \subsection{What the timed interval contains, and the corrected pipelines}\label{sec:r7-time}
 
-The interval that Table~\ref{main-tab:pipes} and Section~\ref{sec:r6-time} call the time of the bound is the wall time of the row-state bound, the box bound, the combined (probability-tier) bound and the graph audit of one cell. The menu product that decides whether a cell is small is the largest product, over the connected components of the menu graph, of the numbers of joint option states of the routes. The graph audit computes it inside the timed interval, at 0.05\% of the interval. Table~\ref{tab:r7-parts} gives the share of each part, measured by timing the four parts separately on all 13,524 cells in a rerun on a faster machine (the shares are dimensionless; the cell statuses, bounds, menus and plans of the rerun are identical to those of the headline run). The combined bound is 99.9\% of the interval, 97.0\% on certified cells and 99.9\% on skipped cells. Seconds in this article are those of the headline run: the rerun took 0.53 of the headline time for the interval, so its seconds are not mixed in. The ratios below use the headline seconds of the interval split by these shares. On the cells where exact search runs (the certified and the searched cells), the combined bound costs 1.7 times the exact search (about 4,300 seconds against 2,588); over all cells it costs 13.4 times, and 87\% of its time is spent on the 3,788 skipped cells.
+The interval that Table~\ref{main-tab:pipes} and Section~\ref{sec:r6-time} call the time of the bound is the wall time of the row-state bound, the box bound, the combined (probability-tier) bound and the graph audit of one cell. The menu product that decides whether a cell is small is the largest product, over the connected components of the menu graph, of the numbers of joint option states of the routes. The graph audit computes it inside the timed interval, at 0.05\% of the interval. Table~\ref{tab:r7-parts} gives the share of each part, measured by timing the four parts separately on all 13,524 cells in a rerun on a faster machine (the shares are dimensionless; the cell statuses, bounds, menus and plans of the rerun are identical to those of the headline run). The combined bound is 99.9\% of the interval, 97.0\% on certified cells and 99.9\% on skipped cells. Seconds in this article are those of the headline run: the rerun took 0.53 of the headline time for the interval, so its seconds are not mixed in. The ratios below use the headline seconds of the interval split by these shares. On the cells where exact search runs (the certified and the searched cells), the combined bound costs 1.7 times the exact search (about 4,300 seconds against 2,588); over all cells it costs 13.4 times, and 87\% of its time is spent on the 3,788 skipped cells. The cap on exact search is two seconds and 768 of these searches reached it, so Table~\ref{tab:r8-ratio} separates the cells: where the search finished the bound costs 2.9 times the search and is faster on 18.9\% of the cells, and only where the search was capped is the bound cheaper (0.84 times). Bound seconds are the headline screen seconds of each cell times its combined-bound share in the rerun.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Combined bound against exact search by search outcome ($H=20$, median-load capacity; headline-machine seconds; ratio of the two sums; Bound faster: share of the cells in which the bound took less time than the search)}
+\label{tab:r8-ratio}
+\input{tab_r8_ratio}
+\end{table}
 
 \begin{table}[htbp]
 \centering
@@ -443,14 +459,34 @@ Table~\ref{main-tab:pipes} labels the pipelines as follows. In (i) and (ii) the 
 \input{tab_r7_pipes_c}
 \end{table}
 
-Table~\ref{tab:r7-contrasts} gives the paired contrasts between pipelines, in percentage points of the cost of the prior-mean plan, pooled and by city. The pooled contrasts are adjusted by Holm's method over the three of them. Pipeline (iv) differs from (v) by $-0.04$ percentage points ($p$ not significant, Yantai $-0.13$, $p=0.054$); (iv-c) differs from (v) by $-0.02$ pooled and by $-0.76$ in Yantai; (v) exceeds (0) by $+0.32$ pooled and by $+1.29$ in Yantai, the only city with a significant difference. Table~\ref{tab:r7-incr} splits the increment of (v) over (0), which is the holdout gain of the proposal on the 3,788 skipped cells and zero elsewhere, by city: Yantai contributes 66\% of it, and the other four cities have intervals that include zero. Per skipped cell the increment is 1.95 [0.69, 3.18], which is 0.63\% [0.23, 1.03] of the prior cost of those cells.
+Table~\ref{tab:r7-contrasts} gives the paired contrasts between pipelines, in percentage points of the cost of the prior-mean plan, pooled and by city. The pooled contrasts are adjusted by Holm's method over the three of them, and the city-level $p$-values by Holm's method over all 15 (three contrasts times five cities; last column). Both Yantai contrasts with the proposal survive that adjustment ((iv-c) $-$ (v), Holm $p=0.008$; (v) $-$ (0), $p=0.003$) and remain exploratory because the pipelines were defined after the results were seen; (iv) $-$ (v) in Yantai has Holm $p=0.70$ and the other twelve city-level contrasts 1.00. Pipeline (iv) differs from (v) by $-0.04$ percentage points ($p$ not significant, Yantai $-0.13$, $p=0.054$); (iv-c) differs from (v) by $-0.02$ pooled and by $-0.76$ in Yantai; (v) exceeds (0) by $+0.32$ pooled and by $+1.29$ in Yantai, the only city with a significant difference. Table~\ref{tab:r7-incr} splits the increment of (v) over (0), which is the holdout gain of the proposal on the 3,788 skipped cells and zero elsewhere, by city: Yantai contributes 66\% of it, and the other four cities have intervals that include zero. Per skipped cell the increment is 1.95 [0.69, 3.18], which is 0.63\% [0.23, 1.03] of the prior cost of those cells.
+
+Table~\ref{tab:r8-city} gives the gain by city under pipelines (0), (v) and (iv). Chongqing moves from $-0.32$\% under (0) to 0.03\% under (v), Shanghai roughly doubles, and after Holm adjustment over the five cities within each pipeline only Yantai is significant under any of them. The city ranking under (0) therefore partly reflects the zero gain counted on the cells in which exact search is skipped.
 
 \begin{table}[htbp]
 \centering
 \footnotesize
-\caption{Paired contrasts between pipelines ($H=20$, median-load capacity, 13,506 base cells), in percentage points of the cost of the prior-mean plan. Intervals resample days (10,000 resamples) or, weekly, 7-day blocks; $p$: bootstrap $p$-value of a zero difference; Holm: over the three pooled contrasts}
+\caption{Gain by city under pipelines (0), (v) and (iv) ($H=20$, median-load capacity), percent of the cost of the prior-mean plan with day-cluster intervals (10,000 resamples) and, in parentheses, the Holm-adjusted $p$-value across the five cities within the pipeline. Pipelines (v) and (iv) were defined after the results were seen}
+\label{tab:r8-city}
+\resizebox{\textwidth}{!}{\input{tab_r8_city}}
+\end{table}
+
+\emph{Why the proposal and exact search are both offered.} On the cells in which exact search finished, the plan of the linear-programming proposal equals the exact-search plan on 84.3\% of the 6,689 cells (Table~\ref{tab:r8-agree}); where the search was capped, the exact-search plan is only the best found in two seconds, and the agreement is 21.6\%. The plan agreement is the clean comparison, because the proposal's own policy cost is computed under a different evaluation. Despite the disagreement on 15.7\% of the finished cells, the realised costs of (iv) and (v) differ by $-0.04$ percentage points [$-0.10$, 0.03] (Table~\ref{tab:r7-contrasts}), while (iv) takes 89 seconds and (v) 2,619. Pipeline (v) carries a per-cell proof of fitted optimality on the small cells where the search finished; pipeline (iv) is cheaper. Neither is ranked by realised cost.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Plan of the linear-programming proposal against the exact-search plan on the cells in which exact search ran ($H=20$, median-load capacity; share of cells with the same plan). Where the search was capped at two seconds, the exact plan is the best plan found}
+\label{tab:r8-agree}
+\input{tab_r8_agree}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Paired contrasts between pipelines ($H=20$, median-load capacity, 13,506 base cells), in percentage points of the cost of the prior-mean plan. Intervals resample days (10,000 resamples) or, weekly, 7-day blocks; $p$: bootstrap $p$-value of a zero difference; Holm (pooled, 3): over the three pooled contrasts; Holm (15 cities): over the 15 city-level contrasts. Raw $p$-values below 0.001 are at the resolution of 10,000 resamples}
 \label{tab:r7-contrasts}
-\input{tab_r7_contrasts}
+\resizebox{\textwidth}{!}{\input{tab_r7_contrasts}}
 \end{table}
 
 \begin{table}[htbp]

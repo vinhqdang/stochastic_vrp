@@ -39,7 +39,7 @@ def ci(m, lo, hi, nd=2):
 
 
 def pv(p):
-    return "$<$0.001" if p < 0.001 else (f"{p:.3f}" if p < 0.1 else f"{p:.2f}")
+    return f"{p:.4f}".rstrip("0") if p < 0.001 else (f"{p:.3f}" if p < 0.1 else f"{p:.2f}")
 
 
 def mm(s):
@@ -98,10 +98,10 @@ cert = pd.read_csv(R5 / "r5b_c_certified_time.csv").set_index("city")
 stim = pd.read_csv(R5 / "r5b_c_screen_timing.csv").set_index("status")
 sstat = pd.read_csv(R5 / "r5e_status_shares.csv").set_index("city")
 
-NAME = {"default": "Default", "feelo": "Transfer fee 2.5", "feehi": "Transfer fee 10", "spd15": "Speed 15 km/h",
-        "spd40": "Speed 40 km/h", "resp4": "Response 4 min", "resp15": "Response 15 min",
-        "bayrnd": "Random bays", "emglo": "Emergency fee 20", "emghi": "Emergency fee 80",
-        "kmhi": "Price per km 0.20"}
+NAME = {"default": "Default", "feelo": "Transfer 2.5", "feehi": "Transfer 10", "spd15": "Speed 15",
+        "spd40": "Speed 40", "resp4": "Response 4 min", "resp15": "Response 15 min",
+        "bayrnd": "Random bays", "emglo": "Emerg. fee 20", "emghi": "Emerg. fee 80",
+        "kmhi": "Per km 0.20"}
 def sstk(a, b):
     return r"\shortstack[r]{" + a + r"\\\relax " + b + "}"
 
@@ -117,17 +117,19 @@ for v in ORDER:
     s = sens[(sens.variant == v) & (sens.city == "Pooled")].iloc[0]
     lab = NAME[v] + (f" ({int(x['base cells']):,})" if int(x["base cells"]) != 13506 else "")
     if v == "default":
-        rows.append([lab, mm(x["gain/cell [day CI]"]), sstk(mm(x["% prior [day CI]"]), mm(x["wk7 CI"])), "", "", ""])
+        rows.append([lab, mm(x["gain/cell [day CI]"]), mm(x["% prior [day CI]"]), "", "", ""])
     else:
-        rows.append([lab, mm(x["gain/cell [day CI]"]), sstk(mm(x["% prior [day CI]"]), mm(x["wk7 CI"])),
+        rows.append([lab, mm(x["gain/cell [day CI]"]), mm(x["% prior [day CI]"]),
                      mm(x["contrast pp vs default [CI]"]), f"{pv(x.p)} ({pv(x['Holm p'])})", f"{x['status changed %']:.1f}\\%"])
     note(f"sensitivity {v}", f"cells {int(x['base cells'])} gain {x['gain/cell [day CI]']} pct {x['% prior [day CI]']} wk7 {x['wk7 CI']} "
          f"contrast pp {x['contrast pp vs default [CI]']} p {x.p:.4f} holm {x['Holm p']:.4f} status changed {x['status changed %']}%"
          f" (unrounded gain {s.gain_per_cell:.3f}, pct {s.pct_of_prior:.3f})")
 rows.insert(1, r"\midrule")
 rows.insert(8, r"\midrule")
+wkrows = [[(NAME[v] + (f" ({int(p.loc[v]['base cells']):,})" if int(p.loc[v]["base cells"]) != 13506 else "")), mm(p.loc[v]["% prior [day CI]"]), mm(p.loc[v]["wk7 CI"])] for v in ORDER]
+write("tab_r6_sens_wk.tex", tabular(wkrows, "lrr", r"Variant & \shortstack{\% of cost, days\\{[}95\% CI{]}} & \shortstack{\% of cost, weekly\\blocks {[}95\% CI{]}}"))
 write("tab_r6_sens.tex", tabular(rows, "lrrrrr",
-      r"Variant & \shortstack{Gain per cell\\{[}95\% CI{]}} & \shortstack{\% of cost {[}95\% CI{]}\\weekly blocks} & "
+      r"Variant & \shortstack{Gain per cell\\{[}95\% CI{]}} & \shortstack{\% of cost\\{[}95\% CI{]}} & "
       r"\shortstack{Minus default, pp\\{[}95\% CI{]}} & \shortstack{$p$\\(Holm $p$)} & \shortstack{Status\\changed}"))
 pp = pool[pool.variant != "default"]
 pcts = [float(re.match(r"-?[\d.]+", s).group()) for s in pool["% prior [day CI]"]]

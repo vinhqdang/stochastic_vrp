@@ -21,7 +21,7 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 RES = HERE.parent / "manuscript_results"
-R5, R7 = RES / "r5", RES / "r7"
+R5, R7, R8 = RES / "r5", RES / "r7", RES / "r8"
 OUT = HERE
 CITIES = ["Jilin", "Yantai", "Shanghai", "Hangzhou", "Chongqing"]
 M = "$-$"
@@ -41,7 +41,7 @@ def ci(m, lo, hi, nd=2):
 
 
 def pv(p):
-    return "$<$0.001" if p < 0.001 else (f"{p:.3f}" if p < 0.1 else f"{p:.2f}")
+    return f"{p:.4f}".rstrip("0") if p < 0.001 else (f"{p:.3f}" if p < 0.1 else f"{p:.2f}")
 
 
 def tabular(rows, spec, header, pre=""):
@@ -63,6 +63,7 @@ def note(key, value):
 pipe = pd.read_csv(R7 / "r7_d_pipelines.csv")
 head = pd.read_csv(R7 / "r7_d_pipelines_headline_machine.csv")
 con = pd.read_csv(R7 / "r7_d_contrasts.csv")
+c15 = pd.read_csv(R8 / "r8_e_city_contrasts_holm.csv").set_index(["contrast", "city"]).holm_15_city
 inc = pd.read_csv(R7 / "r7_i_increment.csv").set_index("city")
 cl = pd.read_csv(R7 / "r7_l_certified_lp.csv").set_index("city")
 parts = pd.read_csv(R7 / "r7_t_parts_by_status.csv")
@@ -100,8 +101,8 @@ def prow(k):
 
 
 rows = [prow(k) for k in ["(0)", "(i)", "(ii)", "(v)"]] + [r"\midrule"] + [prow(k) for k in ["(iii)", "(iv)", "(iv-c)"]]
-write("tab_r7_pipes.tex", tabular(rows, r"p{5.3cm}rrrr", HDR))
-write("tab_r7_pipes_c.tex", tabular([prow(k) for k in ["(i-c)", "(ii-c)"]], r"p{5.3cm}rrrr", HDR))
+write("tab_r7_pipes.tex", tabular(rows, r"p{6.1cm}rrrr", HDR))
+write("tab_r7_pipes_c.tex", tabular([prow(k) for k in ["(i-c)", "(ii-c)"]], r"p{6.1cm}rrrr", HDR))
 for k in ["(0)", "(i)", "(i-c)", "(ii)", "(ii-c)", "(v)", "(iii)", "(iv)", "(iv-c)"]:
     x = pi.loc[k]
     note(f"pipeline {k} (headline-machine seconds)",
@@ -121,13 +122,14 @@ for cn in ["(v) minus (0)", "(iv) minus (v)", "(iv-c) minus (v)"]:
     for c in CITIES + ["Pooled"]:
         x = sub.loc[c]
         holm = x.holm_pp_pooled if c == "Pooled" else float("nan")
+        h15 = "" if c == "Pooled" else pv(c15[(cn, c)])
         crow.append([NAMES[cn] if c == CITIES[0] else "", c, ci(x.pp, x.pp_lo, x.pp_hi, 3),
-                     f"[{sg(x.pp_wk7_lo, 3)}, {sg(x.pp_wk7_hi, 3)}]", pv(x.pp_p), "" if pd.isna(holm) else pv(holm)])
+                     f"[{sg(x.pp_wk7_lo, 3)}, {sg(x.pp_wk7_hi, 3)}]", pv(x.pp_p), "" if pd.isna(holm) else pv(holm), h15])
         note(f"contrast {cn}, {c}", f"{x.pp:.3f} [{x.pp_lo:.3f},{x.pp_hi:.3f}] wk7 [{x.pp_wk7_lo:.3f},{x.pp_wk7_hi:.3f}] p {x.pp_p:.4f}"
              + ("" if pd.isna(holm) else f" Holm {holm:.4f}") + f"; per cell {x.per_cell:.3f} [{x.pc_lo:.3f},{x.pc_hi:.3f}]")
     crow.append(r"\midrule") if cn != "(iv-c) minus (v)" else None
-write("tab_r7_contrasts.tex", tabular(crow, "llrrrr", r"Contrast & City & \shortstack{Difference, percentage\\points {[}95\% CI{]}} & "
-                                      r"\shortstack{Weekly\\blocks} & $p$ & \shortstack{Holm $p$\\(pooled)}"))
+write("tab_r7_contrasts.tex", tabular(crow, "llrrrrr", r"Contrast & City & \shortstack{Difference, percentage\\points {[}95\% CI{]}} & "
+                                      r"\shortstack{Weekly\\blocks} & $p$ & \shortstack{Holm $p$\\(pooled, 3)} & \shortstack{Holm $p$\\(15 cities)}"))
 
 # ---- increment of (v) over (0) by city
 irow = []
