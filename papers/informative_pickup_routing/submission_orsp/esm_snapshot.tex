@@ -481,6 +481,16 @@ Table~\ref{tab:r8-city} gives the gain by city under pipelines (0), (v) and (iv)
 \input{tab_r8_agree}
 \end{table}
 
+\emph{Proposal against exact search, by whether the search finished.} Table~\ref{tab:r9-lpexact} repeats the comparison of the proposal with exact search on the 7,457 uncertified cells in which search runs, separately for the 6,689 cells where the search finished (89.7\%) and the 768 where it was capped at two seconds. The difference between the proposal and exact search is $-0.07$ [$-0.23$, 0.08] per cell where the search finished ($-5.4\%$ [$-20.7$, 6.2] of the exact gain), $-0.42$ [$-1.69$, 0.92] where it was capped, and $-0.11$ [$-0.30$, 0.09] on all 7,457 cells ($-8.2\%$ [$-29.9$, 6.3]). The percentage is bootstrapped directly as a ratio of the day-level totals, not derived from the interval of the difference; by city it is very wide wherever the exact gain is near zero (Hangzhou, Chongqing).
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Gain per cell of the linear-programming proposal against exact search on the uncertified cells in which exact search runs ($H=20$, median-load capacity), by whether the search finished or was capped at two seconds (the exact plan is then the best found). Percentage: difference as a share of the exact-search gain, resampled directly as a ratio. Intervals resample days (10,000 resamples); $p$: bootstrap $p$-value of a zero difference}
+\label{tab:r9-lpexact}
+\resizebox{\textwidth}{!}{\input{tab_r9_lpexact}}
+\end{table}
+
 \begin{table}[htbp]
 \centering
 \footnotesize

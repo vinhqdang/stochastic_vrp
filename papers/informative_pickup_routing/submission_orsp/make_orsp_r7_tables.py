@@ -83,7 +83,7 @@ pi = P.set_index("key")
 
 PL = {"(0)": "(0) Exact on small cells only",
       "(i)": "(i) Bounds on all; exact on small",
-      "(ii)": "(ii) Bounds on small; exact on small, LP on large",
+      "(ii)": "(ii) Bounds on small cells only; exact on small, LP on large",
       "(v)": "(v) Exact on small, LP on large, no bound",
       "(iii)": "(iii) Bounds on all; LP if uncertified",
       "(iv)": "(iv) LP on all cells, no bound",
@@ -100,7 +100,9 @@ def prow(k):
             f"[{sg(x.pct_wk7_lo)}, {sg(x.pct_wk7_hi)}]"]
 
 
-rows = [prow(k) for k in ["(0)", "(i)", "(ii)", "(v)"]] + [r"\midrule"] + [prow(k) for k in ["(iii)", "(iv)", "(iv-c)"]]
+# grouped by what runs on which cells; within a group the version without the bound comes first
+rows = ([prow(k) for k in ["(0)", "(i)"]] + [r"\midrule"] + [prow(k) for k in ["(v)", "(ii)"]] + [r"\midrule"]
+        + [prow(k) for k in ["(iv)", "(iii)", "(iv-c)"]])
 write("tab_r7_pipes.tex", tabular(rows, r"p{6.1cm}rrrr", HDR))
 write("tab_r7_pipes_c.tex", tabular([prow(k) for k in ["(i-c)", "(ii-c)"]], r"p{6.1cm}rrrr", HDR))
 for k in ["(0)", "(i)", "(i-c)", "(ii)", "(ii-c)", "(v)", "(iii)", "(iv)", "(iv-c)"]:

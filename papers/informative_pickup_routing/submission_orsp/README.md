@@ -15,6 +15,7 @@ parcel collection*. Single author. The working manuscript one directory up is un
 | `make_orsp_r6_tables.py` | Writes `tab_r6_*.tex` (sensitivity, split, operating curve, pipelines, headline, capacity, and the Online Resource tables) and `r6_numbers.txt` from `../manuscript_results/r6/*.csv` and the r3 to r5 files. The r6 bootstraps use 10,000 resamples (seed 0). Run it last |
 | `make_orsp_r7_tables.py` | Writes `tab_r7_*.tex` (the pipeline table of the article; the timing shares, pipeline contrasts, increment by city, proposal and certificate on certified cells, and the two combined-bound-only pipelines of Online Resource S16.15) and `r7_numbers.txt` from `../manuscript_results/r7/*.csv` and `../manuscript_results/r5/r5b_c_screen_timing.csv`. All absolute seconds are headline-machine seconds (`r7_d_pipelines_headline_machine.csv`); the faster machine of the r7 rerun contributes only shares and measured gains. Run it after `make_orsp_r6_tables.py` |
 | `make_orsp_r8_tables.py` | Writes `tab_r8_city.tex` (gain by city under pipelines (0), (v), (iv)), `tab_r8_agree.tex` (LP plan against exact-search plan), `tab_r8_ratio.tex` (combined bound against exact search by search outcome) and `r8_numbers.txt` from `../manuscript_results/r8/*.csv` (written by `../run_r8_stats.py`). The Holm (15 cities) column of `tab_r7_contrasts.tex` is written by `make_orsp_r7_tables.py` from `r8_e_city_contrasts_holm.csv`; `tab_r6_sens_wk.tex` (weekly-block intervals of the sensitivity table) is written by `make_orsp_r6_tables.py`. Run order: r6, r7, r8 |
+| `make_orsp_r9_tables.py` | Writes `tab_r9_lpexact.tex` (proposal minus exact search by city, where the search finished or was capped) and `r9_numbers.txt` from `../manuscript_results/r9/r9_lp_vs_exact.csv` |
 | `make_orsp_r5_tables.py` | Writes `tab_r5_*.tex`, `fig_r5_daily.pdf` and `r5_numbers.txt` from `../manuscript_results/r5/*.csv`. It also parses `../manuscript_results/r5/r5_tables.md` for the leave-two-cities-out gains at p75 and p90, the bound-validity line and the winsorising mass (no CSV holds them); `r5_numbers.txt` flags these. The r5 bootstraps use 10,000 resamples (seed 0), the earlier tables 2,000, so a last digit can differ |
 | `tab_r1_*.tex` ... `tab_r5_*.tex` | Generated tables (the main article uses `tab_r3_screen`, `tab_r4_head`, `tab_r4_cap`, `tab_r4_decomp`, `tab_r5_curve`, `tab_r5_sens`, `tab_r5_contrast`, `tab_r5_methods`; the others are in Online Resource 1; some older files are no longer input) |
 | `fig_r3_gain.pdf`, `fig_r5_daily.pdf` | Histogram of the realised gain of changed cells; histogram of the daily gain |
@@ -90,6 +91,7 @@ Files that go to the journal (the article is `ipr_orsp.tex`; Online Resource 1 i
 - `tab_r8_agree.tex`
 - `tab_r8_city.tex`
 - `tab_r8_ratio.tex`
+- `tab_r9_lpexact.tex`
 - `tab_r6_rule.tex`
 - `tab_r6_sens.tex`
 - `tab_r6_sens_city.tex`
@@ -115,8 +117,8 @@ as "S2" and so on, and the Online Resource cites article equations), so each is 
 
 ## Page counts (2026-12-13 build, round 8)
 
-Article: 30 pages in total (`ipr_orsp.pdf`); the text, including the Statements and Declarations, ends on page 28 and the references start on the same page (a few lines of slack for the LLM-use statement). The main-text sensitivity table is set in `\scriptsize` (the weekly-block column moved to Online Resource Table S46) and `\looseness=-1` is applied to all paragraphs of the article to hold the page limit.
-Online Resource 1: 55 pages.
+Article: 30 pages in total (`ipr_orsp.pdf`); the text, including the Statements and Declarations, ends on page 29 and the references follow on the same page and the next. OR Spectrum states no page limit, so tables are set at natural width (the sensitivity table in `\footnotesize`, with the weekly-block column in Online Resource Table S46).
+Online Resource 1: 56 pages.
 
 ## What moved where
 
