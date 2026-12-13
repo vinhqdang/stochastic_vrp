@@ -8,7 +8,12 @@
   `trsc_referee3_report.pdf`). Analysis and redesign plan:
   `REVISION_PLAN.md`. Next target: a journal of equivalent standing
   (recommended Transportation Research Part B), after the redesign.
-- **Current state (7 Dec 2026): UNDER REVIEW at Transportation Research
+- **Current state (13 Dec 2026): REJECTED at Transportation Research Part E after review**
+  (AE: empirical validation relies on simulated scenarios and proxy bike-sharing data;
+  resubmission not allowed; `reviews/tre_decision_2026-12-13.md`). **OPEN** while the next
+  venue is chosen; the pending BATON citation update (see the end of this file) can now be
+  made.
+- **Previous state (7 Dec 2026):: UNDER REVIEW at Transportation Research
   Part E: Logistics and Transportation Review** (submitted 7 Dec 2026;
   package `submission_tre/`). **FROZEN while under review** — edit only in
   response to the editor or referees.
@@ -20,7 +25,7 @@
 | 1 | 2026 (date not recorded) | Transportation Science (TS-2026-0425) | e-process version (`main.tex`) | Rejected after review, Nov 2026 | `reviews/trsc_decision.md`, `reviews/trsc_referee3_report.pdf` |
 | 2 | 30 Nov 2026 | Computers & Operations Research | pooling version (`tempo.tex`) | Desk-rejected 2 Dec 2026 (scope; advised a transportation journal) | `submission_cor/`, `reviews/cor_decision_2026-12-02.md` |
 | 3 | 2 Dec 2026 | Transportation Research Part B (transfer from C&OR) | same, anonymised | Desk-rejected 7 Dec 2026 (fit; no reviewer comments) | `submission_trb/`, `reviews/trb_decision_2026-12-07.md` |
-| 4 | 7 Dec 2026 | Transportation Research Part E | same + managerial implications section | **Under review** | `submission_tre/` (commit `a76e074`) |
+| 4 | 7 Dec 2026 | Transportation Research Part E | same + managerial implications section | Rejected after review 13 Dec 2026 (AE: validation relies on simulated scenarios and proxy bike-sharing data; resubmission not allowed) | `submission_tre/` (commit `a76e074`), `reviews/tre_decision_2026-12-13.md` |
 
 - **Policy (TRSC era, superseded):** OPEN for the redesign. The TRSC manuscript (`main.tex`)
   is kept unchanged as the record of that submission; the new paper is
