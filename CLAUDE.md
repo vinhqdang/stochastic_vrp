@@ -313,7 +313,7 @@ under review**. Code self-contained in the paper directory; see its STATUS.md.
   frozen mid-session the moment the author submits it. As of now
   papers 1 (BATON, published; closed), 10 (TRANSVRP, ORL), 3, 7 (QUASAR, Discover Quantum Science), 8
   (RARECERT, Queueing Systems), 9 (SORTIE, EJOR) and 6 (PARCEL, AAMAS 2027) are closed to edits while
-  under review, paper 4 is abandoned, paper 11 (PICKCAST) is stopped, *informative pickup routing* is **under review at OR Spectrum (SI Data-Driven Optimization, submitted 2026-12-13), frozen**, and paper 5 (ECLAIR) is **open**.
+  under review, paper 4 is abandoned, paper 11 (PICKCAST) is stopped, *informative pickup routing* is **under review at OR Spectrum (SI Data-Driven Optimization, submitted 2026-12-13), frozen**, and papers 2 (TEMPO, choosing a venue after the TR-E rejection) and 5 (ECLAIR) are **open**.
   Manuscript files are named after the paper (`rarecert.tex`, `quasar.tex`,
   `eclair.tex`, `parcel.tex`), never `main.*`.
 - **Adding a new paper:** create `papers/<shortname>/` holding the
