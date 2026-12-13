@@ -2,7 +2,57 @@
 
 \subsection{Setting}
 
-Consider a set of operating routes, each with a fixed customer set and a menu of feasible next pickups. The dispatcher observes the pickup volumes at the selected first stops, and a shared pool of standby vehicles can then take over the remaining stops of routes that would otherwise overflow. Online Resource~1 (Table~\ref{ESM-tab:notation}) lists the notation of the main text; a symbol that appears only inside one proof is defined there.
+Consider a set of operating routes, each with a fixed customer set and a menu of feasible next pickups. The dispatcher observes the pickup volumes at the selected first stops, and a shared pool of standby vehicles can then take over the remaining stops of routes that would otherwise overflow. Figure~\ref{fig:problem} sketches the setting. Online Resource~1 (Table~\ref{ESM-tab:notation}) lists the notation of the main text; a symbol that appears only inside one proof is defined there.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\footnotesize, x=1cm, y=1cm,
+  pk/.style={circle, draw=black!70, fill=white, minimum size=0.62cm, inner sep=0pt},
+  pkc/.style={circle, draw=ipblue, fill=ipblue!15, line width=1pt, minimum size=0.62cm, inner sep=0pt},
+  sb/.style={rectangle, rounded corners=1.5pt, draw=iporange, fill=iporange!12, minimum width=0.7cm, minimum height=0.5cm, inner sep=0pt},
+  dep/.style={rectangle, draw=black, fill=black!12, minimum size=0.7cm, inner sep=0pt},
+  alt/.style={->, >=Stealth, black!45, dashed},
+  ]
+% depot / courier
+\node[dep] (c) at (0,2.1) {};
+\node[below=2pt of c, align=center] {courier\\[-1pt]at the snapshot};
+% open pickups
+\node[pk] (p1) at (2.4,3.6) {$1$};
+\node[pkc] (p2) at (4.2,2.3) {$2$};
+\node[pk] (p3) at (2.6,0.7) {$3$};
+\node[pk] (p4) at (5.6,0.7) {$4$};
+% alternatives and chosen first visit
+\draw[alt] (c) -- (p1);
+\draw[alt] (c) -- (p3);
+\draw[->, >=Stealth, ipblue, line width=1.3pt] (c) -- node[above, sloped, text=ipblue, pos=0.5] {first visit $a\in A_i$} (p2);
+\draw[dotted, black!55, line width=0.9pt] (p2) -- (p4);
+\node[black!70, above=1pt of p1, align=center] {open pickups};
+% what the first visit reveals
+\node[draw=iporange, rounded corners=2pt, align=left, inner sep=3pt, anchor=south west, fill=white] (rev) at (4.6,3.45)
+  {the first stop reveals $S_{ia}$:\\ remaining volume, so the\\ posterior saving $Z_{ia}$};
+\draw[->, >=Stealth, iporange] ([xshift=0.5cm]rev.south west) -- (p2.north east);
+\node[black!70, below=1pt of p4] {later stops};
+% standbys
+\node[sb] (b1) at (9.3,3.2) {$b_1$};
+\node[sb] (b2) at (9.7,1.7) {$b_2$};
+\node[sb, draw=black!45, fill=black!6] (b3) at (9.3,0.2) {$b_3$};
+\draw[->, >=Stealth, iporange, line width=1pt] (b1) -- (p2.north east);
+\draw[->, >=Stealth, iporange, line width=1pt] (b2) to[bend left=0] (p2.east);
+\draw[alt] (b3) -- (p2.south east);
+\node[below=1pt of b3, black!70] {too far: $\tau+t(s_{b_3},h_{ia})>\ell_{ia}$};
+\node[above=4pt of b1, black!70, align=center] {standbys $J$};
+\node[anchor=west, black!70] at (10.15,1.7) {$E_{ia}=\{b_1,b_2\}$};
+% timeline
+\draw[->, >=Stealth, black!70] (0,-0.9) -- (11.4,-0.9) node[right, xshift=-6pt, yshift=-8pt] {};
+\foreach \x in {0.4,4.2,9.0} \draw (\x,-0.98) -- (\x,-0.82);
+\node[anchor=north west, black!70] at (-0.35,-0.95) {choose $a$};
+\node[anchor=north, black!70] at (4.2,-0.95) {$\tau$: observe $S_{ia}$};
+\node[anchor=north east, black!70] at (11.4,-0.95) {dispatch standbys by matching};
+\end{tikzpicture}
+\caption{The decision problem. A courier holds several open pickups (numbered circles); the dispatcher picks which one to visit first (blue, option $a$ in the menu $A_i$). Before the dispatch epoch $\tau$ the courier completes that visit and observes the signal $S_{ia}$, which updates the expected saving from help on the rest of the route, $Z_{ia}$. Standby vehicles $J$ (orange boxes) wait at their staging sites; those that can reach the handoff point in time, $E_{ia}$, may take over the remaining stops, and a maximum-weight matching assigns each standby to at most one route. The choice of $a$ therefore changes both what is learned and which standbys are reachable. The drawing is a sketch, not data.}
+\label{fig:problem}
+\end{figure}
+
 
 \subsection{Model}
 

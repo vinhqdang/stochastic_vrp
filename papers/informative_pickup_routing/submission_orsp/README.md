@@ -1,7 +1,6 @@
 # OR Spectrum submission package (special issue "Data-Driven Optimization")
 
-Title: *When is it worth optimising the first visit? What appointment logs can decide about standby dispatch in last-mile
-parcel collection*. Single author. The working manuscript one directory up is untouched and remains the research record; this folder is the submission version.
+Title: *Selecting the first pickup in last-mile parcel collection with standby vehicles*. Single author. The working manuscript one directory up is untouched and remains the research record; this folder is the submission version.
 
 ## Manifest
 
@@ -17,8 +16,10 @@ parcel collection*. Single author. The working manuscript one directory up is un
 | `make_orsp_r8_tables.py` | Writes `tab_r8_city.tex` (gain by city under pipelines (0), (v), (iv)), `tab_r8_agree.tex` (LP plan against exact-search plan), `tab_r8_ratio.tex` (combined bound against exact search by search outcome) and `r8_numbers.txt` from `../manuscript_results/r8/*.csv` (written by `../run_r8_stats.py`). The Holm (15 cities) column of `tab_r7_contrasts.tex` is written by `make_orsp_r7_tables.py` from `r8_e_city_contrasts_holm.csv`; `tab_r6_sens_wk.tex` (weekly-block intervals of the sensitivity table) is written by `make_orsp_r6_tables.py`. Run order: r6, r7, r8 |
 | `make_orsp_r9_tables.py` | Writes `tab_r9_lpexact.tex` (proposal minus exact search by city, where the search finished or was capped) and `r9_numbers.txt` from `../manuscript_results/r9/r9_lp_vs_exact.csv` |
 | `make_orsp_r5_tables.py` | Writes `tab_r5_*.tex`, `fig_r5_daily.pdf` and `r5_numbers.txt` from `../manuscript_results/r5/*.csv`. It also parses `../manuscript_results/r5/r5_tables.md` for the leave-two-cities-out gains at p75 and p90, the bound-validity line and the winsorising mass (no CSV holds them); `r5_numbers.txt` flags these. The r5 bootstraps use 10,000 resamples (seed 0), the earlier tables 2,000, so a last digit can differ |
-| `tab_r1_*.tex` ... `tab_r5_*.tex` | Generated tables (the main article uses `tab_r3_screen`, `tab_r4_head`, `tab_r4_cap`, `tab_r4_decomp`, `tab_r5_curve`, `tab_r5_sens`, `tab_r5_contrast`, `tab_r5_methods`; the others are in Online Resource 1; some older files are no longer input) |
-| `fig_r3_gain.pdf`, `fig_r5_daily.pdf` | Histogram of the realised gain of changed cells; histogram of the daily gain |
+| `tab_r1_*.tex` ... `tab_r5_*.tex` | Generated tables (the main article uses `tab_r3_screen`, `tab_r4_head`, `tab_r4_cap`, `tab_r4_decomp`, `tab_r5_sens`, `tab_r5_contrast`, `tab_r5_methods`; the others are in Online Resource 1; some older files are no longer input) |
+| `make_orsp_figs.py` | Generates `fig_pipes.pdf`, `fig_city.pdf` and `fig_curve.pdf` (main-text figures 2, 3 and 5) from the archived result CSVs in `../manuscript_results/` (nothing typed by hand). Run from this folder: `python3 make_orsp_figs.py` |
+| `fig_pipes.pdf`, `fig_curve.pdf`, `fig_city.pdf` | Compute time and gain of the seven pipelines (Sec. 7.2); gain by size of the combined bound (Sec. 7.2); gain by city under three pipelines (Sec. 7.3) |
+| `fig_r3_gain.pdf`, `fig_r5_daily.pdf` | Histogram of the realised gain of changed cells (main text, Figure 4, Sec. 7.3); histogram of the daily gain (Online Resource 1). Figure 1 (the decision problem) is TikZ inside `sec_model.tex` |
 | `title_page.tex` | Title page (author, affiliation, e-mail, ORCID, acknowledgements: none) |
 | `references.bib` | Bibliography (published works and data citations only) |
 | `preamble_common.tex` | Macros shared by both documents, including the `\todophase` marker |
@@ -32,7 +33,7 @@ Files that go to the journal (the article is `ipr_orsp.tex`; Online Resource 1 i
 
 - Article source: `ipr_orsp.tex`, `title_page.tex`, `preamble_common.tex`, `sec_intro.tex`, `sec_model.tex`, `sec_data.tex`, `sec_mechanism.tex`, `sec_screen.tex`, `sec_search.tex`, `sec_evidence.tex`, `sec_discussion.tex`, `references.bib`, `sn-jnl.cls`, `sn-basic.bst`
 - Online Resource source: `ESM_1.tex`, `esm_notation.tex`, `esm_screen.tex`, `esm_exact.tex`, `esm_hardness.tex`, `esm_exante.tex`, `esm_experiments.tex`, `esm_lade.tex`, `esm_audit.tex`, `esm_snapshot.tex`, `esm_lookahead.tex`
-- Figures: `fig_r3_gain.pdf`, `fig_r5_daily.pdf`
+- Figures: `fig_pipes.pdf`, `fig_city.pdf`, `fig_curve.pdf`, `fig_r3_gain.pdf`, `fig_r5_daily.pdf`; generator `make_orsp_figs.py` (optional for the journal)
 - Cover letter: `cover_letter.pdf` (source `cover_letter.tex`)
 - Compiled files: `ipr_orsp.pdf`, `ESM_1.pdf`
 - Tables that are `\input` by the sources above:
@@ -117,8 +118,8 @@ as "S2" and so on, and the Online Resource cites article equations), so each is 
 
 ## Page counts (2026-12-13 build, round 8)
 
-Article: 30 pages in total (`ipr_orsp.pdf`); the text, including the Statements and Declarations, ends on page 29 and the references follow on the same page and the next. OR Spectrum states no page limit, so tables are set at natural width (the sensitivity table in `\footnotesize`, with the weekly-block column in Online Resource Table S46).
-Online Resource 1: 56 pages.
+Article: 33 pages in total (`ipr_orsp.pdf`); the text, including the Statements and Declarations, ends on page 31 and the references follow on the same page and the next. OR Spectrum states no page limit, so tables are set at natural width (the sensitivity table in `\footnotesize`, with the weekly-block column in Online Resource Table S46).
+Online Resource 1: 55 pages. The pooled operating-curve table (now Online Resource 1, `tab:r5-curve`) moved there from the article, which shows the same data as Figure 3.
 
 ## What moved where
 

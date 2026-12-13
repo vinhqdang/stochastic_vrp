@@ -23,13 +23,6 @@ This section documents the recorded-data experiments reported in Section~\ref{ma
 \end{table}
 
 Search is skipped on size in half of the cells of Shanghai (50.5\%) and 44.7\% of those of Chongqing, against 1.5\% in Jilin, and 17.1\% of the cells of Hangzhou are stopped at the time limit. The skipped cells keep the prior-mean plan and count as zero gain, and the experiment does not measure what unrestricted search would add in them. Chongqing is the only city with a negative point estimate, and its changed cells have a mean gain of $-1.25$.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.85\textwidth]{fig_r3_gain.pdf}
-\caption{Realised gain of the searched plan over the prior-mean plan in the 6,799 changed snapshot cells ($H=20$; cost units, five cities pooled, median-load capacity). Bars are 4 units wide on a logarithmic count axis, and the cells beyond $\pm80$ are drawn in the end bins}
-\label{fig:r3-gain}
-\end{figure}
 \subsection{Capacity family}\label{sec:r3-b}
 
 \begin{table}[htbp]
@@ -390,7 +383,16 @@ Table~\ref{tab:r5-skipcity} gives the realised gain of the proposal and of the c
 
 \subsection{Operating curve by city and the split-sample rule}\label{sec:r6-curve}
 
-Table~\ref{tab:r6-curve-city} repeats Table~\ref{main-tab:r5-curve} by city. The pattern of the pooled table is not monotone in every city: the bin above 10 is negative in Jilin ($-2.56$ [$-9.32$, 3.74], 73 cells) and Chongqing has no bin with a positive interval. The Spearman correlation between the bound and the realised gain of changed cells is $-0.09$ [$-0.13$, $-0.04$] on the first 55 days and $-0.10$ [$-0.15$, $-0.06$] on the last 37 (2,000 resamples, within period). Table~\ref{tab:r6-rule} gives the rule that changes a plan only if the bound exceeds $b$, for $b\in\{1,2,5\}$ and for always changing ($b=0$), on the 55 tuning days and the 37 test days; $b=2$ gives the highest tuning gain and is applied to the test days.
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Realised gain of searching the first visit by the combined bound (the numbers of Figure~\ref{main-fig:curve}; $H=20$, median-load capacity, 92 days, the 9,718 cells that are not skipped on size; unchanged cells count as zero). Plan changed: share of cells in which the searched plan differs from the prior-mean plan; lose: share of those cells with negative gain. The bins were not specified in advance. Intervals resample days, 10,000 resamples}
+\label{tab:r5-curve}
+\setlength{\tabcolsep}{4pt}
+\input{tab_r6_curve}
+\end{table}
+
+Table~\ref{tab:r6-curve-city} repeats Table~\ref{tab:r5-curve} by city. The pattern of the pooled table is not monotone in every city: the bin above 10 is negative in Jilin ($-2.56$ [$-9.32$, 3.74], 73 cells) and Chongqing has no bin with a positive interval. The Spearman correlation between the bound and the realised gain of changed cells is $-0.09$ [$-0.13$, $-0.04$] on the first 55 days and $-0.10$ [$-0.15$, $-0.06$] on the last 37 (2,000 resamples, within period). Table~\ref{tab:r6-rule} gives the rule that changes a plan only if the bound exceeds $b$, for $b\in\{1,2,5\}$ and for always changing ($b=0$), on the 55 tuning days and the 37 test days; $b=2$ gives the highest tuning gain and is applied to the test days.
 
 \begin{table}[htbp]
 \centering
