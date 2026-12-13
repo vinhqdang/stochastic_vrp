@@ -12,6 +12,7 @@ The headline run is manuscript_results/r3/e4/h20_*.csv (H = 20, p50).  Statistic
   python submission_orsp/orsp_reach.py --force        # rebuilds the reachability / dispatch-value covariates (~10 min, 4 cores)
 """
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -27,6 +28,7 @@ for p in (str(ROOT), str(HERE)):
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.patheffects as pe  # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap, Normalize  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 from scipy.optimize import linear_sum_assignment  # noqa: E402
@@ -34,11 +36,13 @@ from scipy.optimize import linear_sum_assignment  # noqa: E402
 import run_r5b_stats as B5  # noqa: E402
 from run_r2_stats import NAMES, TOL, changed_mask, KEY  # noqa: E402
 import orsp_reach  # noqa: E402
+import orsp_basemap as BM  # noqa: E402
 
 R10 = ROOT / "manuscript_results" / "r10"
 INK, AXIS, GRID = "#191919", "#666666", "#e3e3e3"
 SLOTS = ["#257de0", "#f47230", "#00b894"]
 GRAY = "#9a9a9a"
+DGRAY = "#5e5e5e"
 LOSS, MID, GAIN = "#d93a3b", "#efefef", "#1b64be"
 CODES = {v: k for k, v in NAMES.items()}
 MIN_CELLS = 30
@@ -109,47 +113,61 @@ def fig_cities(D, T):
     norm = Normalize(-lim, lim)
     smin, smax = R.n_base.min(), R.n_base.max()
     size = lambda n: 14 + 56 * (n - smin) / max(1, smax - smin)
-    fig, axes = plt.subplots(2, 3, figsize=(6.0, 4.1), gridspec_kw={"wspace": 0.28, "hspace": 0.42})
-    axes = axes.ravel()
-    for ax, (city, code) in zip(axes, CODES.items()):
+    fig = plt.figure(figsize=(6.4, 4.85))
+    gs = fig.add_gridspec(3, 3, height_ratios=[1, 1, 0.34], wspace=0.06, hspace=0.20, left=0.01, right=0.99, top=0.95, bottom=0.0)
+    slots = {"Jilin": gs[0, 0], "Yantai": gs[0, 1], "Yantai detail": gs[0, 2], "Shanghai": gs[1, 0], "Hangzhou": gs[1, 1],
+             "Chongqing": gs[1, 2]}
+    DETAIL_KM = 25.0     # Yantai: regions within this ground distance of the median region form the detail panel
+    for name, slot in slots.items():
+        ax = fig.add_subplot(slot)
+        city = name.replace(" detail", "")
         g = R[R.city == city].copy()
-        lat0 = g.lat.mean()
-        g["x"] = (g.lng - g.lng.mean()) * 111.2 * np.cos(np.deg2rad(lat0))
-        g["y"] = (g.lat - lat0) * 111.2
-        style(ax)
+        P = BM.lnglat_to_merc(g[["lng", "lat"]].values)       # GCJ-02 -> WGS-84 -> Web Mercator (m)
+        g["x"], g["y"] = P[:, 0], P[:, 1]
+        lat0 = BM.merc_lat(g.y.mean())
+        k = math.cos(math.radians(lat0))
+        title = city
+        if name == "Yantai detail":
+            d = np.hypot(g.x - g.x.median(), g.y - g.y.median()) * k / 1000.0
+            g = g[d < DETAIL_KM]
+            P = np.column_stack([g.x, g.y])
+            title = "Yantai, detail"
+            win = BM.square_limits(P, 0.30, 4000.0 / k)
+        else:
+            win = BM.square_limits(P, 0.30, 4000.0 / k)
+        ax.set_box_aspect(1)
+        xl0, xl1, yl0, yl1 = win
+        BM.draw_basemap(ax, (xl0, xl1), (yl0, yl1), ground_px=700)
         full = g[g.n_base >= MIN_CELLS]
         few = g[g.n_base < MIN_CELLS]
-        ax.scatter(full.x, full.y, s=size(full.n_base), c=full.gain, cmap=cmap, norm=norm, edgecolor=AXIS, linewidth=0.4, zorder=3)
+        ax.scatter(full.x, full.y, s=size(full.n_base), c=full.gain, cmap=cmap, norm=norm, edgecolor=INK, linewidth=0.6, zorder=3)
         if len(few):
-            ax.scatter(few.x, few.y, s=size(few.n_base), facecolor="none", edgecolor=AXIS, linewidth=0.6, zorder=3)
-        ax.set_aspect("equal")
-        pad = max(1.5, 0.25 * max(np.ptp(g.x), np.ptp(g.y)))
-        ax.set_xlim(g.x.min() - pad, g.x.max() + pad)
-        ax.set_ylim(g.y.min() - pad, g.y.max() + pad)
-        ax.set_title(city, loc="left", fontsize=8)
-        ax.tick_params(labelsize=6)
-        ax.set_xlabel("east (km)", fontsize=6.5, labelpad=1)
-        ax.set_ylabel("north (km)", fontsize=6.5, labelpad=1)
+            ax.scatter(few.x, few.y, s=size(few.n_base), facecolor="none", edgecolor=INK, linewidth=0.8, zorder=3)
+        ax.set_title(title, loc="left", fontsize=8, pad=2)
         for _, r in g.iterrows():
-            ax.annotate(r.region, (r.x, r.y), xytext=(3.5, 3), textcoords="offset points", fontsize=5.5, color=AXIS)
-        x0, x1 = ax.get_xlim()
-        y0, y1 = ax.get_ylim()
-        bar = min((v for v in (1, 2, 5, 10, 20, 50) if v >= (x1 - x0) / 6), default=50)
-        bx, by = x1 - 0.04 * (x1 - x0) - bar, y0 + 0.06 * (y1 - y0)
-        ax.plot([bx, bx + bar], [by, by], color=INK, lw=1.2, solid_capstyle="butt", zorder=7)
-        ax.text(bx + bar / 2, by + 0.02 * (y1 - y0), f"{bar:g} km", ha="center", va="bottom", fontsize=6, zorder=7)
-    ax = axes[5]
-    ax.axis("off")
-    cax = ax.inset_axes([0.08, 0.78, 0.84, 0.07])
+            ax.annotate(r.region, (r.x, r.y), xytext=(4, 3.5), textcoords="offset points", fontsize=5.5, color=INK, zorder=8,
+                        path_effects=[pe.withStroke(linewidth=1.6, foreground="white")])
+        if name == "Yantai":
+            dl = R[R.city == "Yantai"]
+            Pd = BM.lnglat_to_merc(dl[["lng", "lat"]].values)
+            dd = np.hypot(Pd[:, 0] - np.median(Pd[:, 0]), Pd[:, 1] - np.median(Pd[:, 1])) * k / 1000.0
+            q = Pd[dd < DETAIL_KM]
+            bx0, bx1, by0, by1 = BM.square_limits(q, 0.30, 4000.0 / k)
+            ax.add_patch(plt.Rectangle((bx0, by0), bx1 - bx0, by1 - by0, fill=False, ec=INK, lw=0.8, ls=(0, (3, 1.5)), zorder=6))
+        BM.finish_axes(ax, BM.nice_bar((xl1 - xl0) * k / 1000.0))
+    host = fig.add_subplot(gs[2, :2])
+    host.axis("off")
+    cax = host.inset_axes([0.14, 0.62, 0.72, 0.14])
     cb = fig.colorbar(plt.cm.ScalarMappable(norm=norm, cmap=cmap), cax=cax, orientation="horizontal")
-    cb.set_label("mean gain per base cell (cost units)", fontsize=7)
+    cb.set_label("mean gain per base cell (cost units)", fontsize=7, labelpad=2)
     cb.outline.set_linewidth(0.4)
     cb.ax.tick_params(labelsize=6.5, width=0.4)
+    lax = fig.add_subplot(gs[2, 2])
+    lax.axis("off")
     for n in (smin, int(round((smin + smax) / 2, -1)), smax):
-        ax.scatter([], [], s=size(n), c="white", edgecolor=AXIS, linewidth=0.4, label=f"{int(n)} base cells")
-    ax.scatter([], [], s=size(MIN_CELLS - 1), facecolor="none", edgecolor=AXIS, linewidth=0.6, label=f"hollow: < {MIN_CELLS} cells")
-    ax.legend(loc="lower center", frameon=False, fontsize=6.5, borderaxespad=0, handletextpad=0.5, labelspacing=0.7,
-              bbox_to_anchor=(0.5, 0.0))
+        lax.scatter([], [], s=size(n), c="white", edgecolor=INK, linewidth=0.5, label=f"{int(n)} base cells")
+    lax.legend(loc="center left", frameon=False, fontsize=6.3, borderaxespad=0, handletextpad=0.5, labelspacing=0.5, ncol=1,
+               bbox_to_anchor=(0.0, 0.55))
     fig.savefig(HERE / "fig_map_cities.pdf", bbox_inches="tight")
     plt.close(fig)
     R.to_csv(R10 / "r10_regions.csv", index=False)
@@ -225,9 +243,9 @@ def reconstruct(D, sel):
     return cells
 
 
-def xy(points, origin):
-    import run_phase2_snapshots as P
-    return P.project(np.atleast_2d(np.asarray(points, float)), np.asarray(origin, float))
+def xy(points, origin=None):
+    """GCJ-02 (lng, lat) -> Web Mercator metres of the WGS-84 position (origin kept for the old call signature)."""
+    return BM.lnglat_to_merc(points)
 
 
 def draw_cell(ax, c, tag):
@@ -242,12 +260,12 @@ def draw_cell(ax, c, tag):
         k = col.get(i)
         if k:
             pts.append(stops)
-        ax.scatter(stops[:, 0], stops[:, 1], s=9 if k else 7, facecolor=(k if k else "white"), edgecolor=(k if k else GRAY),
-                   linewidth=0.5, zorder=3, alpha=1 if k else 0.9)
+        ax.scatter(stops[:, 0], stops[:, 1], s=15 if k else 11, facecolor=(k if k else "white"), edgecolor=(k if k else DGRAY),
+                   linewidth=0.45 if k else 0.7, zorder=3, alpha=1 if k else 0.9)
         st = xy(e["start"], o)[0]
         if k:
             pts.append(st[None])
-        ax.scatter(*st, marker="^", s=16, facecolor=(k or "white"), edgecolor=(k or AXIS), linewidth=0.6, zorder=5)
+        ax.scatter(*st, marker="^", s=34, facecolor=(k or "white"), edgecolor=INK, linewidth=0.8, zorder=5)
     for i in changed:
         e = c["entries"][i]
         st = xy(e["start"], o)[0]
@@ -257,39 +275,31 @@ def draw_cell(ax, c, tag):
             h = xy(e["menu"][a][1], o)[0]
             reach = np.where(np.isfinite(c["charges"][i][a]))[0]
             for b in reach:
-                ax.plot([sites[b, 0], h[0]], [sites[b, 1], h[1]], color=(k if solid else GRAY), lw=0.6 if solid else 0.5,
-                        ls="-" if solid else (0, (1.5, 1.5)), alpha=0.9 if solid else 0.8, zorder=2)
+                ax.plot([sites[b, 0], h[0]], [sites[b, 1], h[1]], color=(k if solid else DGRAY), lw=0.9 if solid else 0.8,
+                        ls="-" if solid else (0, (1.5, 1.5)), alpha=0.95, zorder=2)
             ax.annotate("", xy=h, xytext=st, zorder=4,
-                        arrowprops=dict(arrowstyle="-|>", color=(k if solid else GRAY), lw=1.3 if solid else 0.9,
-                                        ls="-" if solid else (0, (3, 2)), mutation_scale=8, shrinkA=2.5, shrinkB=2.5))
-        ax.annotate(f"R{changed.index(i) + 1}", st, xytext=(-4, 4), textcoords="offset points", fontsize=6.5, color=k,
-                    ha="right", fontweight="bold", zorder=6)
-    ax.scatter(sites[:, 0], sites[:, 1], marker="s", s=26, facecolor="white", edgecolor=INK, linewidth=0.8, zorder=6)
+                        arrowprops=dict(arrowstyle="-|>", color=(k if solid else DGRAY), lw=1.9 if solid else 1.3,
+                                        ls="-" if solid else (0, (3, 2)), mutation_scale=9, shrinkA=3, shrinkB=3))
+        ax.annotate(f"R{changed.index(i) + 1}", st, xytext=(-4, 4), textcoords="offset points", fontsize=7, color=k,
+                    ha="right", fontweight="bold", zorder=6, path_effects=[pe.withStroke(linewidth=1.8, foreground="white")])
+    ax.scatter(sites[:, 0], sites[:, 1], marker="s", s=40, facecolor="white", edgecolor=INK, linewidth=1.1, zorder=6)
     for b, (x, y_) in enumerate(sites):
-        ax.annotate(f"S{b + 1}", (x, y_), xytext=(0, -9), textcoords="offset points", fontsize=6.5, ha="center", zorder=6)
+        ax.annotate(f"S{b + 1}", (x, y_), xytext=(0, -9), textcoords="offset points", fontsize=6.5, ha="center", zorder=6,
+                    path_effects=[pe.withStroke(linewidth=1.8, foreground="white")])
     pts.append(sites)
     P = np.vstack(pts)
-    padx, pady = 0.22 * max(np.ptp(P[:, 0]), 0.6), 0.22 * max(np.ptp(P[:, 1]), 0.6)
-    ax.set_xlim(P[:, 0].min() - padx, P[:, 0].max() + padx)
-    ax.set_ylim(P[:, 1].min() - pady, P[:, 1].max() + pady)
-    ax.set_aspect("equal", adjustable="datalim")
-    style(ax)
-    ax.set_xlabel("east (km)", labelpad=1)
-    ax.set_ylabel("north (km)", labelpad=1)
-    x0, x1 = ax.get_xlim()
-    y0, y1 = ax.get_ylim()
-    span = x1 - x0
-    bar = 0.1 if span < 1.2 else (0.2 if span < 2.5 else 0.5)
-    bx, by = x1 - 0.04 * span - bar, y1 - 0.05 * (y1 - y0)
-    ax.plot([bx, bx + bar], [by, by], color=INK, lw=1.2, solid_capstyle="butt", zorder=7)
-    ax.text(bx + bar / 2, by - 0.025 * (y1 - y0), f"{bar:g} km", ha="center", va="top", fontsize=6.5, zorder=7)
+    lat0 = BM.merc_lat(P[:, 1].mean())
+    xl0, xl1, yl0, yl1 = BM.square_limits(P, 0.14, 700.0 / math.cos(math.radians(lat0)))
+    ax.set_box_aspect(1)
+    BM.draw_basemap(ax, (xl0, xl1), (yl0, yl1), ground_px=1500)
+    BM.finish_axes(ax, BM.nice_bar((xl1 - xl0) * math.cos(math.radians(lat0)) / 1000.0), fontsize=6.5)
     return changed
 
 
 def make_fig_case(D, T):
     sel = select_cells(D)
     cells = reconstruct(D, sel)
-    fig, axes = plt.subplots(1, 2, figsize=(6.0, 3.3), gridspec_kw={"wspace": 0.22})
+    fig, axes = plt.subplots(1, 2, figsize=(6.4, 3.2), gridspec_kw={"wspace": 0.06, "left": 0.01, "right": 0.99, "top": 0.92, "bottom": 0.0})
     info = {}
     for ax, name, panel in zip(axes, ("win", "loss"), "ab"):
         c = cells[name]
@@ -311,8 +321,8 @@ def make_fig_case(D, T):
         other_e = sum(1 for i_, *_ in sent_e if i_ not in changed)
         lines.append(f"other routes: {other_p} standby(s) sent under prior, {other_e} under searched")
         import textwrap
-        txt = "\n".join(textwrap.fill(l, 58, subsequent_indent="   ") for l in lines)
-        ax.text(0.0, -0.20, txt, transform=ax.transAxes, fontsize=5.8, va="top", ha="left", zorder=8, linespacing=1.3)
+        txt = "\n".join(textwrap.fill(l, 62, subsequent_indent="   ") for l in lines)
+        ax.text(0.0, -0.025, txt, transform=ax.transAxes, fontsize=6.0, va="top", ha="left", zorder=8, linespacing=1.3)
         info[name] = {"date": r.date, "region": str(r.region), "plan_hour": int(r.plan_hour), "strict_open": int(r.strict_open),
                       "standbys": int(r.standbys), "routes": int(r.routes), "n_changed_routes": len(changed),
                       "holdout_gain": float(r.holdout_gain), "prior_cost": c["prior_cost"], "exact_cost": c["exact_cost"],
@@ -327,14 +337,14 @@ def make_fig_case(D, T):
                       "reach_exact": {str(i): np.where(np.isfinite(c["charges"][i][c["exact"][i]]))[0].tolist() for i in changed},
                       "opts_changed": {str(i): c["opts"][i] for i in changed}}
     handles = [Line2D([], [], marker="o", ls="", ms=3.5, mfc=SLOTS[0], mec=SLOTS[0], label="open pickup (route colour; gray = unchanged route)"),
-               Line2D([], [], marker="^", ls="", ms=4.5, mfc="white", mec=AXIS, label="courier at snapshot"),
+               Line2D([], [], marker="^", ls="", ms=4.5, mfc="white", mec=INK, label="courier at snapshot"),
                Line2D([], [], marker="s", ls="", ms=4.5, mfc="white", mec=INK, label="standby staging site"),
-               Line2D([], [], color=GRAY, ls=(0, (3, 2)), lw=0.9, label="prior-mean first visit"),
-               Line2D([], [], color=SLOTS[0], lw=1.1, label="searched first visit"),
-               Line2D([], [], color=GRAY, ls=(0, (1.5, 1.5)), lw=0.6, label="standby can reach handoff (prior)"),
-               Line2D([], [], color=SLOTS[0], lw=0.6, label="standby can reach handoff (searched)")]
-    fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False, fontsize=6.3, columnspacing=1.0, handlelength=2.2,
-               bbox_to_anchor=(0.5, -0.50))
+               Line2D([], [], color=DGRAY, ls=(0, (3, 2)), lw=1.3, label="prior-mean first visit"),
+               Line2D([], [], color=SLOTS[0], lw=1.9, label="searched first visit"),
+               Line2D([], [], color=DGRAY, ls=(0, (1.5, 1.5)), lw=0.8, label="standby can reach handoff (prior)"),
+               Line2D([], [], color=SLOTS[0], lw=0.9, label="standby can reach handoff (searched)")]
+    fig.legend(handles=handles, loc="upper center", ncol=3, frameon=False, fontsize=6.3, columnspacing=1.0, handlelength=2.2,
+               bbox_to_anchor=(0.5, -0.235))
     fig.savefig(HERE / "fig_map_case.pdf", bbox_inches="tight")
     plt.close(fig)
     OUT.append("\n## A. Case maps (fig_map_case.pdf)\n")
@@ -549,6 +559,8 @@ def main():
                f"(reproduces 0.74 [0.41, 1.11]).\n")
     fig_cities(D, T)
     make_fig_case(D, T)
+    if "--maps-only" in sys.argv:       # redraw the two basemap figures only (leaves r10_tables.md, fig_why*.pdf untouched)
+        return
     fig_why(D, T)
     (R10 / "r10_tables.md").write_text("\n".join(OUT))
     print("\n".join(OUT))

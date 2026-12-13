@@ -1,5 +1,7 @@
-\section{When can an early visit pay? Information and access under competition}
-\label{sec:mechanism}
+\subsection{Information and access under competition}\label{sec:mechanism}
+
+The model separates two reasons why a different first visit can raise the value of the dispatch stage: it can reveal part of the remaining volume (information), and it can move the handoff to where more standbys can reach it (access). A small example with two routes and two standbys shows how the two interact when routes compete for the same standbys.
+
 Consider two operating routes and two standbys at positions \(0\) and \(10\). Both original handoffs are at \(0\). The first route can move its handoff to \(5\) by serving a different first customer. Its uninformative posterior score is \(6\); at the informative customer its score is \(-4\) or \(16\) with equal probability. The other route always offers a saving of \(6\), and eligible transfers have zero charge. A standby is eligible if the handoff lies within reach radius \(R\).
 
 The first route can follow \(0\to 0\to5\to5\to 0\), or \(0\to5\to0\to5\to0\) after reordering, where the two customers at position \(5\) are distinct and one opens after the dispatch epoch and is last in both tours. The original vehicle can wait at its first customer until dispatch, and the alternative reaches its first customer by dispatch. Reordering increases the travel distance by \(10\), a travel premium of \(7\) at rate \(0.7\).

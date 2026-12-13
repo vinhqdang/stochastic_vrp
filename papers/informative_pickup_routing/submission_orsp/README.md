@@ -7,7 +7,7 @@ Title: *Selecting the first pickup in last-mile parcel collection with standby v
 | File | Content |
 | --- | --- |
 | `ipr_orsp.tex` | Main article: front matter, abstract (250 words), keywords, Statements and Declarations, bibliography |
-| `sec_intro.tex`, `sec_model.tex`, `sec_data.tex`, `sec_mechanism.tex`, `sec_screen.tex`, `sec_search.tex`, `sec_evidence.tex`, `sec_discussion.tex` | Sections 1-8 of the article (`\input` by `ipr_orsp.tex`); Section 8 holds the implications, limitations and conclusion |
+| `sec_intro.tex`, `sec_model.tex`, `sec_mechanism.tex`, `sec_screen.tex`, `sec_search.tex`, `sec_data.tex`, `sec_evidence.tex`, `sec_discussion.tex` | The six sections of the article (`\input` by `ipr_orsp.tex`): 1 Introduction; 2 Model (`sec_model`, with `sec_mechanism` as Section 2.3, Information and access under competition); 3 Methods: certification bound and search (a short lead-in in `ipr_orsp.tex`, then `sec_screen` = 3.1 and `sec_search` = 3.2); 4 Data: from appointment logs to model inputs (`sec_data`; it follows Methods because it describes how the inputs of the bound are built); 5 Evidence; 6 Discussion and conclusion. All `\label`s are unchanged, so the Online Resource cross-references (xr) resolve to the new numbers |
 | `ESM_1.tex` | Online Resource 1 (compiles to `ESM_1.pdf`; 10 pt, 2.2 cm margins) |
 | `esm_notation.tex`, `esm_screen.tex`, `esm_exact.tex`, `esm_hardness.tex`, `esm_exante.tex`, `esm_experiments.tex`, `esm_lade.tex`, `esm_audit.tex`, `esm_snapshot.tex`, `esm_lookahead.tex`, `esm_why.tex` | Sections S1-S18 of Online Resource 1: notation (S1); price-envelope algorithms, sharpness, refinements and proofs (S2-S9); exact algorithms (S10); hardness (S11); proof for the proposal (S12); additional computational experiments (S13); recorded pickup counts (S14); independence check, audit counts and published-tour panel (S15); snapshot experiments at H = 20 (S16); look-ahead sensitivity at H = 60 (S17) |
 | `../make_orsp_r1_tables.py`, `make_orsp_r2_tables.py`, `make_orsp_r3_tables.py`, `make_orsp_r4_tables.py`, `make_orsp_r5_tables.py` | Table generators, one per analysis stage; each reads CSV files in `../manuscript_results/` and writes `tab_*.tex` and a numbers file (`r2_numbers.txt`, `r3_numbers.txt`, `r4_numbers.txt`, `r5_numbers.txt`). Never edit the tables by hand. Run in numerical order |
@@ -18,13 +18,13 @@ Title: *Selecting the first pickup in last-mile parcel collection with standby v
 | `make_orsp_r5_tables.py` | Writes `tab_r5_*.tex`, `fig_r5_daily.pdf` and `r5_numbers.txt` from `../manuscript_results/r5/*.csv`. It also parses `../manuscript_results/r5/r5_tables.md` for the leave-two-cities-out gains at p75 and p90, the bound-validity line and the winsorising mass (no CSV holds them); `r5_numbers.txt` flags these. The r5 bootstraps use 10,000 resamples (seed 0), the earlier tables 2,000, so a last digit can differ |
 | `tab_r1_*.tex` ... `tab_r5_*.tex` | Generated tables (the main article uses `tab_r3_screen`, `tab_r4_head`, `tab_r4_cap`, `tab_r4_decomp`, `tab_r5_sens`, `tab_r5_contrast`, `tab_r5_methods`; the others are in Online Resource 1; some older files are no longer input) |
 | `make_orsp_figs.py` | Generates `fig_pipes.pdf`, `fig_city.pdf` and `fig_curve.pdf` (main-text figures 2, 3 and 5) from the archived result CSVs in `../manuscript_results/` (nothing typed by hand). Run from this folder: `python3 make_orsp_figs.py` |
-| `fig_pipes.pdf`, `fig_curve.pdf`, `fig_city.pdf` | Compute time and gain of the seven pipelines (Sec. 7.2); gain by size of the combined bound (Sec. 7.2); gain by city under three pipelines (Sec. 7.3) |
-| `fig_map_cities.pdf`, `fig_map_case.pdf`, `fig_why.pdf` | Main-text Figures 6, 7 and 8 (Sec. 7.4, "Where and why a change of first visit pays"): regions of the five cities coloured by gain per base cell; one real Yantai win cell and one loss cell; outcome mix and dispatch value of the changed cells |
+| `fig_pipes.pdf`, `fig_curve.pdf`, `fig_city.pdf` | Compute time and gain of the seven pipelines (Sec. 5.2); gain by size of the combined bound (Sec. 5.2); gain by city under three pipelines (Sec. 5.3) |
+| `fig_map_cities.pdf`, `fig_map_case.pdf`, `fig_why.pdf` | Main-text Figures 6, 7 and 8 (Sec. 5.4; Figures 6 and 7 are drawn on OpenStreetMap tiles, see Map figures below; "Where and why a change of first visit pays"): regions of the five cities coloured by gain per base cell; one real Yantai win cell and one loss cell; outcome mix and dispatch value of the changed cells |
 | `fig_why_esm.pdf` | Online Resource 1 Figure S3 (Section S18): overflow tercile by routes-versus-standbys, and standby reach (the null results) |
-| `make_orsp_maps.py` | Writes the four figures above, `../manuscript_results/r10/r10_why.csv`, `r10_why_contrasts.csv`, `r10_regions.csv`, `r10_cells.json` and `r10_tables.md` (every number in Sec. 7.4). About 2 minutes when `r10/reach_by_cell.csv` exists; do not use `orsp_reach.py --force` unless the covariates must be rebuilt (about 10 minutes, 4 cores) |
+| `make_orsp_maps.py` | Writes the four figures above, `../manuscript_results/r10/r10_why.csv`, `r10_why_contrasts.csv`, `r10_regions.csv`, `r10_cells.json` and `r10_tables.md` (every number in Sec. 5.4). About 2 minutes when `r10/reach_by_cell.csv` exists (`--maps-only` redraws only the two map figures and leaves the other outputs untouched); do not use `orsp_reach.py --force` unless the covariates must be rebuilt (about 10 minutes, 4 cores) |
 | `orsp_capture.py`, `orsp_reach.py` | Helpers of `make_orsp_maps.py`: cell reconstruction through the headline code path (`run_r2_snapshots._run`), and the reachability / dispatch-value covariates for every cell |
 | `make_orsp_r10_tables.py` | Writes `tab_r10_why.tex`, `tab_r10_contrasts.tex`, `tab_r10_regions.tex` and `tab_r10_cases.tex` (Online Resource S18) from the r10 CSV and JSON files; nothing typed by hand |
-| `fig_r3_gain.pdf`, `fig_r5_daily.pdf` | Histogram of the realised gain of changed cells (main text, Figure 4, Sec. 7.3); histogram of the daily gain (Online Resource 1). Figure 1 (the decision problem) is TikZ inside `sec_model.tex` |
+| `fig_r3_gain.pdf`, `fig_r5_daily.pdf` | Histogram of the realised gain of changed cells (main text, Figure 4, Sec. 5.3); histogram of the daily gain (Online Resource 1). Figure 1 (the decision problem) is TikZ inside `sec_model.tex` |
 | `title_page.tex` | Title page (author, affiliation, e-mail, ORCID, acknowledgements: none) |
 | `references.bib` | Bibliography (published works and data citations only) |
 | `preamble_common.tex` | Macros shared by both documents, including the `\todophase` marker |
@@ -125,12 +125,18 @@ as "S2" and so on, and the Online Resource cites article equations), so each is 
 `.log`, `.bbl` ...) are ignored by `.gitignore`. Hide the TODO boxes by setting `\showtodosfalse` in
 `preamble_common.tex`.
 
-## Page counts (2026-12-13 build, round 9: maps and mechanism)
+## Map figures (basemaps, 2026-12-13)
 
-Article: 36 pages in total (`ipr_orsp.pdf`); the new Section 7.4 is on pages 27 to 30 (Figures 6 to 8 on pages 28, 29 and 30), and the text ends before the references. OR Spectrum states no page limit, so tables are set at natural width (the sensitivity table in `\footnotesize`, with the weekly-block column in Online Resource Table S46).
-Online Resource 1: 59 pages (new Section S18 on pages 55 to 58). The pooled operating-curve table (now Online Resource 1, `tab:r5-curve`) moved there from the article, which shows the same data as Figure 3.
+`fig_map_cities.pdf` (six panels: five cities plus a detail of the Yantai cluster, dashed box on the Yantai panel) and `fig_map_case.pdf` (win and loss cell) are drawn in Web Mercator on OpenStreetMap standard-style tiles faded towards white, by `make_orsp_maps.py` with the helper `orsp_basemap.py` (tile fetch via contextily 1.7.1, GCJ-02 conversion, km scale bars corrected for latitude, attribution on each panel and in the captions). The CARTO Positron style was tried first but its tiles now return an "API key required" watermark, so it is not used. **Datum:** LaDe coordinates are GCJ-02, not WGS-84. At the densest Yantai pickup clusters the raw points lie on roads, a railway and a park, about 470 m east and 100 m north of their converted position, where they fall inside residential blocks; all drawn coordinates go through `gcj02_to_wgs84` (fixed-point inverse of the standard formula). Only the drawing is converted; the model keeps the recorded coordinates. Tiles are cached outside the repository (`ORSP_TILE_CACHE`, default a scratch directory) and are not committed; an OSM-compliant User-Agent is set. Both figures are vector marks over a raster basemap (PDFs about 1 to 2 MB). Attribution: map data \copyright{} OpenStreetMap contributors (ODbL). The Data availability statement and Online Resource 1 Section S18 mention the basemap and the datum conversion.
+
+## Page counts (2026-12-13 build, round 9: maps, mechanism, six-section restructure)
+
+Article: 37 pages in total (`ipr_orsp.pdf`); Section 5.4 is on pages 28 to 31 (Figure 6 on page 28, Figure 7 on page 29), and the text ends before the references. OR Spectrum states no page limit, so tables are set at natural width (the sensitivity table in `\footnotesize`, with the weekly-block column in Online Resource Table S46).
+Online Resource 1: 60 pages (new Section S18 on pages 55 to 58). The pooled operating-curve table (now Online Resource 1, `tab:r5-curve`) moved there from the article, which shows the same data as Figure 3.
 
 ## What moved where
+
+Section numbers in this table are those of the eight-section version; the current article has six sections (see the Manifest).
 
 | Material (working manuscript) | Now |
 | --- | --- |

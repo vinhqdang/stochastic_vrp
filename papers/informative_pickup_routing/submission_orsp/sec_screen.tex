@@ -1,8 +1,8 @@
-\section{A price-envelope bound: certifying when changing the visit has little value}\label{sec:screen}
+\subsection{A price-envelope bound: certifying when changing the visit has little value}\label{sec:screen}
 
-A nominally feasible early visit can open an edge without changing the assignments that matter economically. The bound in this section, which we also call the screen, upper-bounds the gain from changing a first visit using only the menus, the eligibility sets and the score laws of the options, that is, the inputs of Section~\ref{sec:data}. It requires neither the stochastic matching nor the choices on the rival routes. It is a certificate and a diagnostic: Section~\ref{sec:lade-screen} shows that on recorded cells it is valid and moderately tight, certifies a minority of cells, does not rank cells by realised gain, and costs more to compute than the exact search it would precede. The later sections handle the cases it leaves open.
+A nominally feasible early visit can open an edge without changing the assignments that matter economically. The bound in this subsection, which we also call the screen, upper-bounds the gain from changing a first visit using only the menus, the eligibility sets and the score laws of the options, that is, the inputs that Section~\ref{sec:data} builds from the appointment logs. It requires neither the stochastic matching nor the choices on the rival routes. It is a certificate and a diagnostic: Section~\ref{sec:lade-screen} shows that on recorded cells it is valid and moderately tight, certifies a minority of cells, does not rank cells by realised gain, and costs more to compute than the exact search it would precede. Section~\ref{sec:search} handles the cases it leaves open.
 
-\subsection{Price classes and the certificate}\label{sec:price-classes}
+\subsubsection{Price classes and the certificate}\label{sec:price-classes}
 
 Fix a reference plan \(\rho=(\rho_i)_{i\in I}\), for instance the prior-mean plan, a route \(i\), and an alternative \(a\in A_i\setminus\{\rho_i\}\). Write \(\Lambda_{ia}(t)=\E[(Z_{ia}-t)_+]\) for the stop-loss transform of the score. For prices \(\beta\in\mathbb R^J_+\) put
 \begin{equation}

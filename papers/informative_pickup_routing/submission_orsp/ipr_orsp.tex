@@ -21,10 +21,14 @@
 
 \input{sec_intro}
 \input{sec_model}
-\input{sec_data}
 \input{sec_mechanism}
+\section{Methods: certification bound and search}\label{sec:methods}
+
+This section turns the model into computation. A polynomial-time bound first certifies the routes on which changing the first visit cannot pay; for the routes it leaves open, the second part gives complexity results, a lower bound, a proposal with a certified gap and a sample certificate. Both operate on the inputs that Section~\ref{sec:data} builds from appointment logs.
+
 \input{sec_screen}
 \input{sec_search}
+\input{sec_data}
 \input{sec_evidence}
 \input{sec_discussion}
 
@@ -43,7 +47,7 @@ Large language model tools were used to support the writing of the manuscript an
 
 \bmhead{Data availability}
 \begingroup\raggedright
-The recorded parcel appointments are the pickup files of five cities of the LaDe dataset \cite{wu2024}, obtained from the Hugging Face dataset repository \texttt{Cainiao-AI/LaDe} \cite{lade_hf} at the pinned commit \texttt{be2cec02775cafc8d52230303f32134382bcc50b}. The files used (\texttt{pickup/pickup\_jl.csv} and the \texttt{yt}, \texttt{sh}, \texttt{hz} and \texttt{cq} equivalents) have the SHA-256 digests listed in Online Resource~1 (Table~\ref{ESM-tab:r2-digests}), which the code verifies. The Gehring--Homberger VRPTW instances \cite{homberger2005} and published tours are from the PyVRP Instances archive \cite{pyvrp_vrptw_archive} at the pinned commit \texttt{7474b068a8effa7f39448b241314b615c9271525}. The city instances and saved plans of the road-network replays in Online Resource~1 are those of \cite{dang2027baton}; their road networks are derived from OpenStreetMap (OpenStreetMap contributors, Open Database Licence) by the scripts in the code repository, and the saved plans and archived table outputs are in the code repository.
+The recorded parcel appointments are the pickup files of five cities of the LaDe dataset \cite{wu2024}, obtained from the Hugging Face dataset repository \texttt{Cainiao-AI/LaDe} \cite{lade_hf} at the pinned commit \texttt{be2cec02775cafc8d52230303f32134382bcc50b}. The files used (\texttt{pickup/pickup\_jl.csv} and the \texttt{yt}, \texttt{sh}, \texttt{hz} and \texttt{cq} equivalents) have the SHA-256 digests listed in Online Resource~1 (Table~\ref{ESM-tab:r2-digests}), which the code verifies. The Gehring--Homberger VRPTW instances \cite{homberger2005} and published tours are from the PyVRP Instances archive \cite{pyvrp_vrptw_archive} at the pinned commit \texttt{7474b068a8effa7f39448b241314b615c9271525}. The city instances and saved plans of the road-network replays in Online Resource~1 are those of \cite{dang2027baton}; their road networks are derived from OpenStreetMap (OpenStreetMap contributors, Open Database Licence) by the scripts in the code repository, and the saved plans and archived table outputs are in the code repository. The two map figures are drawn on OpenStreetMap standard-style tiles (map data \copyright{} OpenStreetMap contributors, Open Database Licence, \url{https://www.openstreetmap.org/copyright}), fetched at figure-generation time and not redistributed. The LaDe coordinates are in the GCJ-02 datum, and for the maps they are converted to WGS-84 (inverse of the standard offset formula) and projected to Web Mercator (Online Resource~1, Section~\ref{ESM-sec:where-why}); the model and its costs use the coordinates as recorded.
 \par\endgroup
 
 \bmhead{Code availability}
