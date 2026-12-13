@@ -125,6 +125,7 @@ def build_meituan_units(df_usable: pd.DataFrame, df_all: pd.DataFrame, days: lis
 def grid_cell_size(Xh: np.ndarray, hist_dates: np.ndarray, hist_days: list, n_min: int):
     """Largest cell size (m) with >= n_min qualifying cells on the history pickups."""
     x0, y0 = Xh.min(axis=0)
+    best = (GRID_MAX_M, -1)
     for s_m in range(GRID_MAX_M, GRID_MIN_M - 1, -GRID_STEP_M):
         s = s_m / 1000.0
         ix = np.floor((Xh[:, 0] - x0) / s).astype(np.int64)
@@ -132,9 +133,16 @@ def grid_cell_size(Xh: np.ndarray, hist_dates: np.ndarray, hist_days: list, n_mi
         key = ix * 1_000_000 + iy
         tab = pd.crosstab(key, hist_dates).reindex(columns=hist_days, fill_value=0)
         ok = (tab.mean(axis=1) >= MIN_PER_DAY) & (tab > 0).all(axis=1)
-        if int(ok.sum()) >= n_min:
+        n_ok = int(ok.sum())
+        if n_ok >= n_min:
             return s_m, x0, y0
-    raise ValueError("no grid size gives enough qualifying cells")
+        if n_ok > best[1]:
+            best = (s_m, n_ok)
+    # Rule added 2026-12-14 (EXPERIMENT_REAL.md changelog), before any R2 outcome:
+    # if no size reaches n_min, take the size with the most qualifying cells; the
+    # cells are then tiled (build_eleme_units) so that several customers may share
+    # one cell.
+    return best[0], x0, y0
 
 
 def build_eleme_units(pick: pd.DataFrame, hist_days: list, days: list, n_min: int,
@@ -156,7 +164,13 @@ def build_eleme_units(pick: pd.DataFrame, hist_days: list, days: list, n_min: in
     ky = ok_keys % 1_000_000
     xy = np.column_stack([x0 + (kx + 0.5) * s, y0 + (ky + 0.5) * s])
     ids = np.array([f"{a}_{b}" for a, b in zip(kx, ky)])
-    return UnitData(f"eleme_cell_{s_m}m", ids, xy, tab.to_numpy(dtype=float), list(days))
+    counts = tab.to_numpy(dtype=float)
+    reps = int(np.ceil(n_min / max(len(ids), 1)))
+    if reps > 1:  # tile cells so the one-to-one customer map can share a cell
+        ids = np.concatenate([np.char.add(ids, f"_r{r}") for r in range(reps)])
+        xy = np.tile(xy, (reps, 1))
+        counts = np.tile(counts, (reps, 1))
+    return UnitData(f"eleme_cell_{s_m}m_x{reps}", ids, xy, counts, list(days))
 
 
 def eleme_pickups(dates_keep: list | None = None) -> tuple:

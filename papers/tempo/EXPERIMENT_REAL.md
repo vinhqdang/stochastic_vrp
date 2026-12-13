@@ -130,3 +130,8 @@ added before submission if it finishes first.
   **primary R2 analysis uses orientation 0 only** (as the RD2 tables already did); the three
   other orientations are secondary and run afterwards if time allows. The first Meituan R2
   run (all orientations) was stopped unfinished, without output.
+- 2026-12-14 (pipeline, before any R2 outcome): on Ele.me history no grid size gives as
+  many qualifying cells (≥ 5 pickups/day, a pickup on every history day) as the largest
+  instance has customers (400). Rule added: take the size with the most qualifying cells and
+  tile the cells so that several customers can share one cell (they then share its day
+  ratio). The number of tiles is reported with the results.
