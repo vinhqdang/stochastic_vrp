@@ -118,3 +118,10 @@ added before submission if it finishes first.
   - Reading: in these courier data the common day factor that TEMPO pools is small, so the
     fleet's evidence adds little to a zone's own evidence. Ele.me evaluation days 15–28 and
     R2 have not been run.
+- 2026-12-13 (author decision "finish it"): **G1 definition corrected.** The usable share is
+  computed over waybills that were assigned to a courier and carry event times; waybills
+  never picked up (no fetch or arrive time, 85,798 on Meituan) are offers that did not
+  become tours and are excluded before the share is computed. Threshold unchanged (90%).
+  This changes only a data-quality gate, not an estimand, and is recorded here before R2 and
+  before Ele.me days 15–28 are read. R1 primary estimator stays the spec-literal "own"
+  (zone variance only); the marginal-variance variant stays a sensitivity analysis.
