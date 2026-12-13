@@ -18,7 +18,7 @@ import numpy as np
 _A = 6378245.0
 _EE = 0.00669342162296594323
 _R = 6378137.0
-CACHE = os.environ.get("ORSP_TILE_CACHE", "/tmp/claude-0/-home-user-stochastic-vrp/62ca2154-2fa7-56db-bbd2-e6245b74dd55/scratchpad/tiles")
+CACHE = os.environ.get("ORSP_TILE_CACHE", os.path.join(os.path.expanduser("~"), ".cache", "orsp_tiles"))
 ATTRIBUTION = "© OpenStreetMap contributors"
 
 
