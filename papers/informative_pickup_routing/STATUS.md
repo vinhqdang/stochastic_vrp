@@ -1,8 +1,8 @@
 # Informative Pickup Routing
 
-- **Working title** — Informative Pickup Routing
-- **State** — Exploratory research, open for edits
-- **Venue** — OR Spectrum, special issue *Data-Driven Optimization*, deadline 2026-12-31 (chosen 2026-12-07; plan in [SUBMISSION_PLAN_ORSP.md](SUBMISSION_PLAN_ORSP.md))
+- **Title** — *Selecting the first pickup in last-mile parcel collection with standby vehicles* (working title: Informative Pickup Routing)
+- **State** — **UNDER REVIEW at OR Spectrum, special issue *Data-Driven Optimization*; submitted 2026-12-13 (GMT+7). FROZEN while under review**: no edits to `submission_orsp/` or the result files it reads, except in response to the editor or reviewers.
+- **Venue** — OR Spectrum (Springer, hybrid; not Open Choice), special issue *Data-Driven Optimization*, deadline 2026-12-31 (chosen 2026-12-07; plan in [SUBMISSION_PLAN_ORSP.md](SUBMISSION_PLAN_ORSP.md)). Editor requested at submission: Freight Transport and Mobility. Classifications: Routing and scheduling; Stochastic processes and stochastic programming; Logistics; Combinatorial optimization.
 - **Identification result** — A synthetic construction shows that identical marginal
   distributions through order three can conceal which early visits are useful
   before a standby dispatch. The pilot computes exact minimax values and
@@ -76,3 +76,10 @@ command.
   checked in [VERIFY_CITATIONS.md](VERIFY_CITATIONS.md). Open: the TODO-PHASE2 items
   listed in the submission README, the LLM-use statement and the repository URL
   (author decisions).
+- **2026-12-11 to 2026-12-13, rounds R7–R10** — internal reviews rounds 7–10 (`reviews/`), results in
+  `R7_RESULTS.md`, `R8_RESULTS.md`, `manuscript_results/r9`, `manuscript_results/r10`; new title, six sections,
+  method-first abstract, eight main-text figures (incl. OpenStreetMap maps of real cells and regions, LaDe GCJ-02
+  converted to WGS-84 for display), LLM-use statement, BATON (C&OR 197, 107752) cited for the reused city instances.
+- **2026-12-13 (GMT+7), submitted** — uploaded to Editorial Manager (`editorialmanager.com/orsp`) under the special
+  issue: `ipr_orsp.pdf` (37 pp), `ESM_1.pdf` (60 pp), `cover_letter.pdf`, `title_page.pdf`; submitted version is
+  commit `b67dbc44`. Status: under review.

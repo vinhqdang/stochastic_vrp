@@ -260,6 +260,19 @@ AOIs independently, so no recorded tour both delivers and collects; G3 failed.
 G2 (contextual pickup forecasts beat SAA in sh, hz) stands. The OR Spectrum slot
 goes to *informative pickup routing* (`papers/informative_pickup_routing/`).
 
+### Paper 12 — Informative pickup routing (papers/informative_pickup_routing/, UNDER REVIEW at OR Spectrum, submitted 2026-12-13)
+
+*Selecting the first pickup in last-mile parcel collection with standby vehicles.*
+Two-stage model: the first visit of each route is fixed, revealed volumes update
+the expected saving from help, standbys are assigned by maximum-weight matching.
+Methods: price-envelope certification bound, branch-and-bound over visit menus
+(NP-complete even with one standby), LP proposal with a sample certificate on
+large menus. Evidence on 92 days of LaDe pickups in five cities (0.44% [0.23, 0.65]
+of route cost; gains are rare large wins from information that triggers a standby
+dispatch). Submitted to the OR Spectrum special issue *Data-Driven Optimization*
+on 2026-12-13 (package `submission_orsp/`, commit `b67dbc44`); **frozen while
+under review**. Code self-contained in the paper directory; see its STATUS.md.
+
 ## Layout
 
 - `svrpspd_wdro/` — the shared engine + all experiment scripts (see its
@@ -298,7 +311,7 @@ goes to *informative pickup routing* (`papers/informative_pickup_routing/`).
   frozen mid-session the moment the author submits it. As of now
   papers 1 (BATON, published; closed), 2 (TEMPO, TR Part E), 10 (TRANSVRP, ORL), 3, 7 (QUASAR, Discover Quantum Science), 8
   (RARECERT, Queueing Systems), 9 (SORTIE, EJOR) and 6 (PARCEL, AAMAS 2027) are closed to edits while
-  under review, paper 4 is abandoned, paper 11 (PICKCAST) is stopped, and papers 5 (ECLAIR) and *informative pickup routing* (target: OR Spectrum SI, deadline 2026-12-31) are **open**.
+  under review, paper 4 is abandoned, paper 11 (PICKCAST) is stopped, *informative pickup routing* is **under review at OR Spectrum (SI Data-Driven Optimization, submitted 2026-12-13), frozen**, and paper 5 (ECLAIR) is **open**.
   Manuscript files are named after the paper (`rarecert.tex`, `quasar.tex`,
   `eclair.tex`, `parcel.tex`), never `main.*`.
 - **Adding a new paper:** create `papers/<shortname>/` holding the
