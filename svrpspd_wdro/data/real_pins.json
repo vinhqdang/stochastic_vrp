@@ -1,0 +1,161 @@
+{
+ "description": "SHA-256 and byte size of the raw files used by TEMPO experiment R. Raw files are git-ignored.",
+ "eleme": {
+  "doi": "10.6084/m9.figshare.29314796.v1",
+  "files_used": "28 daily route files DeliveryRoutes_20200201..20200228.geojson",
+  "licence": "CC BY 4.0",
+  "source": "figshare article 29314796"
+ },
+ "files": {
+  "eleme/DeliveryRoutes_20200201.geojson": {
+   "bytes": 36829688,
+   "figshare_md5": "312f1d4cacdd3a5563cc10303ff8ec2b",
+   "sha256": "6dfd583174c131cb9d41e86ad41b748c411aa7bdffa7a88c8bff26b11d917348"
+  },
+  "eleme/DeliveryRoutes_20200202.geojson": {
+   "bytes": 41134184,
+   "figshare_md5": "e265c0ef7cbb1308980ebecd66a11737",
+   "sha256": "9f132204e8e7605e0e5c7eece52267e243d1c9edc73e8fd7889af91ac6c42cf2"
+  },
+  "eleme/DeliveryRoutes_20200203.geojson": {
+   "bytes": 37228946,
+   "figshare_md5": "4103747532a21654118bbe66f7588b85",
+   "sha256": "64b91928d3a43101f56ff4f7703807e377d0f57864951af48a7f91ff6d574f53"
+  },
+  "eleme/DeliveryRoutes_20200204.geojson": {
+   "bytes": 40044414,
+   "figshare_md5": "d325f52e4ade9ad6e5355bf55720de8f",
+   "sha256": "eedc1cca1afee3cb199fdee8a12ac51fbc4830c9f256c81384c7abbcc9b19779"
+  },
+  "eleme/DeliveryRoutes_20200205.geojson": {
+   "bytes": 40121121,
+   "figshare_md5": "efd31ee40bded271376eeefc6de5e601",
+   "sha256": "cd7e0b9759314c90e76ca94e1ed4b2d9554e762477424e147a3d5582f2b5cf40"
+  },
+  "eleme/DeliveryRoutes_20200206.geojson": {
+   "bytes": 38707915,
+   "figshare_md5": "4c66e95d6541643870156de99e0dfc65",
+   "sha256": "204af837c0dc9dd3ddcd3d402296f00b49d6a1856184a476aa9b3cdc610c80fa"
+  },
+  "eleme/DeliveryRoutes_20200207.geojson": {
+   "bytes": 41968689,
+   "figshare_md5": "dbe8717da24d50f8f485210d3814a55f",
+   "sha256": "5392e71de00d7ac15999db6b215b9050121635c5c0926b3fef0aa9fb1560b8a7"
+  },
+  "eleme/DeliveryRoutes_20200208.geojson": {
+   "bytes": 44190168,
+   "figshare_md5": "af6e609fccb79ab9c176c061ceff5267",
+   "sha256": "b2532ca8988e749ded9d9972ebc5b97172abe231557135a957aea7b15a0f9ac6"
+  },
+  "eleme/DeliveryRoutes_20200209.geojson": {
+   "bytes": 42525632,
+   "figshare_md5": "0802127bd9941141da7bf4832571ca82",
+   "sha256": "3863edef091671a8b5f76a808c197a370bed67d14a8fe194d9621fd64b096b48"
+  },
+  "eleme/DeliveryRoutes_20200210.geojson": {
+   "bytes": 45198462,
+   "figshare_md5": "92c9130032a67d52e37bc83bb0542e2d",
+   "sha256": "4203a571ffcbf58b29a4ef38306dd64bdb2b27bac3ca0e1b8e7b6d1e127f8db5"
+  },
+  "eleme/DeliveryRoutes_20200211.geojson": {
+   "bytes": 45899692,
+   "figshare_md5": "4eead41100c6d458c3cc65ec5ca3d21a",
+   "sha256": "7562699ade58a95ed9386b94ae8de27917fb2a374cbccb3c108af88e9273017f"
+  },
+  "eleme/DeliveryRoutes_20200212.geojson": {
+   "bytes": 43175124,
+   "figshare_md5": "9e7258f1a579f2fb5a1fb2fa12601f92",
+   "sha256": "6cbf85df21932118726d05516c1f2ac2118bea1c07934317d87438c57a843929"
+  },
+  "eleme/DeliveryRoutes_20200213.geojson": {
+   "bytes": 43466399,
+   "figshare_md5": "2b9fe06d034ea78729fe5c7ba769c01d",
+   "sha256": "01ca06eac3701bdd6ae43c56f3dc5eae0a0168fcacfb44a3731fc2df2996097c"
+  },
+  "eleme/DeliveryRoutes_20200214.geojson": {
+   "bytes": 36239211,
+   "figshare_md5": "67997586b436b00a5aa6c60f1e3ff3c3",
+   "sha256": "1ce86dcb1924f83bc79217a39b3d83885772b5614373c7ffb73cdc6e849cd9fd"
+  },
+  "eleme/DeliveryRoutes_20200215.geojson": {
+   "bytes": 46777682,
+   "figshare_md5": "bec341b164aeda7d2b4b2c47e1b1871d",
+   "sha256": "5398ab025d1c2bb22ac127d7c92bded4dfd0a5bce894af0f25c6b8dd8549ce90"
+  },
+  "eleme/DeliveryRoutes_20200216.geojson": {
+   "bytes": 48422798,
+   "figshare_md5": "8cac167f0449057d3116a79d80830847",
+   "sha256": "0d1520e1492149616428b7468e25a49bd8b5256d18521ab9b00fdcb9d8767aeb"
+  },
+  "eleme/DeliveryRoutes_20200217.geojson": {
+   "bytes": 50384368,
+   "figshare_md5": "f23c240aaa3e0afb6bd3cd1d0212cc52",
+   "sha256": "ca052826bf74af29a35544e81aa8f7d1c1fc3bfe5c196f4d0b1b0b0c446ec307"
+  },
+  "eleme/DeliveryRoutes_20200218.geojson": {
+   "bytes": 51918416,
+   "figshare_md5": "1e0d51791a2d9b66bb668aac66cc08a2",
+   "sha256": "a736e2211ab78dbf82fc6451af7cd2b189ac5ef8a46650cc7b8ee6079d661593"
+  },
+  "eleme/DeliveryRoutes_20200219.geojson": {
+   "bytes": 51555715,
+   "figshare_md5": "52a32ae13c4d3a6f584a5cab0bd143a3",
+   "sha256": "35819b17d08859eb9de3fce323b28c9586f5d8ae5e247c9f43116e1693116a0e"
+  },
+  "eleme/DeliveryRoutes_20200220.geojson": {
+   "bytes": 54033822,
+   "figshare_md5": "e230cd149f5777101d1b0c10d1c8ec59",
+   "sha256": "9384e4f8d434e9743730b5a4af80607690ca50a0b778f2c7d36f4b72649fae43"
+  },
+  "eleme/DeliveryRoutes_20200221.geojson": {
+   "bytes": 55981546,
+   "figshare_md5": "f947fb286601b665581fe93fd196838a",
+   "sha256": "cffdf0e2bfba0c6bf157e7733ab7eaa3967d820415875bec2ed5be13d4e4f6be"
+  },
+  "eleme/DeliveryRoutes_20200222.geojson": {
+   "bytes": 58519882,
+   "figshare_md5": "8a12dc89b731c74b87782c5e7ba32121",
+   "sha256": "a4c5c6f74702c1cc5dbafe5fffa2ded0a9410bdcaa7bb28dbff98ca3045fcae6"
+  },
+  "eleme/DeliveryRoutes_20200223.geojson": {
+   "bytes": 56671034,
+   "figshare_md5": "bf6a738666878168b28fd4785acb8bd5",
+   "sha256": "f8ebb7efe6b39c574c8dbe7d056d8e8d031d9d6ade0e60cb6ad5072f58253c0e"
+  },
+  "eleme/DeliveryRoutes_20200224.geojson": {
+   "bytes": 54544037,
+   "figshare_md5": "63ab50dc78098b412feddf3c276a9e1a",
+   "sha256": "9ca86791bf318bec22cdca3cfac1aa158ab4b055a89d1d9f07f84cbe455d3795"
+  },
+  "eleme/DeliveryRoutes_20200225.geojson": {
+   "bytes": 57278312,
+   "figshare_md5": "28a795bb409d4551f661ffde8829e806",
+   "sha256": "3008fd62632176767d9ed314dcdf1ad7e3b7a22cf581ab8b80abd16b1c90f29c"
+  },
+  "eleme/DeliveryRoutes_20200226.geojson": {
+   "bytes": 57143763,
+   "figshare_md5": "5be690d6a03c228de9070f6f41b90c78",
+   "sha256": "885ce371012ee597935f9ce90fdc4cdc8f3c6bff42d0e6757823b702e3d60683"
+  },
+  "eleme/DeliveryRoutes_20200227.geojson": {
+   "bytes": 60573356,
+   "figshare_md5": "55c5ac4889012dfa25e9264d407c59de",
+   "sha256": "185ecd0a72fba71883d2bc14a50d60721d77c461bf0532d4d93b8e497361659c"
+  },
+  "eleme/DeliveryRoutes_20200228.geojson": {
+   "bytes": 62156658,
+   "figshare_md5": "22eecb64137bf1544177553d8f7229e7",
+   "sha256": "60a58abe13e1069266e1150d6685113da4260e6ada7180a08e9ac0d212adfcfc"
+  },
+  "meituan/all_waybill_info_meituan_0322.csv.zip": {
+   "bytes": 38763754,
+   "sha256": "38b51431a12dd7e73deb4fc750b1275067fbc29cfce2c4b4492339738c988ce2"
+  }
+ },
+ "meituan": {
+  "commit": "1f9b4288cee5a78d1e5da007fc306bbaa662fc6d",
+  "file": "all_waybill_info_meituan_0322.csv.zip",
+  "licence": "CC BY-NC 4.0 (no redistribution)",
+  "repo": "https://github.com/meituan/Meituan-INFORMS-TSL-Research-Challenge"
+ }
+}

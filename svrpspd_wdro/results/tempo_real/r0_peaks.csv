@@ -1,0 +1,3 @@
+dataset,courier_days,couriers,peak_median,peak_p90,peak_p99,peak_max,rises_after_fall_share
+Meituan (8 days),28898,4900,3.0,6.0,8.0,14,0.9556024638383279
+Ele.me (history days 1-14),9573,891,3.0,4.0,6.0,10,0.9284445837250601

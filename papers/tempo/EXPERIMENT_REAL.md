@@ -101,3 +101,20 @@ added before submission if it finishes first.
 
 ## 8. Changelog
 - 2026-12-13: specification written.
+- 2026-12-13: part 1 implemented (`ev/realdata.py`, `ev/real_r1.py`, 27 tests) and run on
+  Meituan (all 8 days, leave-one-day-out) and Ele.me history days 1–14 only. Results in
+  `svrpspd_wdro/results/tempo_real/`.
+  - G1 fails as written: Meituan usable share 86.4% (85,798 waybills have no fetch or
+    arrive time; 99.4% of waybills with times are usable). Ele.me 100%.
+  - R0: on-board load rises again after a fall on 95.6% (Meituan) and 92.8% (Ele.me) of
+    courier-days. City-wide day factor is weak: sd 0.070 (Meituan), 0.085 (Ele.me
+    history), against 0.365 in the bike-share data; zone deviations 0.046 and 0.137.
+  - R1 (spec-literal "own" = zone variance only): Meituan own − pooled −0.0031
+    [−0.0073, +0.0001], inconclusive; Ele.me history −0.0013 [−0.0023, −0.0004],
+    "equivalent" by the stated words (own slightly better); the baseline prior is best on
+    Ele.me history. A variant with the marginal variance (implemented first, then changed
+    to the spec reading after outcomes were seen) gives "pooled better" on both; it is
+    reported as a sensitivity analysis only. The spec-literal estimator stays primary.
+  - Reading: in these courier data the common day factor that TEMPO pools is small, so the
+    fleet's evidence adds little to a zone's own evidence. Ele.me evaluation days 15–28 and
+    R2 have not been run.

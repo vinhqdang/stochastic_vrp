@@ -251,3 +251,7 @@ papers/transvrp/refs_local/kadyrov2025_*.pdf
 # PICKCAST: LaDe downloads (pinned by SHA-256 in papers/pickcast/code/data_pins.json; never committed)
 papers/pickcast/code/data_cache/
 papers/transvrp/code/data_cache/
+
+# TEMPO experiment R: raw and derived recorded-operations data (licence: no redistribution)
+svrpspd_wdro/data/meituan/
+svrpspd_wdro/data/eleme/

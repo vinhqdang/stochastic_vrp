@@ -1,0 +1,20 @@
+dataset,item,value,reference
+Meituan,waybills,654343,654343
+Meituan,days,8,8
+Meituan,couriers,4955,4955
+Meituan,both times nonzero,568545,
+Meituan,"usable (fetch<=arrive, inside local day)",565285,
+Meituan,usable share of waybills,0.8639,>= 0.90
+Meituan,usable share of waybills with nonzero times,0.9943,
+Meituan,usable share among grabbed waybills (diagnostic),0.9943,
+Meituan,zones (da_id) with >= 200 usable pickups/day,22,
+Meituan,usable pickups inside zones and slots,543012,
+Meituan,courier-days,28898,
+Meituan,peak median / p90 / p99 / max,3 / 6 / 8 / 14,3 / 6 / 8 / 14
+"Ele.me (all 28 days, data QA only)",daily files,28,28
+"Ele.me (all 28 days, data QA only)",waves (routes),79648,79648
+"Ele.me (all 28 days, data QA only)",PICKUP actions,267529,267529
+"Ele.me (all 28 days, data QA only)",PICKUP+DELIVERY actions,535058,
+"Ele.me (all 28 days, data QA only)",usable share of PICKUP+DELIVERY,1.0,>= 0.90
+"Ele.me (all 28 days, data QA only)",zones K (history rule),8,>= 8
+"Ele.me (all 28 days, data QA only)","orders per day, history mean",8103.0,
