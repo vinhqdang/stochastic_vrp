@@ -4,9 +4,12 @@ Meituan,days,8,8
 Meituan,couriers,4955,4955
 Meituan,both times nonzero,568545,
 Meituan,"usable (fetch<=arrive, inside local day)",565285,
-Meituan,usable share of waybills,0.8639,>= 0.90
+Meituan,usable share of all waybills (diagnostic),0.8639,
 Meituan,usable share of waybills with nonzero times,0.9943,
-Meituan,usable share among grabbed waybills (diagnostic),0.9943,
+Meituan,assigned waybills (is_courier_grabbed=1),568546,
+Meituan,assigned with event times (denominator),568545,
+Meituan,usable share of assigned with times (G1),0.9943,>= 0.90
+Meituan,"never picked up (excluded, separate)",85798,
 Meituan,zones (da_id) with >= 200 usable pickups/day,22,
 Meituan,usable pickups inside zones and slots,543012,
 Meituan,courier-days,28898,

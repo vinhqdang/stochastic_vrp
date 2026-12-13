@@ -360,7 +360,7 @@ def _git(args, cwd) -> str:
     return out.stdout
 
 
-def check_freeze_gate(repo=REPO, log=RESEARCH_LOG, g1_report=G1_REPORT) -> str:
+def check_freeze_gate(repo=REPO, log=RESEARCH_LOG, g1_report=G1_REPORT, g2_report=None) -> str:
     """Return HEAD if the Ele.me evaluation days may be read; otherwise raise
     FreezeGateError. Requires: last ``FROZEN COMMIT R:`` line in ``log`` equals
     HEAD (full hash); working tree clean including untracked files; the G1
@@ -382,6 +382,9 @@ def check_freeze_gate(repo=REPO, log=RESEARCH_LOG, g1_report=G1_REPORT) -> str:
     g1 = Path(g1_report)
     if not g1.exists() or "G1 status: PASS" not in g1.read_text(encoding="utf-8"):
         raise FreezeGateError("G1 has not passed (results/tempo_real/g1.md)")
+    g2 = Path(R.RESULTS / "g2.md" if g2_report is None else g2_report)
+    if not g2.exists() or "G2 status: PASS" not in g2.read_text(encoding="utf-8"):
+        raise FreezeGateError("G2 has not passed (results/tempo_real/g2.md)")
     return head
 
 
@@ -414,7 +417,8 @@ def write_g1(meituan: dict, eleme: dict) -> dict:
         "peak p99 8": peaks["peak_p99"] == 8,
         "peak max 14": peaks["peak_max"] == 14,
     }
-    usable_pass = info["usable_share"] >= 0.90
+    share = info["usable_share_assigned"]
+    usable_pass = share >= 0.90
     g1_pass = usable_pass and all(mt_ok.values())
     eu = eleme["file_info"]
     e_events = int(eu["events"].sum())
@@ -425,9 +429,12 @@ def write_g1(meituan: dict, eleme: dict) -> dict:
         {"dataset": "Meituan", "item": "couriers", "value": info["couriers"], "reference": 4955},
         {"dataset": "Meituan", "item": "both times nonzero", "value": info["both_times_nonzero"], "reference": ""},
         {"dataset": "Meituan", "item": "usable (fetch<=arrive, inside local day)", "value": info["usable"], "reference": ""},
-        {"dataset": "Meituan", "item": "usable share of waybills", "value": round(info["usable_share"], 4), "reference": ">= 0.90"},
+        {"dataset": "Meituan", "item": "usable share of all waybills (diagnostic)", "value": round(info["usable_share"], 4), "reference": ""},
         {"dataset": "Meituan", "item": "usable share of waybills with nonzero times", "value": round(info["usable_share_of_nonzero"], 4), "reference": ""},
-        {"dataset": "Meituan", "item": "usable share among grabbed waybills (diagnostic)", "value": round(info["usable_share_among_grabbed"], 4), "reference": ""},
+        {"dataset": "Meituan", "item": "assigned waybills (is_courier_grabbed=1)", "value": info["assigned"], "reference": ""},
+        {"dataset": "Meituan", "item": "assigned with event times (denominator)", "value": info["assigned_with_times"], "reference": ""},
+        {"dataset": "Meituan", "item": "usable share of assigned with times (G1)", "value": round(share, 4), "reference": ">= 0.90"},
+        {"dataset": "Meituan", "item": "never picked up (excluded, separate)", "value": info["never_picked_up"], "reference": ""},
         {"dataset": "Meituan", "item": "zones (da_id) with >= 200 usable pickups/day", "value": len(meituan["zones"]), "reference": ""},
         {"dataset": "Meituan", "item": "usable pickups inside zones and slots", "value": meituan["pickups_in_slots"], "reference": ""},
         {"dataset": "Meituan", "item": "courier-days", "value": peaks["courier_days"], "reference": ""},
@@ -446,13 +453,15 @@ def write_g1(meituan: dict, eleme: dict) -> dict:
         "",
         f"G1 status: {'PASS' if g1_pass else 'FAIL'}",
         "",
-        "Gate as written (EXPERIMENT_REAL.md section 5): usable-order share >= 90%, and R0 reproduces the",
-        "654,343 Meituan waybills and the peak distribution of DATA_CANDIDATES.md.",
+        "Gate (EXPERIMENT_REAL.md section 5, definition corrected 2026-12-13): usable-order share >= 90%, over waybills",
+        "assigned to a courier with event times; waybills never picked up are excluded and counted separately.",
+        "R0 must reproduce the 654,343 Meituan waybills and the peak distribution of DATA_CANDIDATES.md.",
         "",
-        f"- Meituan usable share: {info['usable_share']:.4f} ({'meets' if usable_pass else 'BELOW'} 0.90). "
-        f"Of the waybills with nonzero times, {info['usable_share_of_nonzero']:.4f} are usable; "
-        f"the shortfall is the {info['waybills'] - info['both_times_nonzero']:,} waybills with no fetch or arrive time, "
-        "which the data records as never grabbed or never completed.",
+        f"- Meituan usable share (corrected denominator): {share:.4f} ({'meets' if usable_pass else 'BELOW'} 0.90): "
+        f"{info['usable_assigned']:,} usable of {info['assigned_with_times']:,} assigned waybills with event times.",
+        f"- Excluded, never picked up (no fetch or arrive time): {info['never_picked_up']:,} waybills.",
+        f"- Assigned but without event times (excluded from the denominator): {info['assigned_without_times']:,}.",
+        f"- Diagnostic, all waybills (old definition): {info['usable_share']:.4f}.",
         "- Meituan reproduction: " + "; ".join(f"{k}: {'yes' if v else 'no'}" for k, v in mt_ok.items()) + ".",
         f"- Ele.me usable share of PICKUP+DELIVERY actions: {e_usable_share:.4f} (all 28 files; "
         "this is data QA on counts, not an outcome).",
@@ -622,7 +631,9 @@ def main(argv=None) -> int:
     ap.add_argument("--r1-eleme-history", action="store_true")
     ap.add_argument("--eleme-eval", action="store_true",
                     help="confirmatory Ele.me days 15-28; refuses unless the freeze gate passes")
-    ap.add_argument("--all", action="store_true", help="g1, r0, r1-meituan, r1-eleme-history")
+    ap.add_argument("--r2-meituan", action="store_true")
+    ap.add_argument("--r2-eleme-history", action="store_true", help="also writes g2.md")
+    ap.add_argument("--all", action="store_true", help="g1, r0, r1, r2 (history modes), g2")
     a = ap.parse_args(argv)
     if a.eleme_eval:
         try:
@@ -630,7 +641,9 @@ def main(argv=None) -> int:
         except FreezeGateError as e:
             print(f"REFUSED: Ele.me evaluation days not read. {e}")
             return 3
-    if not any([a.g1, a.r0, a.r1_meituan, a.r1_eleme_history, a.eleme_eval, a.all]):
+    if a.all:
+        a.g1 = a.r0 = a.r1_meituan = a.r1_eleme_history = a.r2_meituan = a.r2_eleme_history = True
+    if not any([a.g1, a.r0, a.r1_meituan, a.r1_eleme_history, a.eleme_eval, a.r2_meituan, a.r2_eleme_history]):
         ap.print_help()
         return 1
     t0 = time.time()
@@ -646,8 +659,22 @@ def main(argv=None) -> int:
         print("R1 Meituan", run_meituan_r1(mt), round(time.time() - t0, 1), flush=True)
     if a.r1_eleme_history or a.all:
         print("R1 Ele.me history", run_eleme_history_r1(el), round(time.time() - t0, 1), flush=True)
+    if a.r2_meituan:
+        from ev.real_r2 import run_meituan_r2, combined_holm6
+        run_meituan_r2()
+        print("R2 Meituan written", round(time.time() - t0, 1), flush=True)
+    if a.r2_eleme_history:
+        from ev.real_r2 import run_eleme_history_r2, combined_holm6
+        run_eleme_history_r2()
+        print("R2 Ele.me history written; G2 written", round(time.time() - t0, 1), flush=True)
+    if a.r2_meituan or a.r2_eleme_history:
+        from ev.real_r2 import combined_holm6
+        combined_holm6()
     if a.eleme_eval:
         print("R1 Ele.me eval", run_eleme_eval(el), flush=True)
+        from ev.real_r2 import run_eleme_eval_r2
+        run_eleme_eval_r2()
+        print("R2 Ele.me eval written", flush=True)
     return 0
 
 

@@ -318,6 +318,12 @@ def _git(cwd, *args):
                           text=True, check=True).stdout.strip()
 
 
+def g2_ok(tmp_path):
+    p = tmp_path / "g2_ok.md"
+    p.write_text("G2 status: PASS\n", encoding="utf-8")
+    return p
+
+
 @pytest.fixture
 def gate_repo(tmp_path):
     repo = tmp_path / "repo"
@@ -331,40 +337,210 @@ def gate_repo(tmp_path):
     log.write_text(f"FROZEN COMMIT R: {head}\n")
     g1 = tmp_path / "g1.md"
     g1.write_text("G1 status: PASS\n")
+    g1.with_name("g2.md").write_text("G2 status: PASS\n")
     return repo, log, g1, head
 
 
 def test_freeze_gate_passes_on_clean_matching_tree(gate_repo):
     repo, log, g1, head = gate_repo
-    assert RR.check_freeze_gate(repo=repo, log=log, g1_report=g1) == head
+    assert RR.check_freeze_gate(repo=repo, log=log, g1_report=g1, g2_report=g1.with_name("g2.md")) == head
 
 
 def test_freeze_gate_refuses_on_dirty_tree(gate_repo):
     repo, log, g1, head = gate_repo
     (repo / "a.txt").write_text("changed")
     with pytest.raises(RR.FreezeGateError, match="not clean"):
-        RR.check_freeze_gate(repo=repo, log=log, g1_report=g1)
+        RR.check_freeze_gate(repo=repo, log=log, g1_report=g1, g2_report=g1.with_name("g2.md"))
 
 
 def test_freeze_gate_refuses_on_untracked_file(gate_repo):
     repo, log, g1, head = gate_repo
     (repo / "new.py").write_text("x")
     with pytest.raises(RR.FreezeGateError, match="not clean"):
-        RR.check_freeze_gate(repo=repo, log=log, g1_report=g1)
+        RR.check_freeze_gate(repo=repo, log=log, g1_report=g1, g2_report=g1.with_name("g2.md"))
 
 
 def test_freeze_gate_refuses_on_stale_hash_or_missing_g1(gate_repo):
     repo, log, g1, head = gate_repo
     log.write_text("FROZEN COMMIT R: " + "0" * 40 + "\n")
     with pytest.raises(RR.FreezeGateError, match="differs"):
-        RR.check_freeze_gate(repo=repo, log=log, g1_report=g1)
+        RR.check_freeze_gate(repo=repo, log=log, g1_report=g1, g2_report=g1.with_name("g2.md"))
     log.write_text(f"FROZEN COMMIT R: {head}\n")
     g1.write_text("G1 status: FAIL\n")
     with pytest.raises(RR.FreezeGateError, match="G1"):
-        RR.check_freeze_gate(repo=repo, log=log, g1_report=g1)
+        RR.check_freeze_gate(repo=repo, log=log, g1_report=g1, g2_report=g1.with_name("g2.md"))
 
 
 def test_freeze_gate_refuses_without_log(gate_repo, tmp_path):
     repo, log, g1, head = gate_repo
     with pytest.raises(RR.FreezeGateError, match="does not exist"):
-        RR.check_freeze_gate(repo=repo, log=tmp_path / "missing.md", g1_report=g1)
+        RR.check_freeze_gate(repo=repo, log=tmp_path / "missing.md", g1_report=g1, g2_report=g1.with_name("g2.md"))
+
+
+# ------------------------------------------------------------
+# G1 corrected denominator (assigned waybills with event times)
+# ------------------------------------------------------------
+
+
+def test_meituan_g1_denominator_excludes_never_picked_up():
+    base = {"dt": DAY, "courier_id": 1, "da_id": 1, "poi_id": 1, "sender_lng": 1, "sender_lat": 1}
+    rows = [
+        dict(base, order_id=1, is_courier_grabbed=1, fetch_time=_ts(12), arrive_time=_ts(12, 20)),
+        dict(base, order_id=2, is_courier_grabbed=1, fetch_time=_ts(12), arrive_time=_ts(11)),   # usable false
+        dict(base, order_id=3, is_courier_grabbed=1, fetch_time=0, arrive_time=0),               # assigned, no times
+        dict(base, order_id=4, is_courier_grabbed=0, fetch_time=0, arrive_time=0),               # never picked up
+    ]
+    usable, info = R.meituan_usable(pd.DataFrame(rows))
+    assert info["assigned"] == 3
+    assert info["assigned_with_times"] == 2
+    assert info["never_picked_up"] == 2
+    assert info["usable_assigned"] == 1
+    assert abs(info["usable_share_assigned"] - 0.5) < 1e-12
+
+
+# ------------------------------------------------------------
+# R2: ratios, grid, adapter, oracle, bootstrap
+# ------------------------------------------------------------
+
+from ev import real_r2 as R2  # noqa: E402
+
+
+def test_ratio_matrix_excludes_held_out_day():
+    rng = np.random.default_rng(5)
+    counts = rng.integers(5, 50, size=(4, 9)).astype(float)
+    base = [0, 1, 2, 3, 4, 5, 6]          # target 7 is held out, 8 unused
+    R_a = R2.ratio_matrix(counts, base, 7)
+    c2 = counts.copy()
+    c2[:, 7] += 1000                       # changing the held-out day
+    R_b = R2.ratio_matrix(c2, base, 7)
+    assert np.allclose(R_a[:, :-1], R_b[:, :-1])   # no base ratio sees day 7
+    assert not np.allclose(R_a[:, -1], R_b[:, -1])  # the target ratio does
+    # base day u's ratio uses the baseline without u
+    u = 2
+    b = counts[:, [0, 1, 3, 4, 5, 6]].mean(axis=1)
+    assert np.allclose(R_a[:, base.index(u)], counts[:, u] / b)
+    # target ratio uses the whole base
+    assert np.allclose(R_a[:, -1], counts[:, 7] / counts[:, base].mean(axis=1))
+
+
+def test_ratio_matrix_rejects_zero_baseline():
+    counts = np.zeros((2, 8))
+    counts[0] = 3.0
+    with pytest.raises(ValueError):
+        R2.ratio_matrix(counts, list(range(7)), 7)
+
+
+def test_grid_rule_takes_largest_cell_size_with_enough_cells():
+    rng = np.random.default_rng(2)
+    # 60 hot spots of ~6 pickups a day on 7 days, far apart, plus noise
+    centres = rng.uniform(0, 20, size=(60, 2))
+    days = [20200201 + i for i in range(7)]
+    pts, dd = [], []
+    for c in centres:
+        for d in days:
+            k = rng.poisson(6) + 1
+            pts.append(c + rng.normal(0, 0.005, size=(k, 2)))
+            dd += [d] * k
+    X = np.vstack(pts)
+    dates = np.array(dd)
+    s_m, x0, y0 = R2.grid_cell_size(X, dates, days, n_min=50)
+    s = s_m / 1000.0
+    ix = np.floor((X[:, 0] - x0) / s).astype(int)
+    iy = np.floor((X[:, 1] - y0) / s).astype(int)
+    tab = pd.crosstab(ix * 1000000 + iy, dates).reindex(columns=days, fill_value=0)
+    n_ok = int(((tab.mean(axis=1) >= 5) & (tab > 0).all(axis=1)).sum())
+    assert n_ok >= 50
+    # the next larger size must fail the rule
+    if s_m + R2.GRID_STEP_M <= R2.GRID_MAX_M:
+        s2 = (s_m + R2.GRID_STEP_M) / 1000.0
+        ix2 = np.floor((X[:, 0] - x0) / s2).astype(int)
+        iy2 = np.floor((X[:, 1] - y0) / s2).astype(int)
+        tab2 = pd.crosstab(ix2 * 1000000 + iy2, dates).reindex(columns=days, fill_value=0)
+        assert int(((tab2.mean(axis=1) >= 5) & (tab2 > 0).all(axis=1)).sum()) < 50
+
+
+def _divvy_fixture():
+    from ev.replay import load_divvy, ratios, ReplayInstance
+    from ev.fleet import FleetPlan, parse_instance
+    from ev.pooling import build_structure
+    path = ROOT / "data" / "Dethloff" / "CON3-0.vrpspd"
+    fl = FleetPlan.from_instance(path)
+    D = parse_instance(path)[0]
+    st = build_structure(fl, D)
+    dd = load_divvy()
+    return fl, D, st, dd, ratios, ReplayInstance
+
+
+def test_adapter_reproduces_bike_share_replay_on_divvy_ratios():
+    """Feeding the Divvy weekday-profile ratios through the adapter's path gives the
+    same days and histories as ev.replay.ReplayInstance (sample instance, one day)."""
+    fl, D, st, dd, ratios, ReplayInstance = _divvy_fixture()
+    ref = ReplayInstance(fl, D, st, dd, n_hist=120, orient=0)
+    adp = R2.UnitReplay.__new__(R2.UnitReplay)
+    ReplayInstance.__init__(adp, fl, D, st, dd, n_hist=120, orient=0)
+    adp.R = ratios(dd, 120)
+    assert np.array_equal(ref.station, adp.station)
+    assert np.allclose(ref.history(), adp.history())
+    t = ref.test_days()[0]
+    d1 = ref.day(t, np.random.default_rng(7))
+    d2 = adp.day(t, np.random.default_rng(7))
+    assert np.allclose(np.concatenate(d1.p), np.concatenate(d2.p))
+    assert np.allclose(np.concatenate(d1.d), np.concatenate(d2.d))
+
+
+def test_oracle_not_costlier_than_policies_on_toy_case():
+    """Known factors (oracle) against fixed, route and hier_eb over the replayed days
+    of the sample instance (per-day costs; mean over days)."""
+    from ev.pooling_ext import ExtContext, simulate_day_ext
+    from ev.fleet import PolicyLibrary
+    fl, D, st, dd, ratios, ReplayInstance = _divvy_fixture()
+    lib = PolicyLibrary(fl, seed=1)
+    rp = ReplayInstance(fl, D, st, dd, n_hist=120, orient=0)
+    est = R2._estimates(st, rp.history())
+    sums = {p: 0.0 for p in R2.RD2_POLICIES}
+    days = rp.test_days()[:2]
+    for t in days:
+        day = rp.day(t, np.random.default_rng(100 + t))
+        ctx = ExtContext(s_c=est["sc_hat"], s_z=est["sz_hat"], rng_policy=(1, 2, t), **est)
+        res = simulate_day_ext(fl, lib, st, day, ctx, pols=list(R2.RD2_POLICIES))
+        for p in sums:
+            sums[p] += res[p]["cost"]
+    for p in ("fixed", "route", "hier_eb"):
+        assert sums["known"] <= sums[p] + 1e-9, (p, sums)
+
+
+def test_two_way_bootstrap_reproducible_and_centred():
+    M = np.array([[1.0, 2.0, 3.0], [0.0, 1.0, 2.0], [2.0, 2.0, 2.0]])
+    a = R2.two_way_draws(M)
+    b = R2.two_way_draws(M)
+    c = R2.two_way_draws(M, seed=3)
+    assert a.shape == (10_000,)
+    assert np.array_equal(a, b)
+    assert not np.array_equal(a, c)
+    assert abs(a.mean() - M.mean()) < 0.05
+
+
+def test_margin_decision_words():
+    assert R2.decide_margin(0.1, 0.4) == "pooled better"
+    assert R2.decide_margin(-0.3, 0.4) == "equivalent"
+    assert R2.decide_margin(-0.8, -0.1) == "inconclusive"
+
+
+def test_freeze_gate_requires_g2(tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "a.txt").write_text("x")
+    _git(repo, "add", "a.txt")
+    _git(repo, "commit", "-q", "-m", "init")
+    head = _git(repo, "rev-parse", "HEAD")
+    log = tmp_path / "RESEARCH_LOG.md"
+    log.write_text(f"FROZEN COMMIT R: {head}\n")
+    g1 = tmp_path / "g1.md"
+    g1.write_text("G1 status: PASS\n")
+    g2 = tmp_path / "g2.md"
+    g2.write_text("G2 status: FAIL\n")
+    with pytest.raises(RR.FreezeGateError, match="G2"):
+        RR.check_freeze_gate(repo=repo, log=log, g1_report=g1, g2_report=g2)
+    g2.write_text("G2 status: PASS\n")
+    assert RR.check_freeze_gate(repo=repo, log=log, g1_report=g1, g2_report=g2) == head

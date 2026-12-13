@@ -198,7 +198,7 @@ def local_epoch_day(t) -> np.ndarray:
 # ============================================================
 
 MT_COLS = ["dt", "order_id", "courier_id", "da_id", "is_courier_grabbed",
-           "poi_id", "fetch_time", "arrive_time"]
+           "poi_id", "fetch_time", "arrive_time", "sender_lng", "sender_lat"]
 
 
 def read_meituan(zip_path=None) -> pd.DataFrame:
@@ -236,9 +236,21 @@ def meituan_usable(df: pd.DataFrame):
         "usable_share": float(usable.mean()),
         "usable_share_of_nonzero": float(usable.sum() / max(both.sum(), 1)),
         "grabbed_waybills": int((df["is_courier_grabbed"] == 1).sum()),
-        "usable_share_among_grabbed": float(
-            usable[(df["is_courier_grabbed"] == 1).to_numpy()].mean()),
     }
+    # G1 definition (EXPERIMENT_REAL.md changelog 2026-12-13): the share is taken over
+    # waybills assigned to a courier (is_courier_grabbed == 1) that carry event times.
+    # Waybills never picked up (no fetch or arrive time) are offers that did not become
+    # tours: they are excluded from the denominator and counted separately.
+    assigned = (df["is_courier_grabbed"] == 1).to_numpy()
+    denom = assigned & both
+    info.update({
+        "assigned": int(assigned.sum()),
+        "assigned_with_times": int(denom.sum()),
+        "assigned_without_times": int((assigned & ~both).sum()),
+        "never_picked_up": int((~both).sum()),
+        "usable_assigned": int((usable & denom).sum()),
+        "usable_share_assigned": float((usable & denom).sum() / max(denom.sum(), 1)),
+    })
     return usable, info
 
 

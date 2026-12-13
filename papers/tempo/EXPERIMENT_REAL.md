@@ -125,3 +125,8 @@ added before submission if it finishes first.
   This changes only a data-quality gate, not an estimand, and is recorded here before R2 and
   before Ele.me days 15–28 are read. R1 primary estimator stays the spec-literal "own"
   (zone variance only); the marginal-variance variant stays a sensitivity analysis.
+- 2026-12-14 (compute): one replay day takes about 38 s, so the four map orientations of
+  R2 would take about a day per dataset. Decided before any R2 outcome was seen: the
+  **primary R2 analysis uses orientation 0 only** (as the RD2 tables already did); the three
+  other orientations are secondary and run afterwards if time allows. The first Meituan R2
+  run (all orientations) was stopped unfinished, without output.
