@@ -1,8 +1,8 @@
 # Transportation Research Part E: decision (received 13 Dec 2026)
 
 **Decision:** Reject after review. Resubmission is not allowed.
-Co-Editor-in-Chief: Shuaian Wang. Full reviewer reports are in Editorial Manager
-("Submissions with a Decision"); not yet copied here.
+Co-Editor-in-Chief: Shuaian Wang. The author confirmed (13 Dec 2026) that there are no reviewer reports beyond the
+Associate Editor's comment below.
 
 **Associate Editor:**
 
