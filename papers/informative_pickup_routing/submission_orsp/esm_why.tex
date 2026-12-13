@@ -1,0 +1,63 @@
+\section{Where and why a change of first visit pays: definitions, null results and tables}\label{sec:where-why}
+
+This section supports Section~\ref{main-sec:where-why} of the article. The analysis is exploratory: it was defined after the main results were seen, and its groupings were not specified in advance. All tables in this section are generated from the archived result files by \texttt{make\_orsp\_maps.py} and \texttt{make\_orsp\_r10\_tables.py}.
+
+\subsection{Definitions}\label{sec:r10-defs}
+
+The base cells are the 13,506 snapshot cells of the headline run ($H=20$, median-load capacity). The gain of a cell is the realised cost of the prior-mean plan minus that of the searched plan on the snapshot day, and zero if the search keeps the prior-mean plan. Mean gains are ratios of day sums, and intervals are 95\% day-cluster bootstrap intervals (92 days, 10,000 resamples, seed 0); contrasts use the same resamples. A \emph{changed} cell is a base cell whose gain is nonzero (6,707 cells; 92 further cells have a changed plan and a gain of exactly zero).
+
+\emph{Overflow terciles} are terciles of the mean overflow probability over all base cells (cut points 0.322 and 0.386). A cell has \emph{more routes with a reachable standby than standbys} if the number of routes with at least one standby edge in some option exceeds the number of standbys, so that routes necessarily compete. The \emph{reach} of an option $a$ of route $i$ is the set $E_{ia}$ of standbys with a finite charge. For a changed cell the change of reach compares $E_{ia}$ under the searched and the prior-mean first visit on the changed routes: the searched first visit opens an edge if it adds a pair $(i,b)$ and closes an edge if it removes one.
+
+The \emph{dispatch value} of option $a$ of route $i$ is
+\[
+\mathrm{DV}_{ia}\;=\;\E\Bigl[\bigl(Z_{ia}-\min_{b\in E_{ia}}c_{iab}\bigr)_{+}\Bigr],
+\]
+where $Z_{ia}$ is the predicted saving revealed by the first visit, with the fitted signal law of the option, and $c_{iab}$ is the charge of standby $b$ for route $i$ under option $a$; $\mathrm{DV}_{ia}=0$ if $E_{ia}$ is empty. The rise in dispatch value of a cell is the sum over its changed routes of $\mathrm{DV}$ under the searched option minus $\mathrm{DV}$ under the prior-mean option. It uses the training law only, not the holdout day, so it is an ex-ante quantity. Its limitation is that it values each route alone, as if it could use its cheapest reachable standby, and ignores the competition for standbys in the maximum-weight matching. It was computed in a capture of every cell that runs the geometry, menus, staging sites and charges of the headline code path but omits the search and the replay (so reachability is exactly the set of finite charges of the headline run); on the two cells of Figure~\ref{main-fig:map-case} it was checked against the full code path. The change in expected primary cost is the analogous sum of the expected primary route costs of the options.
+
+\emph{The two map cells.} Among the Yantai cells of the headline run with a changed plan, a bound above $10^{-9}$, a finished exact search and a defined holdout gain (1,692 cells; 30.3\% with positive gain), the 90th percentile of the holdout gain is 38.45 and the 10th is $-1.72$. The win (loss) is the cell with two standbys, two to ten routes and a gain within 10\% of the percentile value that is nearest to it (29 win and 6 loss candidates). Each cell was rebuilt by the code of the headline run, which reproduces the archived costs of both plans to $10^{-6}$; the dispatch was recomputed with the replay's weights and assignment. Table~\ref{tab:r10-cases} lists the two cells.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{The two Yantai cells of Figure~\ref{main-fig:map-case}. Plans list the option chosen for each route (0 is the first option of the menu). Costs are realised on the snapshot day in model units}
+\label{tab:r10-cases}
+\input{tab_r10_cases}
+\end{table}
+
+\subsection{Null results}\label{sec:r10-null}
+
+Figure~\ref{fig:why-esm} shows the two groupings that do not separate the gains. In panel (a), gains by tercile of overflow probability, split by whether routes compete for the standbys, the intervals overlap throughout and the high tercile is not above the low one. In panel (b), the gain per changed cell by standby reach, the largest group, the one whose reach is unchanged (4,951 cells), gains 1.34 [0.55, 2.14], and the groups that open or close edges are not distinguishable from it, except for the small group that both opens and closes edges. The paired contrasts are in Table~\ref{tab:r10-contrasts}. The Spearman correlations with the holdout gain among changed cells are $-0.09$ for the rise in dispatch value, $+0.01$ for the overflow probability, $-0.08$ for the number of routes and for the number of routes with a reachable standby, and $-0.35$ for the change in expected primary cost. The last is the largest in absolute value, yet the quartile means of the gain rise with the change in expected primary cost (Table~\ref{tab:r10-why}) and the contrast of the top and bottom quartiles is $1.74$ [$-0.48$, 3.98]; the two summaries do not agree, and we do not interpret either.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_why_esm.pdf}
+\caption{Groupings that do not separate the gains ($H=20$, 92 days). (a) Gain per base cell by tercile of the overflow probability, for cells in which the routes with a reachable standby are at most (circles) or more than (squares) the standbys. (b) Gain per changed cell by the change of standby reach of the changed routes. Bars: 95\% day-cluster intervals}
+\label{fig:why-esm}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Paired contrasts of the when-and-why analysis (difference of group means, same bootstrap resamples; $p$ is two-sided and unadjusted)}
+\label{tab:r10-contrasts}
+\input{tab_r10_contrasts}
+\end{table}
+
+\subsection{Tables}\label{sec:r10-tables}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Gain by group in the when-and-why analysis ($H=20$, median-load capacity, 92 days). Gain per cell is per cell of the group, never-change counted as zero. Share changed: share of the group with a changed plan; share gaining: share of the changed cells with a positive gain. For the realised-outcome classes, the gain is the contribution of the class to the gain per base cell}
+\label{tab:r10-why}
+\setlength{\tabcolsep}{3pt}
+\input{tab_r10_why}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Gain per base cell by region ($H=20$, median-load capacity, 92 days; Figure~\ref{main-fig:map-cities}). Intervals: 10,000 resamples of days. Share changed: share of the region's base cells with a changed plan}
+\label{tab:r10-regions}
+\input{tab_r10_regions}
+\end{table}

@@ -1,0 +1,39 @@
+\begin{tabular}{llrrrr}
+\toprule
+Group & Level & Cells & \shortstack{Gain per cell\\{[}95\% CI{]}} & \shortstack{Share\\changed} & \shortstack{Share of changed\\cells that gain}\\
+\midrule
+\multicolumn{6}{l}{\emph{All base cells}}\\
+& pooled & 13,506 & 0.74 [0.39, 1.09] & 0.50 & 0.27\\
+\multicolumn{6}{l}{\emph{Overflow tercile (all base cells)}}\\
+& low & 4,512 & 0.99 [0.16, 1.82] & 0.64 & 0.26\\
+& middle & 4,506 & 0.88 [0.23, 1.52] & 0.47 & 0.26\\
+& high & 4,488 & 0.36 [$-$0.15, 0.87] & 0.39 & 0.29\\
+\multicolumn{6}{l}{\emph{Overflow tercile and routes with a reachable standby (all base cells)}}\\
+& low, routes $\leq$ standbys & 940 & 0.77 [$-$0.56, 2.16] & 0.66 & 0.23\\
+& low, more routes than standbys & 3,572 & 1.04 [0.14, 1.98] & 0.63 & 0.27\\
+& middle, routes $\leq$ standbys & 496 & $-$0.55 [$-$1.91, 0.78] & 0.47 & 0.24\\
+& middle, more routes than standbys & 4,010 & 1.06 [0.37, 1.74] & 0.47 & 0.26\\
+& high, routes $\leq$ standbys & 2,244 & 0.53 [$-$0.11, 1.17] & 0.33 & 0.34\\
+& high, more routes than standbys & 2,244 & 0.19 [$-$0.50, 0.91] & 0.44 & 0.26\\
+\multicolumn{6}{l}{\emph{Standby reach of the changed routes (changed cells)}}\\
+& reach unchanged & 4,951 & 1.34 [0.55, 2.15] & 1.00 & 0.26\\
+& closes a standby edge & 760 & 0.94 [$-$1.25, 3.08] & 1.00 & 0.26\\
+& opens a standby edge & 705 & 1.84 [$-$0.47, 4.04] & 1.00 & 0.30\\
+& opens and closes edges & 291 & 4.79 [1.67, 8.01] & 1.00 & 0.33\\
+\multicolumn{6}{l}{\emph{Quartile of the rise in dispatch value (changed cells)}}\\
+& Q1 & 1,678 & $-$0.26 [$-$1.21, 0.66] & 1.00 & 0.25\\
+& Q2 & 1,676 & 0.66 [$-$0.84, 2.12] & 1.00 & 0.23\\
+& Q3 & 1,676 & 0.87 [$-$0.46, 2.24] & 1.00 & 0.25\\
+& Q4 & 1,677 & 4.71 [3.21, 6.22] & 1.00 & 0.34\\
+\multicolumn{6}{l}{\emph{Quartile of the change in expected primary cost (changed cells)}}\\
+& Q1 & 1,677 & 0.79 [$-$0.46, 2.01] & 1.00 & 0.37\\
+& Q2 & 1,677 & 0.85 [$-$0.47, 2.17] & 1.00 & 0.21\\
+& Q3 & 1,676 & 1.81 [0.32, 3.36] & 1.00 & 0.23\\
+& Q4 & 1,677 & 2.54 [0.73, 4.34] & 1.00 & 0.26\\
+\multicolumn{6}{l}{\emph{Realised outcome of the changed cells (contribution per base cell)}}\\
+& large loss ($<$ $-10$) & 887 & $-$2.20 [$-$2.43, $-$1.97] & 0.13 & 0.00\\
+& small ($|\mathrm{gain}|\leq 1$) & 4,446 & $-$0.03 [$-$0.03, $-$0.02] & 0.66 & 0.11\\
+& large win ($>$ 10) & 1,225 & 2.97 [2.70, 3.25] & 0.18 & 1.00\\
+& other & 149 & 0.00 [$-$0.01, 0.01] & 0.02 & 0.61\\
+\bottomrule
+\end{tabular}

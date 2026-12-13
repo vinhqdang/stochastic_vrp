@@ -6,10 +6,10 @@ Title: *Selecting the first pickup in last-mile parcel collection with standby v
 
 | File | Content |
 | --- | --- |
-| `ipr_orsp.tex` | Main article: front matter, abstract (248 words), keywords, Statements and Declarations, bibliography |
+| `ipr_orsp.tex` | Main article: front matter, abstract (250 words), keywords, Statements and Declarations, bibliography |
 | `sec_intro.tex`, `sec_model.tex`, `sec_data.tex`, `sec_mechanism.tex`, `sec_screen.tex`, `sec_search.tex`, `sec_evidence.tex`, `sec_discussion.tex` | Sections 1-8 of the article (`\input` by `ipr_orsp.tex`); Section 8 holds the implications, limitations and conclusion |
 | `ESM_1.tex` | Online Resource 1 (compiles to `ESM_1.pdf`; 10 pt, 2.2 cm margins) |
-| `esm_notation.tex`, `esm_screen.tex`, `esm_exact.tex`, `esm_hardness.tex`, `esm_exante.tex`, `esm_experiments.tex`, `esm_lade.tex`, `esm_audit.tex`, `esm_snapshot.tex`, `esm_lookahead.tex` | Sections S1-S17 of Online Resource 1: notation (S1); price-envelope algorithms, sharpness, refinements and proofs (S2-S9); exact algorithms (S10); hardness (S11); proof for the proposal (S12); additional computational experiments (S13); recorded pickup counts (S14); independence check, audit counts and published-tour panel (S15); snapshot experiments at H = 20 (S16); look-ahead sensitivity at H = 60 (S17) |
+| `esm_notation.tex`, `esm_screen.tex`, `esm_exact.tex`, `esm_hardness.tex`, `esm_exante.tex`, `esm_experiments.tex`, `esm_lade.tex`, `esm_audit.tex`, `esm_snapshot.tex`, `esm_lookahead.tex`, `esm_why.tex` | Sections S1-S18 of Online Resource 1: notation (S1); price-envelope algorithms, sharpness, refinements and proofs (S2-S9); exact algorithms (S10); hardness (S11); proof for the proposal (S12); additional computational experiments (S13); recorded pickup counts (S14); independence check, audit counts and published-tour panel (S15); snapshot experiments at H = 20 (S16); look-ahead sensitivity at H = 60 (S17) |
 | `../make_orsp_r1_tables.py`, `make_orsp_r2_tables.py`, `make_orsp_r3_tables.py`, `make_orsp_r4_tables.py`, `make_orsp_r5_tables.py` | Table generators, one per analysis stage; each reads CSV files in `../manuscript_results/` and writes `tab_*.tex` and a numbers file (`r2_numbers.txt`, `r3_numbers.txt`, `r4_numbers.txt`, `r5_numbers.txt`). Never edit the tables by hand. Run in numerical order |
 | `make_orsp_r6_tables.py` | Writes `tab_r6_*.tex` (sensitivity, split, operating curve, pipelines, headline, capacity, and the Online Resource tables) and `r6_numbers.txt` from `../manuscript_results/r6/*.csv` and the r3 to r5 files. The r6 bootstraps use 10,000 resamples (seed 0). Run it last |
 | `make_orsp_r7_tables.py` | Writes `tab_r7_*.tex` (the pipeline table of the article; the timing shares, pipeline contrasts, increment by city, proposal and certificate on certified cells, and the two combined-bound-only pipelines of Online Resource S16.15) and `r7_numbers.txt` from `../manuscript_results/r7/*.csv` and `../manuscript_results/r5/r5b_c_screen_timing.csv`. All absolute seconds are headline-machine seconds (`r7_d_pipelines_headline_machine.csv`); the faster machine of the r7 rerun contributes only shares and measured gains. Run it after `make_orsp_r6_tables.py` |
@@ -19,6 +19,11 @@ Title: *Selecting the first pickup in last-mile parcel collection with standby v
 | `tab_r1_*.tex` ... `tab_r5_*.tex` | Generated tables (the main article uses `tab_r3_screen`, `tab_r4_head`, `tab_r4_cap`, `tab_r4_decomp`, `tab_r5_sens`, `tab_r5_contrast`, `tab_r5_methods`; the others are in Online Resource 1; some older files are no longer input) |
 | `make_orsp_figs.py` | Generates `fig_pipes.pdf`, `fig_city.pdf` and `fig_curve.pdf` (main-text figures 2, 3 and 5) from the archived result CSVs in `../manuscript_results/` (nothing typed by hand). Run from this folder: `python3 make_orsp_figs.py` |
 | `fig_pipes.pdf`, `fig_curve.pdf`, `fig_city.pdf` | Compute time and gain of the seven pipelines (Sec. 7.2); gain by size of the combined bound (Sec. 7.2); gain by city under three pipelines (Sec. 7.3) |
+| `fig_map_cities.pdf`, `fig_map_case.pdf`, `fig_why.pdf` | Main-text Figures 6, 7 and 8 (Sec. 7.4, "Where and why a change of first visit pays"): regions of the five cities coloured by gain per base cell; one real Yantai win cell and one loss cell; outcome mix and dispatch value of the changed cells |
+| `fig_why_esm.pdf` | Online Resource 1 Figure S3 (Section S18): overflow tercile by routes-versus-standbys, and standby reach (the null results) |
+| `make_orsp_maps.py` | Writes the four figures above, `../manuscript_results/r10/r10_why.csv`, `r10_why_contrasts.csv`, `r10_regions.csv`, `r10_cells.json` and `r10_tables.md` (every number in Sec. 7.4). About 2 minutes when `r10/reach_by_cell.csv` exists; do not use `orsp_reach.py --force` unless the covariates must be rebuilt (about 10 minutes, 4 cores) |
+| `orsp_capture.py`, `orsp_reach.py` | Helpers of `make_orsp_maps.py`: cell reconstruction through the headline code path (`run_r2_snapshots._run`), and the reachability / dispatch-value covariates for every cell |
+| `make_orsp_r10_tables.py` | Writes `tab_r10_why.tex`, `tab_r10_contrasts.tex`, `tab_r10_regions.tex` and `tab_r10_cases.tex` (Online Resource S18) from the r10 CSV and JSON files; nothing typed by hand |
 | `fig_r3_gain.pdf`, `fig_r5_daily.pdf` | Histogram of the realised gain of changed cells (main text, Figure 4, Sec. 7.3); histogram of the daily gain (Online Resource 1). Figure 1 (the decision problem) is TikZ inside `sec_model.tex` |
 | `title_page.tex` | Title page (author, affiliation, e-mail, ORCID, acknowledgements: none) |
 | `references.bib` | Bibliography (published works and data citations only) |
@@ -32,8 +37,8 @@ Title: *Selecting the first pickup in last-mile parcel collection with standby v
 Files that go to the journal (the article is `ipr_orsp.tex`; Online Resource 1 is `ESM_1.pdf`):
 
 - Article source: `ipr_orsp.tex`, `title_page.tex`, `preamble_common.tex`, `sec_intro.tex`, `sec_model.tex`, `sec_data.tex`, `sec_mechanism.tex`, `sec_screen.tex`, `sec_search.tex`, `sec_evidence.tex`, `sec_discussion.tex`, `references.bib`, `sn-jnl.cls`, `sn-basic.bst`
-- Online Resource source: `ESM_1.tex`, `esm_notation.tex`, `esm_screen.tex`, `esm_exact.tex`, `esm_hardness.tex`, `esm_exante.tex`, `esm_experiments.tex`, `esm_lade.tex`, `esm_audit.tex`, `esm_snapshot.tex`, `esm_lookahead.tex`
-- Figures: `fig_pipes.pdf`, `fig_city.pdf`, `fig_curve.pdf`, `fig_r3_gain.pdf`, `fig_r5_daily.pdf`; generator `make_orsp_figs.py` (optional for the journal)
+- Online Resource source: `ESM_1.tex`, `esm_notation.tex`, `esm_screen.tex`, `esm_exact.tex`, `esm_hardness.tex`, `esm_exante.tex`, `esm_experiments.tex`, `esm_lade.tex`, `esm_audit.tex`, `esm_snapshot.tex`, `esm_lookahead.tex`, `esm_why.tex`
+- Figures: `fig_pipes.pdf`, `fig_city.pdf`, `fig_curve.pdf`, `fig_r3_gain.pdf`, `fig_r5_daily.pdf`, `fig_map_cities.pdf`, `fig_map_case.pdf`, `fig_why.pdf`, `fig_why_esm.pdf`; generators `make_orsp_figs.py`, `make_orsp_maps.py` with helpers `orsp_capture.py`, `orsp_reach.py`, and `make_orsp_r10_tables.py` (optional for the journal)
 - Cover letter: `cover_letter.pdf` (source `cover_letter.tex`)
 - Compiled files: `ipr_orsp.pdf`, `ESM_1.pdf`
 - Tables that are `\input` by the sources above:
@@ -93,6 +98,10 @@ Files that go to the journal (the article is `ipr_orsp.tex`; Online Resource 1 i
 - `tab_r8_city.tex`
 - `tab_r8_ratio.tex`
 - `tab_r9_lpexact.tex`
+- `tab_r10_cases.tex`
+- `tab_r10_contrasts.tex`
+- `tab_r10_regions.tex`
+- `tab_r10_why.tex`
 - `tab_r6_rule.tex`
 - `tab_r6_sens.tex`
 - `tab_r6_sens_city.tex`
@@ -116,10 +125,10 @@ as "S2" and so on, and the Online Resource cites article equations), so each is 
 `.log`, `.bbl` ...) are ignored by `.gitignore`. Hide the TODO boxes by setting `\showtodosfalse` in
 `preamble_common.tex`.
 
-## Page counts (2026-12-13 build, round 8)
+## Page counts (2026-12-13 build, round 9: maps and mechanism)
 
-Article: 33 pages in total (`ipr_orsp.pdf`); the text, including the Statements and Declarations, ends on page 31 and the references follow on the same page and the next. OR Spectrum states no page limit, so tables are set at natural width (the sensitivity table in `\footnotesize`, with the weekly-block column in Online Resource Table S46).
-Online Resource 1: 55 pages. The pooled operating-curve table (now Online Resource 1, `tab:r5-curve`) moved there from the article, which shows the same data as Figure 3.
+Article: 36 pages in total (`ipr_orsp.pdf`); the new Section 7.4 is on pages 27 to 30 (Figures 6 to 8 on pages 28, 29 and 30), and the text ends before the references. OR Spectrum states no page limit, so tables are set at natural width (the sensitivity table in `\footnotesize`, with the weekly-block column in Online Resource Table S46).
+Online Resource 1: 59 pages (new Section S18 on pages 55 to 58). The pooled operating-curve table (now Online Resource 1, `tab:r5-curve`) moved there from the article, which shows the same data as Figure 3.
 
 ## What moved where
 

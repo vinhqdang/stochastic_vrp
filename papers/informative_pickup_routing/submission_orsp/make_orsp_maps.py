@@ -1,7 +1,9 @@
 """Maps and the "when / why" figure for the ORSP manuscript.  Reads only data files and archived result CSVs; writes
   submission_orsp/fig_map_case.pdf     two real Yantai snapshot cells (a clear win and a loss of the searched first visit)
   submission_orsp/fig_map_cities.pdf   regions of the five cities, gain per base cell
-  submission_orsp/fig_why.pdf          when and why the searched first visit pays
+  submission_orsp/fig_why.pdf          when and why the searched first visit pays: (a) outcome mix, (b) dispatch value
+  submission_orsp/fig_why_esm.pdf      the null results: (a) overflow tercile x routes vs standbys, (b) standby reach (ESM)
+  submission_orsp/r10_*.tex            generated table fragments for the ESM (make_orsp_r10_tables.py)
   manuscript_results/r10/r10_why.csv, r10_tables.md, r10_cells.json    every number used in the figures and captions
 The headline run is manuscript_results/r3/e4/h20_*.csv (H = 20, p50).  Statistics: gain per base cell with never-change = 0
 (run_r2_stats.attach: g_searched), day-cluster bootstrap over the 92 snapshot days, 10,000 resamples, seed 0 (run_r5b_stats.boot).
@@ -432,12 +434,13 @@ def fig_why(D, T):
     C = pd.DataFrame(cons)
     sp = {c: float(ch[[c, "g_searched"]].corr(method="spearman").iloc[0, 1]) for c in ("ddv", "dpc", "mean_overflow", "routes", "components")}
     # ---- plot
-    fig, axs = plt.subplots(2, 2, figsize=(6.0, 5.2), gridspec_kw={"wspace": 0.38, "hspace": 0.62})
-    axes = [axs[0, 1], axs[1, 0], axs[1, 1]]
+    fig, fa = plt.subplots(1, 2, figsize=(6.0, 2.9), gridspec_kw={"wspace": 0.34})
+    fig2, fb = plt.subplots(1, 2, figsize=(6.0, 3.3), gridspec_kw={"wspace": 0.34})
+    axes = [fb[0], fb[1], fa[1]]
     # ---- (a) outcome mix of changed cells: where the headline comes from
     ch["cls"] = np.select([ch.g_searched > 10, ch.g_searched < -10, ch.g_searched.abs() <= 1], ["large win\n(> 10)", "large loss\n(< -10)", "small\n(|gain| <= 1)"], "other")
     order = ["large loss\n(< -10)", "small\n(|gain| <= 1)", "large win\n(> 10)", "other"]
-    ax = axs[0, 0]
+    ax = fa[0]
     style(ax)
     ax.axhline(0, color=AXIS, lw=0.5)
     mixrows = []
@@ -474,7 +477,7 @@ def fig_why(D, T):
     ax.set_xlim(-0.5, 2.5)
     ax.set_xlabel("probability of capacity overflow", labelpad=1)
     ax.set_ylabel("gain per base cell (cost units)")
-    ax.set_title("(b) all base cells", loc="left", fontsize=7.5)
+    ax.set_title("(a) overflow probability", loc="left", fontsize=7.5)
     ax.legend(handles=[Line2D([], [], marker="o", ls="", ms=3.5, mfc="white", mec=INK, label="routes with a reachable standby $\\leq$ standbys"),
                        Line2D([], [], marker="s", ls="", ms=3.5, mfc=INK, mec=INK, label="routes with a reachable standby $>$ standbys")],
               loc="upper left", bbox_to_anchor=(-0.1, -0.28), frameon=False, fontsize=5.8, handletextpad=0.2, borderaxespad=0.1)
@@ -490,7 +493,7 @@ def fig_why(D, T):
     ax.set_xlim(-0.5, 3.5)
     ax.set_xlabel("searched vs prior first visit,\nstandby reach of changed routes", labelpad=1)
     ax.set_ylabel("gain per changed cell")
-    ax.set_title("(c) standby reach", loc="left", fontsize=7.5)
+    ax.set_title("(b) standby reach", loc="left", fontsize=7.5)
     ax = axes[2]
     style(ax)
     ax.axhline(0, color=AXIS, lw=0.5)
@@ -503,9 +506,11 @@ def fig_why(D, T):
     ax.set_xlim(-0.5, 3.5)
     ax.set_xlabel("rise in dispatch value\n(quartile; low to high)", labelpad=1)
     ax.set_ylabel("gain per changed cell")
-    ax.set_title("(d) dispatch value", loc="left", fontsize=7.5)
+    ax.set_title("(b) dispatch value", loc="left", fontsize=7.5)
     fig.savefig(HERE / "fig_why.pdf", bbox_inches="tight")
     plt.close(fig)
+    fig2.savefig(HERE / "fig_why_esm.pdf", bbox_inches="tight")
+    plt.close(fig2)
     # ---- tables
     A.to_csv(R10 / "r10_why.csv", index=False)
     C.to_csv(R10 / "r10_why_contrasts.csv", index=False)
