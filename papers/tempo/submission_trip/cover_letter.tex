@@ -1,0 +1,91 @@
+%% Cover letter for the Transportation Research Interdisciplinary Perspectives submission.
+%% Build: pdflatex cover_letter
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,allcolors=blue!50!black]{hyperref}
+\usepackage{parskip}
+\pagestyle{empty}
+
+\begin{document}
+
+\begin{flushright}
+Dat Le\\
+Department of Science, Technology, and International Projects\\
+Ho Chi Minh City University of Economics and Finance\\
+Ho Chi Minh City, 700000, Vietnam\\
+\href{mailto:datla@uef.edu.vn}{datla@uef.edu.vn}\\[4pt]
+\today
+\end{flushright}
+
+\vspace{6pt}
+\noindent
+The Editors\\
+\emph{Transportation Research Interdisciplinary Perspectives}
+
+\vspace{14pt}
+\noindent Dear Editors,
+
+On behalf of all authors, I submit the manuscript \emph{``Learning the
+day as a fleet: pooled demand evidence for recourse in vehicle routing
+with simultaneous pickup and delivery''} for consideration in
+\emph{Transportation Research Interdisciplinary Perspectives}.
+
+Many logistics services deliver and collect on the same tour, and the
+pickup volumes of a day often share a common cause, such as the
+weather or a local event. What one vehicle observes is then informative
+for the rest of the fleet, and handheld scanners already record every
+pickup as it happens. The paper asks whether vehicles should share
+these records during the day, what they must share, and how quickly.
+It proposes TEMPO, which pools the pickups observed by the whole fleet
+in a two-level Bayesian model of city-wide and zone-level day factors
+and lets every vehicle choose its recourse action (continue, hand the
+rest of the route to a standby vehicle, or return to the depot) from a
+library of precomputed policies. A regret bound explains why the
+accuracy of the estimate at the decision stops drives the cost, and an
+error floor shows when pooling all zones into one factor goes wrong.
+
+The evaluation is a deliberate validation protocol: 73 instances from
+two benchmark families and five city road networks; simulated demand
+whose dependence between zones is controlled; nine scenarios that break
+the model the estimators assume; reporting delays; and a replay of 94
+days of recorded daily pickups of the Chicago bike-share system, an
+openly available record of correlated demand. Pooling closes on average
+0.70 to 0.89 of the gap between the policy fitted under the planning
+law and the policy that knows the day's factors, against 0.42 to 0.75
+for per-vehicle learning. The paper also reports where the gain
+shrinks: with reporting delays, and, on the recorded data, on the
+families with longer routes.
+
+We believe the paper suits the journal's interdisciplinary readership.
+It connects operations research (recourse policies for vehicle
+routing), statistics (hierarchical Bayesian pooling and empirical
+Bayes) and logistics practice, and a section on managerial implications
+states the findings for operators: two counters per zone are enough to
+share, records should be sent as pickups are scanned, the largest gain
+is on short routes, and the rule can be tested on an operator's own
+records before deployment.
+
+The execution model builds on the published paper by Dang, Vu and
+Nguyen (2027), \emph{Computers \& Operations Research} 197, 107752,
+of which the first author of this manuscript is a co-author; its
+recourse policies serve here as the policy library. That paper treats
+a single vehicle with a known demand law; the present manuscript
+studies learning the law during the day across the fleet, and none of
+its results are repeated.
+
+This manuscript is original, has not been published previously, and is
+not under consideration elsewhere. All authors have approved the
+submission. The authors have no conflicts of interest to declare, and
+the work received no external funding.
+
+Thank you for your consideration.
+
+\vspace{14pt}
+\noindent Sincerely,
+
+\vspace{6pt}
+\noindent Dat Le (corresponding author), on behalf of Quang-Vinh Dang,
+Dat Le and Minh Ngoc Dinh\\
+Ho Chi Minh City University of Economics and Finance
+\end{document}
