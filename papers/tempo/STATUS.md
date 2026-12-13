@@ -26,6 +26,7 @@
 | 2 | 30 Nov 2026 | Computers & Operations Research | pooling version (`tempo.tex`) | Desk-rejected 2 Dec 2026 (scope; advised a transportation journal) | `submission_cor/`, `reviews/cor_decision_2026-12-02.md` |
 | 3 | 2 Dec 2026 | Transportation Research Part B (transfer from C&OR) | same, anonymised | Desk-rejected 7 Dec 2026 (fit; no reviewer comments) | `submission_trb/`, `reviews/trb_decision_2026-12-07.md` |
 | 4 | 7 Dec 2026 | Transportation Research Part E | same + managerial implications section | Rejected after review 13 Dec 2026 (AE: validation relies on simulated scenarios and proxy bike-sharing data; resubmission not allowed) | `submission_tre/` (commit `a76e074`), `reviews/tre_decision_2026-12-13.md` |
+| 5 | (pending) | Transportation Research Interdisciplinary Perspectives (Elsevier transfer offer; treated as a new submission; 5 authors, corresponding Dat Le; UEH funding; APC covered) | Package ready 13 Dec 2026, not yet submitted | `submission_trip/`, `tempo_trip.tex` |
 
 - **Policy (TRSC era, superseded):** OPEN for the redesign. The TRSC manuscript (`main.tex`)
   is kept unchanged as the record of that submission; the new paper is
