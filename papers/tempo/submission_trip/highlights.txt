@@ -2,4 +2,4 @@ Vehicles of one fleet pool their pickup records to learn the day's demand
 Two-level Bayesian model separates city-wide and zone-level demand shifts
 Pooling closes 0.70-0.89 of the learning gap; own-route learning 0.42-0.75
 Two counters per zone suffice; reporting delays shrink the gain
-Recorded bike-share demand: gain on short routes, neutral on longer ones
+Held-out courier records: fleet pickups predict a zone's day better

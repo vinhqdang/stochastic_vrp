@@ -55,9 +55,8 @@ recourse in vehicle routing with simultaneous pickup and delivery}
 \begin{abstract}
 Pickup volumes on a delivery day often share a common cause, such as
 weather, so what one vehicle observes is informative for the rest of
-the fleet. Existing recourse policies for vehicle routing with stochastic
-demands assume a known demand law or learn it from the vehicle's own
-observations. For vehicle routing with simultaneous pickup and delivery
+the fleet. Existing recourse policies assume a known demand law or learn it from
+the vehicle's own observations. For vehicle routing with simultaneous pickup and delivery
 we propose TEMPO (Team Evidence and Multilevel Pooling for Online
 recourse), which pools the pickups observed by the whole fleet in a
 two-level Bayesian model of city-wide and zone-level day factors whose
@@ -69,11 +68,12 @@ three families and eight simulated scenarios, pooling closes on average
 0.70 to 0.89 of the gap between the policy fitted under the planning law
 and the policy that knows the day's factors, against 0.42 to 0.75 for
 per-vehicle learning. The saving over per-vehicle learning is up to 4\%
-of the fixed policy's cost and remains significant in 12 of 24
-combinations after a Holm adjustment over 96 tests. In a replay of 94
-days of recorded bike-share pickups it is 1.0 to 1.8\% on one family
-under four orientations of the station map; on the other two pooling
-is within noise of per-vehicle learning. For operators, sharing two
+of the fixed policy's cost, significant in 12 of 24 combinations after
+a Holm adjustment. Replaying 94 days
+of bike-share pickups, it is 1.0 to 1.8\% on one family and within
+noise on the others. On held-out days of recorded courier operations, the fleet's pickups
+predict a zone's remaining day better than the zone's own; the cost
+difference is within noise. For operators, sharing two
 counters per zone suffices; the gain falls with reporting delays and is
 largest on short routes.
 \end{abstract}
@@ -157,9 +157,11 @@ The contributions are as follows.
   that do not match the ones the estimators use, a spatially continuous
   factor field, a history from a different regime and correlated
   delivery factors), together with asynchronous information and
-  reporting delays; and a replay of 94 days of recorded daily pickups of
-  the Chicago bike-share system, an openly available record of
-  correlated demand whose structure is not chosen by us. Baselines
+  reporting delays; and replays of recorded demand whose structure is
+  not chosen by us: 94 days of daily pickups of the Chicago bike-share
+  system, and the recorded pickups of food-delivery couriers of two
+  platforms, with the last 14 of 28 days held out until the code was
+  frozen. Baselines
   estimate their variances, average action values over the posterior
   or sample from it, and paired differences are reported with
   instance-clustered bootstrap intervals and a Holm adjustment over the
@@ -800,13 +802,20 @@ compare every rule with a reference that knows the day's factors. The
 misspecified scenarios above then remove, one at a time, the
 assumptions the estimators rely on. Finally, a replay of recorded
 demand tests the rules on variation whose structure we did not choose.
-For this replay we use bike-sharing station flows, which are openly
-available, recorded per location and day, and driven by the same mix
-of city-wide and local causes as pickup volumes. Public records of
-tours on which the same vehicle both delivers and collects are, to our
-knowledge, not available: the largest public last-mile dataset, LaDe
-\citep{wu2024lade}, publishes pickup and delivery operations as
-separate sub-datasets.
+We use two kinds of records. Bike-sharing station flows are openly
+available, recorded per location and day over several months, and
+driven by the same mix of city-wide and local causes as pickup volumes.
+Recorded courier operations of two food-delivery platforms, Meituan
+\citep{wang2025meituan} and Ele.me \citep{zhang2025deciphering}, give
+the pickups of real couriers by place and time, over 8 and 28 days. In
+these records a courier collects and delivers within one tour, but each
+order is collected at a restaurant and delivered to its own customer, so
+they are not tours of the problem studied here; we use them for what
+TEMPO learns, the day's pickup volumes by place. Public records of tours
+on which the same vehicle both delivers to and collects from its
+customers are, to our knowledge, not available: the largest public
+last-mile dataset, LaDe \citep{wu2024lade}, publishes pickup and
+delivery operations as separate sub-datasets.
 
 \paragraph{Replay of recorded demand} The simulated factors follow the
 model the estimators assume, up to the departures above. To test the
@@ -1153,6 +1162,104 @@ days.}\label{tab:divvy}
 \end{table}
 
 
+\subsection{Recorded courier operations}\label{sec:courier}
+
+The bike-share replay tests the rules on recorded variation, but on a
+proxy. We therefore repeated the two parts of the argument, that the
+fleet's pickups carry information about the rest of the day and that
+acting on it lowers cost, on recorded courier operations. The protocol,
+including the estimators, the error measures, the decision words and the
+multiplicity adjustment, was fixed before any outcome was computed; the
+last 14 days of the Ele.me records were held out and read once, after
+the code had been frozen.
+
+\paragraph{Data} The Meituan records \citep{wang2025meituan} cover 8
+days (17 to 24 October 2022) of one city: 654,343 waybills, of which we
+keep those assigned to a courier with valid pickup and delivery times
+(99.4\% of the 568,545 assigned). The Ele.me records
+\citep{zhang2025deciphering} cover 28 days of February 2020 in Beijing,
+as courier waves with timed pickup and delivery actions. On 95.6\%
+(Meituan) and 92.8\% (Ele.me, days 1--14) of courier-days, the number
+of orders on board rises again after a delivery, so these couriers run
+tours that collect and deliver alternately; the median peak is three
+orders. The day-to-day variation is much smaller than in the bike-share
+data: the city-wide daily log factor has a standard deviation of 0.070
+(Meituan) and 0.085 (Ele.me, days 1--14), against 0.36 for Divvy, and
+the zone deviations have standard deviations of 0.046 and 0.14.
+
+\paragraph{Information} The zones are Meituan's 22 delivery areas with
+at least 200 pickups per day and 8 $k$-means zones of the Ele.me pickup
+locations. At 10:00, 12:00, 14:00, 17:00 and 19:00 each zone's log ratio
+of pickups in the rest of the day to its baseline is predicted from the
+pickups observed so far by three estimators: the baseline itself
+(prior); the zone's own ratio, shrunk with the zone-level variance only,
+which is the analogue of per-vehicle learning (own); and the two-level
+posterior mean of TEMPO with both variances estimated from past days
+(pooled). The error is the root mean squared error over zones, weighted
+by baseline volume. Meituan is evaluated leave one day out; Ele.me is
+evaluated on days 15--28 with days 1--14 as the history.
+Table~\ref{tab:courier_est} gives the result. On the held-out Ele.me days
+pooling lowers the error of the own estimator by 0.0061 (about 4\%),
+with an interval that excludes zero (Holm-adjusted $p = 0.0002$ over
+the two datasets); the gain is largest at 10:00 (0.017) and has vanished
+by 19:00. Both learning estimators halve the error of the prior, because
+the held-out days differ in level from the history. On Meituan all three
+estimators are within 0.01 of each other and the difference between own
+and pooled is not resolved: with a city factor of standard deviation
+0.07 there is little common variation to pool.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Recorded courier operations, information: root mean squared
+error of the predicted log factor of the rest of the day, mean over
+days and the five checkpoints, and the difference own minus pooled
+(positive favours pooling) with a 95\% bootstrap interval over days;
+bold excludes zero; Holm adjustment over the two datasets.}\label{tab:courier_est}
+\resizebox{\textwidth}{!}{\input{tables/courier_est}}
+\end{table}
+
+\paragraph{Cost} The replay follows Section~\ref{sec:replay}, with the
+station replaced by a recorded pickup location: on Meituan the 2,210
+restaurants with at least 5 pickups per day and a pickup on every day,
+on Ele.me 778 cells of 500\,m with the same thresholds (on the largest
+instances two customers may share a cell). The planned pickup of a
+customer is multiplied by its location's ratio of the day's count to its
+baseline (the mean of the other days on Meituan, of days 1--14 on
+Ele.me), and the variances come from the same past days. One orientation
+of the map is used. Table~\ref{tab:courier_cost} reports the mean daily
+costs and the paired difference of the EB rule and per-vehicle
+learning. On the held-out Ele.me days the fixed-to-known gap is 12\% of
+the fixed cost on Dethloff, and both learning rules close a large part
+of it: the EB rule closes 0.52 of the gap against 0.43 for per-vehicle
+learning on Dethloff and 0.30 against 0.18 on City, and 0.68 against
+0.73 on Salhi--Nagy. The differences between the two rules, $-1.0$ to
+$+0.8$\% of the fixed cost, are small against intervals 4 to 8 points
+wide, and none is resolved (Holm adjustment over the six cells). On
+Meituan the gap is only 0.9 to 3.5\% of the fixed cost; the EB rule is
+behind per-vehicle learning in point estimate on Dethloff and
+Salhi--Nagy, within noise, and on City no recourse is triggered.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Recorded courier operations, cost: mean daily cost of the
+fixed, per-vehicle (route), EB and known rules, share of the
+fixed-to-known gap closed, and the paired difference EB minus route as
+a percentage of the fixed policy's mean cost (negative favours EB) with
+a 95\% bootstrap interval over instances and days. Meituan: 8 days,
+leave one out; Ele.me: held-out days 15--28. No interval excludes zero;
+all Holm-adjusted $p$ values over the six cells equal 1.}\label{tab:courier_cost}
+\resizebox{\textwidth}{!}{\input{tables/courier_cost}}
+\end{table}
+
+The courier records thus support the information claim on data we did
+not choose and could not tune to: on held-out days the fleet's pickups
+predict the rest of a zone's day better than the zone's own pickups,
+most of all in the morning. They do not settle the cost claim. Where the
+day varies as little as in these records, the estimates move little
+from the baseline, the decisions rarely change, and the cost difference
+between pooled and per-vehicle learning is within noise.
+
+
 \subsection{Sensitivity}\label{sec:sens}
 
 The runs in this section use 100 days per instance instead of 150 and
@@ -1282,7 +1389,10 @@ are scanned, not at the end of a shift or a tour.
 \paragraph{Expect the largest gain on short routes} The gain was largest
 on the instances with short routes, where a vehicle sees few of its own
 customers before it must decide, and on recorded bike-share demand it
-appeared on that family only (Section~\ref{sec:replay}). An operator
+appeared on that family only (Section~\ref{sec:replay}). Where the day
+varies little, as in the courier records of
+Section~\ref{sec:courier}, pooling still sharpens the estimate of the
+day but rarely changes a decision. An operator
 with long routes should expect a smaller benefit and should test the
 rule on its own history before relying on it.
 
@@ -1346,7 +1456,10 @@ pooling saves 1.8\% of the fixed policy's cost on the Dethloff instances and
 is within noise of the other learning rules on the two other families.
 The saving on Dethloff persists when the station map is rotated or
 mirrored; the differences on the other two families change sign with
-the orientation.
+the orientation. On recorded courier operations, whose day factors vary
+about a fifth as much, pooling predicts the rest of the day better than
+a zone's own pickups on held-out days, but the cost difference to
+per-vehicle learning is within noise.
 
 The limits of the model are the directions for further work. The
 factors act on pickups only; deliveries, travel times and service
@@ -1359,11 +1472,12 @@ to avoid an expected breach; re-sequencing during the day is a
 different control problem that we leave aside. The regret bound
 explains why estimation accuracy at the decision stops matters, but its
 constants make it far too loose to predict costs. Finally, the replayed
-data are a proxy: a bike-share station is not a customer of a pickup
-and delivery service. A replay on the pickup records of an operator
-that runs tours with both deliveries and pickups, as described in
-Section~\ref{sec:managerial}, is the natural next step to confirm the
-size of the gain.
+data stand in for the target operation: a bike-share station is not a
+customer of a pickup and delivery service, and the courier records
+pair each pickup with its own delivery. A replay on the records of an
+operator whose vehicles deliver to and collect from the same
+customers, as described in Section~\ref{sec:managerial}, is the natural
+next step to confirm the size of the gain.
 
 \ifanon
 \section*{Funding}
@@ -1373,9 +1487,16 @@ Funding information is provided on the title page.
 The benchmark instances are those of \citet{dethloff2001vehicle} and
 \citet{salhi1999cluster}. The Divvy trip data are published by Lyft
 Bikes and Scooters under the Divvy Data License Agreement
-\citep{divvy2024data}. The city instances, the result files and the
+\citep{divvy2024data}. The Meituan records are
+distributed by Meituan for the INFORMS TSL Data-Driven Research
+Challenge under the CC BY-NC 4.0 licence, which does not permit their
+redistribution \citep{wang2025meituan}; the Ele.me records are published
+under the CC BY 4.0 licence \citep{zhang2025deciphering}. The city instances, the result files and the
 material that regenerates every table and figure will be made publicly
 available on acceptance.
+
+\section*{Acknowledgements}
+This research was supported by data provided by Meituan.
 
 \else
 \section*{Funding}
@@ -1390,9 +1511,17 @@ in this paper.
 The benchmark instances are those of \citet{dethloff2001vehicle} and
 \citet{salhi1999cluster}. The Divvy trip data are published by Lyft
 Bikes and Scooters under the Divvy Data License Agreement
-\citep{divvy2024data}. The city instances, the result files, the
-derived daily counts per station and the material that regenerates
-every table and figure will be made publicly available on acceptance.
+\citep{divvy2024data}. The Meituan records are
+distributed by Meituan for the INFORMS TSL Data-Driven Research
+Challenge under the CC BY-NC 4.0 licence, which does not permit their
+redistribution \citep{wang2025meituan}; the Ele.me records are published
+under the CC BY 4.0 licence \citep{zhang2025deciphering}. The city instances, the result files, the
+derived daily counts per bike-share station and the material that
+regenerates every table and figure will be made publicly available on
+acceptance; derived counts of the Meituan records are not distributed.
+
+\section*{Acknowledgements}
+This research was supported by data provided by Meituan.
 
 \fi
 

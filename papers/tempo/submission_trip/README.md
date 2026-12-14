@@ -19,7 +19,7 @@ manuscript says "Funding information is provided on the title page."
 | Figures (if requested separately) | `Figure_1.png` … `Figure_7.png` (300 dpi, in the order of the paper) |
 
 Manuscript source: `../tempo_trip.tex` with `../tempo_trip.bib` (BATON updated to
-*Computers & Operations Research* 197 (2027) 107752; LaDe added). It has an `\ifanon` switch
+*Computers & Operations Research* 197 (2027) 107752; LaDe added; Meituan and Ele.me courier records added 14 Dec 2026, Section 6.9 and Tables 11-12). It has an `\ifanon` switch
 (author block, funding, competing-interest and data-availability sections). `figures/` holds the figure PDFs used by
 `tempo_trip.tex`: the TEMPO figures redrawn with every font at least 9 pt and markers as a second
 encoding, so they read in grayscale.
@@ -29,3 +29,9 @@ the anonymised single-file source with `anon_source.py`, which refuses to write 
 name, e-mail or affiliation remains, renders the PNG figures, zips, and compiles the PDF from the
 single-file source). Title page and cover letter: `pdflatex title_page`, `pdflatex cover_letter`
 in this folder.
+
+Courier-data section (added 14 Dec 2026): Section 6.9 reports experiment R (specification
+`../EXPERIMENT_REAL.md`, outcome in `../RESEARCH_LOG.md`). Its tables `tables/courier_est.tex`
+and `tables/courier_cost.tex` are written by `svrpspd_wdro/scripts/tempo_courier_tables.py`
+from `svrpspd_wdro/results/tempo_real/`. The Meituan acknowledgement required by its licence is
+in the manuscript and on the title page; the Meituan records are never redistributed.

@@ -46,3 +46,15 @@ OpenAlex:
   DOI when issued.
 The TRSC bibliography (`references.bib`) had one non-existent reference
 and wrong author names in two others; it must not be reused.
+
+## Courier-data references (added 2026-12-14, TRIP manuscript)
+- wang2025meituan: verified on Crossref (DOI 10.2139/ssrn.5696423, SSRN preprint, six
+  authors as listed). The Meituan GitHub README names this paper as the companion PDF and
+  requires the acknowledgement "This research was supported by data provided by Meituan."
+  (licence CC BY-NC 4.0, no redistribution). Update if a journal version appears.
+- zhang2025deciphering: verified on arXiv (2507.11584, v2 3 Sep 2026, Zhang and Xiao,
+  CC BY 4.0, data descriptor, no journal reference).
+- The Figshare record of the Ele.me data (doi 10.6084/m9.figshare.29314796.v1) could not be
+  opened (HTTP 403); its title, authors and licence are not confirmed, so it is not cited
+  separately. The arXiv descriptor gives the CC BY 4.0 licence.
+- dang2026baton: published, C&OR 197 (2027) 107752, doi 10.1016/j.cor.2026.107752 (done).

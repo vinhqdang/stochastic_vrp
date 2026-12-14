@@ -48,14 +48,18 @@ error floor shows when pooling all zones into one factor goes wrong.
 The evaluation is a deliberate validation protocol: 73 instances from
 two benchmark families and five city road networks; simulated demand
 whose dependence between zones is controlled; nine scenarios that break
-the model the estimators assume; reporting delays; and a replay of 94
-days of recorded daily pickups of the Chicago bike-share system, an
-openly available record of correlated demand. Pooling closes on average
+the model the estimators assume; reporting delays; a replay of 94
+days of recorded daily pickups of the Chicago bike-share system; and
+recorded courier operations of two food-delivery platforms, Meituan and
+Ele.me, with the last 14 of 28 days held out until the code was frozen.
+Pooling closes on average
 0.70 to 0.89 of the gap between the policy fitted under the planning
 law and the policy that knows the day's factors, against 0.42 to 0.75
 for per-vehicle learning. The paper also reports where the gain
-shrinks: with reporting delays, and, on the recorded data, on the
-families with longer routes.
+shrinks: with reporting delays, on the families with longer routes,
+and where the day varies little. On the held-out courier days the
+fleet's pickups predict the rest of a zone's day better than the zone's
+own pickups, while the cost difference is within noise.
 
 We believe the paper suits the journal's interdisciplinary readership.
 It connects operations research (recourse policies for vehicle
