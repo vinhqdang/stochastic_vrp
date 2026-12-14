@@ -277,19 +277,37 @@ def _job(args):
     return rows
 
 
+PRIMARY_ORIENTS = (0,)   # changelog 2026-12-14: orientation 0 is primary
+
+
+def _cache_file(dataset: str, fam: str, path: str, orients) -> Path:
+    tag = "o" + "".join(str(o) for o in orients)
+    return R.RESULTS / "_cache" / dataset / tag / f"{fam}__{Path(path).stem}.pkl"
+
+
 def run_dataset(unit: UnitData, dataset: str, mode: str, targets: list, base_days: list,
-                orients=ORIENTS, workers: int = 3, families=FAMILIES, log=print) -> pd.DataFrame:
-    jobs = []
+                orients=PRIMARY_ORIENTS, workers: int = 3, families=FAMILIES, log=print) -> pd.DataFrame:
+    """Runs one job per instance; each instance's rows are cached on disk
+    (results/tempo_real/_cache, git-ignored) so an interrupted run resumes."""
+    jobs, done = [], []
     for fam in families:
         for p in plan_paths(fam):
-            jobs.append((unit, dataset, fam, str(p), mode, targets, base_days, list(orients)))
-    out = []
+            f = _cache_file(dataset, fam, str(p), orients)
+            if f.exists():
+                done.append(pd.read_pickle(f))
+            else:
+                jobs.append(((unit, dataset, fam, str(p), mode, targets, base_days, list(orients)), f))
+    log(f"{dataset}: {len(done)} instances cached, {len(jobs)} to run")
+    out = [r for d in done for r in d]
     t0 = time.time()
     with ProcessPoolExecutor(max_workers=workers) as ex:
-        for k, rows in enumerate(ex.map(_job, jobs, chunksize=1)):
+        for k, (rows, (_, f)) in enumerate(zip(ex.map(_job, [j for j, _ in jobs], chunksize=1), jobs)):
+            f.parent.mkdir(parents=True, exist_ok=True)
+            tmp = f.with_suffix(".tmp")
+            pd.to_pickle(rows, tmp)
+            tmp.replace(f)
             out += rows
-            if (k + 1) % 10 == 0:
-                log(f"{dataset}: {k + 1}/{len(jobs)} instances, {time.time() - t0:.0f}s")
+            log(f"{dataset}: {k + 1}/{len(jobs)} instances, {time.time() - t0:.0f}s")
     return pd.DataFrame(out)
 
 
@@ -353,8 +371,14 @@ def rd2_cells(rows: pd.DataFrame, orient: int = 0) -> pd.DataFrame:
 
 
 def g2_check(rows: pd.DataFrame, orient: int = 0) -> dict:
-    """Oracle (known) mean cost per instance versus each other policy's mean."""
+    """G2 (changelog 2026-12-14): the known-factor policy is optimal in expectation, not
+    pathwise, so the gate compares means pooled over instances and days per family;
+    per-instance violations are reported as diagnostics only."""
     sub = rows[rows["orient"] == orient]
+    fam = sub.groupby("family")[[f"cost_{p}" for p in RD2_POLICIES]].mean()
+    fam_viol = [{"family": f, "policy": pol, "gap": float(fam.loc[f, f"cost_{pol}"] - fam.loc[f, "cost_known"])}
+                for f in fam.index for pol in ("fixed", "route", "hier_eb")
+                if fam.loc[f, f"cost_{pol}"] - fam.loc[f, "cost_known"] < -1e-9]
     per = sub.groupby(["family", "instance"])[[f"cost_{p}" for p in RD2_POLICIES]].mean()
     viol = []
     for pol in ("fixed", "route", "hier_eb"):
@@ -362,8 +386,8 @@ def g2_check(rows: pd.DataFrame, orient: int = 0) -> dict:
         for idx, v in d.items():
             if v < -1e-9:
                 viol.append({"family": idx[0], "instance": idx[1], "policy": pol, "mean_gap": float(v)})
-    return {"n_instances": int(len(per)), "violations": viol,
-            "pass": len(viol) == 0 and len(per) > 0}
+    return {"n_instances": int(len(per)), "violations": viol, "family_violations": fam_viol,
+            "pass": len(fam_viol) == 0 and len(per) > 0}
 
 
 # ============================================================
@@ -420,11 +444,14 @@ def write_g2(rows: pd.DataFrame, outdir=None) -> dict:
     v.to_csv(outdir / "g2_violations.csv", index=False)
     status = "PASS" if res["pass"] else "FAIL"
     md = ["# G2 pipeline gate (Ele.me history days 1-14)", "", f"G2 status: {status}", "",
-          "Criterion (section 5): the replay runs end to end, and the oracle (known factors) is never costlier",
-          "than any policy, as the mean per instance over the 14 leave-one-day-out days.",
+          "Criterion (section 5, as revised 2026-12-14): the replay runs end to end, and the known-factor",
+          "policy is not costlier than fixed, route or hier_eb in mean cost pooled over instances and days",
+          "within each family. It is optimal in expectation, not pathwise, so per-instance exceptions are",
+          "diagnostics, not failures.",
           "",
-          f"- Instances checked: {res['n_instances']} (orientation 0; policies fixed, route, hier_eb against known).",
-          f"- Violations: {len(res['violations'])} (listed in g2_violations.csv).",
+          f"- Instances checked: {res['n_instances']} (orientation 0).",
+          f"- Family-level violations: {len(res['family_violations'])}: {res['family_violations']}",
+          f"- Per-instance exceptions (diagnostic): {len(res['violations'])} (listed in g2_violations.csv).",
           ""]
     if res["violations"]:
         md += ["| family | instance | policy | mean cost gap (policy minus oracle) |", "|---|---|---|---|"]

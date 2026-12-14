@@ -135,3 +135,11 @@ added before submission if it finishes first.
   instance has customers (400). Rule added: take the size with the most qualifying cells and
   tile the cells so that several customers can share one cell (they then share its day
   ratio). The number of tiles is reported with the results.
+- 2026-12-14 (before any R2 outcome; the first runs were lost when the container
+  restarted): (i) R2 runs are checkpointed per instance and resume after interruption;
+  (ii) **G2 revised**: the known-factor policy acts on the day's true factors but not on the
+  realised demands, so it is optimal in expectation, not pathwise, and can cost more than a
+  policy on a single instance and a few days. G2 now compares mean costs pooled over
+  instances and days within each family; per-instance exceptions are reported as
+  diagnostics. The unit test that asserted the pathwise ordering on two days was replaced by
+  a finiteness check.
