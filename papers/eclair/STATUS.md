@@ -21,6 +21,12 @@
   is presumably the 12 Aug `eclair.pdf`. Manuscript number not recorded. **FROZEN while under review**: edit only in
   response to the editor or referees. Last manuscript state in the repo: `eclair.pdf`,
   37 pages, 2026-08-12, after seven internal review rounds (`REVIEWS.md`).
+### Submission history
+
+| # | Date | Journal | Manuscript | Outcome | Record |
+|---|---|---|---|---|---|
+| 1 | On or before 14 Aug 2026 (exact date and manuscript number not recorded) | *Constraints* (Springer), SI LLM-Solve | *Anytime-Valid Screening and Certification of LLM Constraint Models* (`eclair.tex`, presumably the 12 Aug 2026 `eclair.pdf`, 37 pp) | Peer review (submission system, last updated 14 Aug 2026; checked 14 Dec 2026) | this file; internal reviews in `REVIEWS.md` |
+
 - **Previous state (to 2026-08-12):** ACTIVE — open for edits. **Manuscript at 28 pages**
   (2026-08-08): Springer sn-jnl, numbered citations, 5 figures (incl.
   TikZ architecture), 12 tables, 4 theorems/propositions + no-regret
