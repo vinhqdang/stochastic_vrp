@@ -1,0 +1,7 @@
+# TEMPO research log
+
+## 2026-12-14 Experiment R frozen before Ele.me evaluation days 15-28
+
+G1 PASS, G2 PASS (history days only), full test suite green (980 passed, 1 xfailed). Code, specification (EXPERIMENT_REAL.md) and history-day results are fixed at the commit below; Ele.me days 15-28 have not been read.
+
+FROZEN COMMIT R: dc9354d748c7c15bfbb71f42938cf07cb5238a31
