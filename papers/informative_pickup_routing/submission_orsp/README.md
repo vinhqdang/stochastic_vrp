@@ -165,7 +165,7 @@ The four TODO-PHASE2 boxes are replaced by phase 2 content (Sections 3.4-3.6, 7.
 
 Author decisions:
 - The statement required by Springer policy (see `../ORSP_GUIDELINES.md`): a comment marks the place in `ipr_orsp.tex`. Nothing is written.
-- `[repository URL]` in the Code availability statement.
+- Code availability: the submitted version (commit `b67dbc44`) still had the placeholder `[repository URL]`; it was filled in on 2026-12-14 with the public repository URL and sent to the editorial office as a corrected file.
 - Confirm the "Author contribution" wording, the LaDe licence and whether the Hugging Face dataset has a DOI (`../VERIFY_CITATIONS.md`).
 - Figures: Fig. 1 is a `pgfplots` figure drawn in the source; Springer asks for separate files named `Fig1.eps` or similar and 84/174 mm widths. Export before upload.
 - Cover letter: mention BATON (in press) and the shared City plan cache used by the replays in Online Resource S4, and run a text-overlap check against TEMPO (plan items 9 and 10).
