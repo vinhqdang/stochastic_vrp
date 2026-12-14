@@ -349,14 +349,18 @@ def rd2_cells(rows: pd.DataFrame, orient: int = 0) -> pd.DataFrame:
         route = piv["cost_route"][tg].to_numpy()
         hier = piv["cost_hier_eb"][tg].to_numpy()
         known = piv["cost_known"][tg].to_numpy()
-        M = (route - hier) / fixed * 100.0
+        # Normalise by each instance's mean fixed-law cost over days, as in the
+        # bike-share replay (a single day's fixed cost can be zero).
+        denom = fixed.mean(axis=1, keepdims=True)
+        keep = denom[:, 0] > 0
+        M = (route - hier)[keep] / denom[keep] * 100.0
         draws = two_way_draws(M)
         lo, hi = np.percentile(draws, [2.5, 97.5])
         p = 2.0 * min(float(np.mean(draws <= 0)), float(np.mean(draws >= 0)))
         p = max(min(p, 1.0), 1.0 / len(draws))
         fm, rm, hm, km = fixed.mean(), route.mean(), hier.mean(), known.mean()
         out.append({
-            "family": fam, "instances": len(inst), "days": len(tg),
+            "family": fam, "instances": int(keep.sum()), "days": len(tg),
             "rd2_saving_pct": float(M.mean()), "ci_lo": float(lo), "ci_hi": float(hi),
             "p_two_sided": p, "decision": decide_margin(lo, hi),
             "fixed_mean": float(fm), "route_mean": float(rm), "hier_eb_mean": float(hm),

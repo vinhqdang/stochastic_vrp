@@ -41,7 +41,7 @@ baseline) and a zone's deviation is its log ratio minus m_t.
 
 Freeze gate (for Ele.me evaluation days): ``check_freeze_gate`` requires the
 last line ``FROZEN COMMIT R: <40-hex>`` in ``papers/tempo/RESEARCH_LOG.md`` to
-equal HEAD, the working tree to be clean (including untracked files), and
+equal HEAD or an ancestor of HEAD from which only that log has changed, the working tree to be clean (including untracked files), and
 ``results/tempo_real/g1.md`` to record ``G1 status: PASS``.
 """
 
@@ -377,8 +377,25 @@ def check_freeze_gate(repo=REPO, log=RESEARCH_LOG, g1_report=G1_REPORT, g2_repor
                        flags=re.MULTILINE)
     if not lines:
         raise FreezeGateError("no FROZEN COMMIT R line in the research log")
-    if lines[-1] != head:
-        raise FreezeGateError(f"FROZEN COMMIT R {lines[-1]} differs from HEAD {head}")
+    frozen = lines[-1]
+    if frozen != head:
+        # The line naming the frozen commit cannot be inside that commit, so it is
+        # added in a later commit. Allow that, provided the frozen commit is an
+        # ancestor of HEAD and nothing but the research log changed since.
+        try:
+            subprocess.run(["git", "merge-base", "--is-ancestor", frozen, head], cwd=repo,
+                           check=True, capture_output=True)
+        except subprocess.CalledProcessError:
+            raise FreezeGateError(f"FROZEN COMMIT R {frozen} differs from HEAD {head} and is not an ancestor of it")
+        changed = [f for f in _git(["diff", "--name-only", frozen, head], repo).split() if f]
+        top = Path(_git(["rev-parse", "--show-toplevel"], repo).strip()).resolve()
+        try:
+            rel = str(log.resolve().relative_to(top))
+        except ValueError:
+            rel = None
+        extra = [f for f in changed if f != rel]
+        if extra:
+            raise FreezeGateError(f"files changed since FROZEN COMMIT R {frozen}: {extra}")
     g1 = Path(g1_report)
     if not g1.exists() or "G1 status: PASS" not in g1.read_text(encoding="utf-8"):
         raise FreezeGateError("G1 has not passed (results/tempo_real/g1.md)")

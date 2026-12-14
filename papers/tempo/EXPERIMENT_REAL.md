@@ -143,3 +143,12 @@ added before submission if it finishes first.
   instances and days within each family; per-instance exceptions are reported as
   diagnostics. The unit test that asserted the pathwise ordering on two days was replaced by
   a finiteness check.
+- 2026-12-14 (after the Ele.me history R2 run, before Meituan summaries and before days
+  15–28): the first RD2 code divided each instance-day difference by that day's fixed-law
+  cost; on 175 instance-days of Ele.me history no recourse was needed and that cost is zero,
+  so RD2 was undefined (nan). **RD2 now divides by each instance's mean fixed-law cost over
+  the days**, which is the normalisation of the bike-share replay in `tempo.tex` ("as a
+  percentage of the fixed policy's mean cost"). The cost means, gap-closed figures and G2
+  do not depend on this and were unchanged. The change repairs an undefined quantity and
+  restores the paper's definition; it is recorded here because the history-day output had
+  been seen.

@@ -371,6 +371,39 @@ def test_freeze_gate_refuses_on_stale_hash_or_missing_g1(gate_repo):
         RR.check_freeze_gate(repo=repo, log=log, g1_report=g1, g2_report=g1.with_name("g2.md"))
 
 
+def _log_repo(tmp_path):
+    repo = tmp_path / "lrepo"
+    (repo / "papers").mkdir(parents=True)
+    _git(repo, "init", "-q")
+    (repo / "a.txt").write_text("x")
+    log = repo / "papers" / "RESEARCH_LOG.md"
+    log.write_text("log\n")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-q", "-m", "init")
+    frozen = _git(repo, "rev-parse", "HEAD")
+    log.write_text(f"log\nFROZEN COMMIT R: {frozen}\n")
+    _git(repo, "commit", "-q", "-am", "freeze")
+    g1 = tmp_path / "g1.md"
+    g1.write_text("G1 status: PASS\n")
+    g1.with_name("g2.md").write_text("G2 status: PASS\n")
+    return repo, log, g1, frozen
+
+
+def test_freeze_gate_accepts_log_only_follow_up_commit(tmp_path):
+    repo, log, g1, frozen = _log_repo(tmp_path)
+    head = _git(repo, "rev-parse", "HEAD")
+    assert head != frozen
+    assert RR.check_freeze_gate(repo=repo, log=log, g1_report=g1, g2_report=g1.with_name("g2.md")) == head
+
+
+def test_freeze_gate_refuses_other_changes_after_frozen_commit(tmp_path):
+    repo, log, g1, frozen = _log_repo(tmp_path)
+    (repo / "a.txt").write_text("changed")
+    _git(repo, "commit", "-q", "-am", "edit")
+    with pytest.raises(RR.FreezeGateError, match="changed since"):
+        RR.check_freeze_gate(repo=repo, log=log, g1_report=g1, g2_report=g1.with_name("g2.md"))
+
+
 def test_freeze_gate_refuses_without_log(gate_repo, tmp_path):
     repo, log, g1, head = gate_repo
     with pytest.raises(RR.FreezeGateError, match="does not exist"):
