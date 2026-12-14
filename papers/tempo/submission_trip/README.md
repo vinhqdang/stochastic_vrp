@@ -8,9 +8,10 @@ No funding statement (removed 14 Dec 2026 at the authors' request).
 
 | Portal slot | File |
 |---|---|
-| Title page with author details | `title_page.pdf` (source `title_page.tex`): five authors, affiliations, e-mails, ORCIDs (none given for Vu and Nguyen), corresponding author, competing interests, data availability, note on self-citation |
+| Title page with author details | `title_page.pdf` and `title_page.docx` (source `title_page.tex`): five authors, affiliations, e-mails, ORCIDs (none given for Vu and Nguyen), corresponding author, competing interests, data availability, note on self-citation |
 | Manuscript without author details | `TEMPO_TRIP_manuscript_anonymised.pdf` (empty PDF author metadata) |
 | Cover letter | `cover_letter.pdf` (source `cover_letter.tex`; signed by Dat Le on behalf of all authors) |
+| Abstract (Word, if the portal asks) | `abstract.docx` (title, abstract, keywords) |
 | Highlights | `highlights.docx` (five bullets, at most 85 characters each; plain text in `highlights.txt`) |
 | LaTeX source | `TEMPO_TRIP_latex_anonymised.zip`: exactly one `tempo_trip.tex` (tables and bibliography inlined, no author details) plus the seven `fig_*.png` figures |
 | Declaration of interest | `declaration_of_interests.docx` (all five authors, none declared) |
