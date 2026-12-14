@@ -4,12 +4,11 @@ Prepared as a new submission for double-anonymised review. Authors (title page o
 Quang-Vinh Dang (British University Vietnam), Dat Le (Ho Chi Minh City University of Economics
 and Finance; corresponding author), Minh Ngoc Dinh (Millennia Education), Hoang-Viet Vu (British
 University Vietnam), Phuc-Son Nguyen (University of Economics Ho Chi Minh City).
-Funding (title page and non-anonymous build only): partly funded by UEH; the anonymised
-manuscript says "Funding information is provided on the title page." 
+No funding statement (removed 14 Dec 2026 at the authors' request).
 
 | Portal slot | File |
 |---|---|
-| Title page with author details | `title_page.pdf` (source `title_page.tex`): five authors, affiliations, e-mails, ORCIDs (none given for Vu and Nguyen), corresponding author, funding, competing interests, data availability, note on self-citation |
+| Title page with author details | `title_page.pdf` (source `title_page.tex`): five authors, affiliations, e-mails, ORCIDs (none given for Vu and Nguyen), corresponding author, competing interests, data availability, note on self-citation |
 | Manuscript without author details | `TEMPO_TRIP_manuscript_anonymised.pdf` (empty PDF author metadata) |
 | Cover letter | `cover_letter.pdf` (source `cover_letter.tex`; signed by Dat Le on behalf of all authors) |
 | Highlights | `highlights.docx` (five bullets, at most 85 characters each; plain text in `highlights.txt`) |
@@ -20,7 +19,7 @@ manuscript says "Funding information is provided on the title page."
 
 Manuscript source: `../tempo_trip.tex` with `../tempo_trip.bib` (BATON updated to
 *Computers & Operations Research* 197 (2027) 107752; LaDe added; Meituan and Ele.me courier records added 14 Dec 2026, Section 6.9 and Tables 11-12). It has an `\ifanon` switch
-(author block, funding, competing-interest and data-availability sections). `figures/` holds the figure PDFs used by
+(author block, competing-interest and data-availability sections). `figures/` holds the figure PDFs used by
 `tempo_trip.tex`: the TEMPO figures redrawn with every font at least 9 pt and markers as a second
 encoding, so they read in grayscale.
 

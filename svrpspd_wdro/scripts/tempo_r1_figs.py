@@ -41,13 +41,14 @@ from ev.pooling import customer_zones  # noqa: E402
 from ev.replay import N_HIST_DEFAULT, _weekday_means, load_divvy, mds_coords  # noqa: E402
 
 RES = _W / "results" / "tempo_pool"
-FIG_DIR = _W.parent / "papers" / "tempo" / "figures"
+import os  # noqa: E402
+FIG_DIR = Path(os.environ.get("TEMPO_FIG_DIR", _W.parent / "papers" / "tempo" / "figures"))
 PREVIEW_DIR = Path("/tmp/claude-0/-home-user-stochastic-vrp/"
                    "07b66f07-f5cc-595a-be60-c6dd380ef45d/scratchpad/figprev")
 
 plt.rcParams.update({
-    "font.size": 8,
-    "axes.labelsize": 8,
+    "font.size": float(os.environ.get("TEMPO_FONT", 8)),
+    "axes.labelsize": float(os.environ.get("TEMPO_FONT", 8)),
     "axes.titlesize": 9,
     "legend.fontsize": 7,
     "pdf.fonttype": 42,
@@ -139,9 +140,28 @@ def fig_map():
     droutes, Dd, dzone, dZ = _zones_for(dth_path, "Dethloff CON3-0")
     xy_dth = mds_coords(Dd, range(Dd.shape[0]))
 
+    # Web Mercator for the OpenStreetMap basemap; ticks are labelled in degrees.
+    R = 6378137.0
+    merc = np.column_stack([np.radians(lon) * R, np.log(np.tan(np.pi / 4 + np.radians(lat) / 2)) * R])
+
     fig, (a, b) = plt.subplots(1, 2, figsize=(6.5, 3.2))
-    _route_panel(a, routes, xy_city, zone_of, Z, depot=0)
-    a.set_aspect(1 / np.cos(np.radians(21.03)))
+    _route_panel(a, routes, merc, zone_of, Z, depot=0)
+    a.set_aspect("equal")
+    pad = 0.06 * max(np.ptp(merc[:, 0]), np.ptp(merc[:, 1]))
+    a.set_xlim(merc[:, 0].min() - pad, merc[:, 0].max() + pad)
+    a.set_ylim(merc[:, 1].min() - pad, merc[:, 1].max() + pad)
+    import contextily as cx
+    import contextily.tile as ct
+    from matplotlib.ticker import FuncFormatter, MaxNLocator
+    ct.USER_AGENT = "ResearchFigureScript/1.0 (academic figure, one run, low volume)"
+    cx.add_basemap(a, source=cx.providers.OpenStreetMap.Mapnik, crs="EPSG:3857",
+                   attribution="© OpenStreetMap contributors", attribution_size=5,
+                   alpha=0.55, zorder=0)
+    a.xaxis.set_major_locator(MaxNLocator(4))
+    a.yaxis.set_major_locator(MaxNLocator(4))
+    a.xaxis.set_major_formatter(FuncFormatter(lambda x, _: f"{np.degrees(x / R):.2f}"))
+    a.yaxis.set_major_formatter(FuncFormatter(
+        lambda y, _: f"{np.degrees(2 * np.arctan(np.exp(y / R)) - np.pi / 2):.2f}"))
     a.set_xlabel("longitude")
     a.set_ylabel("latitude")
     _panel_label(a, "(a)")
