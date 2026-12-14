@@ -111,7 +111,7 @@ in our own claim; `STATUS.md` records the decision. Kept as a
 documented negative result. The prototype numerics are correct, just
 not novel.
 
-### Paper 5 — ECLAIR (papers/eclair/, ACTIVE)
+### Paper 5 — ECLAIR (papers/eclair/, UNDER REVIEW at Constraints, SI LLM-Solve)
 
 *E-process Certification of LLM-generated Constraint Models with
 Adaptive Instance Routing.* Target: **Constraints (Springer)**, LLM+CP
@@ -292,7 +292,7 @@ under review**. Code self-contained in the paper directory; see its STATUS.md.
   only in service of the editor's/reviewers' requests.
 - `papers/wrnf/` — paper 4, **ABANDONED (scooped)**; kept as a
   documented negative result. Do not resume — see its PROJECT.md banner.
-- `papers/eclair/` — paper 5 (ECLAIR), **ACTIVE and open for edits**;
+- `papers/eclair/` — paper 5 (ECLAIR), **under review at Constraints (SI LLM-Solve), frozen**;
   self-contained (no `svrpspd_wdro/` imports — see its README.md).
 - `papers/quasar/` — paper 7 (QUASAR), **under review at Discover Quantum Science, frozen** (technical check resubmitted 2026-12-09);
   quantum code in `svrpspd_wdro/quantum/` (Qiskit).
@@ -313,7 +313,7 @@ under review**. Code self-contained in the paper directory; see its STATUS.md.
   frozen mid-session the moment the author submits it. As of now
   papers 1 (BATON, published; closed), 10 (TRANSVRP, ORL), 3, 7 (QUASAR, Discover Quantum Science), 8
   (RARECERT, Queueing Systems), 9 (SORTIE, EJOR) and 6 (PARCEL, AAMAS 2027) are closed to edits while
-  under review, paper 4 is abandoned, paper 11 (PICKCAST) is stopped, *informative pickup routing* is **under review at OR Spectrum (SI Data-Driven Optimization, submitted 2026-12-13), frozen**, and papers 2 (TEMPO, choosing a venue after the TR-E rejection) and 5 (ECLAIR) are **open**.
+  under review, paper 4 is abandoned, paper 11 (PICKCAST) is stopped, *informative pickup routing* is **under review at OR Spectrum (SI Data-Driven Optimization, submitted 2026-12-13), frozen**, paper 5 (ECLAIR) is **under review at Constraints (SI LLM-Solve), frozen**, and only paper 2 (TEMPO, choosing a venue after the TR-E rejection) is **open**.
   Manuscript files are named after the paper (`rarecert.tex`, `quasar.tex`,
   `eclair.tex`, `parcel.tex`), never `main.*`.
 - **Adding a new paper:** create `papers/<shortname>/` holding the
