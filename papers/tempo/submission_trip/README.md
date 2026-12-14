@@ -15,7 +15,7 @@ manuscript says "Funding information is provided on the title page."
 | Highlights | `highlights.docx` (five bullets, at most 85 characters each; plain text in `highlights.txt`) |
 | LaTeX source | `TEMPO_TRIP_latex_anonymised.zip`: exactly one `tempo_trip.tex` (tables and bibliography inlined, no author details) plus the seven `fig_*.png` figures |
 | Declaration of interest | `declaration_of_interests.docx` (all five authors, none declared) |
-| CRediT authorship statement | `credit_author_statement.docx` (**placeholders: the authors must fill in each author's roles**) |
+| CRediT authorship statement | `credit_author_statement.docx` (roles filled 14 Dec 2026) |
 | Figures (if requested separately) | `Figure_1.png` … `Figure_7.png` (300 dpi, in the order of the paper) |
 
 Manuscript source: `../tempo_trip.tex` with `../tempo_trip.bib` (BATON updated to
