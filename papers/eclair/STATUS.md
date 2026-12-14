@@ -14,8 +14,11 @@
   (received 2026-08-07; companion to the LLM-Solve workshop at
   CP'26/FLoC'26).
 - **State: UNDER REVIEW** at *Constraints*, SI LLM-Solve (confirmed by the author on
-  2026-12-14; submission date, manuscript number and the exact submitted version were not
-  recorded in the repo — add them here). **FROZEN while under review**: edit only in
+  2026-12-14). Submission-system entry (screenshot, 2026-12-14): *Anytime-Valid Screening
+  and Certification of LLM Constraint Models*, journal Constraints, state "Peer review",
+  last updated 14 Aug 2026 (so submitted on or before that date, after the last repo
+  revision of 12 Aug). That title is the running title of `eclair.tex`; the submitted file
+  is presumably the 12 Aug `eclair.pdf`. Manuscript number not recorded. **FROZEN while under review**: edit only in
   response to the editor or referees. Last manuscript state in the repo: `eclair.pdf`,
   37 pages, 2026-08-12, after seven internal review rounds (`REVIEWS.md`).
 - **Previous state (to 2026-08-12):** ACTIVE — open for edits. **Manuscript at 28 pages**
