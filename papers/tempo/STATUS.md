@@ -8,7 +8,11 @@
   `trsc_referee3_report.pdf`). Analysis and redesign plan:
   `REVISION_PLAN.md`. Next target: a journal of equivalent standing
   (recommended Transportation Research Part B), after the redesign.
-- **Current state (13 Dec 2026): REJECTED at Transportation Research Part E after review**
+- **Current state (14 Dec 2026): UNDER REVIEW at Transportation Research Interdisciplinary
+  Perspectives** (submitted 14 Dec 2026 as a new submission; package `submission_trip/`,
+  manuscript `tempo_trip.tex`, submitted version commit `cca5691`; manuscript number to be
+  recorded). **Frozen while under review**: edit only in response to the editor or reviewers.
+- **Previous state (13 Dec 2026): REJECTED at Transportation Research Part E after review**
   (AE: empirical validation relies on simulated scenarios and proxy bike-sharing data;
   resubmission not allowed; `reviews/tre_decision_2026-12-13.md`). **OPEN** while the next
   venue is chosen; the pending BATON citation update (see the end of this file) can now be
@@ -26,7 +30,7 @@
 | 2 | 30 Nov 2026 | Computers & Operations Research | pooling version (`tempo.tex`) | Desk-rejected 2 Dec 2026 (scope; advised a transportation journal) | `submission_cor/`, `reviews/cor_decision_2026-12-02.md` |
 | 3 | 2 Dec 2026 | Transportation Research Part B (transfer from C&OR) | same, anonymised | Desk-rejected 7 Dec 2026 (fit; no reviewer comments) | `submission_trb/`, `reviews/trb_decision_2026-12-07.md` |
 | 4 | 7 Dec 2026 | Transportation Research Part E | same + managerial implications section | Rejected after review 13 Dec 2026 (AE: validation relies on simulated scenarios and proxy bike-sharing data; resubmission not allowed) | `submission_tre/` (commit `a76e074`), `reviews/tre_decision_2026-12-13.md` |
-| 5 | (pending) | Transportation Research Interdisciplinary Perspectives (Elsevier transfer offer; treated as a new submission; 5 authors, corresponding Dat Le; no funding statement; APC covered) | Package ready 13 Dec 2026; courier-data section (Meituan, Ele.me) added 14 Dec 2026; not yet submitted | `submission_trip/`, `tempo_trip.tex` |
+| 5 | 14 Dec 2026 | Transportation Research Interdisciplinary Perspectives (Elsevier transfer offer; treated as a new submission; 5 authors, corresponding Dat Le; no funding statement; APC covered) | Submitted 14 Dec 2026 (commit `cca5691`); includes the courier-data section (Meituan, Ele.me); under review | `submission_trip/`, `tempo_trip.tex` |
 
 - **Policy (TRSC era, superseded):** OPEN for the redesign. The TRSC manuscript (`main.tex`)
   is kept unchanged as the record of that submission; the new paper is
@@ -177,3 +181,17 @@
   *Computers & Operations Research* 197 (2027) 107752, doi:10.1016/j.cor.2026.107752;
   `tempo.bib` entry `dang2026baton` still says "In press". Not changed now because the
   manuscript is frozen while under review at TR-E.
+
+## 14 December 2026 — submitted to Transportation Research Interdisciplinary Perspectives
+
+- Submitted by the author as a new submission (Elsevier transfer offer after the TR-E
+  rejection). Five authors: Quang-Vinh Dang, Dat Le (corresponding), Minh Ngoc Dinh,
+  Hoang-Viet Vu, Phuc-Son Nguyen. No funding statement (removed at the authors' request).
+  APC covered.
+- Manuscript `tempo_trip.tex`; package `submission_trip/` (anonymised PDF and single-file
+  LaTeX ZIP, title page PDF/DOCX, abstract DOCX, cover letter, highlights, declaration of
+  interests, CRediT statement, Figures 1-7). Submitted version: commit `cca5691`.
+- New since TR-E: Section 6.9 on recorded courier operations (Meituan, Ele.me; experiment R,
+  frozen at `2ef35ca`, outcome in `RESEARCH_LOG.md`), Figure 1 over an OpenStreetMap basemap,
+  BATON cited as published, Meituan acknowledgement.
+- Manuscript number: to be recorded. **Frozen while under review.**
