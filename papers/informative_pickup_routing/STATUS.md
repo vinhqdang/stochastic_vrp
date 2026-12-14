@@ -83,3 +83,7 @@ command.
 - **2026-12-13 (GMT+7), submitted** — uploaded to Editorial Manager (`editorialmanager.com/orsp`) under the special
   issue: `ipr_orsp.pdf` (37 pp), `ESM_1.pdf` (60 pp), `cover_letter.pdf`, `title_page.pdf`; submitted version is
   commit `b67dbc44`. Status: under review.
+- **2026-12-14, Code availability placeholder** — the submitted `ipr_orsp.pdf` still read "available at
+  [repository URL]". Corrected in `submission_orsp/ipr_orsp.tex` (public repository
+  `https://github.com/vinhqdang/stochastic_vrp`, directory `papers/informative_pickup_routing`); nothing else
+  changed (word-level diff of the PDFs). Corrected PDF to be sent to the editorial office as a replacement file.
