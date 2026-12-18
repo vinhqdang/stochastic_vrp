@@ -138,3 +138,13 @@ submitted code already used).
   seven-task instances (21 %) exceeded the 60 s / state budget and were skipped, so the
   sample leans to smaller cells. Implementation: `seq_dp.py` (85 tests with seq_cells),
   `run_seq_g2.py`; outputs `manuscript_results/seq/g2_*`.
+- 2026-12-18 (G2 review, correction): the decomposition above misreads V_FV − V_FIX.
+  V_FIX beats V_FV by (a) a freely optimised static order instead of EDD and (b) preemptive
+  returns, which P6 lacks; neither uses revealed volumes. On a re-solved sample of 106 hz
+  instances (≤ 5 tasks) the split was about 1/3 order, 2/3 returns. The on-demand driver
+  (fee 8 against a mean instance cost of 0.38) was never the optimal immediate action in
+  that sample, so the help channel is inert on these cells. Only V_FIX − V_DP (0.15) and
+  V_DP − V_PI (4.9) are information quantities. Code matches the spec; one deviation:
+  lateness is judged at service start (seq_dp.py), not completion. Missing controls before
+  any information claim: V_FIX with the posterior frozen at the prior, and P6 extended with
+  returns and an optimal static order.
