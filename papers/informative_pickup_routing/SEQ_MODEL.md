@@ -66,7 +66,7 @@ outcome had been seen.
 |---|---|---|---|
 | P0 | Recorded order (LaDe completion order), recourse only at overflow | no | forced return |
 | P1 | A-priori EDD order + reactive recourse at overflow (cheapest of: forced return, on-demand driver, helper) | no | reactive |
-| P2 | Restocking-based rollout (Goodson et al. type): rollout over next stops; base = EDD order with optimal preemptive-return thresholds from a single-courier load DP under independent prior marginals | no | preemptive return |
+| P2 | Restocking-based rollout (Goodson, Ohlmann & Thomas 2013; Goodson, Thomas & Ohlmann 2016; preemptive returns as Yang, Mathur & Ballou 2000): rollout over next stops; base = EDD order with optimal preemptive-return thresholds from a single-courier load DP under independent prior marginals | no | preemptive return |
 | P3 | Fixed-sequence recourse DP (BATON type): EDD order; at each stop optimal choice of continue / hand the rest to an on-demand driver / return, from a load DP under independent prior marginals | no | handoff + return |
 | P4 | Certainty-equivalent rollout: rollout as P5 but the base policy uses prior means, never posteriors | no | all |
 | P5 | **Information-aware rollout (ours):** candidates = 4 nearest-or-earliest-due unvisited tasks + depot; 32 posterior scenarios per candidate; base policy = EDD order with, at each later epoch, the submitted dispatch rule (maximum-weight matching of helpers and on-demand drivers to routes on posterior expected savings); price-envelope bound prunes candidates | yes | all |
@@ -114,3 +114,4 @@ submitted code already used).
 ## 8. Changelog
 
 - 2026-12-18: written (P0).
+- 2026-12-18: P2 attributed to the verified Goodson papers (no outcome seen).

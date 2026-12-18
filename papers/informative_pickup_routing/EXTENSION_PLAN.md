@@ -75,14 +75,19 @@ becomes the organising question, asked at every epoch rather than once.
 
 ## 6. Literature to add (each verified before citing; unverified ones go to VERIFY_CITATIONS.md)
 
-- Dynamic VRPSD and rollout: Secomandi (2000, 2001); Novoa & Storer (2009); Goodson,
-  Ohlmann & Thomas (2013, OR, cyclic-order neighbourhoods); Goodson, Thomas & Ohlmann
-  (2016, TS, restocking-based rollout); Goodson, Thomas & Ohlmann (2017, EJOR, rollout
-  framework); Ulmer et al. (2019, 2020, cited); Soeffker et al. (2022, cited).
-- Information collection: optimal learning (Powell & Ryzhov 2012); knowledge gradient
-  (Frazier, Powell & Dayanik 2008); stochastic probing and adaptivity gaps (Gupta,
-  Nagarajan & Singla); stochastic orienteering (Gupta, Krishnaswamy, Nagarajan & Ravi);
-  informative path planning (cited).
+- **Verified 2026-12-18** (Crossref; `ext_refs_verified.bib`, `ext_refs_report.md`):
+  Bertsimas (1992); Secomandi (2000, 2001); Novoa & Storer (2009); Goodson, Ohlmann & Thomas
+  (2012, EJOR, cyclic-order neighbourhoods — not 2013); Goodson, Ohlmann & Thomas (2013, OR,
+  rollout for the multivehicle VRPSD with duration limits — basis of baseline P2); Goodson,
+  Thomas & Ohlmann (2016, TS, restocking-based rollout; 2017, EJOR, rollout framework);
+  Powell & Ryzhov (2012); Frazier, Powell & Dayanik (2008); Ryzhov & Powell (2011, OR,
+  information collection on a graph); Gupta, Nagarajan & Singla (SODA 2016, SODA 2017; no
+  journal version); Gupta, Krishnaswamy, Nagarajan & Ravi (2015, MOR); Dayarian &
+  Savelsbergh (2020, POM). Already cited: Ulmer et al. (2019, 2020), Soeffker et al.
+  (2022), Yang, Mathur & Ballou (2000, preemptive restocking), Archetti et al. (2016).
+- Gap found: no verified paper on choosing a route order to learn demand for later
+  recourse (information collection inside vehicle routing beyond Ryzhov & Powell's graph
+  model). Search again in P4 before claiming novelty.
 - Help sources: occasional drivers (Archetti et al. 2016, cited), crowdsourced delivery,
   transfers between couriers.
 
