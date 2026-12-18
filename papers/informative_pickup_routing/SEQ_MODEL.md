@@ -127,3 +127,14 @@ submitted code already used).
   it was computed after the p50 outcome was seen and does not change the decision.
   Implementation: `seq_cells.py`, `run_seq_g1.py`, 7 tests; outputs `manuscript_results/seq/`.
   Python 3.11 venv outside the repo (scipy needed by the audit module).
+- 2026-12-18 (G2 outcome): **G2 passes** (GO). Pooled g = 0.908, day-cluster bootstrap
+  95 % [0.899, 0.917], 1,706 single-courier instances (3–7 tasks, ≤ 3 areas) over five
+  cities; per city 0.88–0.93. Zero ordering violations. Decomposition, read after the
+  outcome: of the gap Σ(V_FV − V_PI) = 53.9, later recourse decisions with the best fixed
+  order recover 48.8 (V_FV − V_FIX), adapting the order to revealed volumes only 0.15
+  (V_FIX − V_DP, 0.3 % of the gap; strictly positive in 267 of 1,706 instances), and
+  perfect information would add 4.9 (V_DP − V_PI). So the sequence of decisions matters,
+  but the information-driven choice of order is small on these cells. Caveat: 64 of 300
+  seven-task instances (21 %) exceeded the 60 s / state budget and were skipped, so the
+  sample leans to smaller cells. Implementation: `seq_dp.py` (85 tests with seq_cells),
+  `run_seq_g2.py`; outputs `manuscript_results/seq/g2_*`.
