@@ -115,3 +115,15 @@ submitted code already used).
 
 - 2026-12-18: written (P0).
 - 2026-12-18: P2 attributed to the verified Goodson papers (no outcome seen).
+- 2026-12-18 (G1 outcome): **G1 fails** at the pre-registered headline (p50 capacity):
+  3 of 4,048 evaluation cells (0.07 %, Wilson [0.03 %, 0.22 %]) have a courier with
+  expected-load slack ≥ 1 that can reach another courier's task in time. Following the
+  rule fixed above, **on-demand drivers are the primary help** and transfers between
+  couriers a secondary case. Reason, stated after the outcome: each courier's capacity is
+  the median of its own training-day loads, and under the uniform prior its expected load
+  is the mean of the same loads; right-skewed loads put the mean above the median, so the
+  construct leaves almost no courier with slack. Reach almost never binds (81.6 % of cells
+  pass reach alone, i.e. every cell with two or more couriers). A p75 capacity gives 24.4 %;
+  it was computed after the p50 outcome was seen and does not change the decision.
+  Implementation: `seq_cells.py`, `run_seq_g1.py`, 7 tests; outputs `manuscript_results/seq/`.
+  Python 3.11 venv outside the repo (scipy needed by the audit module).
