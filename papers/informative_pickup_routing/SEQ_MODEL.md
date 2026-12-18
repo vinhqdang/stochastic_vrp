@@ -1,0 +1,116 @@
+# Sequential model specification (extension phase P0)
+
+Companion to `EXTENSION_PLAN.md`. Fixed before any sequential result is computed; later
+changes go to the changelog at the end with their reason and date, and must say whether an
+outcome had been seen.
+
+## 1. Cells and data
+
+- Same LaDe pickup files (5 cities, pinned commit, SHA-256 digests as in the submitted ESM),
+  same six regions per city, same days: training 05-01..07-31 (92 days), evaluation
+  08-01..10-31 (92 days), snapshots at 08:00 and 10:00.
+- A **cell** is (city, region, day, snapshot). Its couriers are all couriers of the region
+  with at least one pending task and a pickup GPS fix within the preceding hour (the
+  submitted eligibility rule, without the "at least two tasks" condition, so that couriers
+  with one task can act as helpers).
+- Pending tasks, positions, requested windows, travel model (25 km/h, 2 min dwell,
+  distances as in the audit) and the region depot (region centre, as in `--bays depot`) are
+  unchanged.
+
+## 2. Volumes and information
+
+- Volume of task j in area α: v_j = 1 + X_α / n_α, where X_α is the count of orders booked in
+  area α in [t, t+H), H = 20 min, and n_α the number of pending tasks of α in the region at
+  the snapshot (the submitted construct). X_α is treated as a latent quantity of the day that
+  the dispatcher learns only by visiting.
+- **Reveal:** the first completed visit to any task of α reveals X_α (so all of α's
+  volumes).
+- **Prior and posterior:** the prior is the day-aligned joint empirical law of
+  (X_α)_α over the 92 training days in the same clock window (equal weights). After
+  observations O = {α: x_α}, training day d gets weight
+  w_d ∝ Π_{α∈O} exp(−(x_α − X_{α,d})² / (2 s_α²)), s_α = max(1, 0.5·sd_α), sd_α the
+  training standard deviation of X_α. This keeps the cross-area dependence that the
+  submitted model dropped (product law). Exact DP (§6) instead uses the 92 days as the
+  support and exact conditioning on equality, applied to the training days themselves.
+- **Sensitivity (look-ahead):** H = 20 with the window [t − H, t) instead.
+
+## 3. Capacity, overflow and costs (cost units of the submitted paper)
+
+- Courier capacity Q_k: p50 over training days of the courier's route load (capacity rule
+  `p50` of `r2_lib.capacity_rule`); sensitivity p30, p75.
+- A visit whose volume would push the load above Q_k is an **overflow**: the courier picks
+  up what fits, drives to the depot, unloads and returns (detour km and time charged; the
+  rest of its tasks shift later).
+- Costs: courier km 0.10; late task 1.5 per task completed after its requested window close;
+  on-demand driver: fee 8 (dispatch 5 + transfer 3) + 1.2 × 0.10 per km, starts at the
+  depot; reassignment to another courier: coordination fee 1 + 0.10 per km of the
+  helper's insertion detour; preemptive return: its km and time only. Sensitivities:
+  coordination fee 0 and 3, on-demand fee 5 and 15, late penalty 0.5 and 5.
+
+## 4. Decision process
+
+- **Epochs:** whenever a courier completes a stop (and at the snapshot for all couriers).
+- **Courier action at its epoch:** next task among its unvisited tasks, or a preemptive
+  return to the depot.
+- **Dispatcher action at the same epoch:** reassign any subset of that courier's unvisited
+  tasks to (a) another courier, inserted by cheapest insertion, if its expected load after
+  insertion stays ≤ its capacity under the current posterior, or (b) an on-demand driver
+  (one per reassigned bundle, unlimited supply). A reassigned task is final.
+- Objective: expected total cost to complete all pending tasks of the cell.
+- The submitted two-stage model is the special case: one decision for the first visit,
+  one dispatch at τ = t + 20, help only from dedicated standbys, no later decisions.
+
+## 5. Policies
+
+| Id | Policy | Learns across areas | Recourse |
+|---|---|---|---|
+| P0 | Recorded order (LaDe completion order), recourse only at overflow | no | forced return |
+| P1 | A-priori EDD order + reactive recourse at overflow (cheapest of: forced return, on-demand driver, helper) | no | reactive |
+| P2 | Restocking-based rollout (Goodson et al. type): rollout over next stops; base = EDD order with optimal preemptive-return thresholds from a single-courier load DP under independent prior marginals | no | preemptive return |
+| P3 | Fixed-sequence recourse DP (BATON type): EDD order; at each stop optimal choice of continue / hand the rest to an on-demand driver / return, from a load DP under independent prior marginals | no | handoff + return |
+| P4 | Certainty-equivalent rollout: rollout as P5 but the base policy uses prior means, never posteriors | no | all |
+| P5 | **Information-aware rollout (ours):** candidates = 4 nearest-or-earliest-due unvisited tasks + depot; 32 posterior scenarios per candidate; base policy = EDD order with, at each later epoch, the submitted dispatch rule (maximum-weight matching of helpers and on-demand drivers to routes on posterior expected savings); price-envelope bound prunes candidates | yes | all |
+| P6 | First-visit-only (the submitted model) | at τ only | at τ only |
+| PI | Perfect information (all X_α known at t), same action set | — | — |
+
+Reported decomposition for P5 at every epoch: immediate cost of the chosen task versus the
+**information value** = (cost-to-go under P4's base) − (cost-to-go under P5's base) for the
+same candidate, the "current cost or information gain" quantity.
+
+## 6. Gates (thresholds fixed now)
+
+- **G1 helpers:** share of evaluation cells (H = 20, p50) in which at least one courier
+  pair (k, k') exists with k' able to take one of k's tasks (expected-load slack ≥ 1 parcel
+  and arrival before the task's window close). Go if ≥ 20 %; otherwise on-demand drivers
+  are the primary help and couriers a secondary case (the paper continues either way).
+- **G2 does the sequence matter:** small cells (one courier, ≤ 7 tasks, ≤ 3 areas, on-demand
+  driver and returns only), exact DP over the 92-day support. Quantities: V_DP (fully
+  adaptive), V_FV (P6), V_FIX (best fixed order with adaptive recourse), V_PI.
+  g = Σ(V_FV − V_DP) / Σ(V_FV − V_PI) over cells. **g < 0.05 → stop and decide with the
+  author** (the paper becomes "the first stop is almost all that matters"); otherwise go.
+  Also report (V_FIX − V_DP), the part due to adapting the order itself.
+- **G3 benchmark (primary contrast, fixed now):** realised cost of P5 minus P2 per cell,
+  all evaluation cells, five cities pooled with day-cluster bootstrap (10,000 resamples,
+  seed 0); per-city contrasts with Holm. Secondary: P5 − P3, P5 − P4 (value of learning),
+  P5 − P6 (value of the sequence). Go to writing whatever the sign; the sign decides the
+  claim.
+- **G4 compute:** P5 median time per epoch ≤ 2 s on the evaluation machine.
+
+## 7. Modules (Haiku implements with tests; Sonnet reviews)
+
+1. `seq_cells.py` — build cells (§1) and the per-area prior/posterior (§2); tests: posterior
+   weights sum to one, exact-equality conditioning on a toy table.
+2. `seq_sim.py` — event simulator of §3–§4 for a given policy and realised day; tests:
+   cost decomposition adds up, overflow detour, no task served twice, reassignment final.
+3. `seq_dp.py` — exact DP for G2 small cells; tests against brute force on 3–4 tasks.
+4. `seq_policies.py` — P0–P6, PI; tests: P1 = P0 when the recorded order is EDD; PI ≤ all
+   on every scenario of a toy cell; P5 with one scenario equals P4.
+5. `run_seq_g1.py`, `run_seq_g2.py`, `run_seq_eval.py` (checkpointed per cell, resumable),
+   `run_seq_stats.py`.
+
+Code stays in this directory (self-contained, no `svrpspd_wdro/` imports beyond what the
+submitted code already used).
+
+## 8. Changelog
+
+- 2026-12-18: written (P0).
