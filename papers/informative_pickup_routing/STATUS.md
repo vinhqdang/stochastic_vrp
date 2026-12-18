@@ -1,7 +1,8 @@
 # Informative Pickup Routing
 
 - **Title** — *Selecting the first pickup in last-mile parcel collection with standby vehicles* (working title: Informative Pickup Routing)
-- **State** — **UNDER REVIEW at OR Spectrum, special issue *Data-Driven Optimization*; submitted 2026-12-13 (GMT+7). FROZEN while under review**: no edits to `submission_orsp/` or the result files it reads, except in response to the editor or reviewers.
+- **State** — **DESK-REJECTED at OR Spectrum** (SI *Data-Driven Optimization*), recorded 2026-12-18 (GMT+7); not sent to review. Editor: decision restricted to the first visit is too narrow (no sequence, re-routing or recourse), idle standby vehicles may be unrealistic, Goodson's dynamic routing with stochastic demand and dynamic information-collection literature missing, no comparison with such policies. Letter: `reviews/orsp_decision_2026-12-18.md`. **OPEN** while the next step (venue or extension) is chosen.
+- **Previous state** — under review at OR Spectrum, submitted 2026-12-13 (GMT+7), frozen.
 - **Venue** — OR Spectrum (Springer, hybrid; not Open Choice), special issue *Data-Driven Optimization*, deadline 2026-12-31 (chosen 2026-12-07; plan in [SUBMISSION_PLAN_ORSP.md](SUBMISSION_PLAN_ORSP.md)). Editor requested at submission: Freight Transport and Mobility. Classifications: Routing and scheduling; Stochastic processes and stochastic programming; Logistics; Combinatorial optimization.
 - **Identification result** — A synthetic construction shows that identical marginal
   distributions through order three can conceal which early visits are useful
@@ -87,3 +88,4 @@ command.
   [repository URL]". Corrected in `submission_orsp/ipr_orsp.tex` (public repository
   `https://github.com/vinhqdang/stochastic_vrp`, directory `papers/informative_pickup_routing`); nothing else
   changed (word-level diff of the PDFs). Corrected PDF to be sent to the editorial office as a replacement file.
+- **2026-12-18 (GMT+7), desk-rejected** — OR Spectrum, editor-in-chief Marie Schmidt, without review (problem too narrow: first visit only; standby realism; Goodson / dynamic information-collection literature missing). Letter in `reviews/orsp_decision_2026-12-18.md`. Paper open again.

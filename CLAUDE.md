@@ -265,7 +265,7 @@ AOIs independently, so no recorded tour both delivers and collects; G3 failed.
 G2 (contextual pickup forecasts beat SAA in sh, hz) stands. The OR Spectrum slot
 goes to *informative pickup routing* (`papers/informative_pickup_routing/`).
 
-### Paper 12 — Informative pickup routing (papers/informative_pickup_routing/, UNDER REVIEW at OR Spectrum, submitted 2026-12-13)
+### Paper 12 — Informative pickup routing (papers/informative_pickup_routing/, DESK-REJECTED at OR Spectrum 2026-12-18 — open)
 
 *Selecting the first pickup in last-mile parcel collection with standby vehicles.*
 Two-stage model: the first visit of each route is fixed, revealed volumes update
@@ -275,8 +275,10 @@ Methods: price-envelope certification bound, branch-and-bound over visit menus
 large menus. Evidence on 92 days of LaDe pickups in five cities (0.44% [0.23, 0.65]
 of route cost; gains are rare large wins from information that triggers a standby
 dispatch). Submitted to the OR Spectrum special issue *Data-Driven Optimization*
-on 2026-12-13 (package `submission_orsp/`, commit `b67dbc44`); **frozen while
-under review**. Code self-contained in the paper directory; see its STATUS.md.
+on 2026-12-13 (package `submission_orsp/`, commit `b67dbc44`); **desk-rejected on
+2026-12-18** (first-visit decision too narrow, standby realism, Goodson / dynamic
+information-collection literature missing; `reviews/orsp_decision_2026-12-18.md`); **open**.
+Code self-contained in the paper directory; see its STATUS.md.
 
 ## Layout
 
