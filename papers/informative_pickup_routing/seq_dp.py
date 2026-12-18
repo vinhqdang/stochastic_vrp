@@ -114,9 +114,10 @@ def make_instances(cell: Cell, centres: dict):
 class _Solver:
     """All solution methods for one Instance.  Node ids: tasks 0..n-1, depot n, courier start n+1."""
 
-    def __init__(self, inst: Instance, deadline=None):
+    def __init__(self, inst: Instance, deadline=None, driver_fee=DRIVER_FEE):
         self.inst = inst
         self.deadline = deadline
+        self.driver_fee = float(driver_fee)
         tasks = inst.tasks
         n = self.n = len(tasks)
         self.D = n
@@ -224,7 +225,7 @@ class _Solver:
             t = start + SERVE
             loc = j
         km += self.K[loc][D]
-        val = DRIVER_FEE + DRIVER_KM_RATE * km + LATE_COST * late
+        val = self.driver_fee + DRIVER_KM_RATE * km + LATE_COST * late
         self.drv_cache[key] = val
         return val
 
@@ -371,27 +372,139 @@ class _Solver:
         return best
 
 
-def solve_instance(inst: Instance, deadline=None) -> dict:
+    # ----- first action of V_DP ----------------------------------------------------------------------------------
+    def first_action_is_handoff(self, v_dp):
+        """1 when handing all tasks to the driver at the start is an optimal action (value within TOL of V_DP; a tie
+        with a visit or a return counts as 1), else 0.  Reads the DP's own hand-off value; V_DP is not changed."""
+        D = self.D
+        hand = COST_KM * self.K[self.START][D] + self.driver_cost(list(range(self.n)), self.t0)
+        return int(hand <= v_dp + TOL)
+
+    # ----- row-vectorised primitives for the open-loop plan (same arithmetic as visit / driver_cost) ------------
+    def _vol_all(self, j):
+        """Volume of task j for every training row (array of length R); equals volume(j, prior[r, a]) row by row."""
+        a = self.aoi[j]
+        if a < 0:
+            return np.ones(self.R)
+        return 1.0 + self.prior[:, a] / self.nA[a]
+
+    def visit_rows(self, loc, time, load, j, v):
+        """Vector form of `visit`: time, load and v are arrays over rows.  Returns (cost, completion, load) arrays."""
+        M, K, D = self.M, self.K, self.D
+        arrive = time + M[loc][j]
+        opened = self.opened[j]
+        start = np.where(arrive > opened, arrive, opened)
+        late = np.where(start > self.due[j], LATE_COST, 0.0)
+        Q = self.Q
+        over = load + v > Q + EPS
+        rem = v - (Q - load)
+        trips = np.ones(self.R)
+        while True:
+            m = over & (rem > Q + EPS)
+            if not m.any():
+                break
+            rem = np.where(m, rem - Q, rem)
+            trips = trips + m
+        new_load = np.where(over, np.maximum(rem, 0.0), load + v)
+        km_detour = np.where(over, trips * 2.0 * K[j][D], 0.0)
+        t_detour = np.where(over, trips * (2.0 * M[j][D] + UNLOAD_TIME), 0.0)
+        cost = COST_KM * (K[loc][j] + km_detour) + late
+        return cost, start + SERVE + t_detour, new_load
+
+    def driver_rows(self, nodes, T):
+        """Vector form of `driver_cost` for start times T (array over rows); nodes in EDD order as in driver_cost."""
+        D = self.D
+        order = sorted(nodes, key=lambda j: (self.due[j], self.M[j][D], j))
+        R = self.R
+        t = T
+        loc = D
+        km = np.zeros(R)
+        late = np.zeros(R)
+        for j in order:
+            arrive = t + self.M[loc][j]
+            km = km + self.K[loc][j]
+            start = np.where(arrive > self.opened[j], arrive, self.opened[j])
+            late = late + (start > self.due[j])
+            t = start + SERVE
+            loc = j
+        km = km + self.K[loc][D]
+        return self.driver_fee + DRIVER_KM_RATE * km + LATE_COST * late
+
+    # ----- V_OL: best open-loop plan ---------------------------------------------------------------------------
+    def open_loop(self):
+        """No-learning control.  A plan is a permutation of the tasks, a set of return points (a return to the depot
+        is made before visiting the task at that position, unless the courier is already at the depot) and a hand-off
+        index k (the tasks at positions k, k+1, ... go to the on-demand driver, started from the depot at the time the
+        courier reaches position k, after the courier's drive back to the depot; k = n means no hand-off).  A plan
+        is fixed before any volume is seen; it is evaluated row by row with forced overflow and averaged with equal
+        weights.  Enumerated as a recursion over prefixes, carrying per-row (time, load, cost) arrays.  Returns the
+        minimum over plans.  The depot-return and hand-off options coincide with those of the DP, so V_DP <= V_OL."""
+        D, n, M, K = self.D, self.n, self.M, self.K
+        R = self.R
+        zeros = np.zeros(R)
+        vols = [self._vol_all(j) for j in range(n)]
+        best = [INF]
+
+        def consider(total):
+            val = float(total.sum()) / R
+            if val < best[0]:
+                best[0] = val
+
+        def rec(mask, loc, time, load, cost):
+            self._tick()
+            U = [j for j in range(n) if not (mask >> j) & 1]
+            back = COST_KM * K[loc][D]
+            if not U:
+                consider(cost + back)
+                return
+            consider(cost + back + self.driver_rows(U, time))
+            for j in U:
+                c, comp, ln = self.visit_rows(loc, time, load, j, vols[j])
+                rec(mask | (1 << j), j, comp, ln, cost + c)
+                if loc != D:
+                    t1 = time + M[loc][D]
+                    c, comp, ln = self.visit_rows(D, t1, zeros, j, vols[j])
+                    rec(mask | (1 << j), j, comp, ln, cost + back + c)
+
+        rec(0, self.START, np.full(R, self.t0), zeros, zeros)
+        return best[0]
+
+
+def solve_instance(inst: Instance, deadline=None, driver_fee=DRIVER_FEE, open_loop=False) -> dict:
     """Solve the five quantities of SEQ_MODEL.md section 6 for one instance.
 
-    Returns V_PI, V_DP, V_FIX, V_FV, V_EDD, the number of DP states, runtime (seconds) and violation flags (1 when an
-    ordering that must hold fails by more than TOL).  Violations are reported, not raised.
+    Returns V_PI, V_DP, V_FIX, V_FV, V_EDD, the number of DP states, runtime (seconds), the first-action flag
+    `first_handoff` (1 when a hand-off is an optimal action at the start), and violation flags (1 when an ordering that
+    must hold fails by more than TOL).  Violations are reported, not raised.
+
+    driver_fee: on-demand driver fee (default DRIVER_FEE = 8.0, the submitted value); open_loop: also compute V_OL
+    (key "V_OL"; absent when False).  Defaults reproduce the earlier outputs exactly.
     """
     t_start = timer.perf_counter()
-    s = _Solver(inst, deadline)
+    s = _Solver(inst, deadline, driver_fee=driver_fee)
     R = s.R
     edd = s.edd_order(range(s.n))
     v_edd = sum(s.forced_run(edd, s.START, s.t0, 0.0, r) for r in range(R)) / R
     v_pi = sum(s.perfect_information_row(r) for r in range(R)) / R
     v_dp, states = s.dp()
+    first_handoff = s.first_action_is_handoff(v_dp)
     v_fix = s.fixed_order()
     v_fv = s.first_then_edd()
-    seconds = timer.perf_counter() - t_start
-    return {
+    out = {
         "V_PI": v_pi, "V_DP": v_dp, "V_FIX": v_fix, "V_FV": v_fv, "V_EDD": v_edd,
-        "states": states, "seconds": seconds,
+        "first_handoff": first_handoff,
+        "states": states,
         "viol_pi_dp": int(v_pi > v_dp + TOL),
         "viol_dp_fix": int(v_dp > v_fix + TOL),
         "viol_dp_fv": int(v_dp > v_fv + TOL),
         "viol_fix_fv": int(v_fix > v_fv + TOL),
     }
+    if open_loop:
+        v_ol = s.open_loop()
+        out["V_OL"] = v_ol
+        out["viol_dp_ol"] = int(v_dp > v_ol + TOL)
+        out["viol_pi_ol"] = int(v_pi > v_ol + TOL)
+        out["viol_fix_ol"] = int(v_fix > v_ol + TOL)
+        out["viol_ol_edd"] = int(v_ol > v_edd + TOL)
+    out["seconds"] = timer.perf_counter() - t_start
+    return out

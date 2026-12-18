@@ -161,3 +161,14 @@ submitted code already used).
   lateness is judged at service start (seq_dp.py), not completion. Missing controls before
   any information claim: V_FIX with the posterior frozen at the prior, and P6 extended with
   returns and an optimal static order.
+- 2026-12-19 (S1 outcome, exploratory): 300 instances (3–6 tasks, 60 per city) × 9
+  settings, no skips, no ordering violations, 176 tests. Shares of Σ V_DP: order
+  adaptivity V_FIX − V_DP ≤ 0.1 % in every setting. Value of information V_OL − V_DP is
+  2.4 % at the data (λ = 1, any fee; the driver is never the first action) and reaches 7.0 %
+  [5.8, 8.2] only at F = 0.25 with λ = 16, where V_DP − V_PI = 13.1 % and 1.7 % of instances
+  hand off at once. Caveat: the clipped stretch is not mean-preserving; mean X rises 2.7×
+  at λ = 4 and 9.7× at λ = 16, so the extreme setting changes volume level as well as spread.
+  Reading: revealed volumes pay through the help and return decisions when help is cheap and
+  volumes are very uncertain; choosing the visit order to learn them does not pay in any
+  setting tried. Files: `seq_sens.py`, `run_seq_s1.py`, `test_seq_sens.py`, `seq_dp.py`
+  (driver fee, V_OL and first-action options; defaults reproduce G2), `manuscript_results/seq/s1_*`.
