@@ -89,6 +89,19 @@ same candidate, the "current cost or information gain" quantity.
   g = Σ(V_FV − V_DP) / Σ(V_FV − V_PI) over cells. **g < 0.05 → stop and decide with the
   author** (the paper becomes "the first stop is almost all that matters"); otherwise go.
   Also report (V_FIX − V_DP), the part due to adapting the order itself.
+- **S1 sensitivity map (exploratory, specified 2026-12-19 after G2; not a gate).** Question:
+  in which regime does information about pickup volumes pay? Grid: driver fee
+  F ∈ {8, 1, 0.25} (km rate unchanged) × spread λ ∈ {1, 4, 16}, where each area's
+  training counts are stretched about their mean, X' = max(0, X̄ + λ(X − X̄)) (clipping
+  raises the mean slightly; reported). Courier capacity Q kept at the G2 value. Same cells
+  as G2 restricted to 3–6 tasks; 60 instances per city, seed 0, the same instances in all
+  nine settings. Quantities: V_PI, V_DP, V_FIX, V_FV, V_EDD as in G2, plus the no-learning
+  control V_OL (best open-loop plan: a fixed order, fixed return points and a fixed hand-off
+  point chosen before any volume is seen, evaluated over the rows; overflow still forced).
+  Reported per setting, pooled, as shares of V_DP: value of information V_OL − V_DP, of which
+  order adaptivity V_FIX − V_DP; perfect-information gap V_DP − V_PI; share of instances whose
+  optimal first action is a hand-off; day-cluster bootstrap 95 % intervals. No threshold;
+  the result says where (if anywhere) the information claim can live.
 - **G3 benchmark (primary contrast, fixed now):** realised cost of P5 minus P2 per cell,
   all evaluation cells, five cities pooled with day-cluster bootstrap (10,000 resamples,
   seed 0); per-city contrasts with Holm. Secondary: P5 − P3, P5 − P4 (value of learning),
