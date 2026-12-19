@@ -1,0 +1,92 @@
+# Semi-synthetic study S2: when does choosing the visit order for information pay?
+
+Written 2026-12-19, before any S2 run. Context: on LaDe the value of revealed pickup
+volumes is 2.4 % of cost and the order-for-information part is at most 0.1 % (G2, S1 in
+`SEQ_MODEL.md` §8). S2 keeps LaDe's geometry, clocks and time windows and replaces the
+volume law by a parametric one whose spread, cross-area correlation and help price are
+varied on a fixed grid. The paper reports the whole grid and places LaDe on it; no cell of
+the grid is dropped or chosen after the run.
+
+## 1. Instances (real geometry, synthetic volumes)
+
+- Source: the G2 instance pool (`run_seq_g2` cells, `seq_dp.make_instances`), restricted to
+  **4–7 tasks and 2–4 known areas**; tasks with an unknown area keep volume 1.
+  Sample 50 per city, numpy `default_rng(0)` over sorted indices, the same instances in
+  every setting. Courier position, depot, task stops, opened/due times, n_α as in G2.
+- Base area mean μ_α: the LaDe training mean of X_α for that instance (real calibration).
+
+## 2. Volume law (discrete, mean-preserving, correlated)
+
+- Day state D ∈ {L, M, H}, uniform.
+- Area level ℓ_α ∈ {L, M, H}, independent across areas given D:
+  P(ℓ_α = D | D) = 1/3 + 2ρ/3, each other level (1 − ρ)/3. ρ ∈ [0, 1] is the cross-area
+  correlation strength (ρ = 0 independent areas, ρ = 1 all areas share the day's level).
+  The marginal of ℓ_α is uniform for every ρ.
+- X_α = μ_α · m(ℓ_α), m(L) = 1 − c, m(M) = 1, m(H) = 1 + c, so E X_α = μ_α for every
+  (c, ρ): the spread c changes the spread only (fixes the S1 clipping confound).
+- Volumes v_j = 1 + X_α / n_α (the submitted construct). Visiting any task of α reveals ℓ_α.
+- Scenario support: all (D, ℓ_1..ℓ_m) combinations with their exact probabilities
+  (3^(m+1) ≤ 243 rows); conditioning is exact Bayes on this table. The solver therefore
+  takes **row weights** (generalise `seq_dp` from equal weights; equal weights must
+  reproduce G2/S1 bit for bit).
+
+## 3. Capacity and costs
+
+- Capacity Q = the q-quantile of the courier's total route load under the law of §2
+  (exact, from the table), q ∈ {0.5, 0.8}, rounded up to a whole parcel.
+- Costs as G2 (courier km 0.10, late 1.5, overflow detours, preemptive returns), driver fee
+  F and 1.2 × 0.10 per km.
+- **New action: area hand-off.** At any epoch the courier may hand all its unvisited tasks
+  of one area (known or not yet revealed) to an on-demand driver (driver_cost on that set
+  at the current time) and continue. Kept alongside the existing "hand off everything".
+  This is the action through which information about one area changes what happens to
+  another area before it is visited.
+
+## 4. Grid (54 settings, all reported)
+
+| Factor | Levels |
+|---|---|
+| spread c | 0.25, 0.6, 0.9 |
+| correlation ρ | 0, 0.5, 0.9 |
+| driver fee F | 8, 1, 0.25 |
+| capacity quantile q | 0.5, 0.8 |
+
+LaDe calibration point: c and ρ fitted to the LaDe area counts (c from the pooled
+coefficient of variation of X_α, ρ from the mean pairwise correlation of X_α across areas of
+the same instance, both over training days); F = 8, q = 0.5. Reported next to the grid.
+
+## 5. Quantities and policies (all evaluated exactly on the scenario table)
+
+Bounds and references, as G2/S1: V_PI, V_DP (optimal adaptive), V_FIX (best fixed order,
+adaptive recourse), V_OL (best open-loop plan), V_FV (submitted first-visit model).
+
+Implementable policies, each a deterministic rule from (state, posterior) to an action,
+valued by exact recursion over the table:
+
+| Id | Rule |
+|---|---|
+| P2 | Restocking rollout (Goodson et al. 2013, 2016): one-step look-ahead over all actions; each successor valued by the base policy "EDD order with optimal returns and hand-offs computed under the **independent prior marginals**" (no learning across areas). |
+| P3 | Fixed-sequence recourse (BATON type): EDD order; returns and hand-offs chosen optimally with the posterior (V_FIX restricted to the EDD order). |
+| P4 | Certainty-equivalent rollout: one-step look-ahead; successors valued by the deterministic optimum at posterior-mean volumes. |
+| P5 | **Information-aware rollout (ours):** one-step look-ahead; successors valued by the base "EDD order with optimal returns and hand-offs under the **current posterior, updated as areas are revealed**". This is the only policy whose base values what a visit teaches about other areas. |
+| P6 | First-visit model (= V_FV). |
+
+## 6. Outputs and contrasts (fixed now)
+
+Per setting, pooled over instances, as shares of Σ V_DP with day-cluster bootstrap 95 %
+intervals (10,000 resamples, seed 0, clusters = LaDe calendar dates):
+value of information V_OL − V_DP; order adaptivity V_FIX − V_DP; perfect-information gap
+V_DP − V_PI; and the policy gaps P2, P3, P4, P5, P6 minus V_DP.
+
+**Primary contrast:** P2 − P5 (positive = ours better), per setting. Secondary: P3 − P5,
+P4 − P5 (value of learning in the base), P6 − P5 (value of the sequence).
+
+The paper states, from the grid: the region of (c, ρ, F, q) where P2 − P5 exceeds 1 % of
+V_DP with the interval above zero; where it does not; and where LaDe sits. Whatever the
+outcome, all 54 settings are reported.
+
+## 7. Compute
+
+Exact recursion; per-solve budget 120 s; skips reported per setting. If the full grid would
+exceed about 8 hours wall on 3 workers, reduce to 30 instances per city (decided from a
+pilot on a fixed set of 20 instances, before any contrast is computed).
