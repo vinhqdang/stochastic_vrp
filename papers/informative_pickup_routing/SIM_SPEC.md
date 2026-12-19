@@ -90,3 +90,23 @@ outcome, all 54 settings are reported.
 Exact recursion; per-solve budget 120 s; skips reported per setting. If the full grid would
 exceed about 8 hours wall on 3 workers, reduce to 30 instances per city (decided from a
 pilot on a fixed set of 20 instances, before any contrast is computed).
+
+## 8. Study S2b: spike law at the LaDe spread (specified 2026-12-19, after S2, before any S2b run)
+
+Reason: the S2 grid (c ≤ 0.9) is far milder than LaDe (pooled CV of X_α/μ_α = 4.82), so LaDe
+could not be placed on it. S2b replaces the three-level law by a mean-preserving spike law
+calibrated to LaDe; everything else (instances, costs, area hand-off, policies, outputs,
+bootstrap, 1 % criterion, report all settings) is as in S2.
+
+- Day state D ∈ {normal, spike}, P(spike) = p = 0.04.
+- Area level ℓ_α ∈ {base, spike}: P(ℓ_α = spike | D = spike) = s1 = p + ρ(1 − p),
+  P(ℓ_α = spike | D = normal) = s0 = p(1 − s1)/(1 − p). Every area is a spike with
+  probability p for every ρ; the correlation between two areas' indicators is ρ².
+- X_α = μ_α · K if spike, μ_α · b if base, with b = (1 − pK)/(1 − p) so E X_α = μ_α.
+  K is set so the CV of X_α/μ_α equals the target: CV = √(p/(1 − p)) · (K − 1)... solved
+  exactly from Var = p(1 − p)(K − b)²; target CV = 4.82 (LaDe) and 2.41 (half), requiring
+  b ≥ 0.
+- Table: (D, ℓ_1..ℓ_m) rows with exact probabilities (≤ 2^(m+1) = 32 rows), merged over D.
+- Grid (48 settings): CV ∈ {4.82, 2.41} × ρ ∈ {0, 0.17 (LaDe), 0.5, 0.9} × F ∈ {8, 1, 0.25}
+  × q ∈ {0.5, 0.8}. LaDe point: CV 4.82, ρ 0.17, F 8, q 0.5.
+- Same 150 instances as S2 (30 per city, seed 0).
