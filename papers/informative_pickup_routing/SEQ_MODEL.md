@@ -186,3 +186,16 @@ submitted code already used).
   learning (recorded interpretation). Files: `sim_law.py`, `seq_policies.py`,
   `run_seq_s2.py`, three test modules, `seq_dp.py` (row weights, area hand-off; defaults
   reproduce G2 and S1), `manuscript_results/seq/s2_*`.
+- 2026-12-19 (S2b outcome, `SIM_SPEC.md` §8): spike law (p = 0.04) at the LaDe spread
+  (CV 4.82) and half of it (2.41); K = 24.61, b = 0.016 and K = 12.81, b = 0.508. Same 150
+  instances × 48 settings; 6,984 solves, 216 state-limit skips, zero time-outs, zero ordering
+  violations, 384 tests; shares recomputed independently from the CSV. P2 − P5 is positive
+  with lower bound above zero in all 48 settings but small: 0.2–1.2 % of Σ V_DP; 0.75 %
+  [0.4, 1.3] at the LaDe point (CV 4.82, ρ 0.17, F 8). Only CV 4.82 with ρ = 0.9 exceeds 1 %
+  (1.1–1.2 %). The certainty-equivalent rollout P4 beats P5 by 1.1–1.5 % in every setting.
+  Value of information V_OL − V_DP is 0.5–1.6 %, V_DP − V_PI ≤ 0.7 %. The capacity quantile
+  q has no effect: with p = 0.04 the 0.5 and 0.8 quantiles of the route load coincide.
+  Reading: even at the LaDe spread, visiting to learn is worth at most about 1 % and the
+  simplest rollout (P4) is the best policy tested. Files: `sim_law.py` (spike law),
+  `seq_policies.py` (product weights), `run_seq_s2.py` (study config; S2 reproduced),
+  `run_seq_s2b.py`, `test_sim_law.py`, `test_seq_s2b.py`, `manuscript_results/seq/s2b_*`.
