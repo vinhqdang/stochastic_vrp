@@ -88,9 +88,10 @@ class Instance:
     areas: list              # sorted known areas of the instance (strings)
     n_area: list             # region pending count per instance area, same order as `areas`
     prior: np.ndarray        # shape (R, len(areas)): training-day counts, restricted to the instance areas
+    weights: object = None   # optional row probabilities (S2 scenario tables); None = equal weights (G2 / S1)
 
 
-def make_instances(cell: Cell, centres: dict):
+def make_instances(cell: Cell, centres: dict, max_areas: int = MAX_AREAS):
     """Yield one Instance per eligible courier of a cell.
 
     Eligible: 3 <= number of pending tasks <= 7 and at most 3 distinct known areas.  `centres` maps region -> depot
@@ -101,7 +102,7 @@ def make_instances(cell: Cell, centres: dict):
         if not (MIN_TASKS <= n <= MAX_TASKS):
             continue
         known = sorted({t.aoi for t in courier.tasks if t.aoi is not None})
-        if len(known) > MAX_AREAS:
+        if len(known) > max_areas:
             continue
         col = np.asarray([cell.areas.index(a) for a in known], dtype=int)
         prior = np.ascontiguousarray(cell.prior[:, col]) if len(col) else np.zeros((cell.prior.shape[0], 0))
@@ -114,10 +115,11 @@ def make_instances(cell: Cell, centres: dict):
 class _Solver:
     """All solution methods for one Instance.  Node ids: tasks 0..n-1, depot n, courier start n+1."""
 
-    def __init__(self, inst: Instance, deadline=None, driver_fee=DRIVER_FEE):
+    def __init__(self, inst: Instance, deadline=None, driver_fee=DRIVER_FEE, area_handoff=False, weights=None):
         self.inst = inst
         self.deadline = deadline
         self.driver_fee = float(driver_fee)
+        self.area_handoff = bool(area_handoff)
         tasks = inst.tasks
         n = self.n = len(tasks)
         self.D = n
@@ -139,6 +141,21 @@ class _Solver:
         self.prior = prior
         self.R = prior.shape[0]
         self.full = (1 << self.R) - 1
+        # Row weights.  None (default): equal weights, and every expectation uses the exact bit-count ratios of the
+        # G2/S1 code.  Otherwise normalised probabilities; a zero-probability row is not allowed (drop it upstream).
+        if weights is None:
+            weights = inst.weights
+        if weights is None:
+            self.uniform = True
+            self.w = None
+        else:
+            wv = [float(x) for x in np.asarray(weights, dtype=float).ravel()]
+            if len(wv) != self.R or min(wv) <= 0.0:
+                raise ValueError("weights must have one strictly positive entry per prior row")
+            tot = sum(wv)
+            self.uniform = False
+            self.w = [x / tot for x in wv]
+        self._wc = {}
         self.vals, self.masks = [], []
         for a in range(prior.shape[1]):
             col = prior[:, a]
@@ -246,6 +263,44 @@ class _Solver:
     def rows_of(self, S):
         return [r for r in range(self.R) if (S >> r) & 1]
 
+    def wsum(self, S):
+        """Total row weight of the bitmask S (equal weights: the row count)."""
+        if self.uniform:
+            return S.bit_count()
+        v = self._wc.get(S)
+        if v is None:
+            v = 0.0
+            x = S
+            while x:
+                low = x & -x
+                v += self.w[low.bit_length() - 1]
+                x ^= low
+            self._wc[S] = v
+        return v
+
+    def frac(self, Sg, S):
+        """Conditional probability of the subset Sg given S (normalised row weights of the current set)."""
+        if self.uniform:
+            return Sg.bit_count() / S.bit_count()
+        return self.wsum(Sg) / self.wsum(S)
+
+    def mean_over(self, S, fn):
+        """Average of fn(r) over the rows r of S with the row weights of S (equal weights: plain mean)."""
+        rows = self.rows_of(S)
+        if self.uniform:
+            return sum(fn(r) for r in rows) / len(rows)
+        return sum(self.w[r] * fn(r) for r in rows) / self.wsum(S)
+
+    def handoff_groups(self, nodes):
+        """Area hand-off options: (area index, tasks of that known area among nodes), in area order.  Unknown-area
+        tasks are never handed off."""
+        out = {}
+        for j in nodes:
+            a = self.aoi[j]
+            if a >= 0:
+                out.setdefault(a, []).append(j)
+        return [(a, out[a]) for a in sorted(out)]
+
     # ----- V_DP -------------------------------------------------------------------------------------------------
     def dp(self):
         memo = {}
@@ -265,12 +320,17 @@ class _Solver:
                 best = back + self.driver_cost(U, time)
                 if loc != D:
                     best = min(best, back + V(mask, D, time + self.M[loc][D], 0.0, S))
-                nS = S.bit_count()
+                if self.area_handoff:
+                    for a, ts in self.handoff_groups(U):
+                        bits = sum(1 << j for j in ts)
+                        cand = self.driver_cost(ts, time) + V(mask | bits, loc, time, load, S)
+                        if cand < best:
+                            best = cand
                 for j in U:
                     tot = 0.0
                     for Sg, x in self.split(S, j):
                         c, comp, ln = self.visit(loc, time, load, j, self.volume(j, x))
-                        tot += (Sg.bit_count() / nS) * (c + V(mask | (1 << j), j, comp, ln, Sg))
+                        tot += self.frac(Sg, S) * (c + V(mask | (1 << j), j, comp, ln, Sg))
                     if tot < best:
                         best = tot
                 val = best
@@ -305,47 +365,59 @@ class _Solver:
                 best = back + self.driver_cost(U, time)
                 if loc != D:
                     best = min(best, back + W(mask, D, time + self.M[loc][D], 0.0))
+                if self.area_handoff:
+                    for a, ts in self.handoff_groups(U):
+                        bits = sum(1 << j for j in ts)
+                        best = min(best, self.driver_cost(ts, time) + W(mask | bits, loc, time, load))
                 for j in U:
                     c, comp, ln = self.visit(loc, time, load, j, self.vol_row(j, r))
                     best = min(best, c + W(mask | (1 << j), j, comp, ln))
                 val = best
             memo[key] = val
+            if len(memo) % 2048 == 0:
+                self._tick()
             return val
 
         return W(0, self.START, self.t0, 0.0)
 
     # ----- V_FIX ------------------------------------------------------------------------------------------------
+    def fixed_value(self, memo, rem, loc, time, load, S):
+        """Optimal expected cost from a state when the visiting order is the tuple `rem` (returns and hand-offs
+        adaptive).  Area hand-offs (if enabled) remove that area's tasks from `rem` and keep the order of the rest."""
+        D = self.D
+        if not rem:
+            return COST_KM * self.K[loc][D]
+        key = (rem, loc, round(time, 3), round(load, 6), S)
+        hit = memo.get(key)
+        if hit is not None:
+            return hit
+        back = COST_KM * self.K[loc][D]
+        best = back + self.driver_cost(rem, time)
+        if loc != D:
+            best = min(best, back + self.fixed_value(memo, rem, D, time + self.M[loc][D], 0.0, S))
+        if self.area_handoff:
+            for a, ts in self.handoff_groups(rem):
+                rem2 = tuple(j for j in rem if self.aoi[j] != a)
+                cand = self.driver_cost(ts, time) + self.fixed_value(memo, rem2, loc, time, load, S)
+                if cand < best:
+                    best = cand
+        j = rem[0]
+        tot = 0.0
+        for Sg, x in self.split(S, j):
+            c, comp, ln = self.visit(loc, time, load, j, self.volume(j, x))
+            tot += self.frac(Sg, S) * (c + self.fixed_value(memo, rem[1:], j, comp, ln, Sg))
+        best = min(best, tot)
+        memo[key] = best
+        if len(memo) % 2048 == 0:
+            self._tick()
+        return best
+
     def fixed_order(self):
         """min over permutations of the expected cost with the order fixed and returns / hand-offs adaptive."""
         memo = {}
-        D = self.D
-
-        def F(rem, loc, time, load, S):
-            if not rem:
-                return COST_KM * self.K[loc][D]
-            key = (rem, loc, round(time, 3), round(load, 6), S)
-            hit = memo.get(key)
-            if hit is not None:
-                return hit
-            back = COST_KM * self.K[loc][D]
-            best = back + self.driver_cost(rem, time)
-            if loc != D:
-                best = min(best, back + F(rem, D, time + self.M[loc][D], 0.0, S))
-            j = rem[0]
-            nS = S.bit_count()
-            tot = 0.0
-            for Sg, x in self.split(S, j):
-                c, comp, ln = self.visit(loc, time, load, j, self.volume(j, x))
-                tot += (Sg.bit_count() / nS) * (c + F(rem[1:], j, comp, ln, Sg))
-            best = min(best, tot)
-            memo[key] = best
-            if len(memo) % 2048 == 0:
-                self._tick()
-            return best
-
         best = INF
         for perm in itertools.permutations(range(self.n)):
-            best = min(best, F(perm, self.START, self.t0, 0.0, self.full))
+            best = min(best, self.fixed_value(memo, perm, self.START, self.t0, 0.0, self.full))
         return best
 
     # ----- V_FV -------------------------------------------------------------------------------------------------
@@ -356,16 +428,14 @@ class _Solver:
         n = self.n
         edd = self.edd_order(range(n))
         best = INF
-        N = self.R
         for a in range(n):
             rest = tuple(j for j in edd if j != a)
             tot = 0.0
             for Sg, x in self.split(self.full, a):
                 c, comp, ln = self.visit(self.START, self.t0, 0.0, a, self.volume(a, x))
                 hand = COST_KM * self.K[a][D] + self.driver_cost(rest, comp)
-                rows = self.rows_of(Sg)
-                cont = sum(self.forced_run(rest, a, comp, ln, r) for r in rows) / len(rows)
-                tot += (len(rows) / N) * (c + min(hand, cont))
+                cont = self.mean_over(Sg, lambda r: self.forced_run(rest, a, comp, ln, r))
+                tot += self.frac(Sg, self.full) * (c + min(hand, cont))
             self._tick()
             if tot < best:
                 best = tot
@@ -445,19 +515,33 @@ class _Solver:
         vols = [self._vol_all(j) for j in range(n)]
         best = [INF]
 
+        wvec = None if self.uniform else np.asarray(self.w, dtype=float)
+
+        def total_of(total):
+            return total.sum() / R if wvec is None else wvec @ total
+
         def consider(total):
-            val = float(total.sum()) / R
+            val = float(total.sum()) / R if wvec is None else float(wvec @ total)
             if val < best[0]:
                 best[0] = val
 
         def rec(mask, loc, time, load, cost):
             self._tick()
+            # Every cost term is non-negative, so the expected cost so far bounds every completion from below: a prefix
+            # that already reaches the incumbent cannot yield a strictly better plan (exact pruning).
+            partial = float(total_of(cost))
+            if partial >= best[0]:
+                return
             U = [j for j in range(n) if not (mask >> j) & 1]
             back = COST_KM * K[loc][D]
             if not U:
                 consider(cost + back)
                 return
             consider(cost + back + self.driver_rows(U, time))
+            if self.area_handoff:
+                for a, ts in self.handoff_groups(U):
+                    bits = sum(1 << j for j in ts)
+                    rec(mask | bits, loc, time, load, cost + self.driver_rows(ts, time))
             for j in U:
                 c, comp, ln = self.visit_rows(loc, time, load, j, vols[j])
                 rec(mask | (1 << j), j, comp, ln, cost + c)
@@ -470,7 +554,8 @@ class _Solver:
         return best[0]
 
 
-def solve_instance(inst: Instance, deadline=None, driver_fee=DRIVER_FEE, open_loop=False) -> dict:
+def solve_instance(inst: Instance, deadline=None, driver_fee=DRIVER_FEE, open_loop=False, area_handoff=False,
+                   weights=None) -> dict:
     """Solve the five quantities of SEQ_MODEL.md section 6 for one instance.
 
     Returns V_PI, V_DP, V_FIX, V_FV, V_EDD, the number of DP states, runtime (seconds), the first-action flag
@@ -481,11 +566,10 @@ def solve_instance(inst: Instance, deadline=None, driver_fee=DRIVER_FEE, open_lo
     (key "V_OL"; absent when False).  Defaults reproduce the earlier outputs exactly.
     """
     t_start = timer.perf_counter()
-    s = _Solver(inst, deadline, driver_fee=driver_fee)
-    R = s.R
+    s = _Solver(inst, deadline, driver_fee=driver_fee, area_handoff=area_handoff, weights=weights)
     edd = s.edd_order(range(s.n))
-    v_edd = sum(s.forced_run(edd, s.START, s.t0, 0.0, r) for r in range(R)) / R
-    v_pi = sum(s.perfect_information_row(r) for r in range(R)) / R
+    v_edd = s.mean_over(s.full, lambda r: s.forced_run(edd, s.START, s.t0, 0.0, r))
+    v_pi = s.mean_over(s.full, s.perfect_information_row)
     v_dp, states = s.dp()
     first_handoff = s.first_action_is_handoff(v_dp)
     v_fix = s.fixed_order()

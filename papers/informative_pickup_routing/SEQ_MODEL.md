@@ -175,3 +175,14 @@ submitted code already used).
 - 2026-12-19: the author chose a semi-synthetic study (LaDe geometry, parametric volume
   law) aimed at a less selective journal, with the LaDe results reported alongside.
   Specification fixed before any run: `SIM_SPEC.md` (study S2, 54-setting grid).
+- 2026-12-19 (S2 outcome, see `SIM_SPEC.md`): 150 instances (30 per city; the 50-per-city
+  plan exceeded the time rule) × 54 settings; 7,128 solves, 972 skipped (955 state limit,
+  17 time; about 18 per setting), zero ordering violations, 308 tests. Primary contrast
+  P2 − P5 is 0 to 0.3 % of Σ V_DP in every setting; no setting meets the 1 % criterion.
+  The certainty-equivalent rollout P4 beats P5 by 1.2–1.5 % in every setting. Value of
+  information V_OL − V_DP ≤ 0.5 %, V_DP − V_PI ≤ 0.2 %. Calibration: LaDe gives c = 5.9
+  (spiky counts) and ρ = 0.17, so LaDe lies outside the grid (the law needs c < 1); the grid
+  chosen before the run was milder than the data. P2's base also ignores within-area
+  learning (recorded interpretation). Files: `sim_law.py`, `seq_policies.py`,
+  `run_seq_s2.py`, three test modules, `seq_dp.py` (row weights, area hand-off; defaults
+  reproduce G2 and S1), `manuscript_results/seq/s2_*`.
