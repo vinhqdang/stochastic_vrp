@@ -230,19 +230,22 @@ class PolicyEngine:
                 mask = mask | bits
 
 
-def make_product_solver(inst: D.Instance, product_prior, driver_fee, deadline=None) -> D._Solver:
-    """Solver on the product-of-marginals table: the same geometry, capacity and fee; rows = all level vectors with
-    uniform weights (areas independent)."""
-    prod = dataclasses.replace(inst, prior=np.asarray(product_prior, dtype=float), weights=None)
+def make_product_solver(inst: D.Instance, product_prior, driver_fee, deadline=None, product_weights=None) -> D._Solver:
+    """Solver on the product-of-marginals table: the same geometry, capacity and fee; rows = all level vectors.
+    product_weights None: uniform weights (S2: the three-level law is uniform at rho = 0); otherwise the row
+    probabilities of the product law (S2b: the spike law at rho = 0 is not uniform)."""
+    prod = dataclasses.replace(inst, prior=np.asarray(product_prior, dtype=float), weights=product_weights)
     return D._Solver(prod, deadline, driver_fee=driver_fee, area_handoff=True)
 
 
-def policy_values(inst: D.Instance, product_prior, driver_fee=D.DRIVER_FEE, deadline=None) -> dict:
+def policy_values(inst: D.Instance, product_prior, driver_fee=D.DRIVER_FEE, deadline=None,
+                  product_weights=None) -> dict:
     """Values of P2-P5 for one instance with its scenario table in `inst.prior` / `inst.weights`.
 
-    product_prior: (3^m, m) matrix of all level vectors' area counts (sim_law.merged_table at rho = 0).
+    product_prior: (3^m, m) matrix of all level vectors' area counts (sim_law.merged_table at rho = 0), or the
+    (2^m, m) spike-law matrix (sim_law.spike_merged_table at rho = 0) with its probabilities as product_weights.
     """
     s = D._Solver(inst, deadline, driver_fee=driver_fee, area_handoff=True)
-    sp = make_product_solver(inst, product_prior, driver_fee, deadline)
+    sp = make_product_solver(inst, product_prior, driver_fee, deadline, product_weights=product_weights)
     eng = PolicyEngine(s, sp)
     return {k: eng.value(k) for k in POLICIES}

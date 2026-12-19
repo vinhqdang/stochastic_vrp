@@ -147,15 +147,22 @@ def scenario(inst, c, rho, q):
     return s2, prod, float(Q)
 
 
-def _solve(job):
-    """Worker: all quantities for one (instance, setting) under the time budget."""
+def _scenario_s2(inst, c, rho, q):
+    """Three-level law (S2): scenario plus the product-law matrix; the product law is uniform, so no weights."""
+    s2, prod, Q = scenario(inst, c, rho, q)
+    return s2, prod, Q, None
+
+
+def solve_job(job, scenario_fn):
+    """Worker: all quantities for one (instance, setting) under the time budget.  scenario_fn(inst, c, rho, q) returns
+    (instance with its scenario table, product-law matrix, capacity, product-law weights or None)."""
     inst, c, rho, fee, q = job
     started = timer.perf_counter()
     deadline = started + TIME_BUDGET
     try:
-        s2, prod, Q = scenario(inst, c, rho, q)
+        s2, prod, Q, prod_w = scenario_fn(inst, c, rho, q)
         out = D.solve_instance(s2, deadline=deadline, driver_fee=fee, open_loop=True, area_handoff=True)
-        pol = P.policy_values(s2, prod, driver_fee=fee, deadline=deadline)
+        pol = P.policy_values(s2, prod, driver_fee=fee, deadline=deadline, product_weights=prod_w)
     except D.TimeBudgetExceeded:
         return "time", job, timer.perf_counter() - started
     except D.StateLimitExceeded:
@@ -166,6 +173,10 @@ def _solve(job):
     out["capacity"] = Q
     out["R"] = int(s2.prior.shape[0])
     return "ok", job, out
+
+
+def _solve(job):
+    return solve_job(job, _scenario_s2)
 
 
 def build_sample(data_dir, cities, per_city):
@@ -245,20 +256,23 @@ def violations_of(rows):
     return out
 
 
-def write_summary(path, solved, skipped, settings, n_instances, calib, runtime, job_count):
+SUMMARY_SHARE_NOTE = (
+    "Shares are of sum(V_DP) over the solved (instance, setting) rows of each setting. Brackets: day-cluster bootstrap "
+    "95 % intervals (10,000 resamples of LaDe calendar dates pooled over cities, seed 0). Positive P2-P5 means the "
+    "rollout with the posterior base (ours) is better.")
+
+
+def write_summary(path, solved, skipped, settings, n_instances, calib, runtime, job_count, study=None):
+    """Summary of a study.  study None: the S2 layout (SIM_SPEC section 6); a Study overrides the title, the intro, the
+    table heading, the spread column name, marked rows and the calibration line, and adds the per-instance gap table."""
+    st_ = study if study is not None else S2_STUDY
     cols = ["c", "rho", "F", "q", "solved", "skipped"]
     lines = [
-        "# S2 semi-synthetic study: when does choosing the visit order for information pay? (SIM_SPEC)", "",
-        "Instances: one courier, 4..7 pending tasks, 2..4 known areas (G2 cells, six regions per city, evaluation days "
-        f"08-01..10-31, snapshots 08:00 and 10:00); sample {n_instances} (per city cap, seed 0), the same in all 54 "
-        "settings. Volume law: sim_law (spread c, correlation rho, exact scenario table), capacity: q-quantile of the "
-        "courier's total route load, rounded up. Costs as G2; driver fee F (km rate unchanged). Each solve: 120 s budget.",
-        "",
-        "Shares are of sum(V_DP) over the solved (instance, setting) rows of each setting. Brackets: day-cluster bootstrap "
-        "95 % intervals (10,000 resamples of LaDe calendar dates pooled over cities, seed 0). Positive P2-P5 means the "
-        "rollout with the posterior base (ours) is better.", "",
-        "## Table (all 54 settings)", "",
-        "| c | rho | F | q | solved | skipped | V_OL-V_DP | V_FIX-V_DP | V_DP-V_PI | P2-V_DP | P3-V_DP | P4-V_DP | "
+        st_.title, "",
+        st_.intro.format(n=n_instances), "",
+        SUMMARY_SHARE_NOTE, "",
+        st_.table_heading, "",
+        f"| {st_.spread_name} | rho | F | q | solved | skipped | V_OL-V_DP | V_FIX-V_DP | V_DP-V_PI | P2-V_DP | P3-V_DP | P4-V_DP | "
         "P5-V_DP | V_FV-V_DP | **P2-P5** | P3-P5 | P4-P5 | V_FV-P5 |",
         "|---:|---:|---:|---:|---:|---:|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
@@ -288,37 +302,57 @@ def write_summary(path, solved, skipped, settings, n_instances, calib, runtime, 
         results[(c, rho, fee, q)] = {"stats": stats, "solved": len(rows), "skipped": len(sk), "n_time": n_time,
                                      "n_states": n_states, "n_err": n_err}
         st = stats
+        mark = st_.marked.get((c, rho, fee, q), "")
+        c_cell = f"{c:g}{mark}"
         lines.append(
-            f"| {c:g} | {rho:g} | {fee:g} | {q:g} | {len(rows)} | {len(sk)} | {share_cell(st['ol'])} | "
+            f"| {c_cell} | {rho:g} | {fee:g} | {q:g} | {len(rows)} | {len(sk)} | {share_cell(st['ol'])} | "
             f"{share_cell(st['fix'])} | {share_cell(st['pi'])} | {share_cell(st['p2'])} | {share_cell(st['p3'])} | "
             f"{share_cell(st['p4'])} | {share_cell(st['p5'])} | {share_cell(st['fv'])} | **{share_cell(st['p25'])}** | "
             f"{share_cell(st['p35'])} | {share_cell(st['p45'])} | {share_cell(st['fv5'])} |")
         lo, hi = st["p25"][0], st["p25"][1]
         if st["p25"][2] > 0.01 and lo > 0:
             contrast_rows.append((c, rho, fee, q, st["p25"][2], lo, hi))
+    if st_.marked:
+        lines += ["", "Marked row: " + "; ".join(f"{k[0]:g} / rho {k[1]:g} / F {k[2]:g} / q {k[3]:g}: {v.strip()}"
+                                              for k, v in st_.marked.items()) + "."]
     lines += ["", "## Settings where P2 - P5 exceeds 1 % of sum(V_DP) with the bootstrap interval above zero", ""]
     if contrast_rows:
         for c, rho, fee, q, p, lo, hi in contrast_rows:
             lines.append(f"- c={c:g}, rho={rho:g}, F={fee:g}, q={q:g}: {fmt(p, 4)} [{fmt(lo, 4)}, {fmt(hi, 4)}]")
     else:
         lines.append("None.")
+    if st_.per_instance_gap:
+        lines += ["", "## Share of instances with V_DP - V_PI > 1 % of that instance's V_DP", "",
+                  f"| {st_.spread_name} | rho | F | q | solved | share |", "|---:|---:|---:|---:|---:|---:|"]
+        for (c, rho, fee, q) in settings:
+            rows = [r for r in solved if (r["c"], r["rho"], r["fee"], r["q"]) == (c, rho, fee, q)]
+            n = len(rows)
+            hits = sum((r["V_DP"] - r["V_PI"]) > 0.01 * r["V_DP"] for r in rows)
+            share = hits / n if n else float("nan")
+            lines.append(f"| {c:g}{st_.marked.get((c, rho, fee, q), '')} | {rho:g} | {fee:g} | {q:g} | {n} | "
+                         f"{fmt(share, 3)} ({hits}) |")
     lines += ["", "## Ordering checks (solved rows violating each check; tolerance 1e-9)", "",
-              "| c | rho | F | q | " + " | ".join(n for n, _, _ in CHECKS) + " |",
+              f"| {st_.spread_name} | rho | F | q | " + " | ".join(n for n, _, _ in CHECKS) + " |",
               "|---:|---:|---:|---:|" + "---:|" * len(CHECKS)]
     for (c, rho, fee, q) in settings:
         rows = [r for r in solved if (r["c"], r["rho"], r["fee"], r["q"]) == (c, rho, fee, q)]
         v = violations_of(rows)
         lines.append(f"| {c:g} | {rho:g} | {fee:g} | {q:g} | " + " | ".join(str(v[n]) for n, _, _ in CHECKS) + " |")
     lines += ["", "## Skips per setting", "",
-              "| c | rho | F | q | time (> 120 s) | DP state limit | other errors |", "|---:|---:|---:|---:|---:|---:|---:|"]
+              f"| {st_.spread_name} | rho | F | q | time (> 120 s) | DP state limit | other errors |",
+              "|---:|---:|---:|---:|---:|---:|---:|"]
     for (c, rho, fee, q) in settings:
         rr = results[(c, rho, fee, q)]
         lines.append(f"| {c:g} | {rho:g} | {fee:g} | {q:g} | {rr['n_time']} | {rr['n_states']} | {rr['n_err']} |")
+    if st_.calib_line:
+        calib_text = st_.calib_line.format(**calib)
+    else:
+        calib_text = f"LaDe calibration point: c = {fmt(calib['c'], 3)}, rho = {fmt(calib['rho'], 3)} (see s2_calibration.md)."
     lines += ["", "## Runs and calibration", "",
               "Sampled instances per city: " + ", ".join(f"{k} {v}" for k, v in calib.get("per_city", {}).items()) + ".",
               f"Solved rows in total: {len(solved)}; skipped rows: {len(skipped)}; jobs run in this invocation: {job_count}.",
               f"Wall time of this invocation: {fmt(runtime, 0)} s.",
-              f"LaDe calibration point: c = {fmt(calib['c'], 3)}, rho = {fmt(calib['rho'], 3)} (see s2_calibration.md).", ""]
+              calib_text, ""]
     path.write_text("\n".join(lines), encoding="utf-8")
     return results
 
@@ -339,7 +373,38 @@ def load_csv(path):
     return rows
 
 
-def main(argv=None):
+@dataclasses.dataclass(frozen=True)
+class Study:
+    """Configuration of one grid study on the shared runner.
+
+    prefix: output file prefix (s2 -> s2_instances.csv, s2_skipped.csv, s2_summary.md); settings: the grid; solve: the
+    picklable worker (job -> (status, job, payload)); title, intro (format field n = sampled instances per city total),
+    table_heading, spread_name (column name of the spread parameter, c = its value); marked: setting -> label for the
+    marked row(s); calib_line (format fields of the calibration dict; empty: the S2 line); per_instance_gap: add the
+    per-instance gap table; calibration_file: write s2_calibration.md.
+    """
+    prefix: str
+    settings: tuple
+    solve: object
+    title: str = "# S2 semi-synthetic study: when does choosing the visit order for information pay? (SIM_SPEC)"
+    intro: str = (
+        "Instances: one courier, 4..7 pending tasks, 2..4 known areas (G2 cells, six regions per city, evaluation days "
+        "08-01..10-31, snapshots 08:00 and 10:00); sample {n} (per city cap, seed 0), the same in all 54 "
+        "settings. Volume law: sim_law (spread c, correlation rho, exact scenario table), capacity: q-quantile of the "
+        "courier's total route load, rounded up. Costs as G2; driver fee F (km rate unchanged). Each solve: 120 s budget.")
+    table_heading: str = "## Table (all 54 settings)"
+    spread_name: str = "c"
+    marked: dict = dataclasses.field(default_factory=dict)
+    calib_line: str = ""
+    per_instance_gap: bool = False
+    calibration_file: bool = True
+
+
+S2_STUDY = Study(prefix="s2", settings=SETTINGS, solve=_solve)
+
+
+def main(argv=None, study=None):
+    study = study if study is not None else S2_STUDY
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--cities", default=",".join(CITIES_ALL))
     parser.add_argument("--data-dir", type=Path, default=DATA_DIR)
@@ -356,8 +421,8 @@ def main(argv=None):
         if c not in CITIES_ALL:
             parser.error(f"unknown city {c}")
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    inst_path = args.out_dir / "s2_instances.csv"
-    skip_path = args.out_dir / "s2_skipped.csv"
+    inst_path = args.out_dir / f"{study.prefix}_instances.csv"
+    skip_path = args.out_dir / f"{study.prefix}_skipped.csv"
     t_run = timer.perf_counter()
 
     chosen, eligible = build_sample(args.data_dir, cities, args.per_city)
@@ -372,7 +437,7 @@ def main(argv=None):
     if not args.summary_only:
         done = read_keys(inst_path) | read_keys(skip_path)
         todo = []
-        for (c, rho, fee, q) in SETTINGS:
+        for (c, rho, fee, q) in study.settings:
             for city in cities:
                 for inst in chosen[city]:
                     if _skey(c, rho, fee, q, inst) not in done:
@@ -388,7 +453,7 @@ def main(argv=None):
         try:
             ctx = multiprocessing.get_context("fork")
             with ctx.Pool(processes=max(1, args.workers)) as pool:
-                for k, (status, job, payload) in enumerate(pool.imap_unordered(_solve, todo, chunksize=1), 1):
+                for k, (status, job, payload) in enumerate(pool.imap_unordered(study.solve, todo, chunksize=1), 1):
                     inst, c, rho, fee, q = job
                     base = {"c": repr(float(c)), "rho": repr(float(rho)), "fee": repr(float(fee)),
                             "q": repr(float(q)), "city": inst.city, "region": inst.region, "day": inst.day_label,
@@ -420,7 +485,8 @@ def main(argv=None):
             inst_stream.close()
             skip_stream.close()
 
-    sampled = {_skey(c, rho, fee, q, inst) for (c, rho, fee, q) in SETTINGS for city in cities for inst in chosen[city]}
+    sampled = {_skey(c, rho, fee, q, inst) for (c, rho, fee, q) in study.settings for city in cities
+               for inst in chosen[city]}
     solved = [r for r in load_csv(inst_path) if _key(r["c"], r["rho"], r["fee"], r["q"], r["city"], r["region"],
                                                      r["day"], r["hour"], r["courier"]) in sampled]
     skipped = [r for r in load_csv(skip_path) if _key(r["c"], r["rho"], r["fee"], r["q"], r["city"], r["region"],
@@ -428,10 +494,12 @@ def main(argv=None):
     calib = calibration(chosen)
     calib["per_city"] = per_city_counts
     if args.pilot is None:
-        write_calibration(args.out_dir / "s2_calibration.md", calib)
-        write_summary(args.out_dir / "s2_summary.md", solved, skipped, SETTINGS, n_instances, calib,
-                      timer.perf_counter() - t_run, job_count)
-        print(f"wrote {args.out_dir / 's2_summary.md'}", flush=True)
+        if study.calibration_file:
+            write_calibration(args.out_dir / "s2_calibration.md", calib)
+        summary_path = args.out_dir / f"{study.prefix}_summary.md"
+        write_summary(summary_path, solved, skipped, study.settings, n_instances, calib,
+                      timer.perf_counter() - t_run, job_count, study=study)
+        print(f"wrote {summary_path}", flush=True)
     else:
         print(f"pilot done: solved={len(solved)} skipped={len(skipped)} (no contrasts computed)", flush=True)
     return 0

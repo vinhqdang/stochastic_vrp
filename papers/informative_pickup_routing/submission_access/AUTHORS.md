@@ -13,18 +13,17 @@ Submitting author: Quang-Vinh Dang. Corresponding author: Dat Le.
 Source of affiliations and contacts: the TEMPO title page
 (`papers/tempo/submission_trip/title_page.tex`).
 
-## Biographies (drafts; to be confirmed by each author)
+## Biographies
 
-- **Quang-Vinh Dang** is with British University Vietnam, Hung Yen, Vietnam. His research
+- **Quang-Vinh Dang** received the Ph.D. degree. He is with British University Vietnam, Hung Yen, Vietnam. His research
   interests include stochastic vehicle routing, optimization under uncertainty, and
-  data-driven decision making. *(degree and year to confirm)*
-- **Dat Le** received the Ph.D. degree *(field, institution, year to confirm)*. He works in
+  data-driven decision making.
+- **Dat Le** received the Ph.D. degree. He works in
   the Department of Science, Technology, and International Projects, Ho Chi Minh City
   University of Economics and Finance, Vietnam.
-- **Minh Ngoc Dinh** received the Ph.D. degree *(field, institution, year to confirm)*. He is
-  the Dean of the School of Information Technology and Data Science *(institution to
-  confirm; listed affiliation: Millennia Education)*.
+- **Minh Ngoc Dinh** received the Ph.D. degree. He is
+  the Dean of the School of Information Technology and Data Science, Millennia Education, Ho Chi Minh City, Vietnam.
 - **Hoang-Viet Vu** is an undergraduate student at British University Vietnam, Hung Yen,
   Vietnam.
-- **Phuc-Son Nguyen** received the Ph.D. degree *(field, institution, year to confirm)*. He is
+- **Phuc-Son Nguyen** received the Ph.D. degree. He is
   with the University of Economics Ho Chi Minh City, Vietnam.
