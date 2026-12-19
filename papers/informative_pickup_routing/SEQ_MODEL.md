@@ -172,3 +172,6 @@ submitted code already used).
   volumes are very uncertain; choosing the visit order to learn them does not pay in any
   setting tried. Files: `seq_sens.py`, `run_seq_s1.py`, `test_seq_sens.py`, `seq_dp.py`
   (driver fee, V_OL and first-action options; defaults reproduce G2), `manuscript_results/seq/s1_*`.
+- 2026-12-19: the author chose a semi-synthetic study (LaDe geometry, parametric volume
+  law) aimed at a less selective journal, with the LaDe results reported alongside.
+  Specification fixed before any run: `SIM_SPEC.md` (study S2, 54-setting grid).
