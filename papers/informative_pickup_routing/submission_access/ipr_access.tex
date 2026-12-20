@@ -169,7 +169,7 @@ The order effect is $\mathrm{P5}-\mathrm{P5o}$ when the base uses posterior dist
 
 \section{Theory}
 \label{sec:theory}
-This section gives three results that explain the measurements and bound them. The first bounds the value of learning across areas by a distance between the law of the volumes and the law with independent areas; the second evaluates that distance in closed form for the volume laws of the semi-synthetic studies; the third explains why rollout rules can be ranked against their base rules but the certainty-equivalent rule cannot.
+This section gives four results that explain the measurements and extend them. The first bounds the value of learning across areas by a distance between the law of the volumes and the law with independent areas; the second evaluates that distance in closed form for the volume laws of the semi-synthetic studies; the third explains why rollout rules can be ranked against their base rules but the certainty-equivalent rule cannot; the fourth certifies the order-adaptivity gap on tours too long for the exact recursion.
 
 \subsection{Policies as functions of the scenario}
 Let $\mathcal{X}_\alpha$ be the finite set of values of $X_\alpha$ and $\mathcal{X}=\prod_\alpha\mathcal{X}_\alpha$. A policy $\pi$ is a deterministic, non-anticipative map from information states to actions. Given the scenario $x\in\mathcal{X}$, all transitions are deterministic, so the policy incurs a realised cost $c(\pi,x)$, and its expected cost under a law $\mu$ on $\mathcal{X}$ is $J_\mu(\pi)=\sum_x\mu(x)\,c(\pi,x)$. Write $V^*(\mu)=\min_\pi J_\mu(\pi)$, so $\VDP=V^*(P)$ for the law $P$ of $X$. A policy needs to be defined only on histories of positive probability; when we use it under another law, we extend it as stated.
@@ -255,6 +255,32 @@ Every action either removes a task from the unvisited set or moves the courier t
 \end{proof}
 
 The base of P4 is a deterministic optimum at posterior-mean volumes. It is not the value of any policy, and it is not sequentially improving in general, because the mean of the successors' deterministic optima can exceed the deterministic optimum at the current means. Proposition~\ref{prop:rollout} therefore gives no guarantee for P4 or P4e. The data confirm the difference: on every solved instance of E3--E5, P5 and P5o satisfy \eqref{eq:rollout}, whereas P4 is worse than its natural benchmark P3 on \PfourWorseThree{} and P4e on \PfoureWorseThree{} of the \STwoCAllSolved{} instance--setting pairs of E5.
+
+\subsection{Certifying the order-adaptivity gap without solving the dynamic program}
+\label{sec:ir}
+The exact recursion limits $\VDP$ to short tours. Information relaxation \cite{brown2010} gives a lower bound on $\VDP$ that needs only one deterministic problem per scenario. For a state $s$ with posterior row set $S$ and an action $a$, let $\mathbb{E}[\,\cdot\mid s,a]$ be the expectation over the successor $s'$ under $S$, and for a scenario $\xi$ let $s'(\xi)$ be the successor when $\xi$ is the true scenario. For any real function $W$ on states define
+\begin{equation}
+\begin{split}
+\mathrm{LB}(W)=\mathbb{E}_\xi\min_{a_0,a_1,\dots}\textstyle\sum_t\bigl[&g(s_t,a_t)+\mathbb{E}[W(s')\mid s_t,a_t]\\
+&-W(s_{t+1}(\xi))\bigr],
+\end{split}
+\label{eq:ir}
+\end{equation}
+where the minimum is over action sequences chosen with $\xi$ known, $s_{t+1}=s_{t+1}(\xi)$, and the posterior of $s_t$ is the set of rows that agree with $\xi$ on the areas revealed before $t$.
+
+\begin{theorem}
+\label{thm:ir}
+For every $W$, $\mathrm{LB}(W)\le\VDP$; $\mathrm{LB}(0)=\VPI$; and $\mathrm{LB}(W)=\VDP$ when $W$ is the optimal value function. Consequently, for every visiting order $o$ with fixed-order value $U_o$ (adaptive returns and hand-offs) and every $W$,
+\begin{equation}
+\VFIX-\VDP\;\le\;U_o-\mathrm{LB}(W).
+\label{eq:cert}
+\end{equation}
+\end{theorem}
+\begin{proof}
+Let $\pi$ be a non-anticipative policy. Along its path, each term $Z_t=\mathbb{E}[W(s')\mid s_t,a_t]-W(s_{t+1})$ has conditional mean zero given the history up to $t$, because the posterior of $s_t$ is the conditional law of the scenario given that history; the horizon is bounded (Proposition~\ref{prop:rollout}), so $\mathbb{E}\sum_tZ_t=0$ and $J_P(\pi)=\mathbb{E}\sum_t[g(s_t,a_t)+Z_t]$. In each scenario the actions of $\pi$ form one feasible sequence of the inner minimum, so $J_P(\pi)\ge\mathrm{LB}(W)$; taking $\pi$ optimal gives $\VDP\ge\mathrm{LB}(W)$. With $W=0$ the inner problem is the perfect-information problem. If $W=V^*$, the Bellman inequality $g(s,a)+\mathbb{E}[V^*(s')\mid s,a]\ge V^*(s)$ makes every bracket in \eqref{eq:ir} at least $V^*(s_t)-V^*(s_{t+1})$; the sum telescopes to at least $V^*(s_0)=\VDP$, because $V^*$ is zero after the final drive to the depot, so $\mathrm{LB}(V^*)\ge\VDP$, and equality follows from the first part. Finally $\VFIX\le U_o$ by definition and $\VDP\ge\mathrm{LB}(W)$.
+\end{proof}
+
+Two features of the model make the bound cheap. The penalty term vanishes for every action whose successor is deterministic: returns, hand-offs, and visits to areas already revealed. Only the first visit to each area carries a penalty, so the inner problem is the perfect-information recursion with at most one penalty per area. The bound is tight when $W$ is close to the optimal value function. Since a good fixed-order policy is close to optimal (E1--E5), we take $W=W_o$, the value function of the fixed-order policy along $o$, and choose $o$ by local search on $U_o$. E7 evaluates the certificate \eqref{eq:cert} on tours of 8 to 10 tasks, beyond the reach of the exact recursion.
 
 \section{Data and Experimental Design}
 \label{sec:design}
