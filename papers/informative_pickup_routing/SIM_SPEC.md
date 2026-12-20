@@ -172,3 +172,38 @@ V_DP; V_IND − V_DP ≤ bound; Σ_x P(x) c(π^P,x) = V_DP and Σ_x Q(x) c(π^Q,
 for (b) and (c) χ² equals the closed form; TV ≤ ½√χ².
 Report per setting: pooled share Σ(V_IND − V_DP)/Σ V_DP with day-cluster bootstrap interval, pooled bound share
 Σ bound/Σ V_DP, mean TV, share of instances with V_IND > V_DP. Report all settings run.
+
+## 11. Study S4 (manuscript E7): information-relaxation certificates of the order-adaptivity gap on longer tours (specified 2026-12-21, before any S4 run)
+
+Reason: exact V_DP limits E1–E6 to tours of at most 7 tasks. Information-relaxation duality (Brown, Smith & Sun 2010)
+gives a lower bound on V_DP that needs only one deterministic problem per scenario, so the order-adaptivity gap can be
+bounded on longer tours.
+
+Theory (manuscript Section "Theory"):
+- For any function W on states, LB(W) = E_ξ min_{action sequences} Σ_t [ g(s_t,a_t) + E[W(s_{t+1}) | s_t,a_t]
+  − W(s_{t+1}(ξ)) ], where the conditional expectation is under the posterior of the state s_t (the rows consistent with
+  what was revealed so far) and s_{t+1}(ξ) is the successor in scenario ξ. Weak duality: LB(W) ≤ V_DP for every W.
+  Strong duality: LB(V*) = V_DP when W is the optimal value function. LB(0) = V_PI.
+- The penalty is non-zero only at the first visit to an area (other actions have a deterministic successor, and once
+  an area is revealed a visit to it has a single outcome), so the inner problem is the perfect-information recursion of
+  seq_dp.perfect_information_row with an additive penalty at first visits.
+- Certificate: for any fixed order o with exact fixed-order value U_o (seq_dp.fixed_value; returns and hand-offs
+  adaptive), V_FIX − V_DP ≤ U_o − LB(W) for every W.
+
+Choices: W = W_o, the fixed-order value function of the same order o (fixed_value with o restricted to the unvisited
+tasks, from the state, under the state's posterior). o = the best order found by local search from the EDD order and
+from the nearest-neighbour order: first-improvement over swap and insertion moves, objective U_o, at most 3,000 order
+evaluations or 120 s per tour (shared fixed_value memo). Also record LB(0) = V_PI for comparison.
+
+Samples (LaDe, empirical law, F = 8, no area hand-off, capacity and volumes as in G2):
+- (a) validation: the S1 sample (300 tours, 3–6 tasks, F = 8, λ = 1), where V_DP and V_FIX are known (s1_instances.csv
+  and g2): check LB(W_o) ≤ V_DP, U_o ≥ V_FIX, report (V_DP − LB)/V_DP and (U_o − V_FIX)/V_FIX.
+- (b) long tours: couriers with 8–10 pending tasks and at most 3 known areas at the G2 snapshots (same cities, regions,
+  days, hours), 20 per city sampled with seed 0 (100 tours; all if fewer are eligible).
+Budget: 900 s per tour, state limit 2,000,000 per inner recursion; skips reported with reasons.
+
+Per tour record: n, areas, R, U_EDD (EDD order value), U_o, LB(W_o), LB(0), cert = U_o − LB(W_o), evaluations,
+seconds. Checks (tolerance 1e-9): LB(0) ≤ LB(W_o)? (not guaranteed; report count), LB(W_o) ≤ U_o, on (a) LB ≤ V_DP and
+U_o ≥ V_FIX; a strong-duality test on toy instances in the test suite (LB(V*) = V_DP).
+Report: pooled certified share Σ cert / Σ LB(W_o) with day-cluster bootstrap, per city and by n; pooled Σ(U_o −
+LB(0))/Σ LB(0) for comparison; share of tours with cert ≤ 1 % of LB; on (a) the tightness of LB.
