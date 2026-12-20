@@ -241,12 +241,18 @@ for r in s2 + b_rows:
         ref[(r["c"], r["rho"], r["fee"], r["q"]) + ikey(r)] = r
 c_repro = 0.0
 c_viol = 0
+p4_worse = p4e_worse = 0
 for rows in c_rows_all.values():
     for r in rows:
         k = (r["c"], r["rho"], r["fee"], r["q"]) + ikey(r)
         if k in ref:
             c_repro = max(c_repro, *(abs(r[x] - ref[k][x]) for x in ("V_DP", "P4", "P5")))
         c_viol += sum(r["V_DP"] > r[x] + 1e-9 for x in ("P4", "P5", "P5o", "P4e"))
+        if k in ref:  # Proposition (rollout): P5o <= V_FIX <= P3 and P5 <= P3 must hold; P4, P4e need not
+            b = ref[k]
+            c_viol += (r["P5o"] > b["V_FIX"] + 1e-9) + (b["V_FIX"] > b["P3"] + 1e-9) + (r["P5"] > b["P3"] + 1e-9)
+            p4_worse += r["P4"] > b["P3"] + 1e-9
+            p4e_worse += r["P4e"] > b["P3"] + 1e-9
 tot_ok = sum(len(v) for v in c_rows_all.values())
 tot_skip = sum(len(list(csv.DictReader(open(RES / f, newline="")))) for _, _, f, _ in c_laws)
 num("STwoCAllSolved", f"{tot_ok:,}".replace(",", "{,}")); num("STwoCAllSkipped", str(tot_skip))
@@ -262,6 +268,7 @@ num("STwoCPfiveoPosTours", str(len({ikey(r) for r in all_rows if r["P5o"] - r["V
 num("STwoCPfiveoInstAllMax", f"{100 * max((r['P5o'] - r['V_DP']) / r['V_DP'] for r in all_rows):.2f}")
 num("STwoCRepro", "0" if c_repro == 0 else f"{c_repro:.1e}")
 num("STwoCViolations", str(c_viol))
+num("PfourWorseThree", str(p4_worse)); num("PfoureWorseThree", str(p4e_worse))
 lade_c = c_stats["STwoBC"][("4.82", "0.17", "8.0", "0.5")][1]
 for key in C_COLS:
     p, lo, hi = pct(lade_c[key]); m = "LadeC" + C_NAME[key]
