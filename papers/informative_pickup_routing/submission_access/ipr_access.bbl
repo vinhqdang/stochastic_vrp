@@ -170,6 +170,16 @@ D.~B. Brown, J.~E. Smith, and P.~Sun, ``Information relaxations and duality in
   stochastic dynamic programs,'' \emph{Operations Research}, vol.~58, no.~4,
   pp. 785--801, 2010.
 
+\bibitem{tsybakov2009}
+A.~B. Tsybakov, \emph{Introduction to Nonparametric Estimation}, ser. Springer
+  Series in Statistics.\hskip 1em plus 0.5em minus 0.4em\relax New York:
+  Springer, 2009.
+
+\bibitem{bertsekas1997rollout}
+D.~P. Bertsekas, J.~N. Tsitsiklis, and C.~Wu, ``Rollout algorithms for
+  combinatorial optimization,'' \emph{Journal of Heuristics}, vol.~3, no.~3,
+  pp. 245--262, 1997.
+
 \bibitem{lade_hf}
 \BIBentryALTinterwordspacing
 {Cainiao AI}, ``{LaDe}: last-mile delivery dataset (hugging face dataset
