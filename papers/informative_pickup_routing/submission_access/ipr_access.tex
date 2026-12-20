@@ -92,7 +92,7 @@ For one courier with a handful of pending pickups we solve the stochastic dynami
 
 The practical message is that, for collection tours of this kind, planners should invest in good deterministic tour optimisation with well-placed depot returns and should not expect a return from modelling what a visit teaches about other stops. The result is conditional on the model and data described below, and Section~\ref{sec:limits} states where it could fail.
 
-The rest of the paper is organised as follows. Section~\ref{sec:related} places the question in the literature. Section~\ref{sec:model} defines the model, the exact values and the policies. Section~\ref{sec:design} describes the data and the four studies. Section~\ref{sec:results} reports the results, Section~\ref{sec:why} discusses why the order does not pay, Section~\ref{sec:limits} lists the limitations, and Section~\ref{sec:conclusion} concludes.
+The rest of the paper is organised as follows. Section~\ref{sec:related} places the question in the literature. Section~\ref{sec:model} defines the model, the exact values and the policies. Section~\ref{sec:theory} gives the theory, Section~\ref{sec:design} describes the data and the seven studies. Section~\ref{sec:results} reports the results, Section~\ref{sec:why} discusses why the order does not pay, Section~\ref{sec:limits} lists the limitations, and Section~\ref{sec:conclusion} concludes.
 
 \section{Related Work}
 \label{sec:related}
@@ -287,8 +287,8 @@ We use the pickup files of LaDe \cite{wu2024}, a public dataset of last-mile ope
 
 An instance is one courier at one snapshot: its pending tasks, its last GPS position as $\ell_0$, the region centre as the depot, and the requested windows as $[o_j,d_j]$. Areas are AOIs. LaDe does not record parcel volumes, so we use the proxy \eqref{eq:volume}: $X_\alpha$ is the number of orders booked in area $\alpha$ in the 20~minutes after the snapshot, spread over the area's pending tasks. It stands for the extra goods found at a stop of a busy area; it is a construct, not a measured parcel volume. The support of $X$ is the 92 training days, each contributing the vector of counts of all areas in the same clock window (the day-aligned joint empirical law, equal weights). This keeps whatever dependence exists between areas. The capacity $Q$ is the median of the courier's route load over the training days.
 
-\subsection{Five studies}
-The studies were run in the order E1 to E5. Each specification, including the grid and the reported quantities, was written down before its own run. Each later study was designed after the results of the earlier ones were known, to test whether the negative result survives conditions more favourable to information. Table~\ref{tab:studies} summarises them.
+\subsection{Seven studies}
+The studies were run in the order E1 to E7. Each specification, including the grid and the reported quantities, was written down before its own run. Each later study was designed after the results of the earlier ones were known, to test whether the negative result survives conditions more favourable to information. Table~\ref{tab:studies} summarises them.
 
 \textbf{E1, exact values on LaDe.} Instances with 3 to 7 tasks and at most 3 areas, at most 400 per city (all if fewer), sampled with a fixed seed. We compute $\VPI,\VDP,\VFIX,\VFV,\VEDD$ with a budget of 60~seconds and two million states per instance.
 
@@ -300,8 +300,10 @@ The studies were run in the order E1 to E5. Each specification, including the gr
 
 \textbf{E5, base order and treatment of volumes.} Specified after E3 and E4, to attribute the gap between P4 and P5. On the instances of E3 and E4 at $q=0.5$ (27 settings of the three-level law and the 24 distinct settings of the spike law) we evaluate P4, P5, P5o and P4e with a budget of 300~seconds per solve. Each solve recomputes $\VDP$, P4 and P5; they agree with the E3 and E4 values on every instance (largest absolute difference below $10^{-9}$).
 
+\textbf{E6, cost of ignoring dependence between areas.} Specified after E5, to measure learning across areas directly and to test Theorem~\ref{thm:dep}. For every instance we compute $\VDP$, the optimal policy under the product law $\Pind$, its expected cost $\VIND$ under the true law, $\TV(P,\Pind)$, $\chi^2(P\|\Pind)$ and the bound \eqref{eq:depbound}. Three laws: the empirical law on the 300 tours of E2 at $F=8$, $\lambda=1$, without the area hand-off, with $\Pind$ the product of the empirical marginals; and the E3 and E4 laws on their 150 instances at $q=0.5$ (27 and 24 settings, area hand-off on), with $\Pind$ the table at $\rho=0$. Budget 300~seconds per solve. $\VDP$ agrees with the E2--E4 values on every instance (largest difference below $10^{-14}$); the checks $\VIND\ge\VDP$, $\VIND-\VDP\le$ bound, the closed forms of Corollary~\ref{cor:laws} and $\TV\le\frac12\sqrt{\chi^2}$ hold on every solved instance (\SThreeViolations{} violations).
+
 \begin{table}[t]
-\caption{The five studies.}
+\caption{The seven studies.}
 \label{tab:studies}
 \centering
 \scriptsize
@@ -315,6 +317,7 @@ E2 & LaDe stretched & 9 & 300 & 2,700 / 0 \\
 E3 & three-level law & 54 & 150 & \STwoSolved{} / \STwoSkipped{} \\
 E4 & spike law & 24$^{b}$ & 150 & \STwoBSolved{} / \STwoBSkipped{} \\
 E5 & E3 and E4 laws & \STwoCAllSettings$^{c}$ & 150 & \STwoCAllSolved{} / \STwoCAllSkipped{} \\
+E6 & LaDe, E3, E4 laws & 1 + \STwoCAllSettings$^{c}$ & 300 / 150 & \SThreeSolvedAll{} / \SThreeSkippedAll{} \\
 \bottomrule
 \end{tabular}\\[2pt]
 \parbox{0.95\columnwidth}{\scriptsize $^{a}$Instance--setting pairs for E2--E5. $^{b}$48 grid points; the two capacity quantiles coincide. $^{c}$E3 and E4 settings with $q=0.5$.}
@@ -432,6 +435,25 @@ Law & P5 & P5o & P4e & P4 & $\mathrm{P5}-\mathrm{P5o}$ & $\mathrm{P4e}-\mathrm{P
 \input{tables/tab_s2c}
 \end{tabular}
 \end{table*}
+
+\subsection{E6: learning across areas is worth almost nothing}
+Table~\ref{tab:dep} reports the cost of ignoring dependence, $\VIND-\VDP$, with the bound of Theorem~\ref{thm:dep}. On the empirical law of the LaDe tours it is \SThreeLGap\% of cost [\SThreeLGapLo, \SThreeLGapHi], and the policy that treats areas as independent is strictly worse than the optimum on only \SThreeLPos\% of the tours. At the LaDe-matched point of the E4 law it is \SThreePGap\% [\SThreePGapLo, \SThreePGapHi]. Under both semi-synthetic laws it is zero at $\rho=0$, as it must be, and it reaches \SThreeGapMax\% only at the strongest correlation of the spike law, $\rho=0.9$. For comparison, the contrast $\mathrm{P2}-\mathrm{P5}$ of E3 and E4, which also contains learning within an area and the misstatement of the joint law by the prior base, is \LadePtwoFive\% at the LaDe-matched point and up to \STwoBPtwoFiveMax\% at $\rho=0.9$; learning across areas is a small part of it.
+
+The bound holds on every instance and has the predicted structure. It is a product of a distance and a decision range, and the decision range can be zero: under the three-level law at $\rho=0.5$ the total variation distance is 0.20, but the two optimal policies take the same actions on every scenario, so $\osc\Delta=0$ and both the bound and the gap vanish. On the empirical law the bound is \SThreeLBound\% [\SThreeLBoundLo, \SThreeLBoundHi], about \SThreeLRatio{} times the measured gap, and the mean total variation distance is \SThreeLTV, larger than the spike law at the matched correlation ($\SThreePTV$) because the empirical law is not of the day-factor form. The bound is loose where the gap is small, but it requires only the law and one solve under each of $P$ and $\Pind$, and it certifies that learning across areas is worth less than one percent of cost on the recorded data.
+
+\begin{table}[t]
+\caption{E6: cost of ignoring dependence between areas, \% of $\sum\VDP$. Gap $=\VIND-\VDP$; bound $=\sum\TV\cdot\osc\Delta$ (Theorem~\ref{thm:dep}); TV: mean over instances; last column: \% of instances with $\VIND>\VDP$. Semi-synthetic rows: range over the settings with the given $\rho$ ($\rho=0$ omitted: gap and bound are zero). Brackets: 95\% day-cluster bootstrap intervals (for the bound, see the text).}
+\label{tab:dep}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Law & $\rho$ & Sett. & Inst. & Gap & Bound & TV & \% $>0$ \\
+\midrule
+\input{tables/tab_s3}
+\end{tabular}
+\end{table}
 
 \section{Why the Order Does Not Pay}
 \label{sec:why}

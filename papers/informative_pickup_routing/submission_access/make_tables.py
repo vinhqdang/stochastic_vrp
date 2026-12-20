@@ -298,6 +298,86 @@ summ.append(r"LaDe point & " + " & ".join(cell(lade_c[x]) if x in ("ord_dist", "
                                          for x in C_COLS) + r" \\")
 write("tab_s2c.tex", "\n".join(summ) + "\n")
 
+# ---------------------------------------------------------------- S3 = E6 (cost of ignoring cross-area dependence)
+S3_FLOATS = ("V_DP", "V_Q", "V_IND", "TV", "chi2", "chi2_closed", "osc_D", "bound", "sum_P", "sum_Q")
+
+
+def load_s3(name):
+    with open(RES / name, newline="") as f:
+        rows = list(csv.DictReader(f))
+    for r in rows:
+        for k in S3_FLOATS:
+            r[k] = float(r[k]) if r.get(k, "") not in ("", "nan") else float("nan")
+    return rows
+
+
+SPEC_S3 = {"gap": (lambda r: r["V_IND"] - r["V_DP"], lambda r: r["V_DP"]),
+           "bound": (lambda r: r["bound"], lambda r: r["V_DP"])}
+s3_laws = (("SThreeL", "s3_lade_instances.csv", "s3_lade_skipped.csv"),
+           ("SThreeC", "s3_s2_instances.csv", "s3_s2_skipped.csv"),
+           ("SThreeB", "s3_s2b_instances.csv", "s3_s2b_skipped.csv"))
+s3_stats, s3_viol, s3_n = {}, 0, {}
+for tag, f_ok, f_skip in s3_laws:
+    rows = load_s3(f_ok)
+    with open(RES / f_skip, newline="") as f:
+        skip = list(csv.DictReader(f))
+    num(f"{tag}Solved", f"{len(rows):,}".replace(",", "{,}")); num(f"{tag}Skipped", str(len(skip)))
+    groups = defaultdict(list)
+    for r in rows:
+        groups[(r["c"], r["rho"], r["fee"], r["q"])].append(r)
+        s3_viol += (r["V_IND"] < r["V_DP"] - 1e-9) + (r["V_IND"] - r["V_DP"] > r["bound"] + 1e-9)
+        s3_viol += (abs(r["sum_P"] - r["V_DP"]) > 1e-9) + (abs(r["sum_Q"] - r["V_Q"]) > 1e-9)
+        s3_viol += r["TV"] > 0.5 * math.sqrt(r["chi2"]) + 1e-12
+        if not math.isnan(r["chi2_closed"]):
+            s3_viol += abs(r["chi2"] - r["chi2_closed"]) > 1e-9
+    s3_stats[tag] = {}
+    for k, g in groups.items():
+        st = bootstrap_shares(g, SPEC_S3)
+        st["tv"] = float(np.mean([r["TV"] for r in g]))
+        st["pos"] = float(np.mean([r["V_IND"] - r["V_DP"] > 1e-9 for r in g]))
+        st["n"] = len(g)
+        s3_stats[tag][k] = st
+    s3_n[tag] = len(groups)
+num("SThreeViolations", str(s3_viol))
+s3_ok = s3_skip = 0
+for _, f_ok, f_skip in s3_laws:
+    s3_ok += len(list(csv.DictReader(open(RES / f_ok, newline=""))))
+    s3_skip += len(list(csv.DictReader(open(RES / f_skip, newline=""))))
+num("SThreeSolvedAll", f"{s3_ok:,}".replace(",", "{,}")); num("SThreeSkippedAll", str(s3_skip))
+num("SThreeSettings", str(sum(s3_n.values())))
+lade3 = next(iter(s3_stats["SThreeL"].values()))
+for key, m in (("gap", "Gap"), ("bound", "Bound")):
+    p, lo, hi = pct(lade3[key], 3)
+    num(f"SThreeL{m}", p); num(f"SThreeL{m}Lo", lo); num(f"SThreeL{m}Hi", hi)
+num("SThreeLTV", f"{lade3['tv']:.3f}")
+num("SThreeLPos", f"{100 * lade3['pos']:.0f}")
+num("SThreeLRatio", f"{lade3['bound'][2] / lade3['gap'][2]:.0f}")
+ladeb3 = s3_stats["SThreeB"][("4.82", "0.17", "8.0", "0.5")]
+for key, m in (("gap", "Gap"), ("bound", "Bound")):
+    p, lo, hi = pct(ladeb3[key], 3)
+    num(f"SThreeP{m}", p); num(f"SThreeP{m}Lo", lo); num(f"SThreeP{m}Hi", hi)
+num("SThreePTV", f"{ladeb3['tv']:.4f}")
+gmax = max(st["gap"][2] for v in s3_stats.values() for st in v.values())
+num("SThreeGapMax", f"{100 * gmax:.2f}")
+zero_rho = max(abs(st["gap"][2]) for t in ("SThreeC", "SThreeB") for k, st in s3_stats[t].items() if float(k[1]) == 0)
+num("SThreeZeroRho", "0" if zero_rho < 1e-12 else f"{100 * zero_rho:.1e}")
+s3_lines = [r"LaDe & -- & 1 & " + f"{lade3['n']} & {cell(lade3['gap'], 3)} & {cell(lade3['bound'], 2, ci=False)} & "
+            f"{lade3['tv']:.3f} & {100 * lade3['pos']:.0f}" + r" \\"]
+for tag, label in (("SThreeC", "E3"), ("SThreeB", "E4")):
+    rhos = sorted({k[1] for k in s3_stats[tag]}, key=float)
+    for rho in rhos:
+        if float(rho) == 0:
+            continue
+        sts = [st for k, st in s3_stats[tag].items() if k[1] == rho]
+        g = [st["gap"][2] for st in sts]; b = [st["bound"][2] for st in sts]
+        pos = [st["pos"] for st in sts]; n = [st["n"] for st in sts]
+        s3_lines.append(f"{label} & {float(rho):g} & {len(sts)} & {min(n)}--{max(n)} & "
+                        f"{100 * min(g):.3f}--{100 * max(g):.3f} & {100 * min(b):.2f}--{100 * max(b):.2f} & "
+                        f"{np.mean([st['tv'] for st in sts]):.3f} & {100 * min(pos):.0f}--{100 * max(pos):.0f}" + r" \\")
+s3_lines.append(r"E4, LaDe pt & 0.17 & 1 & " + f"{ladeb3['n']} & {cell(ladeb3['gap'], 3)} & {cell(ladeb3['bound'], 2, ci=False)} & "
+                f"{ladeb3['tv']:.3f} & {100 * ladeb3['pos']:.0f}" + r" \\")
+write("tab_s3.tex", "\n".join(s3_lines) + "\n")
+
 # violations of the orderings, all studies
 viol = 0
 for rows in (s2, b_rows):
