@@ -32,6 +32,7 @@
 \newcommand{\VEDD}{V_{\mathrm{EDD}}}
 \newcommand{\VIND}{V_{\mathrm{IND}}}
 \newcommand{\TV}{\mathrm{TV}}
+\newcommand{\Pind}{P^{\perp}}
 \newcommand{\osc}{\operatorname{osc}}
 
 \begin{document}
@@ -172,45 +173,45 @@ The order effect is $\mathrm{P5}-\mathrm{P5o}$ when the base uses posterior dist
 This section gives four results that explain the measurements and extend them. The first bounds the value of learning across areas by a distance between the law of the volumes and the law with independent areas; the second evaluates that distance in closed form for the volume laws of the semi-synthetic studies; the third explains why rollout rules can be ranked against their base rules but the certainty-equivalent rule cannot; the fourth certifies the order-adaptivity gap on tours too long for the exact recursion.
 
 \subsection{Policies as functions of the scenario}
-Let $\mathcal{X}_\alpha$ be the finite set of values of $X_\alpha$ and $\mathcal{X}=\prod_\alpha\mathcal{X}_\alpha$. A policy $\pi$ is a deterministic, non-anticipative map from information states to actions. Given the scenario $x\in\mathcal{X}$, all transitions are deterministic, so the policy incurs a realised cost $c(\pi,x)$, and its expected cost under a law $\mu$ on $\mathcal{X}$ is $J_\mu(\pi)=\sum_x\mu(x)\,c(\pi,x)$. Write $V^*(\mu)=\min_\pi J_\mu(\pi)$, so $\VDP=V^*(P)$ for the law $P$ of $X$. A policy needs to be defined only on histories of positive probability; when we use it under another law, we extend it as stated.
+Let $\mathcal{X}_\alpha$ be the finite set of values of $X_\alpha$ and $\mathcal{X}=\prod_\alpha\mathcal{X}_\alpha$. A policy $\pi$ is a deterministic, non-anticipative map from histories (the actions taken and the area values revealed so far, with the current location, time and load) to actions; ties in optimal policies are broken by a fixed rule. Given the scenario $x\in\mathcal{X}$, all transitions are deterministic, so the policy incurs a realised cost $c(\pi,x)$, and its expected cost under a law $\mu$ on $\mathcal{X}$ is $\mathcal{J}_\mu(\pi)=\sum_x\mu(x)\,c(\pi,x)$. Write $V^{\mathrm{opt}}(\mu)=\min_\pi \mathcal{J}_\mu(\pi)$, so $\VDP=V^{\mathrm{opt}}(P)$ for the law $P$ of $X$. A policy needs to be defined only on histories of positive probability; when we use it under another law, we extend it to the other histories by any fixed rule.
 
 \subsection{The cost of ignoring dependence between areas}
-Let $P_\alpha$ be the marginal law of $X_\alpha$ and $Q=\bigotimes_\alpha P_\alpha$ the law under which areas are independent with the same marginals. Under $Q$, observing one area says nothing about another, but it still reveals the value of the area itself for its other tasks. Let $\pi^Q$ be an optimal policy under $Q$; since $\operatorname{supp}P\subseteq\operatorname{supp}Q$, it is defined on every history that occurs under $P$. Define
+Let $P_\alpha$ be the marginal law of $X_\alpha$ and $\Pind=\bigotimes_\alpha P_\alpha$ the law under which areas are independent with the same marginals. Under $\Pind$, observing one area says nothing about another, but it still reveals the value of the area itself for its other tasks. Let $\pi^{\Pind}$ be an optimal policy under $\Pind$; since $\operatorname{supp}P\subseteq\operatorname{supp}\Pind$, it is defined on every history that occurs under $P$. Define
 \begin{equation}
-\VIND = J_P(\pi^Q),
+\VIND = \mathcal{J}_P(\pi^{\Pind}),
 \label{eq:vind}
 \end{equation}
-the expected cost, under the true law, of the best policy for independent areas. The gap $\VIND-\VDP\ge0$ is what a policy gains by learning across areas; unlike $\mathrm{P2}-\mathrm{P5}$, it does not mix in the value of an area's own revealed volume. Let $\TV(P,Q)=\frac12\sum_x|P(x)-Q(x)|$ be the total variation distance and $\osc f=\max f-\min f$ over $\operatorname{supp}Q$.
+the expected cost, under the true law, of the best policy for independent areas. The gap $\VIND-\VDP\ge0$ is what a policy gains by learning across areas; unlike $\mathrm{P2}-\mathrm{P5}$, it does not mix in the value of an area's own revealed volume. Let $\TV(P,\Pind)=\frac12\sum_x|P(x)-\Pind(x)|$ be the total variation distance and $\osc f=\max f-\min f$ over $\operatorname{supp}\Pind$.
 
 \begin{theorem}
 \label{thm:dep}
-Let $\pi^P$ be optimal under $P$, and let $\tilde\pi^P$ be any non-anticipative policy that agrees with $\pi^P$ on every history of positive $P$-probability. With $\Delta(x)=c(\pi^Q,x)-c(\tilde\pi^P,x)$,
+Let $\pi^P$ be optimal under $P$, and let $\tilde\pi^P$ be any non-anticipative policy that agrees with $\pi^P$ on every history of positive $P$-probability. With $\Delta(x)=c(\pi^{\Pind},x)-c(\tilde\pi^P,x)$,
 \begin{equation}
 \begin{split}
-0\le\VIND-\VDP&\le\textstyle\sum_x\bigl(P(x)-Q(x)\bigr)\Delta(x)\\
-&\le\TV(P,Q)\,\osc\Delta .
+0\le\VIND-\VDP&\le\textstyle\sum_x\bigl(P(x)-\Pind(x)\bigr)\Delta(x)\\
+&\le\TV(P,\Pind)\,\osc\Delta .
 \end{split}
 \label{eq:depbound}
 \end{equation}
 \end{theorem}
 \begin{proof}
-The left inequality holds because $\VDP$ is optimal under $P$. Since $\tilde\pi^P$ agrees with $\pi^P$ on all histories that occur under $P$, $J_P(\tilde\pi^P)=\VDP$, hence $\VIND-\VDP=\sum_xP(x)\Delta(x)$. Since $\pi^Q$ is optimal under $Q$ and $\tilde\pi^P$ is feasible under $Q$, $\sum_xQ(x)\Delta(x)=J_Q(\pi^Q)-J_Q(\tilde\pi^P)\le0$. Subtracting gives the middle inequality. For the right one, $\sum_x(P-Q)(x)=0$, so for $m=\frac12(\max\Delta+\min\Delta)$, $\sum_x(P-Q)(x)\Delta(x)=\sum_x(P-Q)(x)(\Delta(x)-m)\le\sum_x|P(x)-Q(x)|\cdot\frac12\osc\Delta$.
+The left inequality holds because $\VDP$ is optimal under $P$. Since $\tilde\pi^P$ agrees with $\pi^P$ on all histories that occur under $P$, $\mathcal{J}_P(\tilde\pi^P)=\VDP$, hence $\VIND-\VDP=\sum_xP(x)\Delta(x)$. Since $\pi^{\Pind}$ is optimal under $\Pind$ and $\tilde\pi^P$ is feasible under $\Pind$, $\sum_xQ(x)\Delta(x)=\mathcal{J}_{\Pind}(\pi^{\Pind})-\mathcal{J}_{\Pind}(\tilde\pi^P)\le0$. Subtracting gives the middle inequality. For the right one, $\sum_x(P-\Pind)(x)=0$, so for $b=\frac12(\max\Delta+\min\Delta)$, $\sum_x(P-\Pind)(x)\Delta(x)=\sum_x(P-\Pind)(x)(\Delta(x)-b)\le\sum_x|P(x)-\Pind(x)|\cdot\frac12\osc\Delta$.
 \end{proof}
 
-The bound separates the two ingredients of the value of learning across areas: how far the volumes are from independent, $\TV(P,Q)$, and how much the decisions of the two policies can differ in cost on a single day, $\osc\Delta$. Both are computed per instance in E6. By the Cauchy--Schwarz inequality, $\TV(P,Q)\le\frac12\sqrt{\chi^2(P\|Q)}$ with $\chi^2(P\|Q)=\sum_xP(x)^2/Q(x)-1$, and by Pinsker's inequality \cite{tsybakov2009}, $\TV(P,Q)\le\sqrt{\mathrm{KL}(P\|Q)/2}$, where $\mathrm{KL}(P\|Q)$ is the total correlation of $X$.
+The bound separates the two ingredients of the value of learning across areas: how far the volumes are from independent, $\TV(P,\Pind)$, and how much the decisions of the two policies can differ in cost on a single day, $\osc\Delta$. Both are computed per instance in E6. By the Cauchy--Schwarz inequality, $\TV(P,\Pind)\le\frac12\sqrt{\chi^2(P\|\Pind)}$ with $\chi^2(P\|\Pind)=\sum_xP(x)^2/\Pind(x)-1$, and by Pinsker's inequality \cite{tsybakov2009}, $\TV(P,\Pind)\le\sqrt{\mathrm{KL}(P\|\Pind)/2}$, where $\mathrm{KL}(P\|\Pind)$ is the total correlation of $X$.
 
 \subsection{Distance from independence under a day factor}
 Both semi-synthetic laws make the areas conditionally independent given a day state $D$. For such laws the $\chi^2$ distance has a product form.
 
 \begin{lemma}
 \label{lem:chi}
-Let the $X_\alpha$ be conditionally independent given $D$, let $D'$ be an independent copy of $D$, and let $\kappa_\alpha(d,d')=\sum_{y\in\mathcal{X}_\alpha}\bigl(P_\alpha(y\mid d)-P_\alpha(y)\bigr)\bigl(P_\alpha(y\mid d')-P_\alpha(y)\bigr)/P_\alpha(y)$. Then
+Let the $X_\alpha$ be conditionally independent given $D$, let $D'$ be an independent copy of $D$, let $\mathcal{X}_\alpha$ be the support of $P_\alpha$ (so $P_\alpha(y)>0$ there and $\Pind$ is the product law on $\prod_\alpha\mathcal{X}_\alpha$), and let $\kappa_\alpha(d,d')=\sum_{y\in\mathcal{X}_\alpha}\bigl(P_\alpha(y\mid d)-P_\alpha(y)\bigr)\bigl(P_\alpha(y\mid d')-P_\alpha(y)\bigr)/P_\alpha(y)$. Then
 \begin{equation}
-1+\chi^2(P\|Q)=\mathbb{E}\Bigl[\textstyle\prod_\alpha\bigl(1+\kappa_\alpha(D,D')\bigr)\Bigr].
+1+\chi^2(P\|\Pind)=\mathbb{E}\Bigl[\textstyle\prod_\alpha\bigl(1+\kappa_\alpha(D,D')\bigr)\Bigr].
 \end{equation}
 \end{lemma}
 \begin{proof}
-$P(x)=\mathbb{E}\prod_\alpha P_\alpha(x_\alpha\mid D)$, so $P(x)^2=\mathbb{E}\prod_\alpha P_\alpha(x_\alpha\mid D)P_\alpha(x_\alpha\mid D')$. Dividing by $Q(x)=\prod_\alpha P_\alpha(x_\alpha)$ and summing over $x$ factorises over areas: $1+\chi^2=\mathbb{E}\prod_\alpha\sum_yP_\alpha(y\mid D)P_\alpha(y\mid D')/P_\alpha(y)$. Expanding the product in $\kappa_\alpha$ and using $\sum_yP_\alpha(y\mid d)=\sum_yP_\alpha(y)=1$ shows that each inner sum equals $1+\kappa_\alpha(D,D')$.
+$P(x)=\mathbb{E}\prod_\alpha P_\alpha(x_\alpha\mid D)$, so $P(x)^2=\mathbb{E}\prod_\alpha P_\alpha(x_\alpha\mid D)P_\alpha(x_\alpha\mid D')$. Dividing by $\Pind(x)=\prod_\alpha P_\alpha(x_\alpha)$ and summing over $x$ factorises over areas: $1+\chi^2=\mathbb{E}\prod_\alpha\sum_yP_\alpha(y\mid D)P_\alpha(y\mid D')/P_\alpha(y)$. Writing each numerator as $\bigl(P_\alpha(y)+P_\alpha(y\mid D)-P_\alpha(y)\bigr)\bigl(P_\alpha(y)+P_\alpha(y\mid D')-P_\alpha(y)\bigr)$, expanding, and using $\sum_yP_\alpha(y\mid d)=\sum_yP_\alpha(y)=1$ shows that each inner sum equals $1+\kappa_\alpha(D,D')$.
 \end{proof}
 
 \begin{corollary}
@@ -218,7 +219,7 @@ $P(x)=\mathbb{E}\prod_\alpha P_\alpha(x_\alpha\mid D)$, so $P(x)^2=\mathbb{E}\pr
 Let $m$ be the number of areas with $\mu_\alpha>0$. Under the three-level law of E3 with correlation parameter $\rho$,
 \begin{equation}
 \begin{split}
-\chi^2(P\|Q)&=\tfrac13(1+2\rho^2)^m+\tfrac23(1-\rho^2)^m-1\\
+\chi^2(P\|\Pind)&=\tfrac13(1+2\rho^2)^m+\tfrac23(1-\rho^2)^m-1\\
 &=m(m-1)\rho^4+O(\rho^6).
 \end{split}
 \label{eq:chi3}
@@ -226,21 +227,21 @@ Let $m$ be the number of areas with $\mu_\alpha>0$. Under the three-level law of
 Under the spike law of E4 with spike probability $p$, let $u_1=\rho\sqrt{(1-p)/p}$ and $u_0=-\rho\sqrt{p/(1-p)}$. Then
 \begin{equation}
 \begin{split}
-1+\chi^2(P\|Q)={}&p^2(1+u_1^2)^m+2p(1-p)(1-\rho^2)^m\\
+1+\chi^2(P\|\Pind)={}&p^2(1+u_1^2)^m+2p(1-p)(1-\rho^2)^m\\
 &+(1-p)^2(1+u_0^2)^m,
 \end{split}
 \label{eq:chispike}
 \end{equation}
-which equals $\binom m2\rho^4+O(\rho^6)$ as $\rho\to0$ for fixed $p$. In both laws the distance from independence depends on the correlation and the number of areas, not on the spread $c$ or the coefficient of variation.
+which equals $\binom m2\rho^4+O(\rho^6)$ as $\rho\to0$ for fixed $p$. The distance from independence does not depend on the spread $c$ or the coefficient of variation: under the three-level law it depends on $\rho$ and $m$ only, and under the spike law it does so to leading order, the exact value also depending on $p$.
 \end{corollary}
 \begin{proof}
 Areas with $\mu_\alpha=0$ are constant and contribute $\kappa_\alpha=0$. For the others, $X_\alpha$ determines the level, so $P_\alpha(\cdot\mid d)$ may be computed on levels. Three-level law: the marginal of a level is uniform and $P(L_\alpha=l\mid D=d)-\frac13=\rho(\mathbb{1}[l=d]-\frac13)$, so $\kappa_\alpha(d,d')=3\rho^2\sum_l(\mathbb{1}[l=d]-\frac13)(\mathbb{1}[l=d']-\frac13)=\rho^2(3\,\mathbb{1}[d=d']-1)$. As $P(D=D')=\frac13$, Lemma~\ref{lem:chi} gives \eqref{eq:chi3}; the expansion follows from the binomial theorem, the terms in $\rho^2$ cancelling. Spike law: the marginal spike probability is $p$, and on a spike day ($d=1$, probability $p$) and a normal day ($d=0$) the spike probabilities are $s_1=p+\rho(1-p)$ and $s_0=p(1-\rho)$, so $s_d-p=\sqrt{p(1-p)}\,u_d$. For a binary variable, $\kappa_\alpha(d,d')=(s_d-p)(s_{d'}-p)/(p(1-p))=u_du_{d'}$, and Lemma~\ref{lem:chi} gives $1+\chi^2=\mathbb{E}(1+u_Du_{D'})^m$, which is \eqref{eq:chispike} since $u_1u_0=-\rho^2$. Expanding, $1+\chi^2=\sum_k\binom mk(\mathbb{E}u_D^k)^2$ with $\mathbb{E}u_D=0$ and $\mathbb{E}u_D^2=\rho^2$.
 \end{proof}
 
-At the correlation of the data, $\rho^2=0.029$, and with $m=4$ areas, \eqref{eq:chi3} and \eqref{eq:chispike} with $\TV\le\frac12\sqrt{\chi^2}$ give $\TV(P,Q)\le0.051$ under the three-level law and $\TV(P,Q)\le0.044$ under the spike law (0.021 and 0.015 with two areas). By Theorem~\ref{thm:dep}, learning across areas can then gain at most about 5\% of the largest single-day cost difference between the two policies. Since $\chi^2$ is of order $\rho^4$, raising $\rho$ from 0.17 to 0.9 multiplies its leading term by about 800, consistent with E3 and E4, where learning across areas is visible only at $\rho=0.9$.
+At the correlation of the data, $\rho^2=0.029$, and with $m=4$ areas, \eqref{eq:chi3} and \eqref{eq:chispike} with $\TV\le\frac12\sqrt{\chi^2}$ give $\TV(P,\Pind)\le0.051$ under the three-level law and $\TV(P,\Pind)\le0.044$ under the spike law (0.021 and 0.0145 with two areas). By Theorem~\ref{thm:dep}, learning across areas can then gain at most about 5\% of the range $\osc\Delta$ of the single-day cost difference between the two policies. Since $\chi^2$ is of order $\rho^4$, raising $\rho$ from 0.17 to 0.9 multiplies its leading term by about 800, consistent with E3 and E4, where learning across areas is visible only at $\rho=0.9$.
 
 \subsection{Rollout rules improve on their base; the certainty-equivalent rule need not}
-For a base value function $H$ on states, the one-step look-ahead rule takes $\bar\pi(s)\in\arg\min_a\{g(s,a)+\mathbb{E}[H(s')\mid s,a]\}$, where $g$ is the immediate cost and $s'$ the successor state under the current posterior. Call $H$ \emph{sequentially improving} if $H(s)\ge\min_a\{g(s,a)+\mathbb{E}[H(s')\mid s,a]\}$ for every state $s$ \cite{bertsekas1997rollout,goodson2017}.
+For a base value function $H$ on states, the one-step look-ahead rule takes $\bar\pi(s)\in\arg\min_a\mathbb{E}[g(s,a)+H(s')\mid s,a]$ over all actions $a$ of Section~\ref{sec:model}, where $g$ is the immediate cost, which for a first visit to an area depends on the revealed volume, $s'$ is the successor state, and the expectation is under the current posterior. Call $H$ \emph{sequentially improving} if $H(s)\ge\min_a\mathbb{E}[g(s,a)+H(s')\mid s,a]$ for every state $s$, the minimum being over the same action set \cite{bertsekas1997rollout,goodson2017}.
 
 \begin{proposition}
 \label{prop:rollout}
@@ -251,19 +252,19 @@ If $H$ is sequentially improving, the expected cost of $\bar\pi$ from every stat
 \end{equation}
 \end{proposition}
 \begin{proof}
-Every action either removes a task from the unvisited set or moves the courier to the depot, after which a return is not allowed, so every policy ends after at most $2n+1$ decisions. Let $J$ be the cost of $\bar\pi$. At a state with no unvisited task, $J=H$ is the drive to the depot. Otherwise, assuming $J\le H$ at all successors, $J(s)=g(s,\bar\pi(s))+\mathbb{E}J(s')\le g(s,\bar\pi(s))+\mathbb{E}H(s')=\min_a\{\cdot\}\le H(s)$, and backward induction gives $J\le H$ everywhere. For a fixed order $o$, $H_o$ is the value of the recursion that, at each state, chooses among visiting the head of $o$, returning, and handing off, with the order restricted to the tasks that remain; at its minimising action $a$, $H_o(s)=g(s,a)+\mathbb{E}H_{o'}(s')$, where $o'$ is $o$ restricted to the remaining tasks. Taking $o=$ EDD shows that $H_{\mathrm{EDD}}$ is sequentially improving, since the EDD order of the remaining tasks is again EDD. Taking $o$ to be a minimiser of $H_o(s)$ gives $H_{\mathrm{FIX}}(s)=g(s,a)+\mathbb{E}H_{o'}(s')\ge g(s,a)+\mathbb{E}H_{\mathrm{FIX}}(s')$. Evaluating at the initial state, where $H_{\mathrm{EDD}}=\mathrm{P3}$ and $H_{\mathrm{FIX}}=\VFIX$, gives \eqref{eq:rollout}; the lower bounds are Proposition~\ref{prop:order}.
+Every action either removes a task from the unvisited set or moves the courier to the depot, after which a return is not allowed, so every policy ends after at most $2n+1$ decisions. We count the drive to the depot after the last task in the cost of the last action, so the terminal state (no unvisited task, at the depot) has value 0 under every policy and every base. Let $G$ be the cost of $\bar\pi$. At the terminal state $G=H=0$. Otherwise, assuming $G\le H$ at all successors, $G(s)=\mathbb{E}[g(s,\bar\pi(s))+G(s')]\le\mathbb{E}[g(s,\bar\pi(s))+H(s')]=\min_a\mathbb{E}[\cdot]\le H(s)$, and backward induction gives $G\le H$ everywhere. For a fixed order $o$, $H_o$ is the value of the recursion that, at each state, chooses among visiting the head of $o$, returning, and the hand-off actions, with the order restricted to the tasks that remain; at its minimising action $a$, $H_o(s)=\mathbb{E}[g(s,a)+H_{o'}(s')]$, where $o'$ is $o$ restricted to the remaining tasks. Taking $o=$ EDD shows that $H_{\mathrm{EDD}}$ is sequentially improving, since the EDD order of the remaining tasks, with ties broken by task index, is again EDD; these actions are among those of the look-ahead, so the minimum over all actions is no larger. Taking $o$ to be a minimiser of $H_o(s)$ gives $H_{\mathrm{FIX}}(s)=\mathbb{E}[g(s,a)+H_{o'}(s')]\ge\mathbb{E}[g(s,a)+H_{\mathrm{FIX}}(s')]$, because $o'$ is an admissible order at every successor. Evaluating at the initial state, where $H_{\mathrm{EDD}}=\mathrm{P3}$ and $H_{\mathrm{FIX}}=\VFIX$, gives \eqref{eq:rollout}; the lower bounds are Proposition~\ref{prop:order}.
 \end{proof}
 
 The base of P4 is a deterministic optimum at posterior-mean volumes. It is not the value of any policy, and it is not sequentially improving in general, because the mean of the successors' deterministic optima can exceed the deterministic optimum at the current means. Proposition~\ref{prop:rollout} therefore gives no guarantee for P4 or P4e. The data confirm the difference: on every solved instance of E3--E5, P5 and P5o satisfy \eqref{eq:rollout}, whereas P4 is worse than its natural benchmark P3 on \PfourWorseThree{} and P4e on \PfoureWorseThree{} of the \STwoCAllSolved{} instance--setting pairs of E5.
 
 \subsection{Certifying the order-adaptivity gap without solving the dynamic program}
 \label{sec:ir}
-The exact recursion limits $\VDP$ to short tours. Information relaxation \cite{brown2010} gives lower bounds on $\VDP$ that need only one deterministic problem per scenario. For a state $s$ with posterior row set $S$ and an action $a$, let $\mathbb{E}[\,\cdot\mid s,a]$ be the expectation over the outcome of $a$ under $S$; for a scenario $\xi$ let $g(s,a;\xi)$ and $s'(\xi)$ be the immediate cost and the successor when $\xi$ is the true scenario. For a real function $W$ on states, consider the two penalised inner problems
+The exact recursion limits $\VDP$ to short tours. Information relaxation \cite{brown2010} gives lower bounds on $\VDP$ that need only one deterministic problem per scenario. For a state $s$ with posterior row set $S$ and an action $a$, let $\mathbb{E}[\,\cdot\mid s,a]$ be the expectation over the outcome of $a$ under $S$; for a scenario $x$, one of the support points $x^1,\dots,x^R$ drawn with weights $w_r$, let $g(s,a;x)$ and $s'(x)$ be the immediate cost and the successor when $x$ is the true scenario. For a real function $W$ on states, consider the two penalised inner problems
 \begin{align}
-\mathrm{LB}_{\mathrm r}(W)&=\mathbb{E}_\xi\min_{a_0,a_1,\dots}\textstyle\sum_t\bigl[g(s_t,a_t;\xi)+\bar W_t-W(s_{t+1})\bigr],\label{eq:irr}\\
-\mathrm{LB}_{\mathrm e}(W)&=\mathbb{E}_\xi\min_{a_0,a_1,\dots}\textstyle\sum_t\bigl[\bar g_t+\bar W_t-W(s_{t+1})\bigr],\label{eq:ire}
+\mathrm{LB}_{\mathrm r}(W)&=\mathbb{E}_x\min_{a_0,a_1,\dots}\textstyle\sum_t\bigl[g(s_t,a_t;x)+\bar W_t-W(s_{t+1})\bigr],\label{eq:irr}\\
+\mathrm{LB}_{\mathrm e}(W)&=\mathbb{E}_x\min_{a_0,a_1,\dots}\textstyle\sum_t\bigl[\bar g_t+\bar W_t-W(s_{t+1})\bigr],\label{eq:ire}
 \end{align}
-where $\bar g_t=\mathbb{E}[g(s_t,a_t)\mid s_t,a_t]$, $\bar W_t=\mathbb{E}[W(s')\mid s_t,a_t]$, the minimum is over action sequences chosen with $\xi$ known, $s_{t+1}=s_{t+1}(\xi)$, and the posterior of $s_t$ is the set of rows that agree with $\xi$ on the areas revealed before $t$. In \eqref{eq:irr} the penalty corrects only the value of the successor; in \eqref{eq:ire} it also replaces the realised immediate cost by its conditional mean.
+where $\bar g_t=\mathbb{E}[g(s_t,a_t)\mid s_t,a_t]$, $\bar W_t=\mathbb{E}[W(s')\mid s_t,a_t]$, the minimum is over action sequences chosen with $x$ known, $s_{t+1}=s_{t+1}(x)$, and the posterior of $s_t$ is the set of rows that agree with $x$ on the areas revealed before $t$. In \eqref{eq:irr} the penalty corrects only the value of the successor; in \eqref{eq:ire} it also replaces the realised immediate cost by its conditional mean.
 
 \begin{theorem}
 \label{thm:ir}
@@ -274,10 +275,10 @@ For every $W$, both bounds are at most $\VDP$, and so is their maximum $\mathrm{
 \end{equation}
 \end{theorem}
 \begin{proof}
-Let $\pi$ be a non-anticipative policy with realised costs $g_t=g(s_t,a_t;\xi)$ along its path. The terms $Z^{\mathrm r}_t=\bar W_t-W(s_{t+1})$ and $Z^{\mathrm e}_t=\bar g_t+\bar W_t-g_t-W(s_{t+1})$ have conditional mean zero given the history up to $t$, because the posterior of $s_t$ is the conditional law of the scenario given that history. The horizon is bounded (Proposition~\ref{prop:rollout}), so $J_P(\pi)=\mathbb{E}\sum_t(g_t+Z_t)$ for either penalty. In each scenario the actions of $\pi$ form one feasible sequence of the inner minimum, and $g_t+Z^{\mathrm r}_t$ and $g_t+Z^{\mathrm e}_t$ are the brackets of \eqref{eq:irr} and \eqref{eq:ire}; hence $J_P(\pi)\ge\mathrm{LB}_{\mathrm r}(W)$ and $J_P(\pi)\ge\mathrm{LB}_{\mathrm e}(W)$, and taking $\pi$ optimal gives $\mathrm{LB}(W)\le\VDP$. With $W=0$, \eqref{eq:irr} is the perfect-information problem. With $W=V^*$, the Bellman inequality $\bar g_t+\mathbb{E}[V^*(s')\mid s_t,a_t]\ge V^*(s_t)$ makes every bracket of \eqref{eq:ire} at least $V^*(s_t)-V^*(s_{t+1})$, and the sum telescopes to at least $V^*(s_0)=\VDP$ because $V^*$ vanishes once the courier has returned with no task left; so $\mathrm{LB}_{\mathrm e}(V^*)\ge\VDP$, and equality follows. Finally $\VFIX\le U_o$ by definition.
+Let $\pi$ be a non-anticipative policy with realised costs $g_t=g(s_t,a_t;x)$ along its path. The terms $Z^{\mathrm r}_t=\bar W_t-W(s_{t+1})$ and $Z^{\mathrm e}_t=\bar g_t+\bar W_t-g_t-W(s_{t+1})$ have conditional mean zero given the history up to $t$, because the posterior of $s_t$ is the conditional law of the scenario given that history. Every policy ends after at most $2n+1$ decisions (proof of Proposition~\ref{prop:rollout}), so $\mathcal{J}_P(\pi)=\mathbb{E}\sum_t(g_t+Z_t)$ for either penalty. In each scenario the actions of $\pi$ form one feasible sequence of the inner minimum, and $g_t+Z^{\mathrm r}_t$ and $g_t+Z^{\mathrm e}_t$ are the brackets of \eqref{eq:irr} and \eqref{eq:ire}; hence $\mathcal{J}_P(\pi)\ge\mathrm{LB}_{\mathrm r}(W)$ and $\mathcal{J}_P(\pi)\ge\mathrm{LB}_{\mathrm e}(W)$, and taking $\pi$ optimal gives $\mathrm{LB}(W)\le\VDP$. With $W=0$, \eqref{eq:irr} is the perfect-information problem. With $W=V^*$, the Bellman inequality $\bar g_t+\mathbb{E}[V^*(s')\mid s_t,a_t]\ge V^*(s_t)$ makes every bracket of \eqref{eq:ire} at least $V^*(s_t)-V^*(s_{t+1})$, and the sum telescopes to at least $V^*(s_0)=\VDP$ because $V^*$ vanishes at the terminal state (convention of that proof); so $\mathrm{LB}_{\mathrm e}(V^*)\ge\VDP$, and equality follows. Finally $\VFIX\le U_o$ by definition.
 \end{proof}
 
-The realised version \eqref{eq:irr} is not tight in general, because a visit's cost depends on the volume that the visit reveals and the inner problem sees it before deciding; the expected version \eqref{eq:ire} removes this source of slack and is exact at the optimal value function. Both are cheap in our model, because the penalty vanishes for every action whose cost and successor are deterministic: returns, hand-offs, and visits to areas already revealed. Only the first visit to each area is penalised, so each inner problem is the perfect-information recursion with at most one modified step per area. Since a good fixed-order policy is close to optimal (E1--E5), we take $W=W_o$, the value function of the fixed-order policy along $o$, and choose $o$ by local search on $U_o$. E7 evaluates the certificate \eqref{eq:cert} on tours of 8 to 10 tasks, beyond the reach of the exact recursion.
+The realised version \eqref{eq:irr} is not tight in general, because a visit's cost depends on the volume that the visit reveals and the inner problem sees it before deciding; the expected version \eqref{eq:ire} removes this source of slack and is exact at the optimal value function, as for the value-function penalties of \cite{brown2010}. Both are cheap in our model, because the penalty vanishes for every action whose cost and successor are deterministic: returns, hand-offs, and visits to areas already revealed. Only the first visit to each area is penalised, so each inner problem is the perfect-information recursion with at most one modified step per area. Since a good fixed-order policy is close to optimal (E1--E5), we take $W=W_o$, the value function of the fixed-order policy along $o$, and choose $o$ by local search on $U_o$. E7 evaluates the certificate \eqref{eq:cert} on tours of 8 to 10 tasks, beyond the reach of the exact recursion.
 
 \section{Data and Experimental Design}
 \label{sec:design}
