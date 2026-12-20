@@ -137,3 +137,38 @@ instances. Each solve recomputes V_DP, P4, P5 (checked against the S2/S2b CSVs: 
 P4e. Ordering checks: every policy ≥ V_DP; P5o ≥ V_DP. Budget per solve 300 s; skips reported.
 Time rule: a pilot on 20 fixed instances at the S2b LaDe point decides; if S2b alone would exceed 10 h on 3 workers,
 reduce to 15 instances per city (decided before any contrast is computed). Report all settings run.
+
+## 10. Study S3 (manuscript E6): cost of ignoring cross-area dependence, with a certified bound (specified 2026-12-21, after S2c, before any S3 run)
+
+Reason: the manuscript needs a theory result that explains why cross-area learning is worth little, and a cleaner
+measure of it than P2 − P5 (P2 also ignores an area's own revealed value). Theory (manuscript Section "Theory"):
+
+- P = law of X (finite table, rows merged by value). Q = product of its marginals, Q = ⊗_α P_α (rows: all value
+  combinations of the marginal supports; weights: products of marginal probabilities).
+- π^P = the optimal DP policy under P (V_DP). π^Q = the optimal DP policy under Q, same action set and instance.
+  Both are deterministic maps from information states to actions; ties broken by the fixed order of PolicyEngine.choose
+  (visits by task index, then return, then hand-off of all, then area hand-offs by area index; strict improvement).
+- c(π, x) = realised cost of policy π when the true vector is x (deterministic). For x not in supp P, π^P is extended
+  to π̃^P: follow π^P while its posterior row set is non-empty; from the first stage where it would be empty, follow
+  π^Q (whose information state is tracked along the same path) to the end.
+- V_IND = Σ_{x ∈ supp P} P(x) c(π^Q, x): expected cost under the true law of the policy that is optimal when areas are
+  independent. V_IND − V_DP = cost of ignoring cross-area dependence (π^Q still uses each area's own revealed value).
+- Theorem: 0 ≤ V_IND − V_DP ≤ TV(P,Q) · osc(D), with D(x) = c(π^Q,x) − c(π̃^P,x) and osc = max − min over
+  supp P ∪ supp Q. Lemma: if areas are conditionally independent given a latent day D, 1 + χ²(P‖Q) =
+  E_{D,D'} Π_α (1 + κ_α(D,D')), and TV ≤ ½ √χ². Closed forms: three-level law 1 + χ² = (1/3)(1+2ρ²)^m + (2/3)(1−ρ²)^m;
+  spike law 1 + χ² = p²(1+u₁²)^m + 2p(1−p)(1−ρ²)^m + (1−p)²(1+u₀²)^m, u₁² = ρ²(1−p)/p, u₀² = ρ²p/(1−p); m = number of
+  non-degenerate areas (μ_α > 0).
+
+Samples and settings:
+- (a) LaDe empirical law: the S1 sample (300 tours, 60 per city), F = 8, λ = 1, the S1 action set (no area hand-off),
+  P = the day-aligned empirical table (rows merged by value). Skip (reason "product") if Q has more than 4,096 rows.
+- (b) E3 law: the 150 S2 instances, q = 0.5, all 27 (c, ρ, F) settings, area hand-off on; Q = the table at ρ = 0.
+- (c) E4 law: the same 150 instances, q = 0.5, all 24 (CV, ρ, F) settings, area hand-off on; Q = the table at ρ = 0.
+Budget 300 s per solve; state limit as before; skips reported with reasons.
+
+Per solved instance record: V_DP, V_Q (optimal value under Q), V_IND, TV, χ², osc_D, bound = TV·osc_D, rows of P and Q,
+m. Checks (tolerance 1e-9; any failure is a bug, not a result): V_DP reproduces the S1 / S2 / S2b checkpoint; V_IND ≥
+V_DP; V_IND − V_DP ≤ bound; Σ_x P(x) c(π^P,x) = V_DP and Σ_x Q(x) c(π^Q,x) = V_Q (path simulation against recursion);
+for (b) and (c) χ² equals the closed form; TV ≤ ½√χ².
+Report per setting: pooled share Σ(V_IND − V_DP)/Σ V_DP with day-cluster bootstrap interval, pooled bound share
+Σ bound/Σ V_DP, mean TV, share of instances with V_IND > V_DP. Report all settings run.
