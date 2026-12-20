@@ -24,7 +24,7 @@ RES = HERE.parent / "manuscript_results" / "seq"
 TAB = HERE / "tables"
 TAB.mkdir(exist_ok=True)
 NUMS = []
-VALUES = ("V_PI", "V_DP", "V_FIX", "V_FV", "V_EDD", "V_OL", "P2", "P3", "P4", "P5")
+VALUES = ("V_PI", "V_DP", "V_FIX", "V_FV", "V_EDD", "V_OL", "P2", "P3", "P4", "P5", "P5o", "P4e")
 CITY = {"jl": "Jilin", "yt": "Yantai", "sh": "Shanghai", "hz": "Hangzhou", "cq": "Chongqing"}
 
 
@@ -198,6 +198,98 @@ g2_city_hi = max(shares([r for r in g2 if r["city"] == c], {"fix": ("V_FIX", "V_
                  for c in ("jl", "yt", "sh", "hz", "cq"))
 num("GTwoFixCityHi", f"{100 * g2_city_hi:.2f}")
 
+# ---------------------------------------------------------------- S2c = E5 (base order x treatment of uncertainty)
+SPEC_C = {"p5": ("P5", "V_DP"), "p5o": ("P5o", "V_DP"), "p4e": ("P4e", "V_DP"), "p4": ("P4", "V_DP"),
+          "ord_dist": ("P5", "P5o"), "ord_mean": ("P4e", "P4"), "unc_edd": ("P4e", "P5"), "unc_opt": ("P4", "P5o")}
+C_COLS = ("p5", "p5o", "p4e", "p4", "ord_dist", "ord_mean", "unc_edd", "unc_opt")
+C_NAME = {"p5": "Pfive", "p5o": "Pfiveo", "p4e": "Pfoure", "p4": "Pfour", "ord_dist": "OrdDist",
+          "ord_mean": "OrdMean", "unc_edd": "UncEdd", "unc_opt": "UncOpt"}
+c_laws = (("STwoC", "s2c_s2_instances.csv", "s2c_s2_skipped.csv", "c"),
+          ("STwoBC", "s2c_instances.csv", "s2c_skipped.csv", "CV"))
+c_stats, c_rows_all = {}, {}
+for tag, f_ok, f_skip, _ in c_laws:
+    rows = load(f_ok)
+    with open(RES / f_skip, newline="") as f:
+        skip = list(csv.DictReader(f))
+    num(f"{tag}Solved", f"{len(rows):,}".replace(",", "{,}")); num(f"{tag}Skipped", str(len(skip)))
+    groups = defaultdict(list)
+    for r in rows:
+        groups[(r["c"], r["rho"], r["fee"], r["q"])].append(r)
+    keys = sorted(groups, key=lambda t: tuple(-float(x) if i == 2 else float(x) for i, x in enumerate(t)))
+    c_stats[tag] = {k: (len(groups[k]), shares(groups[k], SPEC_C)) for k in keys}
+    c_rows_all[tag] = rows
+    num(f"{tag}Settings", str(len(keys)))
+    for key in C_COLS:
+        v = [s[key][2] for _, s in c_stats[tag].values()]
+        num(f"{tag}{C_NAME[key]}Min", f"{100 * min(v):.2f}")
+        num(f"{tag}{C_NAME[key]}Max", f"{100 * max(v):.2f}")
+    # P5o: per-tour view (it is the closest rule to the optimum)
+    pos = [r for r in rows if r["P5o"] - r["V_DP"] > 1e-9]
+    num(f"{tag}PfiveoPos", str(len(pos)))
+    num(f"{tag}PfiveoInstMax", f"{100 * max((r['P5o'] - r['V_DP']) / r['V_DP'] for r in rows):.2f}")
+    num(f"{tag}PfiveoMaxFine", f"{100 * max(s['p5o'][2] for _, s in c_stats[tag].values()):.3f}")
+    # share of the P5 gap explained by the base order (distribution base), pooled over settings
+    num(f"{tag}OrdShareMin", f"{100 * min(s['ord_dist'][2] / s['p5'][2] for _, s in c_stats[tag].values()):.0f}")
+    # uncertainty effect with the optimised order: settings with interval above zero
+    num(f"{tag}UncOptPos", str(sum(1 for _, s in c_stats[tag].values() if s["unc_opt"][0] > 0)))
+    num(f"{tag}UncEddPos", str(sum(1 for _, s in c_stats[tag].values() if s["unc_edd"][0] > 0)))
+    num(f"{tag}UncEddNeg", str(sum(1 for _, s in c_stats[tag].values() if s["unc_edd"][1] < 0)))
+# reproduction of V_DP, P4, P5 against the E3/E4 checkpoints
+ref = {}
+for r in s2 + b_rows:
+    if r["q"] == "0.5":
+        ref[(r["c"], r["rho"], r["fee"], r["q"]) + ikey(r)] = r
+c_repro = 0.0
+c_viol = 0
+for rows in c_rows_all.values():
+    for r in rows:
+        k = (r["c"], r["rho"], r["fee"], r["q"]) + ikey(r)
+        if k in ref:
+            c_repro = max(c_repro, *(abs(r[x] - ref[k][x]) for x in ("V_DP", "P4", "P5")))
+        c_viol += sum(r["V_DP"] > r[x] + 1e-9 for x in ("P4", "P5", "P5o", "P4e"))
+tot_ok = sum(len(v) for v in c_rows_all.values())
+tot_skip = sum(len(list(csv.DictReader(open(RES / f, newline="")))) for _, _, f, _ in c_laws)
+num("STwoCAllSolved", f"{tot_ok:,}".replace(",", "{,}")); num("STwoCAllSkipped", str(tot_skip))
+num("STwoCAllSettings", str(sum(len(v) for v in c_stats.values())))
+import math
+allst = [st for v in c_stats.values() for _, st in v.values()]
+num("STwoCPfiveoAllMax", f"{math.ceil(100 * 100 * max(st['p5o'][2] for st in allst)) / 100:.2f}")
+num("STwoCUncAbsMax", f"{100 * max(abs(st[k][2]) for st in allst for k in ('unc_edd', 'unc_opt')):.2f}")
+num("STwoCOrdShareAllMin", f"{math.floor(100 * min(st['ord_dist'][2] / st['p5'][2] for st in allst)):.0f}")
+all_rows = [r for v in c_rows_all.values() for r in v]
+num("STwoCPfiveoPosAll", str(sum(1 for r in all_rows if r["P5o"] - r["V_DP"] > 1e-9)))
+num("STwoCPfiveoInstAllMax", f"{100 * max((r['P5o'] - r['V_DP']) / r['V_DP'] for r in all_rows):.2f}")
+num("STwoCRepro", "0" if c_repro == 0 else f"{c_repro:.1e}")
+num("STwoCViolations", str(c_viol))
+lade_c = c_stats["STwoBC"][("4.82", "0.17", "8.0", "0.5")][1]
+for key in C_COLS:
+    p, lo, hi = pct(lade_c[key]); m = "LadeC" + C_NAME[key]
+    num(m, p); num(m + "Lo", lo); num(m + "Hi", hi)
+
+
+def ctab(stats):
+    lines = []
+    for k, (n, s) in stats.items():
+        a, rho, fee, _ = k
+        lines.append(f"{float(a):g} & {float(rho):g} & {float(fee):g} & {n} & "
+                     + " & ".join(cell(s[x], 3 if x == "p5o" else 2, ci=False) for x in ("p5", "p5o", "p4e", "p4"))
+                     + " & " + " & ".join(cell(s[x], 2, ci=False) for x in ("ord_dist", "ord_mean", "unc_edd", "unc_opt"))
+                     + r" \\")
+    return "\n".join(lines) + "\n"
+
+
+write("tab_s2c_s2_full.tex", ctab(c_stats["STwoC"]))
+write("tab_s2c_full.tex", ctab(c_stats["STwoBC"]))
+summ = []
+for tag, label in (("STwoC", "E3 law"), ("STwoBC", "E4 law")):
+    vals = [[s[x][2] for _, s in c_stats[tag].values()] for x in C_COLS]
+    summ.append(f"{label} ({len(c_stats[tag])}) & " + " & ".join(
+        f"{100 * min(v):.{3 if x == 'p5o' else 2}f}--{100 * max(v):.{3 if x == 'p5o' else 2}f}" for x, v in zip(C_COLS, vals))
+        + r" \\")
+summ.append(r"LaDe point & " + " & ".join(cell(lade_c[x]) if x in ("ord_dist", "unc_opt") else cell(lade_c[x], 3 if x == "p5o" else 2, ci=False)
+                                         for x in C_COLS) + r" \\")
+write("tab_s2c.tex", "\n".join(summ) + "\n")
+
 # violations of the orderings, all studies
 viol = 0
 for rows in (s2, b_rows):
@@ -218,7 +310,7 @@ plt.rcParams.update({"font.family": "serif", "font.size": 8, "axes.spines.top": 
 labels = [("p4", "P4 CE look-ahead"), ("p2", "P2 prior rollout"), ("p5", "P5 posterior rollout"),
           ("p3", "P3 EDD recourse"), ("fv", "First-visit model"), ("ol", "Open-loop plan")]
 fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.6), sharey=True)
-for ax, (title, st) in zip(axes, (("S2: three-level law (54 settings)", st2), ("S2b: spike law (48 settings)", st2b))):
+for ax, (title, st) in zip(axes, (("E3: three-level law (54 settings)", st2), ("E4: spike law (48 grid points)", st2b))):
     for i, (k, lab) in enumerate(labels):
         v = np.array([100 * s[k][2] for _, s in st.values()])
         jit = np.linspace(-0.25, 0.25, len(v))
@@ -234,7 +326,7 @@ fig.tight_layout()
 fig.savefig(HERE / "fig_gaps.pdf")
 
 fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.4), sharey=True)
-for ax, (title, st) in zip(axes, (("S2", st2), ("S2b", st2b))):
+for ax, (title, st) in zip(axes, (("E3", st2), ("E4", st2b))):
     items = sorted(st.values(), key=lambda t: t[1]["p25"][2])
     x = np.arange(len(items))
     p = np.array([100 * s["p25"][2] for _, s in items])
