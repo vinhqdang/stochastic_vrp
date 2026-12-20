@@ -207,3 +207,17 @@ seconds. Checks (tolerance 1e-9): LB(0) ≤ LB(W_o)? (not guaranteed; report cou
 U_o ≥ V_FIX; a strong-duality test on toy instances in the test suite (LB(V*) = V_DP).
 Report: pooled certified share Σ cert / Σ LB(W_o) with day-cluster bootstrap, per city and by n; pooled Σ(U_o −
 LB(0))/Σ LB(0) for comparison; share of tours with cert ≤ 1 % of LB; on (a) the tightness of LB.
+
+### 11.1 Amendment (2026-12-21, before any S4 run)
+
+The implementation found that the strong-duality claim above is false for the inner problem with the realised
+immediate cost: a visit's cost depends on the volume that the visit reveals, and the penalty E[W(s')] − W(s'(ξ))
+does not correct it (counterexample: one task, capacity 1, volumes 0..5, fee 0: LB(V*) = 2.8585 < V_DP = 2.9583).
+Corrected definitions (both are martingale-difference penalties, so weak duality holds for both):
+- LB_r(W) (realised): inner cost g(s_t,a_t; ξ) + E[W(s') | s_t,a_t] − W(s_{t+1}(ξ)). LB_r(0) = V_PI. Not tight in general.
+- LB_e(W) (expected): inner cost E[g(s_t,a_t) + W(s') | s_t,a_t] − W(s_{t+1}(ξ)), i.e. the penalty also absorbs the
+  noise of the immediate cost. LB_e(V*) = V_DP (strong duality).
+- LB(W) = max(LB_r(W), LB_e(W)) ≤ V_DP; certificate U_o − LB(W_o). Record LB_r(W_o), LB_e(W_o), LB_r(0) = V_PI and
+  LB_e(0). Tests: weak duality for both; LB_r(0) = V_PI; LB_e(V*) = V_DP within 1e-9; LB_r(V*) ≤ V_DP.
+Only the first visit to an area carries a penalty in either variant (otherwise the successor and the cost are
+deterministic).
