@@ -253,11 +253,12 @@ num("STwoCAllSolved", f"{tot_ok:,}".replace(",", "{,}")); num("STwoCAllSkipped",
 num("STwoCAllSettings", str(sum(len(v) for v in c_stats.values())))
 import math
 allst = [st for v in c_stats.values() for _, st in v.values()]
-num("STwoCPfiveoAllMax", f"{math.ceil(100 * 100 * max(st['p5o'][2] for st in allst)) / 100:.2f}")
+num("STwoCPfiveoAllMax", f"{math.ceil(1000 * 100 * max(st['p5o'][2] for st in allst)) / 1000:.3f}")
 num("STwoCUncAbsMax", f"{100 * max(abs(st[k][2]) for st in allst for k in ('unc_edd', 'unc_opt')):.2f}")
-num("STwoCOrdShareAllMin", f"{math.floor(100 * min(st['ord_dist'][2] / st['p5'][2] for st in allst)):.0f}")
+num("STwoCOrdShareAllMin", f"{math.floor(1000 * min(st['ord_dist'][2] / st['p5'][2] for st in allst)) / 10:.1f}")
 all_rows = [r for v in c_rows_all.values() for r in v]
 num("STwoCPfiveoPosAll", str(sum(1 for r in all_rows if r["P5o"] - r["V_DP"] > 1e-9)))
+num("STwoCPfiveoPosTours", str(len({ikey(r) for r in all_rows if r["P5o"] - r["V_DP"] > 1e-9})))
 num("STwoCPfiveoInstAllMax", f"{100 * max((r['P5o'] - r['V_DP']) / r['V_DP'] for r in all_rows):.2f}")
 num("STwoCRepro", "0" if c_repro == 0 else f"{c_repro:.1e}")
 num("STwoCViolations", str(c_viol))
