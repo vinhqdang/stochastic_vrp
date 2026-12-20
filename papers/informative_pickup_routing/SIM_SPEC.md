@@ -242,3 +242,10 @@ whose workers were killed by the kernel when the machine ran out of memory; the 
 result and was stopped after one solved tour. The pilot is rerun alone, with the same budget and state limit,
 2 workers and an address-space cap of 5.5 GB per worker (`--mem-gb 5.5`); a tour that reaches the cap is recorded
 as a skip with reason MemoryError and counts as unsolved in the 6-of-10 rule.
+
+Second note to 11.2 (2026-12-20). With the 5.5 GB cap the pilot solved 1 of 10 tours; the other 9 stopped with
+MemoryError. A probe of one of them (cq, courier 5579) without a cap solved it in 205 s with a peak of 9.0 GB,
+so the cap, not the time budget or the state limit, decided the outcome. The pilot is rerun once more, after the
+validation run has finished, with 1 worker and a 12 GB cap (`--workers 1 --mem-gb 12`), same budget and state
+limit. The 5.5 GB attempt is kept as `s4_long_pilot_n77_cap55_*`. The 6-of-10 rule applies to the 12 GB rerun;
+whatever it gives, the manuscript reports the memory needed per tour, since memory is what limits the method.
