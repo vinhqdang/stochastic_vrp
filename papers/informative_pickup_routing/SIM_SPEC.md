@@ -236,3 +236,9 @@ bounds is made. Instead:
    states that certificates were computed for tours up to the size the inner recursion can handle.
 3. Skipped tours are counted and reported; the solved subset is not described as representative of
    longer tours.
+
+Note to 11.2 (2026-12-20, before the pilot was rerun). The first attempt at the 7-task pilot ran alongside S3,
+whose workers were killed by the kernel when the machine ran out of memory; the S4 pool then waited for a lost
+result and was stopped after one solved tour. The pilot is rerun alone, with the same budget and state limit,
+2 workers and an address-space cap of 5.5 GB per worker (`--mem-gb 5.5`); a tour that reaches the cap is recorded
+as a skip with reason MemoryError and counts as unsolved in the 6-of-10 rule.

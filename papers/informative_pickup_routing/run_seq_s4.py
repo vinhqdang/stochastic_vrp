@@ -180,6 +180,17 @@ def join_reference(rows, ref):
 
 
 # ----- solve ------------------------------------------------------------------------------------------------------
+MEM_LIMIT_BYTES = None
+
+
+def _init_worker():
+    """Cap the worker's address space so that running out of memory raises MemoryError (recorded as a skip)
+    instead of the kernel killing the worker and the pool waiting for a lost result."""
+    if MEM_LIMIT_BYTES:
+        import resource
+        resource.setrlimit(resource.RLIMIT_AS, (MEM_LIMIT_BYTES, MEM_LIMIT_BYTES))
+
+
 def _solve(job):
     """Worker: certify one tour under the time budget.  Returns (status, job, payload)."""
     part, inst = job
@@ -192,6 +203,8 @@ def _solve(job):
     except D.StateLimitExceeded as exc:
         print(f"STATES tour: {exc}", flush=True)
         return "states", job, timer.perf_counter() - started
+    except MemoryError:
+        return "error", job, (timer.perf_counter() - started, "MemoryError: worker memory cap reached")
     except Exception as exc:  # recorded as an error skip with its message; never silently dropped
         return "error", job, (timer.perf_counter() - started, f"{type(exc).__name__}: {exc}")
     return "ok", job, out
@@ -358,11 +371,15 @@ def main(argv=None):
     parser.add_argument("--summary-only", action="store_true")
     parser.add_argument("--n-range", default=None, help="long part only: task range lo,hi (SIM_SPEC 11.2)")
     parser.add_argument("--budget", type=float, default=None, help="seconds per tour (default 900)")
+    parser.add_argument("--mem-gb", type=float, default=None, help="address-space cap per worker in GB")
     parser.add_argument("--state-limit", type=int, default=None, help="inner-recursion state limit")
     args = parser.parse_args(argv)
     global TIME_BUDGET
     if args.budget is not None:
         TIME_BUDGET = float(args.budget)
+    global MEM_LIMIT_BYTES
+    if args.mem_gb is not None:
+        MEM_LIMIT_BYTES = int(args.mem_gb * 2**30)
     if args.state_limit is not None:
         I.STATE_LIMIT = int(args.state_limit)
     n_range = None
@@ -410,7 +427,7 @@ def main(argv=None):
         t_jobs = timer.perf_counter()
         try:
             ctx = multiprocessing.get_context("fork")
-            with ctx.Pool(processes=max(1, args.workers)) as pool:
+            with ctx.Pool(processes=max(1, args.workers), initializer=_init_worker) as pool:
                 for k, (status, job, payload) in enumerate(pool.imap_unordered(_solve, todo, chunksize=1), 1):
                     _, inst = job
                     if status == "ok":
