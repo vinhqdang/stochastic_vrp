@@ -249,3 +249,10 @@ so the cap, not the time budget or the state limit, decided the outcome. The pil
 validation run has finished, with 1 worker and a 12 GB cap (`--workers 1 --mem-gb 12`), same budget and state
 limit. The 5.5 GB attempt is kept as `s4_long_pilot_n77_cap55_*`. The 6-of-10 rule applies to the 12 GB rerun;
 whatever it gives, the manuscript reports the memory needed per tour, since memory is what limits the method.
+
+Third note to 11.2 (2026-12-21, 05:20 GMT+7). The 12 GB rerun of the 7-task pilot solved 9 of 10 tours (mean 214 s
+per solved tour, peak resident memory 12.0 GB; the jl tour of courier 10781 reached the cap after 43 s, although it
+solved in the 5.5 GB run: the local search stops at 120 s, so the order it returns, and hence the memory, can vary
+between runs). The rule is met, so the full long part runs now: 7 tasks, 10 tours per city, 1 worker, 1800 s,
+10,000,000 states, 12 GB (`--per-city 10 --workers 1 --mem-gb 12`), outputs `s4_long_n77_*`, resident memory
+sampled every 15 s in `s4_long_n77_rss.log`. The pilot outputs are kept as `s4_long_pilot_n77_*`.
