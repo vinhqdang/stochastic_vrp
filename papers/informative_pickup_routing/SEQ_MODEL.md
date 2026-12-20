@@ -199,3 +199,20 @@ submitted code already used).
   simplest rollout (P4) is the best policy tested. Files: `sim_law.py` (spike law),
   `seq_policies.py` (product weights), `run_seq_s2.py` (study config; S2 reproduced),
   `run_seq_s2b.py`, `test_sim_law.py`, `test_seq_s2b.py`, `manuscript_results/seq/s2b_*`.
+- 2026-12-21 — **S2c (manuscript E5; SIM_SPEC §9): base order × treatment of uncertainty.** Two new
+  one-step look-ahead rules complete a 2×2 with P5 and P4: P5o (base = best fixed order with
+  adaptive recourse under the posterior, i.e. V_FIX from the successor state) and P4e
+  (deterministic optimum at posterior means with the order restricted to EDD). Same 150
+  instances, q = 0.5: 24 spike-law settings (3,492 solved / 108 state skips) and 27 three-level
+  settings (3,564 / 486); zero time-outs, zero ordering violations; V_DP, P4, P5 reproduce the
+  S2/S2b checkpoints exactly (max difference 0); 479 tests. Result: the base order explains the
+  P4–P5 gap. P5 − P5o is 1.32–1.53 % (three-level) and 1.57–1.73 % (spike), ≥ 99 % of P5's gap
+  in every setting; P5o is at most 0.01 % above V_DP pooled in all 51 settings (above V_DP on 3
+  of 7,056 tours, max 0.03 % of a tour). Treatment of volumes is second order: P4 − P5o is
+  0.00–0.28 % / 0.15–0.49 % (distributions better; interval above zero in 9/27 and 24/24),
+  P4e − P5 is 0.00–0.07 % / 0.04–0.41 %. LaDe point: order effect 1.71 % [1.08, 2.49], volumes
+  effect with optimised order 0.32 % [0.14, 0.60]. Reading: the best rule tested is a rollout of
+  the best fixed order; P4 beats P5 because of its base order, not because it ignores
+  uncertainty, and no learning enters these contrasts. Bug fixed during the run: checkpoint
+  loader did not convert P5o/P4e (summary step only). Files: `run_seq_s2c.py`,
+  `test_seq_s2c.py`, `seq_policies.py` (EXTRA kinds), `manuscript_results/seq/s2c_*`.
