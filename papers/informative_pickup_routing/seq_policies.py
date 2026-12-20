@@ -26,6 +26,11 @@ known area at a time by area index; a candidate replaces the incumbent only when
       returns and hand-offs are chosen with the posterior, valued by the EDD recourse of P5 (seq_dp.fixed_value).  Its value
       equals the optimal value of the EDD-restricted recourse problem, so P3 >= V_FIX.
 
+  S2c variants (SIM_SPEC section 9; requested with `kinds`, not in POLICIES):
+   P5o  base = min over all orders of the remaining tasks of the fixed-order recursion under the posterior S (P5 base
+       with the best order instead of EDD).
+   P4e  base = P4 base with visits restricted to the EDD head of the remaining tasks (returns and hand-offs free).
+
 Ordering that must hold: every policy value >= V_DP (tolerance 1e-9), since every policy uses only DP actions and is
 non-anticipative.  P3 >= V_FIX (EDD is one fixed order).  On a single-row table P4 = V_DP (its base is then the optimum);
 P2, P3 and P5 are equal to V_DP only when the EDD-based recourse is optimal (not in general).
@@ -34,12 +39,16 @@ P2, P3 and P5 are equal to V_DP only when the EDD-based recourse is optimal (not
 from __future__ import annotations
 
 import dataclasses
+import itertools
 
 import numpy as np
 
 import seq_dp as D
 
 POLICIES = ("P2", "P3", "P4", "P5")
+# S2c variants (SIM_SPEC section 9); evaluated only when requested through the `kinds` argument.
+EXTRA = ("P5o", "P4e")
+ALL_KINDS = POLICIES + EXTRA
 COST_KM = D.COST_KM
 
 
@@ -58,6 +67,8 @@ class PolicyEngine:
         self.memo_fix = {}          # EDD recourse under the posterior (P5 base, P3 base and value)
         self.memo_prod = {}         # EDD recourse under the product law (P2 base)
         self._w4 = {}               # posterior row set -> (mean volumes, W memo) for the P4 base
+        self._w4e = {}              # the same for the P4e base (EDD head only; its own memo)
+        self._min_orders = {}       # (remaining tasks, loc, t, load, S) -> min over orders (P5o base)
 
     # ----- helpers --------------------------------------------------------------------------------------------
     def unvisited(self, mask):
@@ -76,18 +87,21 @@ class PolicyEngine:
                 vm.append(1.0 + mean_x / s.nA[a])
         return vm
 
-    def _w4_for(self, S):
-        hit = self._w4.get(S)
+    def _w4_for(self, S, head_only=False):
+        store = self._w4e if head_only else self._w4
+        hit = store.get(S)
         if hit is None:
             hit = (self._mean_volumes(S), {})
-            self._w4[S] = hit
+            store[S] = hit
         return hit
 
-    def mean_optimum(self, mask, loc, t, load, S):
+    def mean_optimum(self, mask, loc, t, load, S, head_only=False):
         """P4 base: deterministic optimum of the remaining tasks at posterior-mean volumes (all orders; returns and
-        hand-offs; the same action set as the perfect-information recursion)."""
+        hand-offs; the same action set as the perfect-information recursion).
+        head_only=True (P4e base): visits are restricted to the EDD head of the remaining tasks; returns and hand-offs
+        stay free.  Separate memo from the P4 base."""
         s = self.s
-        vm, memo = self._w4_for(S)
+        vm, memo = self._w4_for(S, head_only)
         Dn = s.D
 
         def W(mk, lc, tt, ld):
@@ -106,7 +120,7 @@ class PolicyEngine:
                 for a, ts in s.handoff_groups(U):
                     bits = sum(1 << j for j in ts)
                     best = min(best, s.driver_cost(ts, tt) + W(mk | bits, lc, tt, ld))
-                for j in U:
+                for j in (s.edd_order(U)[:1] if head_only else U):
                     c, comp, ln = s.visit(lc, tt, ld, j, vm[j])
                     best = min(best, c + W(mk | (1 << j), j, comp, ln))
                 val = best
@@ -127,7 +141,23 @@ class PolicyEngine:
             return s.fixed_value(self.memo_fix, s.edd_order(U), loc, t, load, S)
         if kind == "P4":
             return self.mean_optimum(mask, loc, t, load, S)
+        if kind == "P5o":
+            return self.best_order_value(mask, loc, t, load, S)
+        if kind == "P4e":
+            return self.mean_optimum(mask, loc, t, load, S, head_only=True)
         raise ValueError(kind)
+
+    def best_order_value(self, mask, loc, t, load, S):
+        """P5o base: min over all orders of the remaining tasks of the fixed-order recursion under the current posterior S
+        (returns and hand-offs adaptive).  The EDD order is one of the orders, so this is at most the P5 base."""
+        key = (mask, loc, round(t, 3), round(load, 6), S)
+        hit = self._min_orders.get(key)
+        if hit is None:
+            s = self.s
+            U = tuple(self.unvisited(mask))
+            hit = min(s.fixed_value(self.memo_fix, perm, loc, t, load, S) for perm in itertools.permutations(U))
+            self._min_orders[key] = hit
+        return hit
 
     # ----- policy value ---------------------------------------------------------------------------------------
     def choose(self, kind, mask, loc, t, load, S):
@@ -162,7 +192,7 @@ class PolicyEngine:
     def value(self, kind):
         """Expected realised cost of policy `kind` from the start state (over the true table), by recursion over the
         states the policy reaches."""
-        if kind not in POLICIES:
+        if kind not in ALL_KINDS:
             raise ValueError(kind)
         s = self.s
         Dn = s.D
@@ -239,8 +269,9 @@ def make_product_solver(inst: D.Instance, product_prior, driver_fee, deadline=No
 
 
 def policy_values(inst: D.Instance, product_prior, driver_fee=D.DRIVER_FEE, deadline=None,
-                  product_weights=None) -> dict:
-    """Values of P2-P5 for one instance with its scenario table in `inst.prior` / `inst.weights`.
+                  product_weights=None, kinds=POLICIES) -> dict:
+    """Values of the policies `kinds` (default P2-P5; S2c adds P5o, P4e) for one instance with its scenario table in
+    `inst.prior` / `inst.weights`.
 
     product_prior: (3^m, m) matrix of all level vectors' area counts (sim_law.merged_table at rho = 0), or the
     (2^m, m) spike-law matrix (sim_law.spike_merged_table at rho = 0) with its probabilities as product_weights.
@@ -248,4 +279,4 @@ def policy_values(inst: D.Instance, product_prior, driver_fee=D.DRIVER_FEE, dead
     s = D._Solver(inst, deadline, driver_fee=driver_fee, area_handoff=True)
     sp = make_product_solver(inst, product_prior, driver_fee, deadline, product_weights=product_weights)
     eng = PolicyEngine(s, sp)
-    return {k: eng.value(k) for k in POLICIES}
+    return {k: eng.value(k) for k in kinds}
