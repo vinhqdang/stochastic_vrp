@@ -86,9 +86,11 @@ def make_instances_range(cell, centres, lo, hi, max_areas=MAX_AREAS):
                          areas=known, n_area=[int(cell.n_area[a]) for a in known], prior=prior)
 
 
-def build_long_sample(data_dir, cities, per_city):
-    """Long-tour instances per city as G2 builds them (8..10 tasks, at most 3 known areas), sampled with seed 0."""
-    lo, hi = TASK_RANGE["long"]
+def build_long_sample(data_dir, cities, per_city, n_range=None):
+    """Long-tour instances per city as G2 builds them (8..10 tasks, at most 3 known areas), sampled with seed 0.
+
+    n_range=(lo, hi) overrides the task range (SIM_SPEC section 11.2)."""
+    lo, hi = n_range if n_range is not None else TASK_RANGE["long"]
     chosen, eligible = {}, {}
     for city in cities:
         csv_path = data_dir / f"pickup_{city}.csv"
@@ -101,10 +103,10 @@ def build_long_sample(data_dir, cities, per_city):
     return chosen, eligible
 
 
-def build_sample(part, data_dir, cities, per_city):
+def build_sample(part, data_dir, cities, per_city, n_range=None):
     if part == "validation":
         return S1.build_sample(data_dir, cities, per_city)
-    return build_long_sample(data_dir, cities, per_city)
+    return build_long_sample(data_dir, cities, per_city, n_range)
 
 
 # ----- keys, checkpoints, rows ------------------------------------------------------------------------------------
@@ -250,8 +252,8 @@ def write_summary(path, part, prefix, chosen, eligible, cities, solved, skipped,
         "SIM_SPEC section 11 and 11.1)", "",
         "Per tour: U_o = best fixed-order value (local search from EDD and nearest-neighbour orders), LB_R = LB_r(W_o) "
         "(realised cost), LB_E = LB_e(W_o) (expected cost), LB_R0 = LB_r(0) = V_PI, LB_E0 = LB_e(0), LB = max(LB_R, LB_E), "
-        "cert = U_o - LB.  F = 8, no area hand-off, 900 s budget per tour, state limit "
-        f"{D.STATE_LIMIT}.", "",
+        f"cert = U_o - LB.  F = 8, no area hand-off, {TIME_BUDGET:.0f} s budget per tour, state limit "
+        f"{I.STATE_LIMIT}.", "",
         "Shares are pooled over solved tours (sums), with day-cluster bootstrap 95 % intervals (10,000 resamples of "
         "calendar dates, seed 0).", "",
         "## Counts", "",
@@ -354,7 +356,21 @@ def main(argv=None):
     parser.add_argument("--workers", type=int, default=WORKERS)
     parser.add_argument("--max-jobs", type=int, default=None, help="quick test: at most this many new tours")
     parser.add_argument("--summary-only", action="store_true")
+    parser.add_argument("--n-range", default=None, help="long part only: task range lo,hi (SIM_SPEC 11.2)")
+    parser.add_argument("--budget", type=float, default=None, help="seconds per tour (default 900)")
+    parser.add_argument("--state-limit", type=int, default=None, help="inner-recursion state limit")
     args = parser.parse_args(argv)
+    global TIME_BUDGET
+    if args.budget is not None:
+        TIME_BUDGET = float(args.budget)
+    if args.state_limit is not None:
+        I.STATE_LIMIT = int(args.state_limit)
+    n_range = None
+    if args.n_range:
+        if args.part != "long":
+            parser.error("--n-range applies to the long part only")
+        lo, hi = (int(v) for v in args.n_range.split(","))
+        n_range = (lo, hi)
     part = args.part
     cities = [c.strip() for c in args.cities.split(",") if c.strip()]
     for c in cities:
@@ -367,12 +383,14 @@ def main(argv=None):
     out_dir = args.out_dir
     out_dir.mkdir(parents=True, exist_ok=True)
     prefix = f"s4_{part}_pilot" if pilot_n is not None else f"s4_{part}"
+    if n_range is not None:
+        prefix += f"_n{n_range[0]}{n_range[1]}"
     inst_path = out_dir / f"{prefix}_instances.csv"
     skip_path = out_dir / f"{prefix}_skipped.csv"
     summary_path = out_dir / f"{prefix}_summary.md"
     t_run = timer.perf_counter()
 
-    chosen, eligible = build_sample(part, args.data_dir, cities, per_city)
+    chosen, eligible = build_sample(part, args.data_dir, cities, per_city, n_range)
     if pilot_n is not None:
         per = max(1, pilot_n // len(cities))
         chosen = {c: chosen[c][:per] for c in cities}

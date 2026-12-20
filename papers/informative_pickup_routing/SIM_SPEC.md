@@ -221,3 +221,18 @@ Corrected definitions (both are martingale-difference penalties, so weak duality
   LB_e(0). Tests: weak duality for both; LB_r(0) = V_PI; LB_e(V*) = V_DP within 1e-9; LB_r(V*) ≤ V_DP.
 Only the first visit to an area carries a penalty in either variant (otherwise the successor and the cost are
 deterministic).
+
+### 11.2 Amendment (2026-12-20, before any full S4 run): long part
+
+The long pilot as specified (8–10 tasks, 900 s, 2,000,000 states per inner recursion) solved 0 of 10 tours
+(3 over time, 7 over the state limit; `s4_long_pilot_*`). The inner per-row recursion keys on the realised
+arrival time, so its state count grows quickly with the number of tasks. No change to the recursion or the
+bounds is made. Instead:
+
+1. Feasibility pilot at 7 tasks (`--n-range 7,7`), 2 tours per city, 1 worker, budget 1800 s, state limit
+   10,000,000 (`--budget 1800 --state-limit 10000000`). 7 tasks is one more than the largest validation tour.
+2. If at least 6 of 10 pilot tours solve, the full long part is 7 tasks, 10 tours per city, same budget and
+   limit, run after S3 finishes. Otherwise the long part is reported as the pilot only, and the manuscript
+   states that certificates were computed for tours up to the size the inner recursion can handle.
+3. Skipped tours are counted and reported; the solved subset is not described as representative of
+   longer tours.
