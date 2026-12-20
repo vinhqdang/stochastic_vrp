@@ -110,3 +110,30 @@ bootstrap, 1 % criterion, report all settings) is as in S2.
 - Grid (48 settings): CV ∈ {4.82, 2.41} × ρ ∈ {0, 0.17 (LaDe), 0.5, 0.9} × F ∈ {8, 1, 0.25}
   × q ∈ {0.5, 0.8}. LaDe point: CV 4.82, ρ 0.17, F 8, q 0.5.
 - Same 150 instances as S2 (30 per city, seed 0).
+
+## 9. Study S2c (manuscript E5): base order × treatment of uncertainty (specified 2026-12-20, after S2 and S2b, before any S2c run)
+
+Reason: in S2 and S2b the certainty-equivalent look-ahead P4 beats the posterior rollout P5 everywhere, but P4 and P5
+differ in the order of their base (all orders vs EDD) and in how the base treats volumes (posterior means vs the
+posterior distribution). S2c crosses the two factors so the manuscript can attribute the gap.
+
+Policies (one-step look-ahead over the full action set with area hand-off, exactly as P4/P5 in §5; only the base
+value of the successor state changes):
+
+| Id | Base order | Volumes in the base | Base value of a successor state |
+|---|---|---|---|
+| P5 (existing) | EDD | posterior distribution | EDD recourse under the posterior S (`fixed_value` on the EDD order) |
+| P5o (new) | best fixed order | posterior distribution | min over all orders of the remaining tasks of `fixed_value` under S (V_FIX from that state) |
+| P4e (new) | EDD | posterior means | deterministic optimum at posterior-mean volumes with the visit order restricted to EDD (returns, hand-offs and area hand-offs free) |
+| P4 (existing) | all orders | posterior means | deterministic optimum at posterior-mean volumes (all orders) |
+
+Contrasts (as shares of Σ V_DP, day-cluster bootstrap as before), per setting:
+- order effect: P5 − P5o (distribution) and P4e − P4 (means);
+- uncertainty effect: P4e − P5 (EDD) and P4 − P5o (optimised order); positive = the distribution-based base is better;
+- interaction: (P5 − P5o) − (P4e − P4).
+
+Settings: S2b at q = 0.5 (24 settings) first; then S2 at q = 0.5 (27 settings) if the time rule allows. Same 150
+instances. Each solve recomputes V_DP, P4, P5 (checked against the S2/S2b CSVs: must agree within 1e-9) plus P5o and
+P4e. Ordering checks: every policy ≥ V_DP; P5o ≥ V_DP. Budget per solve 300 s; skips reported.
+Time rule: a pilot on 20 fixed instances at the S2b LaDe point decides; if S2b alone would exceed 10 h on 3 workers,
+reduce to 15 instances per city (decided before any contrast is computed). Report all settings run.
