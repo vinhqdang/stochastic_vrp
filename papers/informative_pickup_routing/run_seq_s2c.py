@@ -140,6 +140,16 @@ def violations_of(rows):
     return {name: sum(r[lo] > r[hi] + TOL for r in rows) for name, lo, hi in CHECKS}
 
 
+def load_rows(path):
+    """S2.load_csv plus the two S2c value columns (P5o, P4e)."""
+    rows = S2.load_csv(path)
+    for r in rows:
+        for k in ("P5o", "P4e"):
+            if k in r and r[k] != "":
+                r[k] = float(r[k])
+    return rows
+
+
 def setting_rows(rows, setting):
     c, rho, fee, q = setting
     return [r for r in rows if (r["c"], r["rho"], r["fee"], r["q"]) == (c, rho, fee, q)]
@@ -336,7 +346,7 @@ def main(argv=None):
 
     sampled = {S2._skey(c, rho, fee, q, inst) for (c, rho, fee, q) in settings for city in cities
                for inst in chosen[city]}
-    solved = [r for r in S2.load_csv(inst_path) if S2._key(r["c"], r["rho"], r["fee"], r["q"], r["city"], r["region"],
+    solved = [r for r in load_rows(inst_path) if S2._key(r["c"], r["rho"], r["fee"], r["q"], r["city"], r["region"],
                                                            r["day"], r["hour"], r["courier"]) in sampled]
     skipped = [r for r in S2.load_csv(skip_path) if S2._key(r["c"], r["rho"], r["fee"], r["q"], r["city"], r["region"],
                                                              r["day"], r["hour"], r["courier"]) in sampled]

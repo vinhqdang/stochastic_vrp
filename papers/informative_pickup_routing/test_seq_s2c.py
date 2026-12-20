@@ -231,3 +231,16 @@ def test_s2c_grids_have_expected_sizes():
     assert len(C.SPIKE_SETTINGS) == 24 and C.LADE_POINT in C.SPIKE_SETTINGS
     assert len(C.S2_SETTINGS) == 27
     assert all(s[3] == 0.5 for s in C.SPIKE_SETTINGS + C.S2_SETTINGS)
+
+
+def test_load_rows_converts_s2c_columns_and_setting_stats_runs(tmp_path):
+    import run_seq_s2c as R
+    path = tmp_path / "rows.csv"
+    head = "c,rho,fee,q,city,region,day,hour,courier,n_tasks,n_areas,R,capacity,V_DP,P4,P5,P5o,P4e,states,seconds\n"
+    body = "".join(f"4.82,0.0,8.0,0.5,jl,1,08-0{d},10,7,3,2,4,5.0,1.0,1.1,1.2,1.05,1.15,10,0.01\n"
+                   for d in (1, 2, 3))
+    path.write_text(head + body, encoding="utf-8")
+    rows = R.load_rows(path)
+    assert all(isinstance(r[k], float) for r in rows for k in ("P5o", "P4e", "V_DP"))
+    st = R.setting_stats(rows)
+    assert st is not None
