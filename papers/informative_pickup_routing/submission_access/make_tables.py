@@ -1,0 +1,235 @@
+"""Tables, figures and in-text numbers of the IEEE Access manuscript, from the result CSVs of manuscript_results/seq/.
+
+Run from this directory with the project venv:  python make_tables.py
+Outputs: tables/*.tex, numbers.tex, fig_gaps.pdf, fig_contrast.pdf.  Never edit those files by hand.
+
+All shares are pooled ratios sum(numerator) / sum(V_DP) over the solved instances of a setting, in percent.
+Intervals: day-cluster bootstrap (10,000 resamples of LaDe calendar dates pooled over cities, seed 0), the same
+estimator as the study runners (run_seq_s1.bootstrap_shares).
+"""
+from __future__ import annotations
+
+import csv
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from run_seq_s1 import bootstrap_shares  # noqa: E402
+
+RES = HERE.parent / "manuscript_results" / "seq"
+TAB = HERE / "tables"
+TAB.mkdir(exist_ok=True)
+NUMS = []
+VALUES = ("V_PI", "V_DP", "V_FIX", "V_FV", "V_EDD", "V_OL", "P2", "P3", "P4", "P5")
+CITY = {"jl": "Jilin", "yt": "Yantai", "sh": "Shanghai", "hz": "Hangzhou", "cq": "Chongqing"}
+
+
+def load(name):
+    with open(RES / name, newline="") as f:
+        rows = list(csv.DictReader(f))
+    for r in rows:
+        for k in VALUES:
+            if k in r and r[k] != "":
+                r[k] = float(r[k])
+    return rows
+
+
+def ikey(r):
+    return (r["city"], r["region"], r["day"], str(r["hour"]), r["courier"])
+
+
+def pct(res, d=2):
+    lo, hi, p, _ = res
+    return f"{100 * p:.{d}f}", f"{100 * lo:.{d}f}", f"{100 * hi:.{d}f}"
+
+
+def cell(res, d=2, ci=True):
+    p, lo, hi = pct(res, d)
+    return f"{p} [{lo}, {hi}]" if ci else p
+
+
+def num(name, value):
+    NUMS.append(f"\\newcommand{{\\{name}}}{{{value}}}")
+
+
+def shares(rows, spec):
+    den = lambda r: r["V_DP"]
+    return bootstrap_shares(rows, {k: ((lambda a, b: (lambda r: r[a] - r[b]))(a, b), den) for k, (a, b) in spec.items()})
+
+
+def write(name, text):
+    (TAB / name).write_text(text + "\\bottomrule\n")
+
+
+# ---------------------------------------------------------------- G2 (LaDe, exact DP)
+g2 = load("g2_instances.csv")
+spec_g2 = {"fix": ("V_FIX", "V_DP"), "pi": ("V_DP", "V_PI"), "fv": ("V_FV", "V_DP"), "edd": ("V_EDD", "V_DP")}
+lines = []
+for c in ("jl", "yt", "sh", "hz", "cq", None):
+    rows = [r for r in g2 if c is None or r["city"] == c]
+    s = shares(rows, spec_g2)
+    name = CITY[c] if c else "\\textbf{Pooled}"
+    lines.append(f"{name} & {len(rows)} & {np.mean([r['V_DP'] for r in rows]):.3f} & "
+                 + " & ".join(cell(s[k]) for k in ("fix", "pi", "fv", "edd")) + r" \\")
+    if c is None:
+        num("GTwoN", f"{len(rows):,}".replace(",", "{,}"))
+        num("GTwoMeanDP", f"{np.mean([r['V_DP'] for r in rows]):.3f}")
+        for k, m in (("fix", "GTwoFix"), ("pi", "GTwoPI"), ("fv", "GTwoFV"), ("edd", "GTwoEDD")):
+            p, lo, hi = pct(s[k], 2)
+            num(m, p); num(m + "Lo", lo); num(m + "Hi", hi)
+write("tab_g2.tex", "\n".join(lines) + "\n")
+
+# ---------------------------------------------------------------- S1 (LaDe, fee x stretch)
+s1 = load("s1_instances.csv")
+for r in s1:
+    r["first_handoff"] = float(r["first_handoff"]) if r["first_handoff"] not in ("", "None") else 0.0
+lines = []
+s1_ol, s1_fix = [], []
+for fee in ("8.0", "1.0", "0.25"):
+    for lam in ("1.0", "4.0", "16.0"):
+        rows = [r for r in s1 if r["fee"] == fee and r["lam"] == lam]
+        s = shares(rows, {"ol": ("V_OL", "V_DP"), "fix": ("V_FIX", "V_DP"), "pi": ("V_DP", "V_PI")})
+        ho = 100 * np.mean([r["first_handoff"] for r in rows])
+        lines.append(f"{float(fee):g} & {float(lam):g} & {len(rows)} & " + " & ".join(cell(s[k]) for k in ("ol", "fix", "pi"))
+                     + f" & {ho:.1f}" + r" \\")
+        s1_ol.append(s["ol"][2]); s1_fix.append(s["fix"][2])
+        if fee == "8.0" and lam == "1.0":
+            p, lo, hi = pct(s["ol"]); num("SOneOL", p); num("SOneOLLo", lo); num("SOneOLHi", hi)
+            p, lo, hi = pct(s["pi"]); num("SOnePI", p)
+        if fee == "0.25" and lam == "16.0":
+            p, lo, hi = pct(s["ol"]); num("SOneOLmax", p); num("SOneOLmaxLo", lo); num("SOneOLmaxHi", hi)
+            p, lo, hi = pct(s["pi"]); num("SOnePImax", p)
+            num("SOneHOmax", f"{ho:.1f}")
+num("SOneFixMax", f"{100 * max(s1_fix):.2f}")
+write("tab_s1.tex", "\n".join(lines) + "\n")
+# ---------------------------------------------------------------- S2 / S2b (semi-synthetic, policies)
+b_rows = load("s2b_instances.csv")
+with open(RES / "s2b_skipped.csv", newline="") as f:
+    b_skip = list(csv.DictReader(f))
+sample = {ikey(r) for r in b_rows} | {ikey(r) for r in b_skip}
+s2 = [r for r in load("s2_instances.csv") if ikey(r) in sample]
+with open(RES / "s2_skipped.csv", newline="") as f:
+    s2_skip = [r for r in csv.DictReader(f) if ikey(r) in sample]
+num("STwoSample", str(len(sample)))
+num("STwoSolved", f"{len(s2):,}".replace(",", "{,}"))
+num("STwoSkipped", str(len(s2_skip)))
+num("STwoBSolved", f"{len(b_rows):,}".replace(",", "{,}"))
+num("STwoBSkipped", str(len(b_skip)))
+
+SPEC = {"ol": ("V_OL", "V_DP"), "pi": ("V_DP", "V_PI"), "fix": ("V_FIX", "V_DP"),
+        "p2": ("P2", "V_DP"), "p3": ("P3", "V_DP"), "p4": ("P4", "V_DP"), "p5": ("P5", "V_DP"), "fv": ("V_FV", "V_DP"),
+        "p25": ("P2", "P5"), "p45": ("P4", "P5")}
+
+
+def study(rows, factors):
+    groups = defaultdict(list)
+    for r in rows:
+        groups[tuple(r[f] for f in factors)].append(r)
+    out = {}
+    for k in sorted(groups, key=lambda t: tuple(-float(x) if i == 2 else float(x) for i, x in enumerate(t))):
+        out[k] = (len(groups[k]), shares(groups[k], SPEC))
+    return out
+
+
+def ftab(stats, first_label, only_q=None, show_q=False):
+    lines = []
+    for k, (n, s) in stats.items():
+        a, rho, fee, q = k
+        if only_q is not None and q != only_q:
+            continue
+        head = f"{float(a):g} & {float(rho):g} & {float(fee):g}" + (f" & {float(q):g}" if show_q else "")
+        lines.append(head + f" & {n} & " + " & ".join(cell(s[x], 2, ci=False) for x in ("ol", "pi", "p4", "p5", "p2"))
+                     + f" & {cell(s['p25'])} & {cell(s['p45'], 2, ci=False)}" + r" \\")
+    return "\n".join(lines) + "\n"
+
+
+st2 = study(s2, ("c", "rho", "fee", "q"))
+st2b = study(b_rows, ("c", "rho", "fee", "q"))
+write("tab_s2.tex", ftab(st2, "c", only_q="0.5"))
+write("tab_s2b.tex", ftab(st2b, "CV", only_q="0.5"))
+write("tab_s2_full.tex", ftab(st2, "c", show_q=True))
+write("tab_s2b_full.tex", ftab(st2b, "CV", show_q=True))
+
+
+def rng(stats, key, scale=100, d=2):
+    v = [s[key][2] for _, s in stats.values()]
+    return f"{scale * min(v):.{d}f}", f"{scale * max(v):.{d}f}"
+
+
+for tag, st in (("STwo", st2), ("STwoB", st2b)):
+    for key, m in (("p25", "PtwoFive"), ("p45", "PfourFive"), ("ol", "OL"), ("pi", "PI"), ("p4", "Pfour"),
+                   ("p5", "Pfive"), ("p2", "Ptwo"), ("fv", "FV"), ("fix", "Fix")):
+        lo, hi = rng(st, key)
+        num(f"{tag}{m}Min", lo); num(f"{tag}{m}Max", hi)
+    n_sig = sum(1 for _, s in st.values() if s["p25"][2] > 0.01 and s["p25"][0] > 0)
+    n_pos = sum(1 for _, s in st.values() if s["p25"][0] > 0)
+    num(f"{tag}Settings", str(len(st))); num(f"{tag}Sig", str(n_sig)); num(f"{tag}LoPos", str(n_pos))
+    num(f"{tag}PfourBeats", str(sum(1 for _, s in st.values() if s["p45"][1] < 0)))
+lade = st2b[("4.82", "0.17", "8.0", "0.5")][1]
+for key, m in (("p25", "LadePtwoFive"), ("p45", "LadePfourFive"), ("ol", "LadeOL"), ("pi", "LadePI"),
+               ("p4", "LadePfour"), ("p5", "LadePfive")):
+    p, lo, hi = pct(lade[key]); num(m, p); num(m + "Lo", lo); num(m + "Hi", hi)
+share_gap = defaultdict(list)
+for r in b_rows:
+    if (r["c"], r["rho"], r["fee"], r["q"]) == ("4.82", "0.17", "8.0", "0.5"):
+        share_gap["pi"].append(r["V_DP"] - r["V_PI"] > 0.01 * r["V_DP"])
+num("LadePIInst", f"{100 * np.mean(share_gap['pi']):.1f}")
+
+# violations of the orderings, all studies
+viol = 0
+for rows in (s2, b_rows):
+    for r in rows:
+        for lo, hi in (("V_PI", "V_DP"), ("V_DP", "V_FIX"), ("V_DP", "V_OL"), ("V_DP", "P2"), ("V_DP", "P3"),
+                       ("V_DP", "P4"), ("V_DP", "P5"), ("V_FIX", "P3")):
+            viol += r[lo] > r[hi] + 1e-9
+num("STwoViolations", str(viol))
+
+(HERE / "numbers.tex").write_text("% generated by make_tables.py; do not edit\n" + "\n".join(NUMS) + "\n")
+
+# ---------------------------------------------------------------- figures
+import matplotlib  # noqa: E402
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+
+plt.rcParams.update({"font.family": "serif", "font.size": 8, "axes.spines.top": False, "axes.spines.right": False})
+labels = [("p4", "P4 CE rollout"), ("p2", "P2 prior rollout"), ("p5", "P5 posterior rollout"),
+          ("p3", "P3 EDD recourse"), ("fv", "First-visit model"), ("ol", "Open-loop plan")]
+fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.6), sharey=True)
+for ax, (title, st) in zip(axes, (("S2: three-level law (54 settings)", st2), ("S2b: spike law (48 settings)", st2b))):
+    for i, (k, lab) in enumerate(labels):
+        v = np.array([100 * s[k][2] for _, s in st.values()])
+        jit = np.linspace(-0.25, 0.25, len(v))
+        ax.scatter(v, i + jit, s=6, color="#3b6ea5" if k != "p4" else "#c8553d", alpha=0.75, linewidths=0)
+    ax.set_yticks(range(len(labels)))
+    ax.set_yticklabels([l for _, l in labels])
+    ax.axvline(0, color="0.3", lw=0.6)
+    ax.set_xscale("symlog", linthresh=1)
+    ax.set_xlabel("Expected cost above the optimal policy (% of $V_{DP}$)")
+    ax.set_title(title, fontsize=8)
+    ax.invert_yaxis()
+fig.tight_layout()
+fig.savefig(HERE / "fig_gaps.pdf")
+
+fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.4), sharey=True)
+for ax, (title, st) in zip(axes, (("S2", st2), ("S2b", st2b))):
+    items = sorted(st.values(), key=lambda t: t[1]["p25"][2])
+    x = np.arange(len(items))
+    p = np.array([100 * s["p25"][2] for _, s in items])
+    lo = np.array([100 * s["p25"][0] for _, s in items])
+    hi = np.array([100 * s["p25"][1] for _, s in items])
+    ax.errorbar(x, p, yerr=[p - lo, hi - p], fmt="o", ms=2, lw=0.6, color="#3b6ea5", label="P2 $-$ P5")
+    q = np.array([100 * s["p45"][2] for _, s in items])
+    ax.plot(x, q, "s", ms=2, color="#c8553d", label="P4 $-$ P5")
+    ax.axhline(1, color="0.4", ls="--", lw=0.6)
+    ax.axhline(0, color="0.3", lw=0.6)
+    ax.set_xlabel("Settings, sorted by P2 $-$ P5")
+    ax.set_title(title, fontsize=8)
+axes[0].set_ylabel("Contrast (% of $V_{DP}$)")
+axes[1].legend(frameon=False, loc="lower right")
+fig.tight_layout()
+fig.savefig(HERE / "fig_contrast.pdf")
+print("ok", len(NUMS), "numbers")

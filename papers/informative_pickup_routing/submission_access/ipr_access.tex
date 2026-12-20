@@ -1,0 +1,384 @@
+\documentclass{ieeeaccess}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{bm}
+\makeatletter
+\AtBeginDocument{\DeclareMathVersion{bold}
+\SetSymbolFont{operators}{bold}{T1}{times}{b}{n}
+\SetSymbolFont{NewLetters}{bold}{T1}{times}{b}{it}
+\SetMathAlphabet{\mathrm}{bold}{T1}{times}{b}{n}
+\SetMathAlphabet{\mathit}{bold}{T1}{times}{b}{it}
+\SetMathAlphabet{\mathbf}{bold}{T1}{times}{b}{n}
+\SetMathAlphabet{\mathtt}{bold}{OT1}{pcr}{b}{n}
+\SetSymbolFont{symbols}{bold}{OMS}{cmsy}{b}{n}
+\renewcommand\boldmath{\@nomath\boldmath\mathversion{bold}}}
+\makeatother
+
+\newtheorem{proposition}{Proposition}
+\input{numbers}
+\newcommand{\VPI}{V_{\mathrm{PI}}}
+\newcommand{\VDP}{V_{\mathrm{DP}}}
+\newcommand{\VFIX}{V_{\mathrm{FIX}}}
+\newcommand{\VOL}{V_{\mathrm{OL}}}
+\newcommand{\VFV}{V_{\mathrm{FV}}}
+\newcommand{\VEDD}{V_{\mathrm{EDD}}}
+
+\begin{document}
+\history{Date of publication xxxx 00, 0000, date of current version xxxx 00, 0000.}
+\doi{10.1109/ACCESS.2024.0429000}
+
+\title{Does Visiting a Pickup First to Learn Its Volume Pay Off? A Negative Result for Last-Mile Parcel Collection}
+
+\author{\uppercase{Quang-Vinh Dang}\authorrefmark{1},
+\uppercase{Dat Le}\authorrefmark{2},
+\uppercase{Minh Ngoc Dinh}\authorrefmark{3},
+\uppercase{Hoang-Viet Vu}\authorrefmark{1}, AND
+\uppercase{Phuc-Son Nguyen}\authorrefmark{4}}
+
+\address[1]{British University Vietnam, Hung Yen, Vietnam (e-mail: vinh.dq4@buv.edu.vn; 30066555@st.buv.edu.vn)}
+\address[2]{Department of Science, Technology, and International Projects, Ho Chi Minh City University of Economics and Finance, Ho Chi Minh City 700000, Vietnam (e-mail: datla@uef.edu.vn)}
+\address[3]{School of Information Technology and Data Science, Millennia Education, Ho Chi Minh City, Vietnam (e-mail: minh.dinh@maeducation.com)}
+\address[4]{University of Economics Ho Chi Minh City, Ho Chi Minh City, Vietnam (e-mail: sonnp.3393@ueh.edu.vn)}
+\tfootnote{This research received no external funding.}
+
+\markboth
+{Dang \headeretal: Does Visiting a Pickup First to Learn Its Volume Pay Off?}
+{Dang \headeretal: Does Visiting a Pickup First to Learn Its Volume Pay Off?}
+
+\corresp{Corresponding author: Dat Le (e-mail: datla@uef.edu.vn).}
+
+\begin{abstract}
+A courier who collects parcels does not know how much each shop has ready until the shop is reached. A common intuition says the visiting order should then be chosen partly to learn: visit the uncertain shops early, so that later decisions on returning to the depot or calling a hired driver can use what was seen. We find that it does not pay. For single-courier collection tours we compute, by exact dynamic programming, the optimal adaptive policy, the best fixed visiting order with adaptive recourse, the best plan fixed in advance, and the perfect-information bound. On 1,706 tours built from recorded pickups of a public last-mile dataset in five Chinese cities, adapting the visiting order to revealed volumes lowers expected cost by 0.02\% of the optimal cost, and on a subsample all volume information, including adaptive recourse, is worth 2.4\%. A sweep over the hired-driver fee and the spread of volumes, and two semi-synthetic studies with 102 settings of a correlated volume law calibrated to the data, give the same picture: the order-adaptive part never exceeds 0.2\%. Among implementable rules, a rollout whose base policy learns from revealed volumes beats a rollout that ignores them by at most 1.2\%, while a plain certainty-equivalent rollout, which re-optimises a deterministic tour at mean volumes, beats both in every setting and stays within 0.5\% of optimal. For this problem class, effort is better spent on deterministic tour optimisation and depot-return decisions than on modelling what a visit teaches.
+\end{abstract}
+
+\begin{keywords}
+Approximate dynamic programming, information collection, last-mile logistics, negative result, rollout policies, stochastic vehicle routing, value of information.
+\end{keywords}
+
+\titlepgskip=-21pt
+
+\maketitle
+
+\section{Introduction}
+\label{sec:intro}
+\PARstart{A}{courier} who collects parcels from shops and lockers knows where to go but not how much will be waiting. When the van fills up before the tour ends, the courier must drive back to the depot to unload, or part of the work must be handed to another vehicle. Both cost money. Because the volume at a stop is only seen on arrival, the visiting order does two things at once: it sets the travel cost, and it decides when each piece of information arrives. Visiting a shop whose volume is uncertain early in the tour tells the dispatcher sooner whether the van will overflow, and this knowledge can be used to plan a depot return at a convenient point or to hand the rest of the tour to a hired driver before the deadlines slip.
+
+This argument appears in several places: in the optimal-learning literature, which values measurements by the decisions they improve \cite{powell2012learning,frazier2008,ryzhov2011graph}; in stochastic probing, where the order of inspections is itself the decision \cite{gupta2016probing,gupta2017probing,singla2018,tan2026}; and in vehicle routing with stochastic demands, where demand is revealed on arrival and recourse is chosen as the route unfolds \cite{bertsimas1992,yang2000,secomandi2001,goodson2016,florio2023}. It is tempting to conclude that a collection tour should be planned with information in mind.
+
+We set out to build such a method and found that, on the data we could test, there is almost nothing for it to gain. This paper reports that negative result and the evidence for it. We think the result is worth publishing for two reasons. First, the opposite assumption is easy to make and expensive to act on: information-aware routing needs a joint demand model, posterior updates and look-ahead, while the alternative is a deterministic tour solver. Second, the evidence comes from exact computation rather than from comparing two heuristics, so the small numbers are bounds on what any method could gain within the model.
+
+\subsection{What we measure}
+For one courier with a handful of pending pickups we solve the stochastic dynamic program exactly and compute four values: the optimal adaptive policy $\VDP$, which may change both the order and the recourse after every visit; the best fixed visiting order with adaptive recourse $\VFIX$, which may react to volumes only by returning to the depot or handing work to a hired driver; the best open-loop plan $\VOL$, which fixes order, return points and hand-off point in advance; and the perfect-information bound $\VPI$. The difference $\VFIX-\VDP$ is the value of choosing the next stop with information in mind, the quantity the intuition is about. The difference $\VOL-\VDP$ is the value of all information about volumes.
+
+\subsection{Findings}
+\begin{enumerate}
+\item On \GTwoN{} tours built from recorded pickups of the LaDe dataset \cite{wu2024} in five cities, $\VFIX-\VDP$ is \GTwoFix\% of $\VDP$ (95\% interval [\GTwoFixLo, \GTwoFixHi]). Perfect information would lower cost by only \GTwoPI\%.
+\item The value of all volume information is \SOneOL\% at the data. Making the hired driver 32 times cheaper and stretching the spread of volumes 16-fold raises it to \SOneOLmax\%, but the order-adaptive part stays at or below \SOneFixMax\% in every setting.
+\item In two semi-synthetic studies with 102 settings of a correlated volume law, one of them calibrated to the spread of the data, the order-adaptive part stays at or below \STwoBFixMax\%. A rollout that learns from revealed volumes beats one that does not by at most \STwoBPtwoFiveMax\%; this crosses 1\% only when areas are strongly correlated, beyond what the data show.
+\item A certainty-equivalent rollout that ignores uncertainty in its base policy beats the learning rollout in all 102 settings and stays within \STwoBPfourMax\% of optimal. The two rules differ mainly in the quality of their deterministic base tour, and that difference is worth more than learning.
+\end{enumerate}
+
+The practical message is that, for collection tours of this kind, planners should invest in good deterministic tour optimisation with well-placed depot returns and should not expect a return from modelling what a visit teaches about other stops.
+
+The rest of the paper is organised as follows. Section~\ref{sec:related} places the question in the literature. Section~\ref{sec:model} defines the model, the exact values and the policies. Section~\ref{sec:design} describes the data and the four studies. Section~\ref{sec:results} reports the results, Section~\ref{sec:why} discusses why the order does not pay, Section~\ref{sec:limits} lists the limitations, and Section~\ref{sec:conclusion} concludes.
+
+\section{Related Work}
+\label{sec:related}
+\subsection{Routing with demands revealed on arrival}
+The vehicle routing problem with stochastic demands, in which a customer's demand becomes known when the vehicle arrives, is the closest classical setting. Bertsimas \cite{bertsimas1992} analysed a priori tours with recourse, and Dror et al.~\cite{dror1989} surveyed the early models. Yang et al.~\cite{yang2000} added preemptive returns to the depot, chosen by threshold rules along a fixed tour. Dynamic versions, in which the next customer is chosen after each observation, were solved by neuro-dynamic programming and rollout \cite{secomandi2000,secomandi2001}, by approximate dynamic programming \cite{novoa2009}, and by restocking-based rollout with duration limits and multiple vehicles \cite{goodson2013,goodson2016}; Goodson et al.~\cite{goodson2017} give a general rollout framework. Florio et al.\ studied partial re-optimisation of routes \cite{florio2022} and Bayesian updating of correlated demands when valuing replenishment \cite{florio2023}. Most of these works compare policies against each other or against bounds on benchmark instances. Our question is narrower and is answered exactly: how much of the gain from dynamic routing comes from changing the order in response to what was seen, as opposed to reacting through returns and hand-offs.
+
+\subsection{Dynamic routing and recourse}
+Reviews of dynamic vehicle routing \cite{pillac2013,soeffker2022} and the modelling framework of Ulmer et al.~\cite{ulmer2020} cover a wide range of information processes; same-day delivery models \cite{klapp2018,voccia2019,ulmer2019adp} decide when to dispatch as requests arrive. Backup vehicles that take over unfinished work were studied by Erera et al.~\cite{erera2009}, and in-store customers as occasional couriers by Dayarian and Savelsbergh \cite{dayarian2020}. For routes with simultaneous pickups and deliveries, optimal-stopping recourse along a fixed route was studied in \cite{dang2027baton}. Our hand-off action follows this line: an on-demand driver takes the unvisited part of the tour at a fee.
+
+\subsection{Information collection and probing}
+Optimal learning \cite{powell2012learning} values a measurement by the improvement in a later decision; the knowledge-gradient policy \cite{frazier2008} and its graph version \cite{ryzhov2011graph} make this operational. Stochastic probing studies how much is lost by committing to an inspection order in advance, the adaptivity gap \cite{gupta2016probing,gupta2017probing}, and the price of information in combinatorial optimisation \cite{singla2018}; informative path planning with limited adaptivity \cite{tan2026} is the routing analogue. These works show that the adaptivity gap can be large in the worst case. Our result is an empirical counterpart on realistic collection tours: the gap between the best fixed order with adaptive recourse and the fully adaptive optimum is close to zero. Information relaxations \cite{brown2010} give the perfect-information bound that we use as a reference.
+
+\section{Model and Exact Values}
+\label{sec:model}
+\subsection{One courier, pending pickups, volumes revealed on arrival}
+A courier starts at location $\ell_0$ at time $t_0$ with an empty van of capacity $Q$. It has $n$ pending pickup tasks $J=\{1,\dots,n\}$. Task $j$ has a stop location, an opening time $o_j$ and a due time $d_j$, and belongs to an area $a(j)\in A$. Each area $\alpha$ has an unknown quantity $X_\alpha$, and the volume of task $j$ is
+\begin{equation}
+v_j = 1 + X_{a(j)}/n_{a(j)},
+\label{eq:volume}
+\end{equation}
+where $n_\alpha$ is the number of pending tasks of area $\alpha$ in the region. The random vector $X=(X_\alpha)_{\alpha\in A}$ has finite support $\{x^1,\dots,x^R\}$ with weights $w_1,\dots,w_R$. The first visit to any task of area $\alpha$ reveals $X_\alpha$. The information state is the set $S\subseteq\{1,\dots,R\}$ of support points that agree with every revealed value; conditioning is exact.
+
+At the start and after each completed visit the courier chooses one action:
+\begin{itemize}
+\item visit an unvisited task $j$;
+\item return to the depot and unload (a preemptive return);
+\item hand all unvisited tasks to an on-demand driver;
+\item in the semi-synthetic studies only, hand all unvisited tasks of one area to the driver and continue with the rest.
+\end{itemize}
+If a visit would push the load above $Q$, the courier takes what fits, drives to the depot, unloads, returns and collects the remainder (an overflow). Travel is at 25~km/h on straight-line distances, service takes 2~minutes, and waiting for an opening time is allowed. The courier costs 0.10 per km and ends at the depot. A task whose service starts after its due time costs a lateness penalty of 1.5. The on-demand driver starts at the depot at the current time, visits its tasks in earliest-due-date (EDD) order with unlimited capacity, and costs a fee $F$ plus 0.12 per km; its tasks can also be late. The default fee is $F=8$. All costs are in the same monetary unit.
+
+The expected total cost of a policy is the sum of courier distance, driver fees and distance, and lateness penalties. The state of the dynamic program is $(U,\ell,t,q,S)$: unvisited tasks, location, time, load and information state. Because $X$ has finite support and the number of tasks is small, the recursion can be evaluated exactly with memoisation.
+
+\subsection{Values}
+We compute the following quantities for every instance.
+\begin{itemize}
+\item $\VDP$: the optimal fully adaptive policy, obtained by the Bellman recursion over $(U,\ell,t,q,S)$.
+\item $\VPI$: the expected cost when $X$ is known at the start (the perfect-information relaxation \cite{brown2010}).
+\item $\VFIX$: the minimum over fixed visiting orders of the expected cost when returns and hand-offs are chosen adaptively, with the posterior, along that order.
+\item $\VOL$: the best open-loop plan, a visiting order with return points and a hand-off point all fixed before any volume is seen; overflows still occur when the van is full.
+\item $\VFV$: a two-stage first-visit rule. The first task is chosen without information; after it, a single decision hands all remaining tasks to the driver or continues in EDD order with overflows only.
+\item $\VEDD$: the EDD order with overflows only.
+\end{itemize}
+
+\begin{proposition}
+\label{prop:order}
+For every instance, $\VPI\le\VDP\le\VFIX\le\VOL\le\VEDD$ and $\VFIX\le\VFV$. Every non-anticipative policy that uses the actions above has an expected cost of at least $\VDP$.
+\end{proposition}
+\begin{proof}
+A fixed-order policy with adaptive recourse is a policy of the full dynamic program, so $\VDP\le\VFIX$. An open-loop plan is a fixed-order policy whose recourse ignores the information, so $\VFIX\le\VOL$; the EDD order without returns or hand-offs is one open-loop plan, so $\VOL\le\VEDD$. The first-visit rule fixes an order (first task, then EDD) and uses one adaptive hand-off decision, so it is a fixed-order policy with adaptive recourse and $\VFIX\le\VFV$. Knowing $X$ at the start can only lower the optimal cost in every scenario, so $\VPI\le\VDP$. The last statement is the optimality of $\VDP$.
+\end{proof}
+
+The proposition yields a decomposition of the value of information:
+\begin{equation}
+\underbrace{\VOL-\VDP}_{\text{all information}} = \underbrace{\VOL-\VFIX}_{\text{adaptive recourse}} + \underbrace{\VFIX-\VDP}_{\text{adaptive order}} .
+\label{eq:decomp}
+\end{equation}
+The second term is the gain from choosing the next stop after seeing earlier volumes, which includes visiting a stop early in order to learn. It is the quantity that an information-aware routing method would have to capture. The first term is the gain from reacting through returns and hand-offs along a good fixed order. All quantities are reported as pooled shares $\sum(\cdot)/\sum\VDP$ over the instances of a setting.
+
+\subsection{Implementable policies}
+\label{sec:policies}
+The exact values tell us what is achievable; in the semi-synthetic studies we also evaluate four implementable rules. Each is a deterministic map from the state to an action and is valued exactly by recursion over the states it reaches.
+\begin{itemize}
+\item \textbf{P2, prior rollout.} One-step look-ahead over all actions, in the spirit of restocking-based rollout \cite{goodson2013,goodson2016}. A successor state is valued by a base policy that follows the EDD order of the remaining tasks and chooses returns and hand-offs optimally under the product of the prior marginals, so the base never learns from revealed volumes.
+\item \textbf{P3, EDD recourse.} The courier follows the EDD order; returns and hand-offs are chosen optimally with the posterior, as in fixed-sequence recourse \cite{yang2000,dang2027baton}.
+\item \textbf{P4, certainty-equivalent rollout.} One-step look-ahead; a successor is valued by the deterministic optimum of the remaining tasks (over all orders, returns and hand-offs) with volumes set to their posterior means.
+\item \textbf{P5, posterior rollout.} One-step look-ahead; a successor is valued by the same EDD base as P2, but under the current posterior, updated as areas are revealed. This was our candidate method: it is the only rule whose base values what a visit teaches about other areas.
+\end{itemize}
+P2 and P5 share the base tour and differ only in learning, so $P2-P5$ isolates the value of learning inside a rollout. P4 and P5 differ both in learning (P4 uses posterior means, not distributions) and in the quality of the base tour (P4 optimises the order, P5 follows EDD).
+
+\section{Data and Experimental Design}
+\label{sec:design}
+\subsection{Tours from recorded pickups}
+We use the pickup files of LaDe \cite{wu2024}, a public dataset of last-mile operations released by Cainiao, for five cities: Jilin, Yantai, Shanghai, Hangzhou and Chongqing, in the version pinned at a fixed commit of the public repository \cite{lade_hf}. Each record gives a pickup task with its courier, region, area of interest (AOI), location, acceptance time, requested time window and the courier's GPS fixes. We take six regions per city and two snapshots per day, at 08:00 and 10:00, on the 92 evaluation days from 1 August to 31 October; the 92 days from 1 May to 31 July serve as training days.
+
+An instance is one courier at one snapshot: its pending tasks, its last GPS position as $\ell_0$, the region centre as the depot, and the requested windows as $[o_j,d_j]$. Areas are AOIs. LaDe does not record parcel volumes, so we use the proxy \eqref{eq:volume}: $X_\alpha$ is the number of orders booked in area $\alpha$ in the 20~minutes after the snapshot, spread over the area's pending tasks. The support of $X$ is the 92 training days, each contributing the vector of counts of all areas in the same clock window (the day-aligned joint empirical law, equal weights). This keeps whatever dependence exists between areas. The capacity $Q$ is the median of the courier's route load over the training days.
+
+\subsection{Four studies}
+The studies were run in sequence; each specification, including the grid and the reported quantities, was written down before its own run, and each later study was designed after the earlier results were known. Table~\ref{tab:studies} summarises them.
+
+\textbf{E1, exact values on LaDe.} Instances with 3 to 7 tasks and at most 3 areas, at most 400 per city (all if fewer), sampled with a fixed seed. We compute $\VPI,\VDP,\VFIX,\VFV,\VEDD$ with a budget of 60~seconds and two million states per instance.
+
+\textbf{E2, driver fee and spread.} Sixty instances per city with 3 to 6 tasks. Nine settings: $F\in\{8,1,0.25\}$ and a stretch $\lambda\in\{1,4,16\}$ of each area's training counts about their mean, $X'_\alpha=\max(0,\bar X_\alpha+\lambda(X_\alpha-\bar X_\alpha))$. The clipping at zero raises the mean count (by a factor of 2.7 at $\lambda=4$ and 9.7 at $\lambda=16$), so the large stretches change the level of volumes as well as their spread. E2 adds $\VOL$.
+
+\textbf{E3, three-level correlated law.} To vary spread and correlation without changing the mean, we keep the LaDe geometry, clocks and windows and replace the volume law. A day state $D$ and an area level $L_\alpha$ take values in $\{\text{low},\text{mid},\text{high}\}$; $D$ is uniform, and given $D$ the levels are independent with $P(L_\alpha=D\mid D)=1/3+2\rho/3$. Then $X_\alpha=\mu_\alpha m(L_\alpha)$ with $m=(1-c,1,1+c)$ and $\mu_\alpha$ the LaDe training mean, so $E X_\alpha=\mu_\alpha$ for every spread $c$ and correlation $\rho$. The scenario table holds all $(D,L)$ combinations with their exact probabilities. Capacity is the $q$-quantile of the courier's route load under this law. Grid: $c\in\{0.25,0.6,0.9\}$, $\rho\in\{0,0.5,0.9\}$, $F\in\{8,1,0.25\}$, $q\in\{0.5,0.8\}$, 54 settings, on \STwoSample{} instances (30 per city) with 4 to 7 tasks and 2 to 4 areas. The area hand-off action is enabled. We evaluate the exact values and P2--P5 with a budget of 120~seconds per solve.
+
+\textbf{E4, spike law at the spread of the data.} The LaDe counts are far more dispersed than E3 allows: the pooled coefficient of variation of $X_\alpha/\mu_\alpha$ on the E3 instances is 4.82 (the three-level law caps it at $0.82c<0.82$), while the mean pairwise correlation between areas of the same instance is only 0.029. E4 therefore uses a spike law. With probability $p=0.04$ the day is a spike day; each area is a spike with probability $s_1=p+\rho(1-p)$ on a spike day and $s_0=p(1-s_1)/(1-p)$ otherwise, so every area is a spike with probability $p$ and two areas' indicators have correlation $\rho^2$. A spike area has $X_\alpha=K\mu_\alpha$ and a base area $X_\alpha=b\mu_\alpha$ with $b=(1-pK)/(1-p)$, which keeps the mean; $K$ sets the coefficient of variation $\sqrt{p/(1-p)}\,(K-1)$. Grid: coefficient of variation $\in\{4.82,2.41\}$ ($K=24.6$, $b=0.016$ and $K=12.8$, $b=0.508$), $\rho\in\{0,0.17,0.5,0.9\}$, $F\in\{8,1,0.25\}$, $q\in\{0.5,0.8\}$, 48 settings, on the same instances as E3. The point (4.82, 0.17, 8, 0.5) matches the data: $\rho=0.17$ gives the observed correlation $\rho^2\approx0.029$.
+
+\begin{table}[t]
+\caption{The four studies.}
+\label{tab:studies}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Study & Volumes & Settings & Instances & Solved / skipped \\
+\midrule
+E1 & LaDe, 92 days & 1 & 1,770 & 1,706 / 64 \\
+E2 & LaDe stretched & 9 & 300 & 2,700 / 0 \\
+E3 & three-level law & 54 & 150 & \STwoSolved{} / \STwoSkipped{} \\
+E4 & spike law & 48 & 150 & \STwoBSolved{} / \STwoBSkipped{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Statistics}
+Every reported share is a ratio of sums over the solved instances of a setting, divided by $\sum\VDP$. Intervals are 95\% percentile intervals from a day-cluster bootstrap: 10,000 resamples of evaluation dates (pooled over cities, seed 0), which keeps instances from the same day together. Instances that exceed the time or state budget are skipped and reported; skipping removes the largest instances, so the samples lean toward smaller tours. The orderings of Proposition~\ref{prop:order} and the bound $P\ge\VDP$ for every policy were checked on every solved instance with tolerance $10^{-9}$; there were no violations in any study.
+
+\section{Results}
+\label{sec:results}
+\subsection{E1: on recorded pickups the order hardly adapts}
+Table~\ref{tab:g2} gives the exact values on \GTwoN{} LaDe tours. The mean optimal cost is \GTwoMeanDP{} per tour. The best fixed order with adaptive recourse is \GTwoFix\% more expensive than the fully adaptive optimum; the interval is [\GTwoFixLo, \GTwoFixHi], and no city exceeds 0.03\%. Knowing all volumes in advance would lower cost by \GTwoPI\%. The volume information therefore has little value in total, and almost none of it lies in the order.
+
+The two simple rules are much worse: the first-visit rule costs \GTwoFV\% more than the optimum, the EDD order with overflows only \GTwoEDD\%. These gaps are not information gaps. They come from a poor static order and from the absence of preemptive returns, neither of which uses revealed volumes. The hired driver at $F=8$ was never the optimal first action, since a hand-off costs more than twenty times the mean tour.
+
+\begin{table*}[t]
+\caption{E1: exact values on LaDe tours, as \% of $\sum\VDP$ with 95\% day-cluster bootstrap intervals.}
+\label{tab:g2}
+\centering
+\scriptsize
+\begin{tabular}{@{}lrrcccc@{}}
+\toprule
+City & $n$ & mean $\VDP$ & $\VFIX-\VDP$ & $\VDP-\VPI$ & $\VFV-\VDP$ & $\VEDD-\VDP$ \\
+\midrule
+\input{tables/tab_g2}
+\end{tabular}
+\end{table*}
+
+\subsection{E2: cheaper help and wider spread raise the value of information, not of the order}
+Table~\ref{tab:s1} varies the driver fee and the spread. At the data ($\lambda=1$) the value of all information, $\VOL-\VDP$, is \SOneOL\% [\SOneOLLo, \SOneOLHi] for every fee, and the order-adaptive part is zero to two decimals. Information becomes valuable only when help is cheap and volumes are extreme: at $F=0.25$ and $\lambda=16$, $\VOL-\VDP$ reaches \SOneOLmax\% [\SOneOLmaxLo, \SOneOLmaxHi] and the perfect-information gap \SOnePImax\%, and \SOneHOmax\% of tours hand off at once. Even there the order-adaptive part is at most \SOneFixMax\%. Revealed volumes pay through the hand-off and return decisions, not through the choice of the next stop.
+
+\begin{table}[t]
+\caption{E2: driver fee $F$ and spread stretch $\lambda$ on 300 LaDe tours, as \% of $\sum\VDP$. Last column: share of tours whose optimal first action is a hand-off.}
+\label{tab:s1}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}rrrcccr@{}}
+\toprule
+$F$ & $\lambda$ & $n$ & $\VOL-\VDP$ & $\VFIX-\VDP$ & $\VDP-\VPI$ & hand-off \\
+\midrule
+\input{tables/tab_s1}
+\end{tabular}
+\end{table}
+
+\subsection{E3 and E4: correlated volumes and implementable rules}
+Tables~\ref{tab:s2} and~\ref{tab:s2b} report the semi-synthetic studies at $q=0.5$; Appendix~\ref{app:full} lists all 102 settings, including $q=0.8$, which changes little (in E4 the two quantiles give the same capacity because spikes are rare). Fig.~\ref{fig:gaps} shows the gap of each rule to the optimum across settings, and Fig.~\ref{fig:contrast} the two main contrasts.
+
+\textbf{The order does not adapt.} $\VFIX-\VDP$ is at most \STwoFixMax\% in E3 and \STwoBFixMax\% in E4. The value of all information $\VOL-\VDP$ is at most \STwoOLMax\% in E3 and \STwoBOLMin--\STwoBOLMax\% in E4.
+
+\textbf{Learning inside a rollout is worth little.} In E3, $P2-P5$ lies between \STwoPtwoFiveMin\% and \STwoPtwoFiveMax\%, positive with an interval above zero in \STwoLoPos{} of 54 settings and never above 1\%. In E4 it lies between \STwoBPtwoFiveMin\% and \STwoBPtwoFiveMax\%, with an interval above zero in all 48 settings; it exceeds 1\% in \STwoBSig{} settings, all with coefficient of variation 4.82 and $\rho=0.9$, a correlation far above the 0.17 of the data. At the LaDe point it is \LadePtwoFive\% [\LadePtwoFiveLo, \LadePtwoFiveHi].
+
+\textbf{The certainty-equivalent rollout wins.} P4 beats P5 in all 54 E3 settings ($P4-P5$ between \STwoPfourFiveMin\% and \STwoPfourFiveMax\%) and in all 48 E4 settings (between \STwoBPfourFiveMin\% and \STwoBPfourFiveMax\%). P4 is within \STwoPfourMax\% of the optimum in E3 and \STwoBPfourMax\% in E4, while P5 is \STwoBPfiveMin--\STwoBPfiveMax\% above it in E4. At the LaDe point P4 is \LadePfour\% above optimal and P5 \LadePfive\%. Both P2 and P5 use the EDD order in their base and P4 optimises the order of the remaining tasks; the lesson is that a better deterministic base is worth more than a base that learns.
+
+\textbf{Perfect information is worth little.} $\VDP-\VPI$ is at most \STwoPIMax\% in E3 and \STwoBPIMax\% in E4. At the LaDe point it is \LadePI\%, and \LadePIInst\% of tours have a perfect-information gap above 1\% of their own cost; the value of information is concentrated in a few tours with a spike.
+
+\begin{table*}[t]
+\caption{E3: three-level correlated law, $q=0.5$. Columns 5--9: \% of $\sum\VDP$ (point values). $P2-P5$: positive means the learning rollout is better, with 95\% day-cluster bootstrap interval. $P4-P5$: negative means the certainty-equivalent rollout is better.}
+\label{tab:s2}
+\centering
+\scriptsize
+\begin{tabular}{@{}rrrrcccccrc@{}}
+\toprule
+$c$ & $\rho$ & $F$ & $n$ & $\VOL-\VDP$ & $\VDP-\VPI$ & $P4-\VDP$ & $P5-\VDP$ & $P2-\VDP$ & $P2-P5$ & $P4-P5$ \\
+\midrule
+\input{tables/tab_s2}
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\caption{E4: spike law, $q=0.5$; columns as in Table~\ref{tab:s2}. CV is the coefficient of variation of $X_\alpha/\mu_\alpha$; the row CV 4.82, $\rho=0.17$, $F=8$ matches the LaDe data.}
+\label{tab:s2b}
+\centering
+\scriptsize
+\begin{tabular}{@{}rrrrcccccrc@{}}
+\toprule
+CV & $\rho$ & $F$ & $n$ & $\VOL-\VDP$ & $\VDP-\VPI$ & $P4-\VDP$ & $P5-\VDP$ & $P2-\VDP$ & $P2-P5$ & $P4-P5$ \\
+\midrule
+\input{tables/tab_s2b}
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_gaps.pdf}
+\caption{Expected cost above the optimal adaptive policy, one dot per setting (E3: 54 settings; E4: 48 settings), symmetric-log scale. The certainty-equivalent rollout (P4, red) is closest to the optimum in every setting.}
+\label{fig:gaps}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_contrast.pdf}
+\caption{Contrasts per setting, sorted by $P2-P5$. Blue: value of learning inside the rollout ($P2-P5$, 95\% intervals); red: $P4-P5$. Dashed line: 1\% of $\sum\VDP$.}
+\label{fig:contrast}
+\end{figure*}
+
+\section{Why the Order Does Not Pay}
+\label{sec:why}
+The results point to four reasons, which we state with the evidence that supports each.
+
+\textbf{Information about an area is mostly used at that area.} A visit reveals the volume of its own area. Unless areas are correlated, this says nothing about the stops still to come, and the courier learns each volume at the moment it matters for the load anyway. In LaDe the mean correlation between areas of the same tour is 0.029. The only settings where learning inside a rollout passes 1\% are those where the correlation is pushed to $\rho^2=0.81$ (E4).
+
+\textbf{Returns hedge cheaply.} A preemptive return costs a short detour and is available after every stop. Along a good fixed order, the best returns already absorb most of the risk of overflow, which is why $\VOL-\VFIX$ carries almost all of the value of information while $\VFIX-\VDP$ carries almost none.
+
+\textbf{Help is expensive at realistic fees.} At $F=8$ the hired driver is never the first action on LaDe tours, so the decision that information could improve most is rarely taken. Lowering the fee raises the value of information (E2), but again through the hand-off decision, not through the order.
+
+\textbf{The order is pinned by travel and time windows.} Changing the order to learn early costs travel and can make other tasks late. With few tasks and tight windows, the best order under one scenario is usually the best order under the others. We did not isolate this effect and state it as a likely contributor rather than a finding.
+
+\section{Limitations and Threats to Validity}
+\label{sec:limits}
+\begin{itemize}
+\item \textbf{Small tours.} Exact values restrict us to one courier with at most seven tasks and at most four areas, and the skipped instances are the largest. Longer tours offer more alternative orders and might show a larger adaptive-order value; the results do not rule this out.
+\item \textbf{Volume proxy.} LaDe has no parcel volumes. The proxy \eqref{eq:volume} uses booking counts in the area, which carries the timing and dispersion of real demand but not the size of parcels.
+\item \textbf{Travel and cost model.} Distances are straight-line at a constant speed; costs are model units, and lateness is judged at the start of service. A road network or other prices could change the levels, though the decomposition \eqref{eq:decomp} is exact under any of them.
+\item \textbf{Semi-synthetic laws.} E3 and E4 are two parametric families. The E3 grid, fixed before its run, proved much less dispersed than the data, which is why E4 was added; both were specified before their runs but after earlier results were known.
+\item \textbf{Our candidate rule.} P5 uses an EDD base. A learning rollout with an optimised base might close part of the gap to P4. Since $\VFIX-\VDP$ bounds what any order-adaptive refinement can gain, the room for such a rule is at most \STwoBFixMax\% of cost in our settings.
+\item \textbf{One dispatcher view.} We study one courier at a time with an on-demand driver as the only help; transfers between couriers were not modelled. In LaDe, a courier with spare expected capacity that could reach another courier's task in time was found in only 3 of 4,048 snapshots, so such transfers would rarely be possible at the capacities used here.
+\end{itemize}
+
+\section{Conclusion}
+\label{sec:conclusion}
+We asked whether a collection tour should be ordered partly to learn pickup volumes early. Exact dynamic programming on 1,706 tours from recorded pickups, a sweep over help prices and volume spread, and two semi-synthetic studies with 102 settings give a consistent answer: the value of adapting the order to what has been seen is below 0.2\% of cost in every case, and the total value of volume information is a few percent at most, realised through depot returns and hand-offs. A certainty-equivalent rollout that re-optimises a deterministic tour at posterior means was the best implementable rule in every setting. For practitioners, the advice is to spend effort on deterministic tour quality and on the placement of depot returns. For researchers, information-aware routing for collection should be motivated by settings with strongly correlated volumes, cheap help and long tours, and its gains should be checked against the order-adaptive bound $\VFIX-\VDP$ before a method is built.
+
+\section*{Data and Code Availability}
+The LaDe pickup data are publicly available \cite{wu2024,lade_hf}; we used the version pinned at commit \texttt{be2cec0} of the public repository. The code that builds the instances, solves the dynamic programs, evaluates the policies and produces every table and figure in this paper is available from the corresponding author on request.
+
+\section*{Ethics Statement}
+This study uses a public, anonymised operational dataset and involves no human participants or personal data collection.
+
+\section*{Author Contributions}
+Quang-Vinh Dang: conceptualization, methodology, software, formal analysis, writing (original draft). Dat Le: validation, writing (review and editing), project administration. Minh Ngoc Dinh: supervision, writing (review and editing). Hoang-Viet Vu: data curation, investigation. Phuc-Son Nguyen: validation, writing (review and editing).
+
+\section*{Conflict of Interest}
+The authors declare no conflict of interest.
+
+\section*{Acknowledgment}
+A large language model was used to support the writing of all sections and to help the authors understand the referenced papers. All ideas are the authors' own, and the authors take full responsibility for the content of this article.
+
+\appendices
+\section{All Semi-Synthetic Settings}
+\label{app:full}
+Tables~\ref{tab:s2full} and~\ref{tab:s2bfull} list every setting of E3 and E4, including the capacity quantile $q$; columns as in Table~\ref{tab:s2}.
+
+\begin{table*}[p]
+\caption{E3, all 54 settings.}
+\label{tab:s2full}
+\centering
+\scriptsize
+\begin{tabular}{@{}rrrrrcccccrc@{}}
+\toprule
+$c$ & $\rho$ & $F$ & $q$ & $n$ & $\VOL-\VDP$ & $\VDP-\VPI$ & $P4-\VDP$ & $P5-\VDP$ & $P2-\VDP$ & $P2-P5$ & $P4-P5$ \\
+\midrule
+\input{tables/tab_s2_full}
+\end{tabular}
+\end{table*}
+
+\begin{table*}[p]
+\caption{E4, all 48 settings.}
+\label{tab:s2bfull}
+\centering
+\scriptsize
+\begin{tabular}{@{}rrrrrcccccrc@{}}
+\toprule
+CV & $\rho$ & $F$ & $q$ & $n$ & $\VOL-\VDP$ & $\VDP-\VPI$ & $P4-\VDP$ & $P5-\VDP$ & $P2-\VDP$ & $P2-P5$ & $P4-P5$ \\
+\midrule
+\input{tables/tab_s2b_full}
+\end{tabular}
+\end{table*}
+
+\clearpage
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\begin{IEEEbiographynophoto}{Quang-Vinh Dang}
+received the Ph.D. degree. He is with British University Vietnam, Hung Yen, Vietnam. His research interests include stochastic vehicle routing, optimization under uncertainty, and data-driven decision making.
+\end{IEEEbiographynophoto}
+
+\begin{IEEEbiographynophoto}{Dat Le}
+received the Ph.D. degree. He works in the Department of Science, Technology, and International Projects, Ho Chi Minh City University of Economics and Finance, Vietnam.
+\end{IEEEbiographynophoto}
+
+\begin{IEEEbiographynophoto}{Minh Ngoc Dinh}
+received the Ph.D. degree. He is the Dean of the School of Information Technology and Data Science, Millennia Education, Ho Chi Minh City, Vietnam.
+\end{IEEEbiographynophoto}
+
+\begin{IEEEbiographynophoto}{Hoang-Viet Vu}
+is an undergraduate student at British University Vietnam, Hung Yen, Vietnam.
+\end{IEEEbiographynophoto}
+
+\begin{IEEEbiographynophoto}{Phuc-Son Nguyen}
+received the Ph.D. degree. He is with the University of Economics Ho Chi Minh City, Vietnam.
+\end{IEEEbiographynophoto}
+
+\EOD
+
+\end{document}
