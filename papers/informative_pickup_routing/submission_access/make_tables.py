@@ -162,9 +162,11 @@ def rng(stats, key, scale=100, d=2):
 
 for tag, st in (("STwo", st2), ("STwoB", st2b)):
     for key, m in (("p25", "PtwoFive"), ("p45", "PfourFive"), ("ol", "OL"), ("pi", "PI"), ("p4", "Pfour"),
-                   ("p5", "Pfive"), ("p2", "Ptwo"), ("fv", "FV"), ("fix", "Fix")):
+                   ("p5", "Pfive"), ("p2", "Ptwo"), ("p3", "Pthree"), ("fv", "FV"), ("fix", "Fix")):
         lo, hi = rng(st, key)
         num(f"{tag}{m}Min", lo); num(f"{tag}{m}Max", hi)
+    if tag == "STwoB":  # q does not change the capacity under the spike law: count distinct settings (q = 0.5)
+        st = {k: v for k, v in st.items() if k[3] == "0.5"}
     n_sig = sum(1 for _, s in st.values() if s["p25"][2] > 0.01 and s["p25"][0] > 0)
     n_pos = sum(1 for _, s in st.values() if s["p25"][0] > 0)
     num(f"{tag}Settings", str(len(st))); num(f"{tag}Sig", str(n_sig)); num(f"{tag}LoPos", str(n_pos))
@@ -178,6 +180,23 @@ for r in b_rows:
     if (r["c"], r["rho"], r["fee"], r["q"]) == ("4.82", "0.17", "8.0", "0.5"):
         share_gap["pi"].append(r["V_DP"] - r["V_PI"] > 0.01 * r["V_DP"])
 num("LadePIInst", f"{100 * np.mean(share_gap['pi']):.1f}")
+
+# per-instance view of the order-adaptive gap V_FIX - V_DP
+for tag, rows in (("GTwo", g2), ("STwo", s2), ("STwoB", [r for r in b_rows if r["q"] == "0.5"])):
+    pos = [r for r in rows if r["V_FIX"] - r["V_DP"] > 1e-9]
+    num(f"{tag}FixPosShare", f"{100 * len(pos) / len(rows):.1f}")
+    num(f"{tag}FixInstMax", f"{100 * max((r['V_FIX'] - r['V_DP']) / r['V_DP'] for r in rows):.1f}")
+# E4 q identity check: capacities equal for q = 0.5 and 0.8 on every instance and setting
+capq = defaultdict(dict)
+for r in b_rows:
+    capq[(r["c"], r["rho"], r["fee"]) + ikey(r)][r["q"]] = r["capacity"]
+num("STwoBqSame", "yes" if all(len(v) < 2 or v["0.5"] == v["0.8"] for v in capq.values()) else "no")
+s1max_hi = max(shares([r for r in s1 if r["fee"] == f and r["lam"] == l], {"fix": ("V_FIX", "V_DP")})["fix"][1]
+               for f in ("8.0", "1.0", "0.25") for l in ("1.0", "4.0", "16.0"))
+num("SOneFixHiMax", f"{100 * s1max_hi:.2f}")
+g2_city_hi = max(shares([r for r in g2 if r["city"] == c], {"fix": ("V_FIX", "V_DP")})["fix"][1]
+                 for c in ("jl", "yt", "sh", "hz", "cq"))
+num("GTwoFixCityHi", f"{100 * g2_city_hi:.2f}")
 
 # violations of the orderings, all studies
 viol = 0
@@ -196,7 +215,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 plt.rcParams.update({"font.family": "serif", "font.size": 8, "axes.spines.top": False, "axes.spines.right": False})
-labels = [("p4", "P4 CE rollout"), ("p2", "P2 prior rollout"), ("p5", "P5 posterior rollout"),
+labels = [("p4", "P4 CE look-ahead"), ("p2", "P2 prior rollout"), ("p5", "P5 posterior rollout"),
           ("p3", "P3 EDD recourse"), ("fv", "First-visit model"), ("ol", "Open-loop plan")]
 fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.6), sharey=True)
 for ax, (title, st) in zip(axes, (("S2: three-level law (54 settings)", st2), ("S2b: spike law (48 settings)", st2b))):
