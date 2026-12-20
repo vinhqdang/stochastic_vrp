@@ -378,6 +378,82 @@ s3_lines.append(r"E4, LaDe pt & 0.17 & 1 & " + f"{ladeb3['n']} & {cell(ladeb3['g
                 f"{ladeb3['tv']:.3f} & {100 * ladeb3['pos']:.0f}" + r" \\")
 write("tab_s3.tex", "\n".join(s3_lines) + "\n")
 
+# ---------------------------------------------------------------- S4 = E7 (information-relaxation certificates)
+S4_FLOATS = ("U_EDD", "U_o", "LB_R", "LB_E", "LB_R0", "LB_E0", "LB", "cert", "seconds")
+
+
+def load_s4(name):
+    p = RES / name
+    if not p.exists():
+        return None
+    with open(p, newline="") as f:
+        rows = list(csv.DictReader(f))
+    for r in rows:
+        for k in S4_FLOATS:
+            r[k] = float(r[k])
+        r["n_tasks"] = int(r["n_tasks"])
+    return rows
+
+
+s1_ref = {}
+for r in csv.DictReader(open(RES / "s1_instances.csv", newline="")):
+    if float(r["fee"]) == 8 and float(r["lam"]) == 1:
+        s1_ref[ikey(r)] = {k: float(r[k]) for k in ("V_DP", "V_FIX", "V_PI")}
+s4v = load_s4("s4_validation_instances.csv")
+s4v_skip = list(csv.DictReader(open(RES / "s4_validation_skipped.csv", newline="")))
+for r in s4v:
+    r.update(s1_ref[ikey(r)])
+num("SFourVSolved", str(len(s4v))); num("SFourVSkipped", str(len(s4v_skip)))
+SPEC_S4 = {"tight": (lambda r: r["V_DP"] - r["LB"], lambda r: r["V_DP"]),
+           "tightR": (lambda r: r["V_DP"] - r["LB_R"], lambda r: r["V_DP"]),
+           "cert": (lambda r: r["cert"], lambda r: r["LB"]),
+           "fixgap": (lambda r: r["V_FIX"] - r["V_DP"], lambda r: r["V_DP"])}
+s4st = bootstrap_shares(s4v, SPEC_S4)
+for key, m, d in (("tight", "Tight", 3), ("tightR", "TightR", 2), ("cert", "Cert", 3), ("fixgap", "FixGap", 3)):
+    p, lo, hi = pct(s4st[key], d)
+    num(f"SFourV{m}", p); num(f"SFourV{m}Lo", lo); num(f"SFourV{m}Hi", hi)
+per = [(r["V_DP"] - r["LB"]) / r["V_DP"] for r in s4v]
+num("SFourVTightMax", f"{100 * max(per):.2f}")
+num("SFourVWithin", str(sum(r["cert"] <= 0.01 * r["LB"] for r in s4v)))
+num("SFourVEgtR", str(sum(r["LB_E"] > r["LB_R"] + 1e-9 for r in s4v)))
+num("SFourVRgtE", str(sum(r["LB_R"] > r["LB_E"] + 1e-9 for r in s4v)))
+num("SFourVUfix", str(sum(abs(r["U_o"] - r["V_FIX"]) <= 1e-9 for r in s4v)))
+num("SFourVZeroBetter", str(sum(max(r["LB_R0"], r["LB_E0"]) > r["LB"] + 1e-9 for r in s4v)))
+num("SFourVPiDiff", f"{max(abs(r['LB_R0'] - r['V_PI']) for r in s4v):.0e}")
+num("SFourVSecMean", f"{np.mean([r['seconds'] for r in s4v]):.1f}")
+num("SFourVSecMax", f"{max(r['seconds'] for r in s4v):.0f}")
+s4viol = sum((r["LB"] > r["V_DP"] + 1e-9) + (r["LB_R"] > r["U_o"] + 1e-9) + (r["LB_E"] > r["U_o"] + 1e-9)
+             + (r["U_o"] < r["V_FIX"] - 1e-9) + (abs(r["LB_R0"] - r["V_PI"]) > 1e-9) for r in s4v)
+num("SFourVViolations", str(s4viol))
+s4_lines = []
+for n in sorted({r["n_tasks"] for r in s4v}):
+    g = [r for r in s4v if r["n_tasks"] == n]
+    st = bootstrap_shares(g, SPEC_S4)
+    s4_lines.append(f"{n} & {len(g)} & {cell(st['tight'], 3)} & {cell(st['cert'], 3)} & "
+                    f"{sum(r['cert'] <= 0.01 * r['LB'] for r in g)} & {sum(r['LB_E'] > r['LB_R'] + 1e-9 for r in g)} & "
+                    f"{np.mean([r['seconds'] for r in g]):.1f} & {max(r['seconds'] for r in g):.0f}" + r" \\")
+# long tours (7 tasks, pilot of 10 with 12 GB per worker)
+s4l = load_s4("s4_long_pilot_n77_instances.csv")
+s4l_skip = list(csv.DictReader(open(RES / "s4_long_pilot_n77_skipped.csv", newline=""))) \
+    if (RES / "s4_long_pilot_n77_skipped.csv").exists() else []
+if s4l is not None:
+    num("SFourLSolved", str(len(s4l))); num("SFourLSkipped", str(len(s4l_skip))); num("SFourLTried", str(len(s4l) + len(s4l_skip)))
+    if s4l:
+        st = bootstrap_shares(s4l, SPEC_S4)
+        p, lo, hi = pct(st["cert"], 2)
+        num("SFourLCert", p)
+        num("SFourLCertMax", f"{100 * max(r['cert'] / r['LB'] for r in s4l):.2f}")
+        num("SFourLSecMean", f"{np.mean([r['seconds'] for r in s4l]):.0f}")
+        num("SFourLSecMax", f"{max(r['seconds'] for r in s4l):.0f}")
+        s4_lines.append(r"\midrule" "\n" f"7 & {len(s4l)} & -- & {p} & {sum(r['cert'] <= 0.01 * r['LB'] for r in s4l)} & "
+                        f"{sum(r['LB_E'] > r['LB_R'] + 1e-9 for r in s4l)} & "
+                        f"{np.mean([r['seconds'] for r in s4l]):.0f} & {max(r['seconds'] for r in s4l):.0f}" + r" \\")
+rss = RES / "s4_long_n77_pilot_rss.log"
+if rss.exists():
+    vals = [int(l.split()[1]) for l in rss.read_text().split("\n") if len(l.split()) == 2]
+    num("SFourLMemGB", f"{max(vals) / 2 ** 20:.1f}")
+write("tab_s4.tex", "\n".join(s4_lines).replace("[-0.000", "[0.000") + "\n")
+
 # violations of the orderings, all studies
 viol = 0
 for rows in (s2, b_rows):

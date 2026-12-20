@@ -278,7 +278,7 @@ For every $W$, both bounds are at most $\VDP$, and so is their maximum $\mathrm{
 Let $\pi$ be a non-anticipative policy with realised costs $g_t=g(s_t,a_t;x)$ along its path. The terms $Z^{\mathrm r}_t=\bar W_t-W(s_{t+1})$ and $Z^{\mathrm e}_t=\bar g_t+\bar W_t-g_t-W(s_{t+1})$ have conditional mean zero given the history up to $t$, because the posterior of $s_t$ is the conditional law of the scenario given that history. Every policy ends after at most $2n+1$ decisions (proof of Proposition~\ref{prop:rollout}), so $\mathcal{J}_P(\pi)=\mathbb{E}\sum_t(g_t+Z_t)$ for either penalty. In each scenario the actions of $\pi$ form one feasible sequence of the inner minimum, and $g_t+Z^{\mathrm r}_t$ and $g_t+Z^{\mathrm e}_t$ are the brackets of \eqref{eq:irr} and \eqref{eq:ire}; hence $\mathcal{J}_P(\pi)\ge\mathrm{LB}_{\mathrm r}(W)$ and $\mathcal{J}_P(\pi)\ge\mathrm{LB}_{\mathrm e}(W)$, and taking $\pi$ optimal gives $\mathrm{LB}(W)\le\VDP$. With $W=0$, \eqref{eq:irr} is the perfect-information problem. With $W=V^*$, the Bellman inequality $\bar g_t+\mathbb{E}[V^*(s')\mid s_t,a_t]\ge V^*(s_t)$ makes every bracket of \eqref{eq:ire} at least $V^*(s_t)-V^*(s_{t+1})$, and the sum telescopes to at least $V^*(s_0)=\VDP$ because $V^*$ vanishes at the terminal state (convention of that proof); so $\mathrm{LB}_{\mathrm e}(V^*)\ge\VDP$, and equality follows. Finally $\VFIX\le U_o$ by definition.
 \end{proof}
 
-The realised version \eqref{eq:irr} is not tight in general, because a visit's cost depends on the volume that the visit reveals and the inner problem sees it before deciding; the expected version \eqref{eq:ire} removes this source of slack and is exact at the optimal value function, as for the value-function penalties of \cite{brown2010}. Both are cheap in our model, because the penalty vanishes for every action whose cost and successor are deterministic: returns, hand-offs, and visits to areas already revealed. Only the first visit to each area is penalised, so each inner problem is the perfect-information recursion with at most one modified step per area. Since a good fixed-order policy is close to optimal (E1--E5), we take $W=W_o$, the value function of the fixed-order policy along $o$, and choose $o$ by local search on $U_o$. E7 evaluates the certificate \eqref{eq:cert} on tours of 8 to 10 tasks, beyond the reach of the exact recursion.
+The realised version \eqref{eq:irr} is not tight in general, because a visit's cost depends on the volume that the visit reveals and the inner problem sees it before deciding; the expected version \eqref{eq:ire} removes this source of slack and is exact at the optimal value function, as for the value-function penalties of \cite{brown2010}. Both are cheap in our model, because the penalty vanishes for every action whose cost and successor are deterministic: returns, hand-offs, and visits to areas already revealed. Only the first visit to each area is penalised, so each inner problem is the perfect-information recursion with at most one modified step per area. Since a good fixed-order policy is close to optimal (E1--E5), we take $W=W_o$, the value function of the fixed-order policy along $o$, and choose $o$ by local search on $U_o$. E7 checks the bound against $\VDP$ on tours where both are known and applies the certificate \eqref{eq:cert} to longer tours.
 
 \section{Data and Experimental Design}
 \label{sec:design}
@@ -302,6 +302,8 @@ The studies were run in the order E1 to E7. Each specification, including the gr
 
 \textbf{E6, cost of ignoring dependence between areas.} Specified after E5, to measure learning across areas directly and to test Theorem~\ref{thm:dep}. For every instance we compute $\VDP$, the optimal policy under the product law $\Pind$, its expected cost $\VIND$ under the true law, $\TV(P,\Pind)$, $\chi^2(P\|\Pind)$ and the bound \eqref{eq:depbound}. Three laws: the empirical law on the 300 tours of E2 at $F=8$, $\lambda=1$, without the area hand-off, with $\Pind$ the product of the empirical marginals; and the E3 and E4 laws on their 150 instances at $q=0.5$ (27 and 24 settings, area hand-off on), with $\Pind$ the table at $\rho=0$. Budget 300~seconds per solve. $\VDP$ agrees with the E2--E4 values on every instance (largest difference below $10^{-14}$); the checks $\VIND\ge\VDP$, $\VIND-\VDP\le$ bound, the closed forms of Corollary~\ref{cor:laws} and $\TV\le\frac12\sqrt{\chi^2}$ hold on every solved instance (\SThreeViolations{} violations).
 
+\textbf{E7, certificates by information relaxation.} Specified after E6, to bound the order-adaptivity gap without the exact recursion (Theorem~\ref{thm:ir}). For each tour, $o$ is the best order found by first-improvement local search over swaps and insertions from the due-date and the nearest-neighbour orders (at most 3,000 evaluations or 120~seconds); we compute $U_o$, $\mathrm{LB}_{\mathrm r}(W_o)$, $\mathrm{LB}_{\mathrm e}(W_o)$ and $\mathrm{LB}_{\mathrm r}(0)$ with $F=8$ and no area hand-off. Validation uses the 300 tours of E2 at $F=8$, $\lambda=1$, where $\VDP$ and $\VFIX$ are known, with a budget of 900~seconds and two million states per inner recursion. The long part was specified as 20 tours per city with 8 to 10 tasks; a pilot solved none of 10 such tours within the budget. An amendment written before further runs replaced it by a pilot of 10 tours with 7 tasks (two per city), 1,800~seconds, ten million states and one worker per tour, to be extended to 10 tours per city only if at least 6 of the 10 solve. A first run of this pilot with a memory cap of 5.5~GB per tour solved 1 of 10; the pilot was rerun with 12~GB. Checks: $\mathrm{LB}\le U_o$, $\mathrm{LB}_{\mathrm r}(0)=\VPI$ and, on the validation tours, $\mathrm{LB}\le\VDP$ and $U_o\ge\VFIX$ (\SFourVViolations{} violations).
+
 \begin{table}[t]
 \caption{The seven studies.}
 \label{tab:studies}
@@ -318,6 +320,7 @@ E3 & three-level law & 54 & 150 & \STwoSolved{} / \STwoSkipped{} \\
 E4 & spike law & 24$^{b}$ & 150 & \STwoBSolved{} / \STwoBSkipped{} \\
 E5 & E3 and E4 laws & \STwoCAllSettings$^{c}$ & 150 & \STwoCAllSolved{} / \STwoCAllSkipped{} \\
 E6 & LaDe, E3, E4 laws & 1 + \STwoCAllSettings$^{c}$ & 300 / 150 & \SThreeSolvedAll{} / \SThreeSkippedAll{} \\
+E7 & LaDe & 1 & 300 / \SFourLTried{} & \SFourVSolved{} / \SFourVSkipped{}; \SFourLSolved{} / \SFourLSkipped{} \\
 \bottomrule
 \end{tabular}\\[2pt]
 \parbox{0.95\columnwidth}{\scriptsize $^{a}$Instance--setting pairs for E2--E5. $^{b}$48 grid points; the two capacity quantiles coincide. $^{c}$E3 and E4 settings with $q=0.5$.}
@@ -452,6 +455,25 @@ The bound holds on every instance and has the predicted structure. It is a produ
 Law & $\rho$ & Sett. & Inst. & Gap & Bound & TV & \% $>0$ \\
 \midrule
 \input{tables/tab_s3}
+\end{tabular}
+\end{table}
+
+\subsection{E7: certificates reproduce the gap without the recursion}
+On the 300 validation tours, the bound $\mathrm{LB}(W_o)$ is within \SFourVTight\% of $\VDP$ pooled over tours [\SFourVTightLo, \SFourVTightHi], and within \SFourVTightMax\% on every tour (Table~\ref{tab:ir}). The expected-cost version does the work: it exceeds the realised version on \SFourVEgtR{} tours and is never below it, while the realised version alone falls \SFourVTightR\% [\SFourVTightRLo, \SFourVTightRHi] short of $\VDP$, about the size of the perfect-information gap. The local search finds an order with $U_o=\VFIX$ on \SFourVUfix{} of the 300 tours. The certified share $\sum(U_o-\mathrm{LB})/\sum\mathrm{LB}$ is \SFourVCert\% [\SFourVCertLo, \SFourVCertHi], against a true order-adaptivity gap $\VFIX-\VDP$ of \SFourVFixGap\% [\SFourVFixGapLo, \SFourVFixGapHi] on the same tours, and \SFourVWithin{} of the 300 tours are certified within 1\% of their cost. The certificate thus reaches the conclusion of E1 from bounds alone. Taking the larger of the bounds at $W_o$ and at $W=0$ would raise the bound on \SFourVZeroBetter{} tours; we report the specified bound.
+
+%LONGTOURS%
+
+\begin{table}[t]
+\caption{E7: information-relaxation bounds on LaDe tours, by number of tasks $n$. Bound gap $=\sum(\VDP-\mathrm{LB})/\sum\VDP$ and certified share $\sum(U_o-\mathrm{LB})/\sum\mathrm{LB}$, in \%, with 95\% day-cluster bootstrap intervals; $\le$1\%: tours certified within 1\%; e$>$r: tours with $\mathrm{LB}_{\mathrm e}>\mathrm{LB}_{\mathrm r}$; seconds per tour, mean and maximum. Last row: long-tour pilot, where $\VDP$ is unknown.}
+\label{tab:ir}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}rrccrrrr@{}}
+\toprule
+$n$ & Tours & Bound gap & Certified & $\le$1\% & e$>$r & Mean s & Max s \\
+\midrule
+\input{tables/tab_s4}
 \end{tabular}
 \end{table}
 
