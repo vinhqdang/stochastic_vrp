@@ -60,8 +60,8 @@ D.~J. Bertsimas, ``A vehicle routing problem with stochastic demand,''
   \emph{Operations Research}, vol.~40, no.~3, pp. 574--585, 1992.
 
 \bibitem{yang2000}
-W.-H. Yang, K.~Mathur, and R.~H. Ballou, ``{Stochastic Vehicle Routing Problem
-  with Restocking},'' \emph{Transportation Science}, vol.~34, no.~1, pp.
+W.-H. Yang, K.~Mathur, and R.~H. Ballou, ``Stochastic vehicle routing problem
+  with restocking,'' \emph{Transportation Science}, vol.~34, no.~1, pp.
   99--112, 2000.
 
 \bibitem{secomandi2001}
@@ -88,13 +88,13 @@ L.~Wu, H.~Wen, H.~Hu, X.~Mao, Y.~Xia, E.~Shan, J.~Zheng, J.~Lou, Y.~Liang,
   5991--6002.
 
 \bibitem{dror1989}
-M.~Dror, G.~Laporte, and P.~Trudeau, ``{Vehicle Routing with Stochastic
-  Demands: Properties and Solution Frameworks},'' \emph{Transportation
-  Science}, vol.~23, no.~3, pp. 166--176, 1989.
+M.~Dror, G.~Laporte, and P.~Trudeau, ``Vehicle routing with stochastic demands:
+  Properties and solution frameworks,'' \emph{Transportation Science}, vol.~23,
+  no.~3, pp. 166--176, 1989.
 
 \bibitem{secomandi2000}
-N.~Secomandi, ``{Comparing neuro-dynamic programming algorithms for the vehicle
-  routing problem with stochastic demands},'' \emph{Computers \& Operations
+N.~Secomandi, ``Comparing neuro-dynamic programming algorithms for the vehicle
+  routing problem with stochastic demands,'' \emph{Computers \& Operations
   Research}, vol.~27, no. 11-12, pp. 1201--1225, 2000.
 
 \bibitem{novoa2009}
@@ -161,9 +161,9 @@ S.~A. Voccia, A.~M. Campbell, and B.~W. Thomas, ``The same-day delivery problem
   167--184, 2019.
 
 \bibitem{ulmer2019adp}
-M.~W. Ulmer, J.~C. Goodson, D.~C. Mattfeld, and M.~Hennig, ``{Offline--Online
-  Approximate Dynamic Programming for Dynamic Vehicle Routing with Stochastic
-  Requests},'' \emph{Transportation Science}, vol.~53, no.~1, pp. 185--202,
+M.~W. Ulmer, J.~C. Goodson, D.~C. Mattfeld, and M.~Hennig, ``Offline--online
+  approximate dynamic programming for dynamic vehicle routing with stochastic
+  requests,'' \emph{Transportation Science}, vol.~53, no.~1, pp. 185--202,
   2019.
 
 \bibitem{erera2009}
@@ -193,7 +193,7 @@ D.~P. Bertsekas, J.~N. Tsitsiklis, and C.~Wu, ``Rollout algorithms for
 
 \bibitem{lade_hf}
 \BIBentryALTinterwordspacing
-{Cainiao AI}, ``{LaDe}: last-mile delivery dataset (hugging face dataset
+{Cainiao AI}, ``{LaDe}: last-mile delivery dataset ({Hugging Face} dataset
   repository {Cainiao-AI/LaDe}), pickup files for five cities,'' 2026, dataset,
   accessed 7 December 2026, pinned at commit
   be2cec02775cafc8d52230303f32134382bcc50b. [Online]. Available:

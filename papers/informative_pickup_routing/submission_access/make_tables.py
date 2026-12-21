@@ -67,6 +67,8 @@ def write(name, text):
 
 # ---------------------------------------------------------------- G2 (LaDe, exact DP)
 g2 = load("g2_instances.csv")
+for _k in (1, 2, 3):
+    num("GTwoAreas" + "ABC"[_k - 1], str(sum(int(r["n_areas"]) == _k for r in g2)))
 spec_g2 = {"fix": ("V_FIX", "V_DP"), "pi": ("V_DP", "V_PI"), "fv": ("V_FV", "V_DP"), "edd": ("V_EDD", "V_DP")}
 lines = []
 for c in ("jl", "yt", "sh", "hz", "cq", None):
@@ -457,6 +459,8 @@ if s4l is not None:
             p_, lo_, hi_ = pct(sto[key], 3)
             num(f"SFourL{m}", p_); num(f"SFourL{m}Lo", lo_); num(f"SFourL{m}Hi", hi_)
         num("SFourLOver", str(sum(r["cert"] > 0.01 * r["LB"] for r in s4l)))
+        num("SFourLZeroBetter", str(sum(max(r["LB_R0"], r["LB_E0"]) > r["LB"] + 1e-9 for r in s4l)))
+        num("SFourLOverZero", str(sum(r["U_o"] - max(r["LB"], r["LB_R0"], r["LB_E0"]) > 0.01 * max(r["LB"], r["LB_R0"], r["LB_E0"]) for r in s4l)))
         num("SFourLViol", str(sum(r["LB"] > r["V_DP"] + 1e-9 or r["U_o"] < r["V_FIX"] - 1e-9 for r in ov)))
         num("SFourLCertMax", f"{100 * max(r['cert'] / r['LB'] for r in s4l):.2f}")
         num("SFourLSecMean", f"{np.mean([r['seconds'] for r in s4l]):.0f}")
