@@ -432,26 +432,32 @@ for n in sorted({r["n_tasks"] for r in s4v}):
     s4_lines.append(f"{n} & {len(g)} & {cell(st['tight'], 3)} & {cell(st['cert'], 3)} & "
                     f"{sum(r['cert'] <= 0.01 * r['LB'] for r in g)} & {sum(r['LB_E'] > r['LB_R'] + 1e-9 for r in g)} & "
                     f"{np.mean([r['seconds'] for r in g]):.1f} & {max(r['seconds'] for r in g):.0f}" + r" \\")
-# long tours (7 tasks, pilot of 10 with 12 GB per worker)
-s4l = load_s4("s4_long_pilot_n77_instances.csv")
-s4l_skip = list(csv.DictReader(open(RES / "s4_long_pilot_n77_skipped.csv", newline=""))) \
-    if (RES / "s4_long_pilot_n77_skipped.csv").exists() else []
+# long tours (7 tasks, 10 per city, 12 GB per worker); pilot of 10 tours before it
+s4p = load_s4("s4_long_pilot_n77_instances.csv")
+num("SFourPSolved", str(len(s4p)))
+num("SFourPTried", str(len(s4p) + len(list(csv.DictReader(open(RES / "s4_long_pilot_n77_skipped.csv", newline=""))))))
+s4l = load_s4("s4_long_n77_instances.csv")
+s4l_skip = list(csv.DictReader(open(RES / "s4_long_n77_skipped.csv", newline="")))
 if s4l is not None:
     num("SFourLSolved", str(len(s4l))); num("SFourLSkipped", str(len(s4l_skip))); num("SFourLTried", str(len(s4l) + len(s4l_skip)))
     if s4l:
-        st = bootstrap_shares(s4l, SPEC_S4)
-        p, lo, hi = pct(st["cert"], 2)
-        num("SFourLCert", p)
+        st = bootstrap_shares(s4l, {"cert": SPEC_S4["cert"]})
+        p, lo, hi = pct(st["cert"], 3)
+        num("SFourLCert", p); num("SFourLCertLo", lo); num("SFourLCertHi", hi)
+        num("SFourLWithin", str(sum(r["cert"] <= 0.01 * r["LB"] for r in s4l)))
+        num("SFourLZero", str(sum(r["cert"] <= 1e-9 * r["LB"] for r in s4l)))
+        num("SFourLEgtR", str(sum(r["LB_E"] > r["LB_R"] + 1e-9 for r in s4l)))
+        pe, _, _ = pct(bootstrap_shares(s4l, {"e": (lambda r: r["U_EDD"] - r["U_o"], lambda r: r["U_o"])})["e"], 1)
+        num("SFourLEdd", pe)
         num("SFourLCertMax", f"{100 * max(r['cert'] / r['LB'] for r in s4l):.2f}")
         num("SFourLSecMean", f"{np.mean([r['seconds'] for r in s4l]):.0f}")
         num("SFourLSecMax", f"{max(r['seconds'] for r in s4l):.0f}")
-        s4_lines.append(r"\midrule" "\n" f"7 & {len(s4l)} & -- & {p} & {sum(r['cert'] <= 0.01 * r['LB'] for r in s4l)} & "
+        s4_lines.append(r"\midrule" "\n" f"7 & {len(s4l)} & -- & {cell(st['cert'], 3)} & {sum(r['cert'] <= 0.01 * r['LB'] for r in s4l)} & "
                         f"{sum(r['LB_E'] > r['LB_R'] + 1e-9 for r in s4l)} & "
                         f"{np.mean([r['seconds'] for r in s4l]):.0f} & {max(r['seconds'] for r in s4l):.0f}" + r" \\")
-rss = RES / "s4_long_n77_pilot_rss.log"
-if rss.exists():
-    vals = [int(l.split()[1]) for l in rss.read_text().split("\n") if len(l.split()) == 2]
-    num("SFourLMemGB", f"{max(vals) / 2 ** 20:.1f}")
+for tag, f in (("SFourLMemGB", "s4_long_n77_rss.log"), ("SFourPMemGB", "s4_long_n77_pilot_rss.log")):
+    vals = [int(l.split()[1]) for l in (RES / f).read_text().split("\n") if len(l.split()) == 2]
+    num(tag, f"{max(vals) / 2 ** 20:.1f}")
 write("tab_s4.tex", "\n".join(s4_lines).replace("[-0.000", "[0.000") + "\n")
 
 # violations of the orderings, all studies
