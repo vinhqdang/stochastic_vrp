@@ -216,3 +216,4 @@ submitted code already used).
   uncertainty, and no learning enters these contrasts. Bug fixed during the run: checkpoint
   loader did not convert P5o/P4e (summary step only). Files: `run_seq_s2c.py`,
   `test_seq_s2c.py`, `seq_policies.py` (EXTRA kinds), `manuscript_results/seq/s2c_*`.
+- 2026-12-21: S3 (manuscript E6, cost of ignoring cross-area dependence) done on three laws: LaDe empirical 0.028 % [0.013, 0.048] of V_DP with bound 0.915 %, E3/E4 laws at most 0.54 % (rho = 0.9), 0 violations. S4 (E7, information-relaxation certificates) done: validation on 300 tours, LB(W_o) within 0.017 % of V_DP, 0 violations; long part on 50 tours with 7 tasks (8–10 tasks infeasible in memory), certified share 0.199 % [0.056, 0.460], 47 of 50 tours within 1 %. Both studies integrated into `submission_access/ipr_access.tex`.
