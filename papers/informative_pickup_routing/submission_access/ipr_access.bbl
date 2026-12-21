@@ -119,6 +119,22 @@ A.~M. Florio, D.~Feillet, M.~Poggi, and T.~Vidal, ``Vehicle routing with
   stochastic demands and partial reoptimization,'' \emph{Transportation
   Science}, vol.~56, no.~5, pp. 1393--1408, 2022.
 
+\bibitem{dang2027baton}
+Q.-V. Dang, H.-V. Vu, and P.-S. Nguyen, ``Optimal-stopping recourse for vehicle
+  routing with simultaneous pickup, delivery, and stochastic demands,''
+  \emph{Computers \& Operations Research}, vol. 197, p. 107752, 2027.
+
+\bibitem{vu2027cvar}
+H.-V. Vu, Q.-V. Dang, and S.~P. Nguyen, ``Exact {CVaR} evaluation in {$O(p\log
+  N)$} time for single-factor stochastic pickup-and-delivery routing,''
+  \emph{Operations Research Letters}, vol.~71, p. 107562, 2027.
+
+\bibitem{dang2026polyhedral}
+Q.-V. Dang and H.-V. Vu, ``Polyhedral theory for the stochastic vehicle routing
+  problem with mixed and signed demands: Valid inequalities and recourse
+  structure,'' \emph{Open Journal of Mathematical Sciences}, vol.~10, pp.
+  1057--1070, 2026.
+
 \bibitem{pillac2013}
 V.~Pillac, M.~Gendreau, C.~Gu{\'e}ret, and A.~L. Medaglia, ``A review of
   dynamic vehicle routing problems,'' \emph{European Journal of Operational
@@ -159,11 +175,6 @@ A.~L. Erera, M.~Savelsbergh, and E.~Uyar, ``Fixed routes with backup vehicles
 I.~Dayarian and M.~Savelsbergh, ``Crowdshipping and same-day delivery:
   employing in-store customers to deliver online orders,'' \emph{Production and
   Operations Management}, vol.~29, no.~9, pp. 2153--2174, 2020.
-
-\bibitem{dang2027baton}
-Q.-V. Dang, H.-V. Vu, and P.-S. Nguyen, ``Optimal-stopping recourse for vehicle
-  routing with simultaneous pickup, delivery, and stochastic demands,''
-  \emph{Computers \& Operations Research}, vol. 197, p. 107752, 2027.
 
 \bibitem{brown2010}
 D.~B. Brown, J.~E. Smith, and P.~Sun, ``Information relaxations and duality in
