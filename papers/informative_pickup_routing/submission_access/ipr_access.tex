@@ -39,7 +39,7 @@
 \history{Date of publication xxxx 00, 0000, date of current version xxxx 00, 0000.}
 \doi{10.1109/ACCESS.2024.0429000}
 
-\title{Does Visiting a Pickup First to Learn Its Volume Pay Off? A Negative Result for Last-Mile Parcel Collection}
+\title{A Good Fixed Order Is Nearly Optimal: Exact Values and Certified Bounds on Learning Pickup Volumes in Last-Mile Parcel Collection}
 
 \author{\uppercase{Quang-Vinh Dang}\authorrefmark{1},
 \uppercase{Dat Le}\authorrefmark{2},
@@ -54,8 +54,8 @@
 \tfootnote{This research received no external funding.}
 
 \markboth
-{Dang \headeretal: Does Visiting a Pickup First to Learn Its Volume Pay Off?}
-{Dang \headeretal: Does Visiting a Pickup First to Learn Its Volume Pay Off?}
+{Dang \headeretal: A Good Fixed Order Is Nearly Optimal}
+{Dang \headeretal: A Good Fixed Order Is Nearly Optimal}
 
 \corresp{Corresponding author: Dat Le (e-mail: datla@uef.edu.vn).}
 
@@ -64,7 +64,7 @@ A courier who collects parcels does not know how much each shop has ready until 
 \end{abstract}
 
 \begin{keywords}
-Approximate dynamic programming, information collection, last-mile logistics, negative result, rollout policies, stochastic vehicle routing, value of information.
+Approximate dynamic programming, information collection, information relaxation, last-mile logistics, rollout policies, stochastic vehicle routing, value of information.
 \end{keywords}
 
 \titlepgskip=-21pt
@@ -77,7 +77,7 @@ Approximate dynamic programming, information collection, last-mile logistics, ne
 
 This argument appears in several places: in the optimal-learning literature, which values measurements by the decisions they improve \cite{powell2012learning,frazier2008,ryzhov2011graph}; in stochastic probing, where the order of inspections is itself the decision \cite{gupta2016probing,gupta2017probing,singla2018,tan2026}; and in vehicle routing with stochastic demands, where demand is revealed on arrival and recourse is chosen as the route unfolds \cite{bertsimas1992,yang2000,secomandi2001,goodson2016,florio2023}. It is tempting to conclude that a collection tour should be planned with information in mind.
 
-We set out to build such a method and found that, on the data we could test, there is almost nothing for it to gain. This paper reports that negative result and the evidence for it. We think the result is worth publishing for two reasons. First, the opposite assumption is easy to make and expensive to act on: information-aware routing needs a joint demand model, posterior updates and look-ahead, while the alternative is a deterministic tour solver. Second, the evidence comes from exact computation rather than from comparing two heuristics, so the small numbers are bounds on what any method could gain within the model.
+We set out to build such a method and found that, on the data we could test, there is almost nothing for it to gain. This paper reports that finding and the evidence for it. We think the result is worth publishing for two reasons. First, the opposite assumption is easy to make and expensive to act on: information-aware routing needs a joint demand model, posterior updates and look-ahead, while the alternative is a deterministic tour solver. Second, the evidence comes from exact computation rather than from comparing two heuristics, so the small numbers are bounds on what any method could gain within the model.
 
 \subsection{What we measure}
 For one courier with a handful of pending pickups we solve the stochastic dynamic program exactly and compute four values: the optimal adaptive policy $\VDP$, which may change both the order and the recourse after every visit; the best fixed visiting order with adaptive recourse $\VFIX$, which may react to volumes only by returning to the depot or handing work to a hired driver; the best open-loop plan $\VOL$, which fixes order, return points and hand-off point in advance; and the perfect-information bound $\VPI$. The difference $\VFIX-\VDP$ is the value of choosing the next stop with information in mind, the quantity the intuition is about. The difference $\VOL-\VDP$ is the value of all information about volumes.
@@ -126,7 +126,7 @@ At the start and after each completed visit the courier chooses one action:
 \end{itemize}
 A return is also allowed at the start, and a decision follows every return. If a visit would push the load above $Q$, the courier takes what fits, drives to the depot, unloads, returns and collects the remainder (an overflow); every depot trip adds 2~minutes of unloading. Travel is at 25~km/h on straight-line distances, service takes 2~minutes, and waiting for an opening time is allowed. The courier costs 0.10 per km and ends at the depot, also after a hand-off. A task whose service starts after its due time costs a lateness penalty of 1.5. The on-demand driver starts at the depot at the current time, visits its tasks in earliest-due-date (EDD) order with unlimited capacity, and costs a fee $F$ plus 0.12 per km; its tasks can also be late. The default fee is $F=8$. All costs are in the same monetary unit.
 
-The expected total cost of a policy is the sum of courier distance, driver fees and distance, and lateness penalties. The state of the dynamic program is $(U,\ell,t,q,S)$: unvisited tasks, location, time, load and information state. Because $X$ has finite support and the number of tasks is small, the recursion can be evaluated exactly with memoisation. ``Exact'' refers to the finite law: with the empirical law of Section~\ref{sec:design}, conditioning on equality can nearly identify the training day after a few observations, which if anything overstates what can be learned across areas and so works against our negative result.
+The expected total cost of a policy is the sum of courier distance, driver fees and distance, and lateness penalties. The state of the dynamic program is $(U,\ell,t,q,S)$: unvisited tasks, location, time, load and information state. Because $X$ has finite support and the number of tasks is small, the recursion can be evaluated exactly with memoisation. ``Exact'' refers to the finite law: with the empirical law of Section~\ref{sec:design}, conditioning on equality can nearly identify the training day after a few observations, which if anything overstates what can be learned across areas and so works against our finding.
 
 \subsection{Values}
 We compute the following quantities for every instance.
@@ -290,7 +290,7 @@ We use the pickup files of LaDe \cite{wu2024}, a public dataset of last-mile ope
 An instance is one courier at one snapshot: its pending tasks, its last GPS position as $\ell_0$, the region centre as the depot, and the requested windows as $[o_j,d_j]$. Areas are AOIs. LaDe does not record parcel volumes, so we use the proxy \eqref{eq:volume}: $X_\alpha$ is the number of orders booked in area $\alpha$ in the 20~minutes after the snapshot, spread over the area's pending tasks. It stands for the extra goods found at a stop of a busy area; it is a construct, not a measured parcel volume. The support of $X$ is the 92 training days, each contributing the vector of counts of all areas in the same clock window (the day-aligned joint empirical law, equal weights). This keeps whatever dependence exists between areas. The capacity $Q$ is the median of the courier's route load over the training days.
 
 \subsection{Seven studies}
-The studies were run in the order E1 to E7. Each specification, including the grid and the reported quantities, was written down before its own run. Each later study was designed after the results of the earlier ones were known, to test whether the negative result survives conditions more favourable to information. Table~\ref{tab:studies} summarises them.
+The studies were run in the order E1 to E7. Each specification, including the grid and the reported quantities, was written down before its own run. Each later study was designed after the results of the earlier ones were known, to test whether the finding survives conditions more favourable to information. Table~\ref{tab:studies} summarises them.
 
 \textbf{E1, exact values on LaDe.} Instances with 3 to 7 tasks and at most 3 areas, at most 400 per city (all if fewer), sampled with a fixed seed. We compute $\VPI,\VDP,\VFIX,\VFV,\VEDD$ with a budget of 60~seconds and two million states per instance.
 
@@ -496,7 +496,7 @@ We see four likely reasons. The first two are supported by the results; the last
 \begin{itemize}
 \item \textbf{Small tours.} Exact values restrict us to one courier with at most seven tasks and at most four areas, and the skipped instances are the largest. The certificates of E7 reach the same size, 7 tasks, but not beyond: their inner recursion used up to about 12~GB of memory, and tours of 8 to 10 tasks were not solved. Longer tours offer more alternative orders and might show a larger adaptive-order value; the results do not rule this out.
 \item \textbf{Tiny tours.} The tours are a few kilometres long and their optimal cost is small relative to the lateness penalty and the driver fee. Fleets with longer tours and larger vans may behave differently.
-\item \textbf{Volume proxy.} LaDe has no parcel volumes. The proxy \eqref{eq:volume} uses future booking counts in the area as extra goods at its pending stops. It carries the timing and dispersion of demand in the data, but not the size of parcels, and the negative result is conditional on it.
+\item \textbf{Volume proxy.} LaDe has no parcel volumes. The proxy \eqref{eq:volume} uses future booking counts in the area as extra goods at its pending stops. It carries the timing and dispersion of demand in the data, but not the size of parcels, and the finding is conditional on it.
 \item \textbf{Travel and cost model.} Distances are straight-line at a constant speed; costs are model units chosen by us, not calibrated prices, and lateness is judged at the start of service. A road network or other prices could change the levels and possibly the conclusion; the decomposition \eqref{eq:decomp} is exact under any of them, so the same check can be run with other costs.
 \item \textbf{Semi-synthetic laws.} E3 and E4 are two parametric families that share 150 instances. The E3 grid, fixed before its run, proved much less dispersed than the data, which is why E4 was added. E4 matches two moments of the data but gives a smaller value of information than the empirical law, and its spike probability was not varied.
 \item \textbf{Specification order.} Each study was specified before its own run, but E2 to E7 were designed after the earlier results were known, and E7 was amended twice, each time before the affected run.
