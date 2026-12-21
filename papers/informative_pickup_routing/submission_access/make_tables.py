@@ -449,6 +449,15 @@ if s4l is not None:
         num("SFourLEgtR", str(sum(r["LB_E"] > r["LB_R"] + 1e-9 for r in s4l)))
         pe, _, _ = pct(bootstrap_shares(s4l, {"e": (lambda r: r["U_EDD"] - r["U_o"], lambda r: r["U_o"])})["e"], 1)
         num("SFourLEdd", pe)
+        g2ref = {ikey(r): r for r in g2}
+        ov = [{**r, "V_DP": g2ref[ikey(r)]["V_DP"], "V_FIX": g2ref[ikey(r)]["V_FIX"]} for r in s4l if ikey(r) in g2ref]
+        num("SFourLOverlap", str(len(ov)))
+        sto = bootstrap_shares(ov, SPEC_S4)
+        for key, m in (("tight", "Tight"), ("fixgap", "FixGap"), ("cert", "CertOv")):
+            p_, lo_, hi_ = pct(sto[key], 3)
+            num(f"SFourL{m}", p_); num(f"SFourL{m}Lo", lo_); num(f"SFourL{m}Hi", hi_)
+        num("SFourLOver", str(sum(r["cert"] > 0.01 * r["LB"] for r in s4l)))
+        num("SFourLViol", str(sum(r["LB"] > r["V_DP"] + 1e-9 or r["U_o"] < r["V_FIX"] - 1e-9 for r in ov)))
         num("SFourLCertMax", f"{100 * max(r['cert'] / r['LB'] for r in s4l):.2f}")
         num("SFourLSecMean", f"{np.mean([r['seconds'] for r in s4l]):.0f}")
         num("SFourLSecMax", f"{max(r['seconds'] for r in s4l):.0f}")
