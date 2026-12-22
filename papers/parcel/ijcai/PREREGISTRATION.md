@@ -78,3 +78,15 @@ Added after H1–H4 were evaluated, so this part is secondary. It does not chang
   other train receivers: higher accuracy at 70% of the layers; if tied, at 100%; if tied, after the context.
 - Comparisons: KV all 70% vs text CE top 2; KV all 70% vs text all; KV CE top 2 70% vs text CE top 2.
   Instance-level bootstrap and sign-flip test as before; no correction. Reported whatever they show.
+
+## Amendment 4, 2026-12-22, key-value sharing, before its evaluation results were looked at
+
+- Development run (32 train receivers): sharing all layers matched text (0.78 and 0.78), but 70% of the
+  layers gave 0.16, far below what the KVComm paper reports for this model family. The evaluation run
+  had just started; it was stopped and its output deleted unread.
+- Cause: the attention score included the beginning-of-sequence token, which absorbs most attention in
+  many layers, so the score ranked layers by this and not by content. On 16 train receivers, 70% of the
+  layers gave 0.125 with that token and 0.625 without it (50%: 0.06 and 0.38; scores with a Gaussian
+  prior added were not better: 0.625 and 0.31; the prior alone: 0.19 and 0.06).
+- Change: the token is excluded from the score. Everything else in Amendment 3 stands. Positions start
+  after the context, by the rule of Amendment 3 and as the paper's appendix prescribes.

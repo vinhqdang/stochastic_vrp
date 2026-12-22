@@ -3,7 +3,8 @@ arXiv 2510.03346, Section 3 and Appendix B; not the authors' code). Runs on one 
 
 The sender reads a context; the receiver reads only its question and attends, in the selected
 layers, to the sender's key-value pairs. Layer score: mean attention from question tokens to
-context tokens on calibration inputs (alpha = 1, the paper's setting for Llama models); the top
+context tokens on calibration inputs (alpha = 1, the paper's setting for Llama models), without
+the beginning-of-sequence token, which absorbs attention whatever the content (Amendment 4); the top
 ceil(r*L) layers are shared. Non-selected layers are masked, which is equivalent to not sending
 them. Both agents are the same model, as in the paper's same-model pairs.
 
@@ -99,7 +100,7 @@ class KV:
         for r in rows:
             cache, c = self.send(r["contexts"]["all"])
             o = self.step(self.chat(r["question"]), cache, c, c, attn=True)
-            tot += torch.stack([a[0, :, :, :c].float().sum(-1).mean().cpu() for a in o.attentions])
+            tot += torch.stack([a[0, :, :, 1:c].float().sum(-1).mean().cpu() for a in o.attentions])
         s = tot / len(rows)
         return ((s - s.min()) / (s.max() - s.min())).tolist()
 
