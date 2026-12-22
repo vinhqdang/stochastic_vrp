@@ -785,6 +785,8 @@ def run(args, arms):
         insts = eval_instances(args.setting)
     else:
         insts = dev_instances(args.setting)
+    if args.ids:
+        insts = [i for i in insts if i["id"] in set(args.ids)]
     if args.limit:
         insts = insts[:args.limit]
     out = pathlib.Path(args.out)
@@ -990,6 +992,7 @@ def main():
     ap.add_argument("--arms", nargs="+", default=["all"],
                     help="arm names, or 'all' for every arm of the setting")
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--ids", nargs="+", default=None, help="run only these instances")
     ap.add_argument("--tpm", type=int, default=14000,
                     help="input tokens per minute (free tier is 16000)")
     ap.add_argument("--workers", type=int, default=4)
