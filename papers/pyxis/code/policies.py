@@ -677,7 +677,7 @@ class MixedSearched(MixedGreedy):
 
 
 class StatePrice:
-    """price from the certified potential of the guarantee: w = Z (a[k,n-1] - a[k-1,n-1]) / (1-1/T)^(n-1) + c (1-m);
+    """price from the certified potential of the guarantee: w = (Z (a[k,n-1] - a[k-1,n-1]) + c (1-m)) / (1-1/T)^(n-1);
     Z is the value of the mission in the mean-field table"""
     def __init__(self, inst, cost=0.0, seed=0):
         self.inst, self.cost, self.seed, self.a = inst, float(cost), seed, None
@@ -694,5 +694,5 @@ class StatePrice:
                 for j in range(1, k + 1):
                     a[j, t] = (1 - K / T) * a[j, t - 1] + K / T * a[j - 1, t - 1] + (1 - 1 / T) ** (t - 1) / T
             self.a = a
-        w = self.Z * (self.a[k, n - 1] - self.a[k - 1, n - 1]) / (1 - 1 / self.T) ** (n - 1) + self.cost * (1 - found_mass(self.inst, looks))
+        w = (self.Z * (self.a[k, n - 1] - self.a[k - 1, n - 1]) + self.cost * (1 - found_mass(self.inst, looks))) / (1 - 1 / self.T) ** (n - 1)
         return _nonempty(best_sortie(self.inst, looks, w, _seed(self.seed, n, k)))
