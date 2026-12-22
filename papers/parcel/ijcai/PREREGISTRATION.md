@@ -49,3 +49,16 @@ decided on the main model. Each replication model is analysed in the same way,
 with its own Holm correction, and reported whatever it shows. The three models
 are not pooled. If a pinned provider becomes unavailable, the switch is recorded
 here and affected arms are rerun in full, so that no comparison mixes providers.
+
+## Amendment 2, 2026-12-22, after code review, before any call on the evaluation data
+
+- The provider of `gemini-3.5-flash-lite` refuses to switch reasoning off, so
+  that model runs with the provider's default setting. The reasoning tokens it
+  reports are recorded.
+- Paragraph order is one random order per (instance, agent), shared by all arms.
+- `edge_static`: shards are dealt at random, so the learned edge scores are
+  sampling noise. The arm is in effect a fixed random half of the edges and is
+  reported as such, not as learned pruning. `edge_adaptive` and `edge_oracle`
+  are the meaningful edge baselines.
+- Each comparison uses the instances complete for its two arms.
+- Failed calls are retried by resuming the run at most three times.

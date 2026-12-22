@@ -1,0 +1,30 @@
+{
+  "scorer": "RCR-style MLP on frozen all-MiniLM-L6-v2 embeddings",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "features": "[q*d, |q-d|, cos(q,d)] -> MLP(hidden=256) -> sigmoid",
+  "train_split": "MuSiQue train (validation split not used)",
+  "train_partition_seed": 0,
+  "n_train_instances": 3000,
+  "n_train_subquestions": 7025,
+  "n_train_pairs": 140500,
+  "n_train_positives": 7025,
+  "n_check_instances": 300,
+  "n_check_receivers": 689,
+  "recall_check_instances": {
+    "rcr_top1": 0.8171262699564587,
+    "rcr_top3": 0.9216255442670537,
+    "lexical_top1": 0.46734397677793904,
+    "lexical_top3": 0.737300435413643
+  },
+  "epochs": 10,
+  "batch_size": 256,
+  "lr": 0.0005,
+  "weight_decay": 0.0001,
+  "warmup_frac": 0.1,
+  "lr_schedule": "linear warm-up then cosine to 0",
+  "loss": "BCE with logits (positive = supporting paragraph)",
+  "torch_seed": 0,
+  "final_train_loss": 0.07958883170746399,
+  "train_seconds": 494.2,
+  "trained_at": "2026-12-22T07:40:29+07:00"
+}
