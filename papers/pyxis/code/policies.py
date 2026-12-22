@@ -13,7 +13,7 @@ import numpy as np
 from numba import njit
 
 from engine import (CAP, CAND_TOP, NR, READINGS, Instance, Sortie, best_sortie, fly,
-                    found_mass, marginal_gain, rule_table, _build_route, _plen)
+                    found_mass, marginal_gain, eval_policy, rule_table, _build_route, _plen)
 
 LEVELS = np.array([0.0, 0.01, 0.02, 0.04, 0.08, 0.16, 0.32])
 
@@ -244,30 +244,15 @@ def survival_route(inst: Instance, looks, ps: float, reserve: float = 10.0):
     if cand.size == 0:
         return np.zeros(0, dtype=np.int64)
     cand = cand[np.argsort(-g[cand] / e1[cand], kind="stable")][:CAND_TOP].astype(np.int64)
-    Hmax = -math.log(ps)
     d0, D = inst.grid.d0, inst.grid.D
-
-    def build(mu):
+    best, bg = np.zeros(0, dtype=np.int64), 0.0
+    for mu in (0.0, 30.0, 100.0, 300.0, 1000.0):     # weight of hazard in the insertion score; the bound itself always holds
         route = np.zeros(CAP, dtype=np.int64)
         L = _build_route(route, 0, cand, cand.size, g, 0.0, beta, mu, inst.hcost, d0, D,
-                         p.e_km, p.e_sweep, p.h_km)
-        return route[:L].copy()
-
-    r0 = build(0.0)
-    if _hazard_H(inst, r0) <= Hmax:
-        return r0
-    lo, hi = 0.0, 1.0
-    for _ in range(40):
-        if _hazard_H(inst, build(hi)) <= Hmax:
-            break
-        lo, hi = hi, hi * 2.0
-    for _ in range(20):
-        mid = 0.5 * (lo + hi)
-        if _hazard_H(inst, build(mid)) <= Hmax:
-            hi = mid
-        else:
-            lo = mid
-    return build(hi)
+                         p.e_km, p.e_sweep, p.h_km, 1.0, -math.log(ps))
+        if g[route[:L]].sum() > bg:
+            best, bg = route[:L].copy(), g[route[:L]].sum()
+    return best
 
 
 class Survival:
@@ -421,11 +406,24 @@ class Greedy:
     def plan(self, looks, k, n):
         if k <= 0 or n <= 0:
             return None
-        sr = best_sortie(self.inst, looks, 0.0, _seed(self.seed, n, k), oneway=False)
-        if sr.route.size == 0:
-            return None
-        return Sortie(sr.route, rule_table(self.inst, sr.route, self.reserve),
-                      sr.value, sr.gain, sr.loss)
+        inst, r = self.inst, self.reserve
+        p, g, d0 = inst.params, marginal_gain(inst, looks), inst.grid.d0
+        e1 = 2.0 * p.e_km * d0 + p.e_sweep
+        best = None
+        for beta in (80 - r, 90 - r, 100 - r, 105 - r, 110 - r, 120 - r):   # nominal energy; judged with the reserve rule in force
+            cand = np.where((g > 0) & (e1 <= min(beta, p.battery)))[0]
+            if cand.size == 0:
+                continue
+            cand = cand[np.argsort(-g[cand] / e1[cand], kind="stable")][:CAND_TOP].astype(np.int64)
+            route = np.zeros(CAP, dtype=np.int64)
+            L = _build_route(route, 0, cand, cand.size, g, 0.0, float(min(beta, p.battery)), 0.0, inst.hcost, d0, inst.grid.D,
+                             p.e_km, p.e_sweep, p.h_km)
+            for x in (route[:L].copy(), route[:L][::-1].copy()):
+                tab = rule_table(inst, x, r)
+                v, G, Lo = eval_policy(inst, x, g[x], 0.0, tab)
+                if best is None or v > best.value:
+                    best = Sortie(x, tab, v, G, Lo)
+        return best
 
 
 class OpenRandomKey(RandomKey):

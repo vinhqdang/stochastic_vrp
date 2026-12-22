@@ -44,3 +44,12 @@ The first main run (off=100) was stopped after 14 incidents. Two reasons, both s
 2. The method lost almost the whole fleet, because a drone had no value after the last slot. A cost c of a lost drone was added (`pricec@c`, c = 0.005, 0.02, 0.05); net value = found mass - c * expected losses before a find.
 Baseline grids were widened where the best value was at the edge: reserve 2.5 for reserve, rkey, mix, rkmix; survival bound also with reserve 5; the choice is still made on the other half of the years, for each setting and each c.
 The new main run uses hazard fields and random numbers with off=200, not used before.
+
+## Second change of the protocol (22 December 2026, 22:55 GMT+7)
+The off=200 run was stopped after 20 of 128 parts, following an independent check of the code. Its partial averages had been looked at. Changes:
+1. The survival-bound baseline could return a route that broke its bound (high hazard, bound 0.98: 42 of 43 first sorties). The bound is now enforced at every insertion, several hazard weights are tried, and the grid goes down to 0.5. This makes the baseline stronger.
+2. The reserve baseline (and `mix`) chose its route without regard to the reserve rule. It now builds routes for several energies and keeps the best one under that rule. This makes the baseline stronger.
+3. The turn-back recursion used 9 bias nodes that overstated the loss probability by up to 6%. It now uses 21 cell-mean nodes, over the reachable readings only (same values as the full grid, about four times faster).
+4. Grids: rkopen 5..20 (0 dropped, 20 added); rkmix dropped (never better than mix).
+The rule of fleet pricing itself was not changed. The final run uses off=400; the sensitivity runs use off=500.
+

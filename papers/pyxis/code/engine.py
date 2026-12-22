@@ -31,11 +31,12 @@ NR_HI = 115
 STEP = 0.5
 NR = int((NR_HI - NR_LO) / STEP) + 1  # reading nodes
 READINGS = NR_LO + STEP * np.arange(NR)
-NB = 9  # bias nodes on +-2.5 sd
-_BZ = np.linspace(-2.5, 2.5, NB)
-_bw0 = np.exp(-0.5 * _BZ ** 2)
-BIAS_Z = _BZ
-BIAS_W = _bw0 / _bw0.sum()
+NB = 21  # bias nodes: equal bins of [-2.5, 2.5], each node at the conditional mean of its bin
+_edge = np.linspace(-2.5, 2.5, NB + 1)
+_cdf = np.array([0.5 * math.erfc(-x / math.sqrt(2.0)) for x in _edge])
+_pdf = np.exp(-0.5 * _edge ** 2) / math.sqrt(2.0 * math.pi)
+BIAS_Z = (_pdf[:-1] - _pdf[1:]) / np.diff(_cdf)
+BIAS_W = np.diff(_cdf) / (_cdf[-1] - _cdf[0])
 # 5-point Gauss-Hermite rule for N(0,1) (probabilists'), nodes clipped to +-2.5
 XI_N = np.clip(np.array([-2.8569700138, -1.3556261800, 0.0,
                          1.3556261800, 2.8569700138]), -2.5, 2.5)
@@ -228,7 +229,17 @@ def _dp_nb(route, gains, w, d0, D, hcell, e_km, e_sweep, cv, h_km, bn, bw,
     Lc = np.zeros(nb)
     Lh = np.zeros(nb)
 
+    # readings that can occur at state s: the energy used so far, times 1 -+ 2.5 cv
+    use = np.zeros(L + 1)
+    for s in range(1, L + 1):
+        use[s] = use[s - 1] + e_km * (d0[route[0]] if s == 1 else D[route[s - 2], route[s - 1]]) + e_sweep
+
     for s in range(L, 0, -1):
+        ilo = max(0, int(math.floor((100.0 - use[s] * (1.0 + 2.5 * cv) - NR_LO) / STEP)) - 2)
+        ihi = max(0, min(NR - 1, int(math.ceil((100.0 - use[s] * (1.0 - 2.5 * cv) - NR_LO) / STEP)) + 2))
+        for ir in range(ilo):
+            for ib in range(nb):
+                Lm[s, ir, ib] = 1.0
         pos = route[s - 1]
         dback = d0[pos]
         ph_home = math.exp(-h_km * dback)
@@ -240,7 +251,7 @@ def _dp_nb(route, gains, w, d0, D, hcell, e_km, e_sweep, cv, h_km, bn, bw,
             d = D[pos, v]
             surv = math.exp(-h_km * d) * (1.0 - hcell[v])
             gn = gains[s]
-        for ir in range(NR):
+        for ir in range(ilo, ihi + 1):
             r = NR_LO + STEP * ir
             for ib in range(nb):
                 x = r - bn[ib]
@@ -293,6 +304,8 @@ def _dp_nb(route, gains, w, d0, D, hcell, e_km, e_sweep, cv, h_km, bn, bw,
                     else:
                         G[s, ir, ib] = 0.0
                         Lm[s, ir, ib] = Lh[ib]
+        for ir in range(ihi + 1, NR):               # not reachable: copy the decision of the last reachable reading
+            cont[s, ir] = cont[s, ihi]
 
     # launch: state 0, reading 100, true charge 100 - b
     G0 = 0.0
@@ -517,10 +530,14 @@ def _contains(route, L, v):
 
 @njit(cache=True)
 def _insert_once(route, L, cand, ncand, num, hk, beta, mu, hcost, d0, D,
-                 e_km, e_sweep, h_km, rw=1.0):
+                 e_km, e_sweep, h_km, rw=1.0, Hmax=np.inf):
     """Cheapest insertion: maximise (num_v - hk*dkm) / (dE + mu*(hcost_v + h_km*dkm))
-    over cells and positions that keep nominal energy <= beta and numerator > 0."""
-    cur_E = e_km * _plen(route, L, d0, D, rw) + e_sweep * L
+    over cells and positions that keep nominal energy <= beta, accumulated hazard <= Hmax and numerator > 0."""
+    cur_km = _plen(route, L, d0, D, rw)
+    cur_E = e_km * cur_km + e_sweep * L
+    cur_H = h_km * cur_km
+    for i in range(L):
+        cur_H += hcost[route[i]]
     best = -1.0
     bv = -1
     bp = -1
@@ -533,7 +550,7 @@ def _insert_once(route, L, cand, ncand, num, hk, beta, mu, hcost, d0, D,
             b = route[p] if p < L else -1
             dkm = _dd(a, v, d0, D, rw) + _dd(v, b, d0, D, rw) - _dd(a, b, d0, D, rw)
             dE = e_km * dkm + e_sweep
-            if cur_E + dE > beta:
+            if cur_E + dE > beta or cur_H + hcost[v] + h_km * dkm > Hmax:
                 continue
             numer = num[v] - hk * dkm
             if numer <= 0.0:
@@ -618,11 +635,11 @@ def _local(route, L, d0, D, rw=1.0):
 
 @njit(cache=True)
 def _build_route(route, L, cand, ncand, num, hk, beta, mu, hcost, d0, D,
-                 e_km, e_sweep, h_km, rw=1.0):
+                 e_km, e_sweep, h_km, rw=1.0, Hmax=np.inf):
     """Repeat: cheapest insertion, then local optimisation, until nothing fits."""
     while L < CAP - 1:
         L2 = _insert_once(route, L, cand, ncand, num, hk, beta, mu, hcost, d0, D,
-                          e_km, e_sweep, h_km, rw)
+                          e_km, e_sweep, h_km, rw, Hmax)
         if L2 == L:
             break
         L = L2
