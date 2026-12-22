@@ -1,0 +1,21 @@
+\begin{table}[t]
+\caption{2Wiki teams, 200 instances. ``Facts'' is the primary outcome, the accuracy (\%) of the dependent agents 3 and 4; ``Dec.'' the accuracy of the joint decision, where a guess is right about half the time but agents usually answer UNKNOWN if a fact is missing. The last four columns are for Gemma: share of agents 1 to 4 (\%) that received their supporting paragraph, and bill per instance in full-price token equivalents, decision agent excluded}\label{tab:wiki}
+\footnotesize\setlength{\tabcolsep}{2.9pt}
+\input{tables/wiki}
+\end{table}
+
+\begin{table}[t]
+\caption{Effect of the time of selection. Differences in points with 95\% intervals. The first two comparisons on 2Wiki are H5 and H6, the second on MuSiQue is H7, the fourth on 2Wiki is H8; the others are secondary}\label{tab:timing}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\input{tables/timing}
+\end{table}
+
+The shared set used so far has two handicaps: it holds only three paragraphs, and it is fixed before the chain runs. The second round of experiments separates them (Tables~\ref{tab:wiki} and~\ref{tab:timing}).
+
+\paragraph{Fixed sets lose at an equal bill} H5 and H6 are supported on all three models (corrected $p<0.001$). H5 was predictable: three paragraphs cannot serve four needs. H6 is the harder test. With repeats at one tenth of the price, a shared set of six of the ten paragraphs costs as much as two private ones, and it was still 20.8 to 21.5 points worse. The joint decision suffered more, by 33 to 37 points, because it needs both chains. On MuSiQue (H7) the difference was 10.0 points on Gemma (corrected $p=0.032$), 7.5 on Llama (interval $-0.8$ to $16.7$) and 12.5 on Gemini. Doubling the size of a fixed set therefore narrowed the gap of Section~\ref{sec:dep} but did not close it.
+
+\paragraph{A growing shared context does not lose} H8 is supported on all three models. On 2Wiki the difference between private selection and the growing context lay between $-0.2$ and $+0.5$ points, with every interval inside $\pm2$. On MuSiQue the growing context scored 38.3\%, 33.3\% and 43.3\%, against 33.3\%, 33.3\% and 40.8\% for private selection; none of these differences is significant, and these intervals are wide enough to hide several points either way. Against the fixed set with the matched bill, the growing context gained 20.2 to 21.5 points on 2Wiki and 7.5 to 15.0 on MuSiQue, where the interval for Llama includes zero.
+
+\paragraph{The gap is one of delivery to dependent agents} On 2Wiki, agents 1 and 2, whose questions are complete from the start, were served equally well by fixed and late selection: the covering set of three delivered the paragraph to 99\% of them, and the set of six, the growing context and private selection to all. For agents 3 and 4 the covering sets delivered the supporting paragraph in 26\% (three paragraphs) and 77\% (six) of the cases, and both policies that select after the first answers in at least 99.8\%. Once the paragraph was delivered, accuracy was 97 to 99\% under each of these policies on every model. This is the situation of Proposition~\ref{prop:late}: the pool holds several people with a date of birth, and before the director is known nothing says which one matters. A larger fixed set helps only by covering more candidates.
+
+\paragraph{Which of the two is cheaper depends on the price} On 2Wiki the growing context cost more than private selection at $\gamma=0.5$ and 15\% less at $\gamma=0.1$ (Gemma); the two bills are equal at $\gamma\approx0.27$. On MuSiQue the bills are equal at $\gamma\approx0.15$. These are computed bills. In our runs only the provider of Gemma reported cached tokens, and the discount is not guaranteed: the prompts were mostly shorter than 1{,}000 tokens, and providers may cache only longer prefixes. In a pool as small as this one, sending all ten paragraphs is also a reasonable choice. It was as accurate as any selection, at 3.1 times the bill of private selection without a cache and 1.3 times at $\gamma=0.1$.
