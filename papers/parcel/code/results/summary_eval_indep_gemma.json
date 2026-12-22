@@ -1,0 +1,482 @@
+{
+  "setting": "indep",
+  "split": "eval",
+  "model": "google/gemma-4-31b-it",
+  "n_instances_recorded": 91,
+  "n_complete_all_arms": 91,
+  "arms": {
+    "broadcast": {
+      "n_instances": 91,
+      "errors": 0,
+      "accuracy": 0.8571428571428571,
+      "prompt_tokens_per_instance": 5120.747252747253,
+      "judge_tokens_per_instance": 0.0,
+      "output_tokens_per_instance": 84.92307692307692,
+      "gold_delivery_rate": 1.0,
+      "paragraphs_per_agent": 19.967032967032967,
+      "judge_fallback_rate": null,
+      "cost_per_instance_usd": 0.0008018281318681318,
+      "judge_cost_per_instance_usd": 0.0,
+      "reasoning_tokens_per_instance": 0.0,
+      "truncated_replies": 0,
+      "empty_reply_errors": 0,
+      "providers": {
+        "Parasail": 182
+      }
+    },
+    "oracle": {
+      "n_instances": 91,
+      "errors": 0,
+      "accuracy": 0.8736263736263736,
+      "prompt_tokens_per_instance": 360.16483516483515,
+      "judge_tokens_per_instance": 0.0,
+      "output_tokens_per_instance": 69.57142857142857,
+      "gold_delivery_rate": 1.0,
+      "paragraphs_per_agent": 1.0,
+      "judge_fallback_rate": null,
+      "cost_per_instance_usd": 7.80554945054945e-05,
+      "judge_cost_per_instance_usd": 0.0,
+      "reasoning_tokens_per_instance": 0.0,
+      "truncated_replies": 0,
+      "empty_reply_errors": 0,
+      "providers": {
+        "Parasail": 182
+      }
+    },
+    "none": {
+      "n_instances": 91,
+      "errors": 0,
+      "accuracy": 0.0,
+      "prompt_tokens_per_instance": 145.42857142857142,
+      "judge_tokens_per_instance": 0.0,
+      "output_tokens_per_instance": 39.07692307692308,
+      "gold_delivery_rate": 0.0,
+      "paragraphs_per_agent": 0.0,
+      "judge_fallback_rate": null,
+      "cost_per_instance_usd": 3.7445054945054947e-05,
+      "judge_cost_per_instance_usd": 0.0,
+      "reasoning_tokens_per_instance": 0.0,
+      "truncated_replies": 0,
+      "empty_reply_errors": 0,
+      "providers": {
+        "Parasail": 182
+      }
+    },
+    "shared_ce_k3": {
+      "n_instances": 91,
+      "errors": 0,
+      "accuracy": 0.7967032967032966,
+      "prompt_tokens_per_instance": 826.3076923076923,
+      "judge_tokens_per_instance": 0.0,
+      "output_tokens_per_instance": 81.28571428571429,
+      "gold_delivery_rate": 0.9120879120879121,
+      "paragraphs_per_agent": 3.0,
+      "judge_fallback_rate": null,
+      "cost_per_instance_usd": 0.00014494043956043957,
+      "judge_cost_per_instance_usd": 0.0,
+      "reasoning_tokens_per_instance": 0.0,
+      "truncated_replies": 0,
+      "empty_reply_errors": 0,
+      "providers": {
+        "Parasail": 182
+      }
+    },
+    "rcr_256": {
+      "n_instances": 91,
+      "errors": 0,
+      "accuracy": 0.8131868131868132,
+      "prompt_tokens_per_instance": 693.1208791208791,
+      "judge_tokens_per_instance": 0.0,
+      "output_tokens_per_instance": 79.37362637362638,
+      "gold_delivery_rate": 0.9120879120879121,
+      "paragraphs_per_agent": 3.2967032967032965,
+      "judge_fallback_rate": null,
+      "cost_per_instance_usd": 0.00013116021978021978,
+      "judge_cost_per_instance_usd": 0.0,
+      "reasoning_tokens_per_instance": 0.0,
+      "truncated_replies": 0,
+      "empty_reply_errors": 0,
+      "providers": {
+        "Parasail": 182
+      }
+    },
+    "rcr_512": {
+      "n_instances": 91,
+      "errors": 0,
+      "accuracy": 0.8571428571428571,
+      "prompt_tokens_per_instance": 1278.89010989011,
+      "judge_tokens_per_instance": 0.0,
+      "output_tokens_per_instance": 82.78021978021978,
+      "gold_delivery_rate": 0.967032967032967,
+      "paragraphs_per_agent": 6.225274725274725,
+      "judge_fallback_rate": null,
+      "cost_per_instance_usd": 0.00022076802197802198,
+      "judge_cost_per_instance_usd": 0.0,
+      "reasoning_tokens_per_instance": 0.0,
+      "truncated_replies": 0,
+      "empty_reply_errors": 0,
+      "providers": {
+        "Parasail": 182
+      }
+    },
+    "pr_lex_k3": {
+      "n_instances": 91,
+      "errors": 0,
+      "accuracy": 0.6978021978021978,
+      "prompt_tokens_per_instance": 724.8901098901099,
+      "judge_tokens_per_instance": 0.0,
+      "output_tokens_per_instance": 82.38461538461539,
+      "gold_delivery_rate": 0.7802197802197802,
+      "paragraphs_per_agent": 3.0,
+      "judge_fallback_rate": null,
+      "cost_per_instance_usd": 0.00013966186813186814,
+      "judge_cost_per_instance_usd": 0.0,
+      "reasoning_tokens_per_instance": 0.0,
+      "truncated_replies": 0,
+      "empty_reply_errors": 0,
+      "providers": {
+        "Parasail": 182
+      }
+    },
+    "pr_ce_k1": {
+      "n_instances": 91,
+      "errors": 0,
+      "accuracy": 0.8351648351648352,
+      "prompt_tokens_per_instance": 350.4945054945055,
+      "judge_tokens_per_instance": 0.0,
+      "output_tokens_per_instance": 70.21978021978022,
+      "gold_delivery_rate": 0.9285714285714286,
+      "paragraphs_per_agent": 1.0,
+      "judge_fallback_rate": null,
+      "cost_per_instance_usd": 6.610384615384616e-05,
+      "judge_cost_per_instance_usd": 0.0,
+      "reasoning_tokens_per_instance": 0.0,
+      "truncated_replies": 0,
+      "empty_reply_errors": 0,
+      "providers": {
+        "Parasail": 182
+      }
+    },
+    "pr_ce_k2": {
+      "n_instances": 91,
+      "errors": 0,
+      "accuracy": 0.8516483516483516,
+      "prompt_tokens_per_instance": 620.2967032967033,
+      "judge_tokens_per_instance": 0.0,
+      "output_tokens_per_instance": 79.13186813186813,
+      "gold_delivery_rate": 0.9560439560439561,
+      "paragraphs_per_agent": 2.0,
+      "judge_fallback_rate": null,
+      "cost_per_instance_usd": 0.00011330384615384615,
+      "judge_cost_per_instance_usd": 0.0,
+      "reasoning_tokens_per_instance": 0.0,
+      "truncated_replies": 0,
+      "empty_reply_errors": 0,
+      "providers": {
+        "Parasail": 182
+      }
+    },
+    "pr_ce_k3": {
+      "n_instances": 91,
+      "errors": 0,
+      "accuracy": 0.8571428571428571,
+      "prompt_tokens_per_instance": 885.8461538461538,
+      "judge_tokens_per_instance": 0.0,
+      "output_tokens_per_instance": 80.24175824175825,
+      "gold_delivery_rate": 0.9615384615384616,
+      "paragraphs_per_agent": 3.0,
+      "judge_fallback_rate": null,
+      "cost_per_instance_usd": 0.00014914945054945056,
+      "judge_cost_per_instance_usd": 0.0,
+      "reasoning_tokens_per_instance": 0.0,
+      "truncated_replies": 0,
+      "empty_reply_errors": 0,
+      "providers": {
+        "Parasail": 182
+      }
+    },
+    "judge_k1": {
+      "n_instances": 91,
+      "errors": 0,
+      "accuracy": 0.8461538461538461,
+      "prompt_tokens_per_instance": 361.8131868131868,
+      "judge_tokens_per_instance": 5230.67032967033,
+      "output_tokens_per_instance": 68.49450549450549,
+      "gold_delivery_rate": 0.9395604395604396,
+      "paragraphs_per_agent": 1.0,
+      "judge_fallback_rate": 0.02197802197802198,
+      "cost_per_instance_usd": 0.0008552715384615384,
+      "judge_cost_per_instance_usd": 0.0007871472527472527,
+      "reasoning_tokens_per_instance": 0.0,
+      "truncated_replies": 0,
+      "empty_reply_errors": 0,
+      "providers": {
+        "Parasail": 182
+      }
+    }
+  },
+  "paired": [
+    {
+      "A": "oracle",
+      "B": "broadcast",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": 0.016483516483516484,
+      "ci95": [
+        -0.016483516483516484,
+        0.054945054945054944
+      ],
+      "p": 0.549045095490451,
+      "A_only": 7,
+      "B_only": 4
+    },
+    {
+      "A": "none",
+      "B": "broadcast",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": -0.8571428571428571,
+      "ci95": [
+        -0.9065934065934066,
+        -0.8021978021978022
+      ],
+      "p": 9.999000099990002e-05,
+      "A_only": 0,
+      "B_only": 89
+    },
+    {
+      "A": "shared_ce_k3",
+      "B": "broadcast",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": -0.06043956043956044,
+      "ci95": [
+        -0.0989010989010989,
+        -0.027472527472527472
+      ],
+      "p": 0.0033996600339966003,
+      "A_only": 1,
+      "B_only": 12
+    },
+    {
+      "A": "rcr_256",
+      "B": "broadcast",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": -0.04395604395604396,
+      "ci95": [
+        -0.08791208791208792,
+        0.0
+      ],
+      "p": 0.09659034096590341,
+      "A_only": 4,
+      "B_only": 11
+    },
+    {
+      "A": "rcr_512",
+      "B": "broadcast",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": 0.0,
+      "ci95": [
+        -0.03296703296703297,
+        0.03296703296703297
+      ],
+      "p": 1.0,
+      "A_only": 4,
+      "B_only": 4
+    },
+    {
+      "A": "pr_lex_k3",
+      "B": "broadcast",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": -0.15934065934065933,
+      "ci95": [
+        -0.21978021978021978,
+        -0.0989010989010989
+      ],
+      "p": 9.999000099990002e-05,
+      "A_only": 2,
+      "B_only": 27
+    },
+    {
+      "A": "pr_ce_k1",
+      "B": "broadcast",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": -0.02197802197802198,
+      "ci95": [
+        -0.06043956043956044,
+        0.016483516483516484
+      ],
+      "p": 0.38636136386361364,
+      "A_only": 4,
+      "B_only": 8
+    },
+    {
+      "A": "pr_ce_k2",
+      "B": "broadcast",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": -0.005494505494505495,
+      "ci95": [
+        -0.038461538461538464,
+        0.027472527472527472
+      ],
+      "p": 1.0,
+      "A_only": 4,
+      "B_only": 5
+    },
+    {
+      "A": "pr_ce_k3",
+      "B": "broadcast",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": 0.0,
+      "ci95": [
+        -0.027472527472527472,
+        0.027472527472527472
+      ],
+      "p": 1.0,
+      "A_only": 3,
+      "B_only": 3
+    },
+    {
+      "A": "judge_k1",
+      "B": "broadcast",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": -0.01098901098901099,
+      "ci95": [
+        -0.04395604395604396,
+        0.016483516483516484
+      ],
+      "p": 0.7258274172582742,
+      "A_only": 3,
+      "B_only": 5
+    },
+    {
+      "A": "pr_ce_k2",
+      "B": "shared_ce_k3",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": 0.054945054945054944,
+      "ci95": [
+        0.02197802197802198,
+        0.09340659340659341
+      ],
+      "p": 0.0051994800519948,
+      "A_only": 11,
+      "B_only": 1
+    },
+    {
+      "A": "pr_ce_k2",
+      "B": "rcr_256",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": 0.038461538461538464,
+      "ci95": [
+        -0.005494505494505495,
+        0.08241758241758242
+      ],
+      "p": 0.14558544145585442,
+      "A_only": 10,
+      "B_only": 4
+    },
+    {
+      "A": "rcr_256",
+      "B": "pr_ce_k1",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": -0.02197802197802198,
+      "ci95": [
+        -0.07142857142857142,
+        0.02197802197802198
+      ],
+      "p": 0.48965103489651035,
+      "A_only": 6,
+      "B_only": 9
+    },
+    {
+      "A": "rcr_512",
+      "B": "pr_ce_k2",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": 0.005494505494505495,
+      "ci95": [
+        -0.027472527472527472,
+        0.038461538461538464
+      ],
+      "p": 1.0,
+      "A_only": 5,
+      "B_only": 4
+    },
+    {
+      "A": "rcr_512",
+      "B": "shared_ce_k3",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": 0.06043956043956044,
+      "ci95": [
+        0.016483516483516484,
+        0.1043956043956044
+      ],
+      "p": 0.018198180181981802,
+      "A_only": 15,
+      "B_only": 4
+    },
+    {
+      "A": "rcr_512",
+      "B": "pr_ce_k3",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": 0.0,
+      "ci95": [
+        -0.027472527472527472,
+        0.027472527472527472
+      ],
+      "p": 1.0,
+      "A_only": 4,
+      "B_only": 4
+    },
+    {
+      "A": "judge_k1",
+      "B": "pr_ce_k1",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": 0.01098901098901099,
+      "ci95": [
+        -0.016483516483516484,
+        0.038461538461538464
+      ],
+      "p": 0.6748325167483251,
+      "A_only": 4,
+      "B_only": 2
+    },
+    {
+      "A": "pr_ce_k2",
+      "B": "pr_ce_k1",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": 0.016483516483516484,
+      "ci95": [
+        -0.016483516483516484,
+        0.04945054945054945
+      ],
+      "p": 0.5081491850814919,
+      "A_only": 6,
+      "B_only": 3
+    }
+  ],
+  "bootstrap": {
+    "B": 10000,
+    "seed": 0
+  },
+  "permutation": {
+    "B": 10000,
+    "seed": 0,
+    "p_value": "two-sided, sign-flip, add-one corrected"
+  },
+  "notes": "accuracy = final agent (team) or mean receiver correctness (indep); errors are excluded, never counted wrong"
+}

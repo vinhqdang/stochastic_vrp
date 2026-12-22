@@ -1,0 +1,482 @@
+{
+  "setting": "indep",
+  "split": "eval",
+  "model": "google/gemini-3.5-flash-lite",
+  "n_instances_recorded": 91,
+  "n_complete_all_arms": 91,
+  "arms": {
+    "broadcast": {
+      "n_instances": 91,
+      "errors": 0,
+      "accuracy": 0.8296703296703297,
+      "prompt_tokens_per_instance": 5096.747252747253,
+      "judge_tokens_per_instance": 0.0,
+      "output_tokens_per_instance": 75.93406593406593,
+      "gold_delivery_rate": 1.0,
+      "paragraphs_per_agent": 19.967032967032967,
+      "judge_fallback_rate": null,
+      "cost_per_instance_usd": 0.0017188593406593407,
+      "judge_cost_per_instance_usd": 0.0,
+      "reasoning_tokens_per_instance": 0.0,
+      "truncated_replies": 0,
+      "empty_reply_errors": 0,
+      "providers": {
+        "Google AI Studio": 182
+      }
+    },
+    "oracle": {
+      "n_instances": 91,
+      "errors": 0,
+      "accuracy": 0.8846153846153846,
+      "prompt_tokens_per_instance": 336.16483516483515,
+      "judge_tokens_per_instance": 0.0,
+      "output_tokens_per_instance": 74.91208791208791,
+      "gold_delivery_rate": 1.0,
+      "paragraphs_per_agent": 1.0,
+      "judge_fallback_rate": null,
+      "cost_per_instance_usd": 0.00028812967032967033,
+      "judge_cost_per_instance_usd": 0.0,
+      "reasoning_tokens_per_instance": 0.0,
+      "truncated_replies": 0,
+      "empty_reply_errors": 0,
+      "providers": {
+        "Google AI Studio": 182
+      }
+    },
+    "none": {
+      "n_instances": 91,
+      "errors": 0,
+      "accuracy": 0.3131868131868132,
+      "prompt_tokens_per_instance": 121.42857142857143,
+      "judge_tokens_per_instance": 0.0,
+      "output_tokens_per_instance": 73.71428571428571,
+      "gold_delivery_rate": 0.0,
+      "paragraphs_per_agent": 0.0,
+      "judge_fallback_rate": null,
+      "cost_per_instance_usd": 0.0002207142857142857,
+      "judge_cost_per_instance_usd": 0.0,
+      "reasoning_tokens_per_instance": 0.0,
+      "truncated_replies": 0,
+      "empty_reply_errors": 0,
+      "providers": {
+        "Google AI Studio": 182
+      }
+    },
+    "shared_ce_k3": {
+      "n_instances": 91,
+      "errors": 0,
+      "accuracy": 0.7912087912087912,
+      "prompt_tokens_per_instance": 802.3076923076923,
+      "judge_tokens_per_instance": 0.0,
+      "output_tokens_per_instance": 78.84615384615384,
+      "gold_delivery_rate": 0.9120879120879121,
+      "paragraphs_per_agent": 3.0,
+      "judge_fallback_rate": null,
+      "cost_per_instance_usd": 0.0004378076923076923,
+      "judge_cost_per_instance_usd": 0.0,
+      "reasoning_tokens_per_instance": 0.0,
+      "truncated_replies": 0,
+      "empty_reply_errors": 0,
+      "providers": {
+        "Google AI Studio": 182
+      }
+    },
+    "rcr_256": {
+      "n_instances": 91,
+      "errors": 0,
+      "accuracy": 0.7967032967032966,
+      "prompt_tokens_per_instance": 669.1208791208791,
+      "judge_tokens_per_instance": 0.0,
+      "output_tokens_per_instance": 76.1978021978022,
+      "gold_delivery_rate": 0.9120879120879121,
+      "paragraphs_per_agent": 3.2967032967032965,
+      "judge_fallback_rate": null,
+      "cost_per_instance_usd": 0.00039123076923076926,
+      "judge_cost_per_instance_usd": 0.0,
+      "reasoning_tokens_per_instance": 0.0,
+      "truncated_replies": 0,
+      "empty_reply_errors": 0,
+      "providers": {
+        "Google AI Studio": 182
+      }
+    },
+    "rcr_512": {
+      "n_instances": 91,
+      "errors": 0,
+      "accuracy": 0.8461538461538461,
+      "prompt_tokens_per_instance": 1254.89010989011,
+      "judge_tokens_per_instance": 0.0,
+      "output_tokens_per_instance": 79.31868131868131,
+      "gold_delivery_rate": 0.967032967032967,
+      "paragraphs_per_agent": 6.225274725274725,
+      "judge_fallback_rate": null,
+      "cost_per_instance_usd": 0.0005747637362637363,
+      "judge_cost_per_instance_usd": 0.0,
+      "reasoning_tokens_per_instance": 0.0,
+      "truncated_replies": 0,
+      "empty_reply_errors": 0,
+      "providers": {
+        "Google AI Studio": 182
+      }
+    },
+    "pr_lex_k3": {
+      "n_instances": 91,
+      "errors": 0,
+      "accuracy": 0.6868131868131868,
+      "prompt_tokens_per_instance": 700.8901098901099,
+      "judge_tokens_per_instance": 0.0,
+      "output_tokens_per_instance": 77.45054945054945,
+      "gold_delivery_rate": 0.7802197802197802,
+      "paragraphs_per_agent": 3.0,
+      "judge_fallback_rate": null,
+      "cost_per_instance_usd": 0.0004038934065934066,
+      "judge_cost_per_instance_usd": 0.0,
+      "reasoning_tokens_per_instance": 0.0,
+      "truncated_replies": 0,
+      "empty_reply_errors": 0,
+      "providers": {
+        "Google AI Studio": 182
+      }
+    },
+    "pr_ce_k1": {
+      "n_instances": 91,
+      "errors": 0,
+      "accuracy": 0.8131868131868132,
+      "prompt_tokens_per_instance": 326.4945054945055,
+      "judge_tokens_per_instance": 0.0,
+      "output_tokens_per_instance": 73.07692307692308,
+      "gold_delivery_rate": 0.9285714285714286,
+      "paragraphs_per_agent": 1.0,
+      "judge_fallback_rate": null,
+      "cost_per_instance_usd": 0.00028064065934065935,
+      "judge_cost_per_instance_usd": 0.0,
+      "reasoning_tokens_per_instance": 0.0,
+      "truncated_replies": 0,
+      "empty_reply_errors": 0,
+      "providers": {
+        "Google AI Studio": 182
+      }
+    },
+    "pr_ce_k2": {
+      "n_instances": 91,
+      "errors": 0,
+      "accuracy": 0.8186813186813187,
+      "prompt_tokens_per_instance": 596.2967032967033,
+      "judge_tokens_per_instance": 0.0,
+      "output_tokens_per_instance": 77.18681318681318,
+      "gold_delivery_rate": 0.9560439560439561,
+      "paragraphs_per_agent": 2.0,
+      "judge_fallback_rate": null,
+      "cost_per_instance_usd": 0.00037185604395604394,
+      "judge_cost_per_instance_usd": 0.0,
+      "reasoning_tokens_per_instance": 0.0,
+      "truncated_replies": 0,
+      "empty_reply_errors": 0,
+      "providers": {
+        "Google AI Studio": 182
+      }
+    },
+    "pr_ce_k3": {
+      "n_instances": 91,
+      "errors": 0,
+      "accuracy": 0.8351648351648352,
+      "prompt_tokens_per_instance": 861.8461538461538,
+      "judge_tokens_per_instance": 0.0,
+      "output_tokens_per_instance": 77.35164835164835,
+      "gold_delivery_rate": 0.9615384615384616,
+      "paragraphs_per_agent": 3.0,
+      "judge_fallback_rate": null,
+      "cost_per_instance_usd": 0.00045193296703296704,
+      "judge_cost_per_instance_usd": 0.0,
+      "reasoning_tokens_per_instance": 0.0,
+      "truncated_replies": 0,
+      "empty_reply_errors": 0,
+      "providers": {
+        "Google AI Studio": 182
+      }
+    },
+    "judge_k1": {
+      "n_instances": 91,
+      "errors": 0,
+      "accuracy": 0.8571428571428571,
+      "prompt_tokens_per_instance": 341.68131868131866,
+      "judge_tokens_per_instance": 5201.868131868132,
+      "output_tokens_per_instance": 73.32967032967034,
+      "gold_delivery_rate": 0.9340659340659341,
+      "paragraphs_per_agent": 1.0,
+      "judge_fallback_rate": 0.0,
+      "cost_per_instance_usd": 0.001858235164835165,
+      "judge_cost_per_instance_usd": 0.0015724065934065933,
+      "reasoning_tokens_per_instance": 0.0,
+      "truncated_replies": 0,
+      "empty_reply_errors": 0,
+      "providers": {
+        "Google AI Studio": 182
+      }
+    }
+  },
+  "paired": [
+    {
+      "A": "oracle",
+      "B": "broadcast",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": 0.054945054945054944,
+      "ci95": [
+        0.01098901098901099,
+        0.0989010989010989
+      ],
+      "p": 0.029897010298970104,
+      "A_only": 12,
+      "B_only": 3
+    },
+    {
+      "A": "none",
+      "B": "broadcast",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": -0.5164835164835165,
+      "ci95": [
+        -0.5934065934065934,
+        -0.43956043956043955
+      ],
+      "p": 9.999000099990002e-05,
+      "A_only": 1,
+      "B_only": 68
+    },
+    {
+      "A": "shared_ce_k3",
+      "B": "broadcast",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": -0.038461538461538464,
+      "ci95": [
+        -0.08791208791208792,
+        0.01098901098901099
+      ],
+      "p": 0.18448155184481552,
+      "A_only": 5,
+      "B_only": 13
+    },
+    {
+      "A": "rcr_256",
+      "B": "broadcast",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": -0.03296703296703297,
+      "ci95": [
+        -0.07692307692307693,
+        0.005494505494505495
+      ],
+      "p": 0.22457754224577542,
+      "A_only": 3,
+      "B_only": 7
+    },
+    {
+      "A": "rcr_512",
+      "B": "broadcast",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": 0.016483516483516484,
+      "ci95": [
+        -0.02197802197802198,
+        0.054945054945054944
+      ],
+      "p": 0.5907409259074092,
+      "A_only": 8,
+      "B_only": 5
+    },
+    {
+      "A": "pr_lex_k3",
+      "B": "broadcast",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": -0.14285714285714285,
+      "ci95": [
+        -0.1978021978021978,
+        -0.08791208791208792
+      ],
+      "p": 9.999000099990002e-05,
+      "A_only": 3,
+      "B_only": 27
+    },
+    {
+      "A": "pr_ce_k1",
+      "B": "broadcast",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": -0.016483516483516484,
+      "ci95": [
+        -0.06043956043956044,
+        0.027472527472527472
+      ],
+      "p": 0.638936106389361,
+      "A_only": 5,
+      "B_only": 9
+    },
+    {
+      "A": "pr_ce_k2",
+      "B": "broadcast",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": -0.01098901098901099,
+      "ci95": [
+        -0.04395604395604396,
+        0.02197802197802198
+      ],
+      "p": 0.7581241875812419,
+      "A_only": 4,
+      "B_only": 6
+    },
+    {
+      "A": "pr_ce_k3",
+      "B": "broadcast",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": 0.005494505494505495,
+      "ci95": [
+        -0.03296703296703297,
+        0.04395604395604396
+      ],
+      "p": 1.0,
+      "A_only": 5,
+      "B_only": 5
+    },
+    {
+      "A": "judge_k1",
+      "B": "broadcast",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": 0.027472527472527472,
+      "ci95": [
+        -0.01098901098901099,
+        0.07142857142857142
+      ],
+      "p": 0.31416858314168583,
+      "A_only": 8,
+      "B_only": 4
+    },
+    {
+      "A": "pr_ce_k2",
+      "B": "shared_ce_k3",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": 0.027472527472527472,
+      "ci95": [
+        -0.01098901098901099,
+        0.06593406593406594
+      ],
+      "p": 0.256974302569743,
+      "A_only": 9,
+      "B_only": 4
+    },
+    {
+      "A": "pr_ce_k2",
+      "B": "rcr_256",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": 0.02197802197802198,
+      "ci95": [
+        -0.027472527472527472,
+        0.07142857142857142
+      ],
+      "p": 0.5113488651134886,
+      "A_only": 10,
+      "B_only": 7
+    },
+    {
+      "A": "rcr_256",
+      "B": "pr_ce_k1",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": -0.016483516483516484,
+      "ci95": [
+        -0.06593406593406594,
+        0.03296703296703297
+      ],
+      "p": 0.6755324467553244,
+      "A_only": 8,
+      "B_only": 10
+    },
+    {
+      "A": "rcr_512",
+      "B": "pr_ce_k2",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": 0.027472527472527472,
+      "ci95": [
+        -0.01098901098901099,
+        0.06593406593406594
+      ],
+      "p": 0.30196980301969806,
+      "A_only": 10,
+      "B_only": 5
+    },
+    {
+      "A": "rcr_512",
+      "B": "shared_ce_k3",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": 0.054945054945054944,
+      "ci95": [
+        0.0,
+        0.10989010989010989
+      ],
+      "p": 0.07129287071292871,
+      "A_only": 15,
+      "B_only": 5
+    },
+    {
+      "A": "rcr_512",
+      "B": "pr_ce_k3",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": 0.01098901098901099,
+      "ci95": [
+        -0.038461538461538464,
+        0.06043956043956044
+      ],
+      "p": 0.8261173882611739,
+      "A_only": 10,
+      "B_only": 7
+    },
+    {
+      "A": "judge_k1",
+      "B": "pr_ce_k1",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": 0.04395604395604396,
+      "ci95": [
+        0.01098901098901099,
+        0.08241758241758242
+      ],
+      "p": 0.036996300369963,
+      "A_only": 10,
+      "B_only": 2
+    },
+    {
+      "A": "pr_ce_k2",
+      "B": "pr_ce_k1",
+      "n_pairs": 91,
+      "n_dropped": 0,
+      "diff": 0.005494505494505495,
+      "ci95": [
+        -0.038461538461538464,
+        0.04945054945054945
+      ],
+      "p": 1.0,
+      "A_only": 8,
+      "B_only": 7
+    }
+  ],
+  "bootstrap": {
+    "B": 10000,
+    "seed": 0
+  },
+  "permutation": {
+    "B": 10000,
+    "seed": 0,
+    "p_value": "two-sided, sign-flip, add-one corrected"
+  },
+  "notes": "accuracy = final agent (team) or mean receiver correctness (indep); errors are excluded, never counted wrong"
+}
