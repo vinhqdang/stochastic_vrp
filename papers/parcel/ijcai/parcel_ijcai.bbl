@@ -1,0 +1,50 @@
+\begin{thebibliography}{}
+
+\bibitem[\protect\citeauthoryear{Chen \bgroup \em et al.\egroup
+  }{2026}]{bps2026}
+Yu~Chen, Ruishuo Chen, Xun Wang, Zhuoran Li, and Longbo Huang.
+\newblock Optimal skill selection for {LLM} agents with provable bicriteria
+  guarantees, 2026.
+\newblock Preprint.
+
+\bibitem[\protect\citeauthoryear{Ghulyani \bgroup \em et al.\egroup
+  }{2026}]{pacms2026}
+Manu Ghulyani, Arunabh Singh, Karan Bharadwaj, Ankit Nath, and Suranjan
+  Goswami.
+\newblock {PACMS}: Submodular context selection as a pluggable engine for {LLM}
+  agents, 2026.
+\newblock Preprint.
+
+\bibitem[\protect\citeauthoryear{Jiang \bgroup \em et al.\egroup
+  }{2026}]{gtd2026}
+Eric~Hanchen Jiang, Mengting Li, Guancheng Wan, Sophia Yin, Yuchen Wu, Xiao
+  Liang, Xinfeng Li, Yizhou Sun, Wei Wang, Kai-Wei Chang, and Ying~Nian Wu.
+\newblock Dynamic generation of multi-{LLM} agents communication topologies
+  with graph diffusion models, 2026.
+\newblock ACL 2026 (Main), per the arXiv comment field.
+
+\bibitem[\protect\citeauthoryear{Liu \bgroup \em et al.\egroup
+  }{2025}]{rcrrouter2025}
+Jun Liu, Zhenglun Kong, Changdi Yang, Fan Yang, Tianqi Li, Peiyan Dong, Joannah
+  Nanjekye, Hao Tang, Geng Yuan, Wei Niu, Wenbin Zhang, Pu~Zhao, Xue Lin, Dong
+  Huang, and Yanzhi Wang.
+\newblock {RCR-Router}: Efficient role-aware context routing for multi-agent
+  {LLM} systems with structured memory, 2025.
+\newblock Preprint.
+
+\bibitem[\protect\citeauthoryear{Shi \bgroup \em et al.\egroup
+  }{2026}]{kvcomm2026}
+Xiangyu Shi, Marco Chiesa, Gerald~Q. Maguire, and Dejan Kostic.
+\newblock {KVComm}: Enabling efficient {LLM} communication through selective
+  {KV} sharing, 2026.
+\newblock ICLR 2026, per the arXiv comment field.
+
+\bibitem[\protect\citeauthoryear{Zhang \bgroup \em et al.\egroup
+  }{2024}]{agentprune2024}
+Guibin Zhang, Yanwei Yue, Zhixun Li, Sukwon Yun, Guancheng Wan, Kun Wang, Dawei
+  Cheng, Jeffrey~Xu Yu, and Tianlong Chen.
+\newblock Cut the crap: An economical communication pipeline for {LLM}-based
+  multi-agent systems, 2024.
+\newblock Preprint; the method is named AgentPrune.
+
+\end{thebibliography}

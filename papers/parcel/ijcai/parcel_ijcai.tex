@@ -1,0 +1,164 @@
+\documentclass{article}
+\pdfpagewidth=8.5in
+\pdfpageheight=11in
+\usepackage{ijcai27}
+\usepackage{times}
+\usepackage{soul}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage[utf8]{inputenc}
+\usepackage[small]{caption}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{xcolor}
+\usepackage[switch]{lineno}
+\linenumbers
+\urlstyle{same}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+% Author notes. Every \fact and \aimark note must be gone before submission.
+\newcommand{\fact}[1]{{\color{blue}\footnotesize\noindent$\triangleright$ #1\par}}
+\newcommand{\aimark}{{\color{red}\footnotesize[AI-assisted: verify and label]}}
+\pdfinfo{/TemplateVersion (IJCAI.2027.1)}
+
+\title{Per-Receiver Context Selection in Multi-Agent LLM Systems}
+\author{Anonymous Submission}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\fact{AUTHOR TO WRITE. Problem; per-receiver vs shared result; practical saving
+with interval; why budgets add little. No ``quadratic'', ``free'' or
+influence maximisation.}
+\end{abstract}
+
+\section{Introduction}
+\fact{Agents are billed for every token they are sent.}
+\fact{Two decisions: send everyone the same items or select per receiver; give
+everyone the same budget or personalise it.}
+\fact{Contributions: (1) when sharing beats private delivery, with cache
+pricing; (2) a bound on what personalised budgets can gain; (3) comparison with
+an RCR-Router reimplementation and edge pruning, in independent and dependent
+settings, with a pre-registered confirmatory run.}
+
+\section{Related Work}
+\fact{Context routing: RCR-Router \cite{rcrrouter2025} (cite v5: about 35\%
+fewer tokens). Same problem; it learns a scorer and a budget policy, no
+analysis of when either helps.}
+\fact{Edge pruning: AgentPrune \cite{agentprune2024}, GTD \cite{gtd2026}: prune
+who talks to whom, not what is said.}
+\fact{KVComm \cite{kvcomm2026}: shares key--value pairs, needs model internals;
+not comparable in billed tokens.}
+\fact{Single-receiver selection: \cite{pacms2026,bps2026}. Four further 2026
+preprints to read and add: see VERIFY\_CITATIONS.md.}
+
+\section{Model}
+\begin{definition}[Multi-receiver context allocation]
+An instance has $n$ receivers, a finite item pool $F$, costs
+$c:F\to\mathbb{R}_{>0}$ extended additively to sets, utilities
+$u_i:2^F\to\mathbb{R}$ with $u_i(\emptyset)=0$, and a budget $B>0$. An
+allocation $(S_1,\dots,S_n)$ is feasible if $\sum_i c(S_i)\le B$ and has value
+$\sum_i u_i(S_i)$. A \emph{shared} allocation has $S_1=\dots=S_n$.
+\end{definition}
+\fact{Additivity across receivers is an assumption. It fails when the task needs
+every receiver to succeed; then the shared set can score 0 where per-receiver
+scores 1. The dependent-chain experiments are not additive.}
+
+\section{When Is Sharing Worth It?}
+Suppose a repeated copy of an item is billed at a fraction
+$\gamma\in[0,1]$ of its first copy, let $d_f\ge1$ receivers need item $f$, and
+let each receiver gain $1$ from each item it needs.
+\begin{proposition}[Break-even demand]\label{prop:share}
+Let $d^\star=1+(n-1)\gamma$. Serving everyone who needs $f$ costs least by
+sharing $f$ if and only if $d_f\ge d^\star$. If all items cost $c$, $m$ and
+$md^\star$ are integers, $\sum_f d_f\ge md^\star$ and $B=mcd^\star$, then
+\[
+\frac{\mathrm{OPT}_{\text{per-receiver}}}{\mathrm{OPT}_{\text{shared}}}
+\;\ge\;\frac{d^\star}{\max_f d_f}.
+\]
+\end{proposition}
+\begin{proof}
+A shared copy costs $c_f d^\star$ and private copies cost $c_f d_f$, which gives
+the first claim. With $B=mcd^\star$ private copies serve $md^\star$ needs. A
+shared set holds at most $m$ items and serves at most $m\max_f d_f$ needs.
+\end{proof}
+\aimark
+\fact{No caching ($\gamma=1$) and disjoint needs give a factor $n$: the earlier
+separation is a special case. At $\gamma=0.1$, $n=16$: $d^\star=2.5$.}
+
+\section{What Can Personalised Budgets Gain?}
+Let $s$ be the observed relevance scores and $m_i(b)$ the expected utility of
+receiver $i$ given $s$ when a fixed rule selects its items at budget $b$. Write
+$\bar b=B/n$.
+\begin{theorem}[Value of personalised budgets]\label{thm:value}
+Let every $m_i$ be concave and nondecreasing, and let $G$ and $g$ be the largest
+and smallest of the right derivatives $m_i'(\bar b)$. For all $b_i\ge0$ with
+$\sum_i b_i\le B$,
+\[
+\sum_i m_i(b_i)-\sum_i m_i(\bar b)\;\le\;\Bigl(1-\tfrac1n\Bigr)B\,(G-g),
+\]
+and the bound is attained.
+\end{theorem}
+\begin{proof}
+Put $\delta_i=b_i-\bar b$ and let $P$ and $N$ be the sums of the positive and
+negative parts of the $\delta_i$, so $P\le N$. By concavity the gain is at most
+$\sum_i m_i'(\bar b)\,\delta_i\le GP-gN\le(G-g)P$, as $g\ge0$. If $P>0$, at most
+$n-1$ receivers lose budget, each at most $\bar b$, so
+$P\le N\le(n-1)\bar b=(1-\frac1n)B$. Equality holds for linear curves, one of
+slope $G$ and the others of slope $g$, when the whole budget moves to the first.
+\end{proof}
+\aimark
+\fact{If scores do not separate receivers, $G=g$ and uniform is optimal. What
+counts is predicting differences in marginal value, not ranking items well.}
+\fact{Complementary items make curves non-concave: use concave envelopes; the
+bound gains $\sum_i(M_i(\bar b)-m_i(\bar b))$.}
+\fact{Dynamic programme over budgets: standard resource allocation, credit it.
+A $(1-\varepsilon)$ single-receiver oracle at every level carries over, for
+integer costs. Hardness added by saturation is open.}
+
+\section{Experiments}
+\fact{Data, arms, statistics: EXPERIMENT\_SPEC.md, PREREGISTRATION.md.}
+
+\subsection{Independent Receivers}
+\input{tables/heldout}
+\fact{Held-out run, 120 instances. $k=5$ and $q=0.3$ were frozen; the
+cross-encoder was chosen after seeing its recall on data that included these
+instances, and all three $k$ are shown. Hence the pre-registered run.}
+\fact{Llama-3.3-70B, 60 instances: per-receiver vs shared $+24.2$
+$[+15.8,+32.5]$; cross-encoder $k{=}2$ vs all $-4.2$ $[-9.2,+0.8]$.}
+\fact{PENDING: pre-registered run, Gemma 4 31B, with RCR-Router and the judge.}
+
+\subsection{Dependent Agents}
+\input{tables/pipeline}
+\fact{Tokens with full history: 4964, 8325, 11188 for 2, 3, 4 agents (different
+chains): roughly linear, because documents dominate.}
+\fact{PENDING: evidence spread over agents, with edge pruning.}
+
+\subsection{Estimation or Allocation?}
+\fact{Same scores to both rules, 250 instances with unequal needs: optimised
+budgets gain $+0.9$ recall points (lexical), $+1.8$ (cross-encoder), $+20.0$
+$[+19.1,+21.0]$ (perfect scores). Recall only; no LLM run at perfect scores.}
+\fact{Top-1 recall: cross-encoder 0.910, bge 0.802, lexical 0.580.}
+
+\section{Limitations and Conclusion}
+\fact{One benchmark family, question answering; short chains; prompts and
+billing of one API; RCR-Router reimplemented, not the authors' code.}
+
+\section*{Use of AI}
+\fact{REQUIRED, author to write. Name the tools; purposes: statements and proofs
+of Prop.~\ref{prop:share} and Thm.~\ref{thm:value}, experiment code, running and
+analysing experiments, table generation, literature search; and how each was
+checked. Must not reveal identity.}
+
+\bibliographystyle{named}
+\bibliography{../references}
+\end{document}

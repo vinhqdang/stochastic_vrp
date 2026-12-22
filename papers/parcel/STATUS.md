@@ -4,29 +4,27 @@
   Endogenous Links — budget-constrained information dissemination in
   multi-agent LLM systems when utility is neither monotone nor
   submodular.
-- **Venue:** **AAMAS 2027**, the 26th International Conference on
-  Autonomous Agents and Multiagent Systems, **Hanoi, Vietnam,
-  3–7 May 2027**. Main track.
-- **State:** **UNDER REVIEW — AAMAS 2027, submission 106; REBUTTAL
-  PHASE** (window 20–24 Nov 2026 AoE; reviewers discuss 25 Nov–3 Dec;
-  notification 21 Dec). Reviews: DXj8 6/7 (Proceedings/Findings), jkMC
-  4/5, r7t8 4/4. The submitted PDF is final for review (AAMAS Q&A §13),
-  so the rebuttal is text only. **`parcel.tex` is frozen** until the
-  decision; the changes promised in the rebuttal go into the
-  camera-ready if the paper is accepted.
-- **Rebuttal:** `rebuttal/REBUTTAL.md` (paste-ready: a general response
-  plus one reply per reviewer), with every number traced in
-  `rebuttal/NEW_RESULTS.md`. New experiments run during the window:
-  held-out replication with frozen settings, Llama-3.3-70B, a dependent
-  multi-agent pipeline, cross-encoder scorers, an estimation-vs-
-  allocation factorial, and n-scaling with the strongest scorer.
-- **Promised for camera-ready:** fix the OpenReview TL;DR/abstract
-  metadata (stale "no accuracy cost"); drop the influence-maximization
-  framing; replace "quadratic" with the measured linear growth; the
-  practical headline becomes the cross-encoder 23.6× result; add the
-  pipeline, held-out and factorial results; cut and de-hedge Section 4;
-  reword "no cost in approximability"; remove the Table 4 caption remark;
-  add an LLM relevance judge (blocked by API quota in the window).
+- **Venue:** **IJCAI 2027** main track (Kyoto, 7–13 Aug 2027). Abstract
+  4 Jan 2027 AoE (5 Jan 18:59 GMT+7); full paper 11 Jan 2027 AoE (12 Jan
+  18:59 GMT+7).
+- **State:** **OPEN, in revision for IJCAI 2027.** Rejected at AAMAS 2027 on
+  2026-12-22 (submission 106; final scores 6/7, 5/5, 5/4; not recommended for
+  Findings; `reviews/aamas_decision_2026-12-22.md`).
+- **Where the work is:** `ijcai/REVISION_PLAN.md` (venue rules, every review
+  point and its status), `ijcai/THEORY_V2.md`, `ijcai/EXPERIMENT_SPEC.md`,
+  `ijcai/PREREGISTRATION.md`, `ijcai/parcel_ijcai.tex` (structure, statements,
+  tables; the author writes the prose, as the venue's policy requires).
+- **AAMAS record, do not edit:** `parcel.tex`, `rebuttal/`,
+  `supplementary_material/`. `rebuttal/NEW_RESULTS.md` has the
+  rebuttal-phase results; corrections to the posted wording are at the end of
+  the revision plan.
+
+| Venue | Submitted | Outcome |
+|---|---|---|
+| AAMAS 2027 | Sept 2026 | rejected 2026-12-22 |
+| IJCAI 2027 | due 11 Jan 2027 AoE | in preparation |
+
+Everything below this line is the AAMAS-era log.
 
 ### Blocking before submission
 

@@ -258,3 +258,16 @@ representation at all.
   a peer-reviewed version now exists before camera-ready.
 - The 8 calibration citations above remain unverified. None is
   load-bearing in `parcel.tex` as it stands.
+
+## Added 2026-12-22 for the IJCAI version (found by search, NOT yet read in full)
+
+| arXiv id | Title | Why it matters |
+|---|---|---|
+| 2611.22238 | Context Has a Price: Adding and Removing Context for LLM Coding Agents under Prefix Caching | nearest to the cached-prefix result (THEORY_V2 T1); single agent |
+| 2610.07760 | Token-Budgeted Escalation for Financial Document QA: Cost Is Predictable, Benefit Is the Bottleneck | nearest to our "estimation, not allocation" claim |
+| 2609.22100 | AdaMem: Adaptive Memory Token Allocation for Soft Compression in RAG | closed-form allocation, uniform vs top-k |
+| 2606.29959 | Know Before You Fetch: Calibrated Retrieval-Budget Allocation for RAG | calibrated per-query budgets; near T2 |
+
+RCR-Router (2508.04903) is now at **v5 (2 Nov 2026)**: new method description
+and results (about 35% fewer tokens, HotPotQA/ALFWorld/WebShop, MuSiQue in the
+appendix). The current text says "up to 30%", from an older version: update.
