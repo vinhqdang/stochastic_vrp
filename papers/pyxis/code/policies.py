@@ -34,8 +34,9 @@ def _nonempty(s: Sortie):
 # --------------------------------------------------------------------------- #
 class FleetPrice:
     def __init__(self, inst: Instance, nsim: int = 200, ngrid: int = 60,
-                 every: int = 99, seed: int = 0, factor: float = 1.0, cost: float = 0.0, before: bool = False):
+                 every: int = 99, seed: int = 0, factor: float = 1.0, cost: float = 0.0, before: bool = False, oneway: bool = True):
         self.inst = inst
+        self.oneway = oneway                         # False: every planned route ends at the base
         self.cost = float(cost)                      # value of a lost drone, in units of P(find)
         self.before = before                         # True: first design, price read before the gain of the sortie
         self.nsim = nsim
@@ -54,7 +55,7 @@ class FleetPrice:
         ms, gs, ls = [], [], []
         for t in range(T):
             m = found_mass(inst, lk)
-            sr = best_sortie(inst, lk, w, _seed(seed, t))
+            sr = best_sortie(inst, lk, w, _seed(seed, t), oneway=self.oneway)
             ms.append(m)
             if sr.route.size:
                 gs.append(sr.gain)
@@ -88,7 +89,7 @@ class FleetPrice:
 
     def _recompute(self, looks, kmax, T):
         inst = self.inst
-        key = (T, kmax, self.seed, self.cost)
+        key = (T, kmax, self.seed, self.cost, self.oneway)
         fresh = not np.any(looks)
         cache = inst.__dict__.setdefault('_vcache', {})
         if fresh and key in cache:
@@ -99,7 +100,7 @@ class FleetPrice:
         nl = LEVELS.size
         G = np.zeros((nl, self.ngrid))
         Lg = np.zeros((nl, self.ngrid))
-        pk = ('paths', T, self.seed)
+        pk = ('paths', T, self.seed, self.oneway)
         paths = cache.get(pk) if fresh else None     # the paths do not depend on the fleet size or the cost
         if paths is None:
             paths = [self._path(looks, float(w), T, _seed(self.seed, j, T)) for j, w in enumerate(LEVELS)]
@@ -148,7 +149,7 @@ class FleetPrice:
         for gain in (float(g[j]), None):
             gain = best[1].gain if gain is None else gain
             w = self.factor * float(self._price(k, n, m, gain))
-            sr = best_sortie(self.inst, looks, w, _seed(self.seed, n, k))
+            sr = best_sortie(self.inst, looks, w, _seed(self.seed, n, k), oneway=self.oneway)
             v = self._total(k, n, m, sr)
             if best is None or v > best[0]:
                 best = (v, sr)
@@ -483,3 +484,9 @@ class Survival5(Survival):
 class Survival2(Survival):
     def __init__(self, inst, ps):
         super().__init__(inst, ps, 2.5)
+
+
+class ClosedPrice(FleetPrice):
+    """ablation: fleet pricing without one-way routes"""
+    def __init__(self, inst, c=0.0):
+        super().__init__(inst, cost=c, oneway=False)
