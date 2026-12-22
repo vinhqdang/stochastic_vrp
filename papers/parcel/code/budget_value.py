@@ -14,32 +14,39 @@ All per receiver. Exploratory: not part of the preregistration. No API calls.
 import gzip
 import json
 import math
+import multiprocessing
 import pathlib
 import random
 
 HERE = pathlib.Path(__file__).resolve().parent
 CACHE = HERE / "results" / "ce_logits.json.gz"
-N_CAL = 500
-CHUNK = 60           # receivers scored between saves, so that an interrupted run resumes
+N_CAL = 300          # one parameter is fitted
+CHUNK = 20           # receivers scored between saves, so that an interrupted run resumes
+SHARDS = 3
 
 
-def build_cache():
+def shard_file(i):
+    return HERE / "results" / f"ce_logits.part{i}.jsonl"
+
+
+def build_cache(shard):
     import torch
     from sentence_transformers import CrossEncoder
     from musique_benchmark import load_instances
     from rcr_baseline import ptext, norm_par, resolved_subqs, train_partitions
-    torch.set_num_threads(2)
+    torch.set_num_threads(1)
     ce = CrossEncoder("cross-encoder/ms-marco-MiniLM-L-6-v2", device="cpu")
     jobs = []
     parts = train_partitions()
-    for r in (parts["scorer_check"] + parts["dev_pool"][-300:])[:N_CAL]:
+    for r in parts["scorer_check"][:N_CAL]:
         ps = [norm_par(p) for p in r["paragraphs"]]
         q, g = random.Random(r["id"]).choice(resolved_subqs(r))
         jobs.append(("cal", r["id"], q, ps, g))
     for r in load_instances(None):
         for a in r["agents"]:
             jobs.append(("test", r["id"], a["q"], r["paragraphs"], a["needs"]))
-    part_file = CACHE.with_suffix(".part.jsonl")
+    jobs = jobs[shard::SHARDS]
+    part_file = shard_file(shard)
     done = [json.loads(x) for x in open(part_file)] if part_file.exists() else []
     for c in range(len(done), len(jobs), CHUNK):
         block = jobs[c:c + CHUNK]
@@ -53,9 +60,12 @@ def build_cache():
                 k += len(ps)
                 done.append(row)
                 fh.write(json.dumps(row) + "\n")
+
+
+def merge():
+    rows = [json.loads(x) for i in range(SHARDS) for x in open(shard_file(i))]
     with gzip.open(CACHE, "wt") as fh:
-        json.dump(done, fh)
-    part_file.unlink()
+        json.dump(rows, fh)
 
 
 def softmax(s, t):
@@ -87,7 +97,9 @@ def team_stats(team, k):
 
 def main():
     if not CACHE.exists():
-        build_cache()
+        with multiprocessing.get_context("spawn").Pool(SHARDS) as pool:
+            pool.map(build_cache, range(SHARDS))
+        merge()
     rows = json.load(gzip.open(CACHE, "rt"))
     cal, test = ([r for r in rows if r["part"] == x] for x in ("cal", "test"))
     t = fit_temperature(cal)
