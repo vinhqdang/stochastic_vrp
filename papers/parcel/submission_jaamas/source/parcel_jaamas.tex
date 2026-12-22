@@ -1,0 +1,578 @@
+\documentclass[pdflatex,sn-mathphys-num]{sn-jnl}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\theoremstyle{thmstyleone}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{thmstyletwo}
+\newtheorem{example}{Example}
+\newtheorem{remark}{Remark}
+\theoremstyle{thmstylethree}
+\newtheorem{definition}{Definition}
+\newcommand{\dstar}{d^{\star}}
+\newcommand{\bbar}{\bar b}
+\raggedbottom
+
+\begin{document}
+
+\title[Shared or per-receiver context]{Shared or per-receiver context? Selection timing and token budgets in teams of language-model agents}
+
+\author*[1]{\fnm{Quang-Vinh} \sur{Dang}}\email{vinh.dq4@buv.edu.vn}
+\affil*[1]{\orgname{British University Vietnam}, \orgaddress{\city{Hung Yen}, \country{Vietnam}}}
+
+\abstract{Agents built on large language models pay for every token they receive. Should agents share one context, when should it be selected, and should budgets differ? If a repeated copy is billed at a fraction $\gamma$ of the first, sharing an item with $n$ agents can pay only if at least $1+(n-1)\gamma$ of them need it, and the best mix of shared and private items is a multiple-choice knapsack problem. For agents that depend on earlier answers we show what a set fixed in advance loses, and when a shared context that grows with the task is cheaper than private ones. We also bound the gain from personalised budgets. For dependent agents, on two question-answering benchmarks with three models, two paragraphs selected per receiver beat a fixed shared set with a similar bill (repeats at a tenth of the price) by 21 points on one benchmark and by 7.5 to 12.5 points on the other (two of three differences significant). A set of that size that follows links between documents, added after the planned tests, came within 3 points on the first benchmark, whose documents name what later agents need, but stayed 12 to 16 points behind on the second. A shared context that grew after each answer was not detectably different from private selection on either. Late selection thus matters when documents do not reveal later needs. For independent agents the gain from private selection was small and depended on the scoring rule. Personalised budgets added little recall.}
+
+\keywords{Multi-agent systems, Communication, Large language models, Context selection, Resource allocation}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+When should an agent communicate, what should it say, and to whom? These questions are old in multi-agent systems. Formal models of teamwork treat a message as an action with a cost and weigh that cost against the improvement in the team's decisions \cite{pynadath2002,goldman2004,becker2009}. Teams of agents built on large language models (LLMs) bring the questions back with an unusual cost structure. An LLM agent is billed for every token placed in its context, whether or not the token is useful, and text that is related but unhelpful can lower the quality of its answers \cite{cuconasu2024}, as can the position of the useful part in a long context \cite{liu2024lost}. Sending is cheap; being sent something is expensive.
+
+Common practice ignores this cost: each agent receives the shared history and all documents. Two kinds of remedy have been proposed. One prunes the communication graph, so that some agents do not hear from others \cite{agentprune,gtd}. The other routes individual items to agents within a token budget \cite{rcrrouter}. Both report savings, but neither explains when a separate selection for each agent is better than one good selection for all. The answer is not obvious, because providers bill a repeated prompt prefix at a reduced rate \cite{lumer2026}, which favours sharing. It is also easy to confuse two things. A private context can be better because it is private, or because it was selected later, when the agent's question was complete.
+
+We separate three decisions that such systems make together.
+\begin{enumerate}
+\item \emph{Shared or per receiver?} Should all agents get the same set of items, or each its own?
+\item \emph{Before or after the earlier answers?} If an agent's question depends on another agent's answer, should its context be fixed in advance or selected once that answer is known?
+\item \emph{Uniform or personalised budgets?} Given per-receiver selection, should agents that appear to need more get more tokens?
+\end{enumerate}
+
+The main claim of this paper is that these decisions differ in importance, and that the second one matters most when agents depend on each other. A set fixed in advance has to guess what a later agent will need. How well it can do so depends on the documents: on one of our benchmarks a set that follows the links between them came close to late selection, on the other it did not. Selecting after the earlier answers needs no such guess, whether each agent then gets its own context or all of them read a shared context that grows. Between these two the price of a repeated copy can decide. Personalised budgets are valuable only if relevance scores separate the agents' marginal values, and with the scores we tested they gained little. We support the claim as follows.
+
+\begin{itemize}
+\item We derive a break-even rule for sharing one item, bound the loss of the best shared set, and show that the optimal mix of a shared prefix and private items is a multiple-choice knapsack problem that a pseudo-polynomial dynamic programme solves. For dependent agents we compare a set fixed in advance with late selection, and give the exact condition under which a growing shared context is cheaper than private ones (Section~\ref{sec:share}).
+\item We bound the value of personalised budgets by the spread of marginal values at the uniform split, and show that the bound is attained (Section~\ref{sec:budgets}). With real relevance scores the measured gain in recall is about one point or less.
+\item We compare selection policies, including a reimplemented context router, edge selection and a choice by the answering model itself, on teams of independent and of dependent agents with three LLMs. A second round adds a second benchmark with a joint decision, shared sets whose bill is close to that of private selection, one kind of which follows links between documents, and a growing shared context. Hypotheses and tests of each round were fixed before its first call on evaluation data. We report null results and results against our own selector, and test how far the conclusions depend on the scoring rule (Sections~\ref{sec:setup} and~\ref{sec:results}).
+\end{itemize}
+
+For the agents community, the results suggest that context should be selected when an agent's question is complete, unless the documents already show what it will ask, and that the wish to share is no reason to select early. They also identify an open problem. On the harder of our two benchmarks, a team given exactly the labelled evidence beats the best practical policy by 9 to 17 points, including the policies that send everything. That gap is one of estimating relevance, and a better budget optimiser cannot close it.
+
+\section{Related work}\label{sec:related}
+
+\paragraph{The value of communication in teams} Pynadath and Tambe \cite{pynadath2002} place communication decisions inside a formal model of teamwork and study the trade-off between optimality and complexity. Goldman and Zilberstein \cite{goldman2004} classify decentralised control problems by their communication assumptions, and Becker et al.\ \cite{becker2009} analyse myopic rules that communicate when the expected gain exceeds the cost. Roth et al.\ \cite{roth2005} let agents reason about whether a message would change the joint action. In multi-agent reinforcement learning, whom to address and what to send are learned; Zhu et al.\ \cite{zhu2024survey} survey this work. We share the premise that a message must earn its cost. The difference is in the cost: it is paid per receiver and per token, repeated copies are discounted, and the budget binds the team as a whole.
+
+\paragraph{Context routing and topology pruning for LLM agents} RCR-Router \cite{rcrrouter} scores memory items for an agent's role and task stage and fills a token budget greedily. It is the closest method to our per-receiver selectors, and we reimplement its selection algorithm as a baseline. AgentPrune \cite{agentprune} removes edges of the spatial and temporal message graph, and GTD \cite{gtd} generates a topology for each task. These methods decide who hears from whom; Section~\ref{sec:budgets} explains why this is a coarser choice than selecting items. Huang et al.\ \cite{huang2026} study evidence division between two workers on multi-hop questions. Mao et al.\ \cite{mao2026} give decentralised agents a fully shared context. Our analysis states when private and shared contexts are preferable in terms of cost, and our experiments find that a shared context can be as accurate as private ones if it grows with the task.
+
+\paragraph{Sharing computation} Another line reduces the cost of a shared context instead of its length. SGLang \cite{sglang} and paged attention \cite{kwon2023} reuse key--value pairs across requests with a common prefix, TokenDance \cite{tokendance} does so for multi-agent workloads, and KVComm \cite{kvcomm} passes selected layers of the sender's key--value pairs to the receiver. A study of agent workloads reports that prompt caching lowers the cost of model calls by 41--80\% \cite{lumer2026}. In our model such techniques lower the price $\gamma$ of a repeated copy, so they move the break-even point and do not compete with the analysis. Section~\ref{sec:kv} compares KVComm-style sharing with text selection on one open model.
+
+\paragraph{Selection for one receiver} Budgeted context selection for a single model has been studied with submodular and knapsack formulations \cite{bps2026,pacms2026}. Retrieval code in coding agents can raise total cost even with cached input \cite{yang2026price}. Two studies are close to our third question. Dong et al.\ \cite{dong2026} find that allocating retrieval depth by model confidence often does not beat a fixed depth, and Zhu et al.\ \cite{zhu2026escalation} find that the cost of an escalation is much easier to predict than its benefit. Theorem~\ref{thm:value} gives a reason for such findings: what counts is how well scores separate marginal values.
+
+We searched arXiv, Crossref and the web in December 2026 for an analysis of when sharing context among LLM agents beats private delivery under discounted repeats and found none. This is a statement about our search, not a claim of priority.
+
+\section{Model}\label{sec:model}
+
+\begin{definition}[Context allocation]\label{def:model}
+An instance has $n$ receivers, a finite set $F$ of items with costs $c_f>0$, a utility $u_i:2^F\to\mathbb{R}$ with $u_i(\emptyset)=0$ for each receiver $i$, and a budget $B>0$. An allocation $(S_1,\dots,S_n)$ gives receiver $i$ the items $S_i\subseteq F$ and has value $\sum_i u_i(S_i)$. It is \emph{shared} if $S_1=\dots=S_n$.
+\end{definition}
+
+An item may be a paragraph, a message or a tool result, and its cost is its length in tokens. If every copy is billed in full, the cost of an allocation is $\sum_i\sum_{f\in S_i}c_f$. Providers and local servers often bill a repeated prefix at a lower rate. We write $\gamma\in[0,1]$ for the price of a repeated copy relative to the first, so sending $f$ to all $n$ receivers as part of a common prefix costs $c_f\dstar$ with
+\begin{equation}
+\dstar=1+(n-1)\gamma .\label{eq:dstar}
+\end{equation}
+Without caching $\gamma=1$ and $\dstar=n$; with free repeats $\gamma=0$ and $\dstar=1$. Only a prefix that is identical for all receivers obtains the discount. We therefore treat an item sent to some receivers as private and bill it in full. Section~\ref{sec:late} extends this to a prefix that grows. Prefixes common to a subgroup, surcharges for writing to a cache and minimum prefix lengths are outside the model.
+
+The additive team value is an assumption. It suits agents that work on separate subtasks. It fails if the task succeeds only when all agents do.
+
+\begin{example}[Conjunctive tasks]\label{ex:conj}
+Let $n\ge2$ receivers each need a different item of cost $c$, let $B=nc$ and $\gamma=1$, and let the team succeed only if every receiver has its item. The best shared allocation holds one item and fails with certainty. The per-receiver allocation succeeds. Under additive utilities the same instance gives a ratio of only $n$.
+\end{example}
+
+Chains of dependent agents, which we test in Section~\ref{sec:results}, resemble this case: an error early in the chain usually spoils the final answer.
+
+\section{When is sharing worth it?}\label{sec:share}
+
+\subsection{Break-even demand}
+
+Suppose receiver $i$ gains $1$ from each item it needs and nothing from others, and let $d_f\ge1$ be the number of receivers that need item $f$, its \emph{demand}.
+
+\begin{proposition}[Break-even demand]\label{prop:share}
+Sharing $f$ is a cheapest way to serve all receivers that need it if and only if $d_f\ge\dstar$. Moreover, let all items cost $c$, let $m$ and $m\dstar$ be integers with $\sum_f d_f\ge m\dstar$, and let $B=mc\dstar$. Then
+\[
+\frac{\mathrm{OPT}_{\mathrm{private}}}{\mathrm{OPT}_{\mathrm{shared}}}\;\ge\;\frac{\dstar}{\max_f d_f}.
+\]
+\end{proposition}
+\begin{proof}
+A shared copy costs $c_f\dstar$ and private copies cost $c_fd_f$, which gives the first claim. With $B=mc\dstar$, private copies can serve $m\dstar$ needs, and that many exist. A shared set costs $c\dstar$ per item, so it holds at most $m$ items and serves at most $m\max_f d_f$ needs.
+\end{proof}
+
+The advantage of private delivery thus depends on demand overlap and on the cache price, and grows with team size only through $\dstar$. With disjoint needs and no caching the ratio is at least $n$. If repeats cost one tenth, a team of $16$ has $\dstar=2.5$: an item that three agents need should be shared, and an item that two agents need should not.
+
+Irrelevant text can also harm. If each irrelevant item costs its reader $\ell\ge0$ in utility and a token is worth $p$, sharing is preferable only if
+\[
+p\,c_f(d_f-\dstar)\;\ge\;\ell\,(n-d_f),
+\]
+which raises the break-even demand above $\dstar$ whenever $\ell>0$ and $\dstar<n$.
+
+\subsection{The optimal mix}
+
+A designer need not choose one mode for all items. A \emph{hybrid plan} omits each item, puts it in a common prefix sent to everyone, or sends private copies to some receivers. Let $v_{if}\in\mathbb{R}$ be the value of item $f$ to receiver $i$, negative if the item distracts, and let utilities be additive over items. For each $f$ sort the values in decreasing order, $v_{(1)f}\ge\dots\ge v_{(n)f}$.
+
+\begin{proposition}[Optimal hybrid plan]\label{prop:hybrid}
+Some optimal hybrid plan uses, for each item $f$, one of these options: omit it; share it at cost $c_f\dstar$ and value $\sum_iv_{if}$; or send it to its $j$ highest-value receivers, $1\le j\le n$, at cost $c_fj$ and value $\sum_{r\le j}v_{(r)f}$. Finding an optimal plan is therefore a multiple-choice knapsack problem with $n+2$ options per item. If all option costs and $B$ are integers, dynamic programming solves it in $O(n|F|B)$ time. If all $v_{if}\ge0$, private delivery to $j\ge\dstar$ receivers is never needed. The problem is NP-hard even for $n=1$.
+\end{proposition}
+\begin{proof}
+Value and cost are additive over items, so the plan for one item affects the others only through the budget it uses. Among all private deliveries of $f$ to $j$ receivers the cost is the same, and the $j$ highest values give the largest sum. This leaves the listed options, of which exactly one is chosen per item. The dynamic programme computes, for each prefix of the item list and each budget up to $B$, the best value over at most $n+2$ options. If values are nonnegative and $j\ge\dstar$, sharing costs no more than $j$ private copies and is worth at least as much. For $n=1$ and nonnegative values the problem is the $0$--$1$ knapsack problem.
+\end{proof}
+
+Multiple-choice knapsack problems are well studied and admit fully polynomial approximation schemes \cite{kellerer2004}. The content of the proposition is the reduction: with a single common prefix, choosing among the $2^n$ sets of receivers for each item does not make the problem harder than a knapsack. We compared the dynamic programme with exhaustive enumeration on 1{,}500 random small instances with values of both signs, and all optima agreed.
+
+\subsection{Selecting before or after the answers}\label{sec:late}
+
+So far the needs were known. In a team of dependent agents a later agent's need becomes known only when an earlier agent has answered. A common prefix that is fixed before the team starts must cover every need that may arise. The alternative is to select late, and late selection does not have to be private: a shared context can grow by appending, so that everything sent earlier remains a common prefix.
+
+Let agents act in the order $1,\dots,n$, let $S_j$ be the set selected for agent $j$ when its question is complete, and let $U_j=S_1\cup\dots\cup S_j$ with $U_0=\emptyset$. Write $c(S)=\sum_{f\in S}c_f$. Under \emph{private} late selection agent $j$ reads $S_j$. Under a \emph{growing} context it reads $U_j$, of which $U_{j-1}$ is billed at $\gamma$.
+
+\begin{proposition}[Late selection]\label{prop:late}
+(a) Let an agent need one item $J$ from a finite set, let $P$ be the distribution of $J$ given everything known before the team starts, including the pool, and let $X$ be the earlier answers. A set of $m$ items fixed before $X$ is known contains $J$ with probability at most the sum of the $m$ largest values of $P(J=f)$. One item selected after $X$ is known can be chosen to equal $J$ with probability $\mathbb{E}\max_fP(J=f\mid X)$. If $J$ is uniform on $N$ items under $P$ and determined by $X$, these are $m/N$ for $m\le N$, and $1$.
+
+(b) The growing context costs less than private late selection if and only if
+\[
+\gamma\sum_{j=1}^{n}c(U_{j-1})\;<\;\sum_{j=1}^{n}c(S_j\cap U_{j-1}).
+\]
+If no item is selected twice, it is never cheaper.
+\end{proposition}
+\begin{proof}
+(a) A fixed set $M$ contains $J$ with probability $\sum_{f\in M}P(J=f)$. Given $X$, the best single choice is a most probable item. The special case follows by substitution. (b) Agent $j$ costs $c(S_j\setminus U_{j-1})+\gamma c(U_{j-1})$ under the growing context and $c(S_j\setminus U_{j-1})+c(S_j\cap U_{j-1})$ under private selection. Subtract and sum over $j$. If no item is selected twice, the right side of the condition is zero.
+\end{proof}
+
+Part (a) says that a fixed set buys coverage of an uncertain need with size, in proportion to the number of candidates if they are equally likely. It also says when late selection gains nothing: if the pool already reveals the need, $P$ is concentrated and a fixed set of one item is enough. How much a fixed set loses is therefore a property of the task and of how well the selector reads the pool. Part (b) compares two averages: the growing context is cheaper if the share of the already sent text that later agents would select again exceeds $\gamma$. The growing context contains every private one, so it can lose in accuracy only through the additional text. It also imposes an order on the agents, whereas private contexts allow agents with complete questions to run in parallel.
+
+\section{What can personalised budgets gain?}\label{sec:budgets}
+
+Now fix per-receiver selection and ask how to divide the budget. A router observes relevance scores $s$ and has some rule that picks items for receiver $i$ within a budget $b$. Let $m_i(b)$ be the expected utility of receiver $i$ under that rule given $s$. The uniform split gives everyone $\bbar=B/n$.
+
+\begin{theorem}[Value of personalised budgets]\label{thm:value}
+Let $n\ge2$, let every $m_i$ be concave and nondecreasing on $[0,B]$, and let $G$ and $g$ be the largest and smallest of the right derivatives $m_i'(\bbar)$. For all $b_i\ge0$ with $\sum_ib_i\le B$,
+\[
+\sum_{i=1}^{n}m_i(b_i)-\sum_{i=1}^{n}m_i(\bbar)\;\le\;\Bigl(1-\frac1n\Bigr)B\,(G-g),
+\]
+and for every $n$, $B$ and $G\ge g\ge0$ there are curves that attain the bound.
+\end{theorem}
+\begin{proof}
+Put $\delta_i=b_i-\bbar$, and let $P$ and $N$ be the sums of the positive and negative parts of the $\delta_i$, so $P\le N$. By concavity $m_i(b_i)\le m_i(\bbar)+m_i'(\bbar)\delta_i$. The gain is therefore at most $\sum_im_i'(\bbar)\delta_i\le GP-gN\le(G-g)P$, using $g\ge0$. If $P=0$ the gain is at most $0$. If $P>0$, at most $n-1$ receivers lose budget and each loses at most $\bbar$, so $P\le N\le(n-1)\bbar=(1-\frac1n)B$. Equality holds for linear curves, one with slope $G$ and the others with slope $g$, when the first receives the whole budget.
+\end{proof}
+
+The monotonicity assumption means that a receiver may leave budget unused, so $m_i$ is the value of the best selection that costs \emph{at most} $b$; distraction then flattens the curve but does not bend it down. The bound depends on the scores and not on the allocation algorithm. It is a worst case over curves with the given slopes at $\bbar$ and can be far from the actual gain, as Section~\ref{sec:budgettest} shows. If the scores do not distinguish the receivers, all curves coincide, $G=g$, and no optimiser can improve on the uniform split. The relevant property of a scorer is also not its ranking accuracy. If every receiver needs one item and the scorer always ranks it first, one item each is enough and there is nothing to reallocate. Personalised budgets need scores that predict \emph{differences between receivers in the value of the next token}.
+
+\begin{remark}[Complementary items]
+If two items are useful only together, $m_i$ is not concave. Let $M_i$ be its smallest concave majorant and define $G$ and $g$ by the slopes of the $M_i$. Applying the theorem to the $M_i$ bounds the gain by $(1-\frac1n)B(G-g)+\sum_i\bigl(M_i(\bbar)-m_i(\bbar)\bigr)$. The added term measures how far the uniform split is from the concave case.
+\end{remark}
+
+\begin{remark}[Estimated curves]
+If budgets are optimised for estimates $w_i$ of the $m_i$, the loss against the best split is at most $2\sum_i\max_b|w_i(b)-m_i(b)|$, by the usual plug-in argument. For concave curves the optimal split is a standard resource allocation problem that a greedy rule solves in discrete units \cite{fox1966}.
+\end{remark}
+
+\begin{remark}[Edges and items]\label{rem:edge}
+Suppose items are dealt to agents in shards of $s$ unit-cost items, and a receiver needs one item from another agent's shard. A rule that switches whole edges on or off delivers at least $s$ items to serve this need, even if it knows the right edge. Item selection delivers one. An edge rule with perfect knowledge therefore transfers up to $s$ times as many tokens for the same evidence. If the receiver's own shard is billed as well, both policies pay for it and the ratio of total cost is smaller.
+\end{remark}
+
+\section{Experimental design}\label{sec:setup}
+
+\subsection{Tasks}
+
+The teams answer questions from MuSiQue \cite{trivedi2022}, whose multi-hop questions come with a decomposition into sub-questions, a supporting paragraph for each and 20 paragraphs of context in total. The decomposition gives us agents with distinct, labelled information needs. A second round uses 2WikiMultihopQA \cite{ho2020}.
+
+\paragraph{Independent agents} We take 91 three- and four-hop questions whose decomposition branches, so that two of its sub-questions can be answered without any other. Each instance gives two agents, one for each of these sub-questions, 182 receivers in total. Some sub-questions occur in several instances: joining instances that share one leaves 31 clusters (103 in the dependent setting). We therefore report cluster-level intervals as a check. The score of an instance is the mean over its agents.
+
+\paragraph{Dependent agents} Each of 120 instances (60 with three and 60 with four hops) gives a team that answers the sub-questions in order. Where a sub-question refers to an earlier answer, the agent gets the answer that its predecessor actually produced. The team is correct if the last answer is. For policies that act on edges, the 20 paragraphs are dealt at random to the agents, so evidence is spread over the team.
+
+\paragraph{Dependent agents with a joint decision (2Wiki)} The second benchmark uses questions that compare two films through their directors, such as which film has the director who was born later. Agents 1 and 2 each name the director of one film. Agents 3 and 4 find the date of birth, date of death or country of the director that agent 1 or 2 named. Agent 5 decides the original question from the four answers alone, without documents, under every policy. The pool is the 10 paragraphs of the original question, 580 words on average. We drew 200 instances such that no film or director occurs twice, so instances do not overlap. The primary outcome is the accuracy of agents 3 and 4, averaged within the instance. The decision is secondary because a guess is right about half the time. A date counts as correct if day, month and year agree, and a country if any form of its name or adjective appears.
+
+The MuSiQue evaluation instances are from the validation split and were not used in any earlier experiment of ours. The router's scorer was trained on the training split. The cross-encoder and the choice of $k=2$ came from our earlier experiments on other validation instances.
+
+The prompt asks for at most three sentences of reasoning and a final line with the answer, and tells the agent to answer UNKNOWN if the answer is not available. An answer counts as correct if, after normalisation, it contains the reference answer. For the final answer of a dependent team, the aliases listed in MuSiQue count as well. This lenient rule was fixed in the plan because models often add a qualifier (``Yangzhou, Jiangsu, China'' for ``Yangzhou''). Section~\ref{sec:robust} repeats the main MuSiQue comparisons with stricter rules.
+
+\subsection{Policies}
+
+Table~\ref{tab:policies} lists the policies. The cross-encoder (CE) is a public passage re-ranker \cite{nogueira2019} on a MiniLM backbone \cite{minilm}, used without fine-tuning. The shared set takes the three paragraphs with the largest sum of CE scores, mapped to $(0,1)$, over the team's sub-questions. In dependent teams it is chosen before the chain runs, when references to earlier answers are still open. This is inherent in a shared prefix, but it also means that three items must serve three or four needs. The second round therefore adds stronger shared contexts.
+
+\paragraph{Shared contexts of the second round} Private selection of $k$ paragraphs for $n$ agents costs as much as a fixed shared set of $m=kn/\dstar$. We take $k=2$ and round $m$ down for $\gamma=0.5$ and $\gamma=0.1$, which gives three and six paragraphs for four agents, and three and five for three. The match is in numbers of paragraphs, so token bills agree only approximately. These sets are filled in turn from the CE rankings of the sub-questions (``covering''), so that each sub-question contributes, and all agents read them in the same order. The \emph{growing} context appends the CE top 2 for each agent's completed question, unless already present, and each agent reads all that has been appended. The second round ran these policies on both benchmarks; on MuSiQue they are compared with the recorded results of CE top 2.
+
+\paragraph{A fixed set that follows links} The covering sets rank paragraphs for a dependent sub-question without knowing the earlier answer. The pool may reveal more. In another kind of fixed set (``links''), a sub-question that refers to agent $j$ is scored with the first 600 characters of agent $j$'s own top paragraph in place of the missing answer. Paragraphs whose title occurs in the text of that paragraph come first, unless they have the same title as it. These sets have the same sizes as the covering ones and are filled in the same way, and no language model is called. We added the policy after H5 to H8 had been evaluated, when an internal review of the draft noted that film paragraphs name the director. The rule was chosen on 20 development instances of 2Wiki. The exclusion of equal titles was added after a first run, when a code review found that such paragraphs, common in MuSiQue, were taken for links. On 2Wiki it changes the set of nine instances, and only these were run again. The comparisons were written down before the first call with each version.
+
+\begin{table}[t]
+\caption{Policies of the first round. ``Ind.'' and ``Dep.'' mark the settings with independent and dependent agents}\label{tab:policies}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}p{0.24\textwidth}p{0.56\textwidth}cc}\toprule
+Policy & Paragraphs that an agent receives & Ind. & Dep.\\\midrule
+Everything & all 20 & $\bullet$ & $\bullet$\\
+\quad + full transcript & all 20 and all earlier replies & & $\bullet$\\
+Shared set & one team-wide set, top 3 by summed CE score & $\bullet$ & $\bullet$\\
+Router & greedy by score per token within 256 or 512 tokens, after RCR-Router \cite{rcrrouter} & $\bullet$ & $\bullet$\\
+Per receiver, lexical & own top 3 by word overlap & $\bullet$ & $\bullet$\\
+Per receiver, CE & own top $k$ by CE score & $\bullet$ & $\bullet$\\
+Per receiver, judge & the paragraph the answering model picks from all 20 & $\bullet$ & \\
+Edges, random half & own shard and a fixed half of the other shards & & $\bullet$\\
+Edges, per question & own shard and, of the others, the one with the highest CE score & & $\bullet$\\
+Edges, labelled & own shard and the shard with the supporting paragraph & & $\bullet$\\
+Labelled evidence & the supporting paragraph & $\bullet$ & $\bullet$\\
+Nothing & none & $\bullet$ & \\
+\botrule\end{tabular*}
+\end{table}
+
+\paragraph{Router} We found no public code for RCR-Router and reimplemented its selection algorithm from the paper. Our version differs in three ways: a small network on MiniLM sentence embeddings \cite{reimers2019} scores items, trained on 3{,}000 MuSiQue training questions; the budget is fixed instead of chosen by a learned allocator; and there is no iterative memory update. The original budgets start at 512 tokens. The whole pool has about 2{,}600, so we use 512 and add 256, which is close to the cost of the CE policy with $k=2$. Budgets apply to each receiver, with paragraph lengths estimated from word counts. Results for ``Router'' are results for this reimplementation.
+
+\paragraph{Edges} The random half was planned as a learned one-shot pruning in the style of AgentPrune \cite{agentprune}. Because shards are random, there is no stable structure for it to learn, and we report it as what it is. The two other edge policies choose edges separately for each question. None of the three is an evaluation of AgentPrune itself.
+
+\subsection{Models and measurement}
+
+Gemma 4 31B is the main model. Llama 3.3 70B and Gemini 3.5 Flash-Lite are replications. All were called through one commercial gateway with the provider pinned, at temperature 0. Reasoning was off except for Gemini, whose provider does not allow this. All policies used the same prompt template. The paragraphs of an agent came in one random order under every policy, except for the covering and link-following sets (one fixed order for the team) and the growing context (order of arrival). Gemma and Llama were served in 8-bit precision. We report the prompt tokens that the provider counted, summed over a team, plus all tokens that a judge reads and writes. In five of 546 cases the judge's reply could not be parsed and the CE paragraph was sent. No cache discount was applied, so the token counts correspond to $\gamma=1$. For the second round we also compute the bill at $\gamma=0.5$ and $0.1$: document text that an earlier agent of the team has already received is priced at $\gamma$ if the policy keeps it in a common prefix. For sending everything and for the summed-score set this assumes a fixed order, which these two did not use in our runs. None of the 66{,}216 agent calls of the two rounds is missing from the final data.
+
+\subsection{Analysis plan}
+
+Hypotheses, the main policy (CE with $k=2$), instance lists and tests were committed to our version-controlled repository before the first call on evaluation data. The plan was not registered with an external service. Two amendments, also made before that call, fixed the providers and corrected details found in code review. Two later ones, made after H1--H4 had been evaluated, added the key--value comparison of Section~\ref{sec:kv} and corrected its layer scoring. The hypotheses of the first round were:
+\begin{description}
+\item[H1] CE top 2 differs from the shared set (independent agents).
+\item[H2] CE top 2 is not inferior to sending everything by more than 5 points (independent agents).
+\item[H3] CE top 2 differs from the router at 256 tokens (independent agents).
+\item[H4] CE top 2 differs from edges chosen per question (dependent agents).
+\end{description}
+The second round was planned after these results were known, and before any call on its evaluation data:
+\begin{description}
+\item[H5, H6] On 2Wiki, CE top 2 is better than the fixed shared set with a matched bill at $\gamma=0.5$ (H5) and at $\gamma=0.1$ (H6).
+\item[H7] On MuSiQue teams, CE top 2 is better than the fixed shared set matched at $\gamma=0.1$.
+\item[H8] On 2Wiki, CE top 2 is not inferior to the growing context by more than 5 points.
+\end{description}
+After a trial on 20 development instances we recorded that H5 was close to certain, fixed the scoring of country names and added the comparison of the growing with the fixed context as secondary. H7 reuses questions on which the other policies had been evaluated. For the link-following set, added last, we recorded that a difference to late selection of at most about 5 points would be reported as showing that late selection is not needed on that benchmark.
+
+We compare policies on the same instances and resample whole instances, 10{,}000 times, for 95\% bootstrap intervals; $p$ values are from sign-flip permutation tests. H1, H3 and H4, and separately H5 to H7, are corrected by Holm's method within each model; H2 and H8 are judged by their intervals. The plan decides the hypotheses on Gemma. Everything else in this paper is secondary or exploratory, has no multiplicity correction, and is labelled so.
+
+\subsection{Use of language models in this research}
+
+Besides being the object of study, a large language model was used as an assistant throughout this work: to search the literature, to propose and draft the formal statements and proofs, to write and run the experiment and analysis code, and to draft the text. The following checks were applied. The statements of Sections~\ref{sec:share} and~\ref{sec:budgets} were tested numerically on random instances against exhaustive or exact computation. The code of each round was reviewed in a separate pass, also by a language model, before its evaluation. The code of the link-following set was reviewed only after its first run; the review led to the corrected rule reported here. Bibliographic data were compared with Crossref or arXiv records. All numbers in the tables are generated from the recorded model outputs. The author is responsible for the content.
+
+\section{Results}\label{sec:results}
+
+\subsection{Planned comparisons of the first round}
+
+\begin{table}[t]
+\caption{Planned comparisons of the first round (MuSiQue). Differences are in percentage points of accuracy. H2 is decided by whether the lower limit exceeds $-5$}\label{tab:primary}
+\footnotesize\setlength{\tabcolsep}{4pt}
+% generated by code/make_jaamas_tables.py
+\begin{tabular}{@{}llllrr@{}}\toprule
+ & Comparison & Model & Difference [95\% interval] & $p$ & Holm \\\midrule
+H1 & CE top 2 $-$ shared CE top 3 & Gemma 4 31B & $+5.5$ [$+2.2$, $+9.3$] & $0.005$ & $0.016$ \\
+ &  & Llama 3.3 70B & $+4.9$ [$+1.6$, $+8.8$] & $0.013$ & $0.026$ \\
+ &  & Gemini 3.5 Flash-Lite & $+2.7$ [$-1.1$, $+6.6$] & $0.257$ & $0.771$ \\
+\midrule
+H2 & CE top 2 $-$ everything & Gemma 4 31B & $-0.5$ [$-3.8$, $+2.7$] & -- & -- \\
+ &  & Llama 3.3 70B & $-3.3$ [$-7.1$, $+0.5$] & -- & -- \\
+ &  & Gemini 3.5 Flash-Lite & $-1.1$ [$-4.4$, $+2.2$] & -- & -- \\
+\midrule
+H3 & CE top 2 $-$ router (256) & Gemma 4 31B & $+3.8$ [$-0.5$, $+8.2$] & $0.146$ & $0.291$ \\
+ &  & Llama 3.3 70B & $+7.1$ [$+2.7$, $+11.5$] & $0.004$ & $0.011$ \\
+ &  & Gemini 3.5 Flash-Lite & $+2.2$ [$-2.7$, $+7.1$] & $0.511$ & $1.000$ \\
+\midrule
+H4 & CE top 2 $-$ edges per question & Gemma 4 31B & $-5.0$ [$-11.7$, $+1.7$] & $0.205$ & $0.291$ \\
+ &  & Llama 3.3 70B & $-5.0$ [$-12.5$, $+2.5$] & $0.284$ & $0.284$ \\
+ &  & Gemini 3.5 Flash-Lite & $+2.5$ [$-5.8$, $+10.8$] & $0.696$ & $1.000$ \\
+\botrule\end{tabular}
+\end{table}
+
+Table~\ref{tab:primary} shows the four planned comparisons. On the main model, H1 and H2 are supported: selecting two paragraphs per agent was 5.5 points better than sharing the three paragraphs with the highest summed score, and it stayed within the margin of sending everything. H3 and H4 are inconclusive: neither the router with a similar budget nor edges chosen per question differed detectably from CE top 2.
+
+The replications agree in part. On Llama, H1 is again supported, and the router at 256 tokens was 7.1 points worse. H2 is not supported there: the difference to sending everything was $-3.3$ points with a lower limit of $-7.1$. On Gemini, H2 is supported, while the H1 estimate of 2.7 points is not significant. The estimates for H1 and H3 have the same sign on all three models.
+
+\subsection{Robustness}\label{sec:robust}
+
+\begin{table}[t]
+\caption{Not planned. Difference between CE top 2 and four policies (points, 95\% interval) under the planned scoring rule with whole clusters resampled, and under two other scoring rules with instances resampled}\label{tab:robust}
+\footnotesize\setlength{\tabcolsep}{4pt}
+% generated by code/robustness.py
+\begin{tabular}{@{}lllll@{}}\toprule
+Comparison & Model & Planned rule, clusters & Exact match & Token F1 \\\midrule
+Ind.: $-$ shared set & Gemma & $+5.5$ [$+2.0$, $+9.1$] & $+2.7$ [$-1.1$, $+7.1$] & $+4.2$ [$+1.2$, $+7.6$] \\
+ & Llama & $+4.9$ [$+1.8$, $+8.3$] & $+0.5$ [$-3.3$, $+4.4$] & $+2.5$ [$-0.5$, $+5.9$] \\
+ & Gemini & $+2.7$ [$-2.7$, $+7.4$] & $+4.4$ [$-0.5$, $+9.3$] & $+4.3$ [$+0.6$, $+8.0$] \\
+\midrule
+Ind.: $-$ everything & Gemma & $-0.5$ [$-3.9$, $+2.8$] & $-2.7$ [$-5.5$, $+0.0$] & $-1.7$ [$-4.3$, $+0.6$] \\
+ & Llama & $-3.3$ [$-8.3$, $+0.5$] & $-5.5$ [$-10.4$, $-0.5$] & $-4.0$ [$-8.1$, $+0.1$] \\
+ & Gemini & $-1.1$ [$-5.1$, $+2.8$] & $-4.9$ [$-9.9$, $-0.5$] & $-3.0$ [$-6.6$, $+0.2$] \\
+\midrule
+Ind.: $-$ router (256) & Gemma & $+3.8$ [$+0.0$, $+7.9$] & $+2.2$ [$-0.5$, $+5.5$] & $+3.0$ [$-0.0$, $+6.2$] \\
+ & Llama & $+7.1$ [$+2.7$, $+12.5$] & $+1.1$ [$-3.8$, $+6.0$] & $+3.8$ [$-0.1$, $+7.8$] \\
+ & Gemini & $+2.2$ [$-3.4$, $+7.5$] & $+1.1$ [$-3.8$, $+6.0$] & $+2.2$ [$-2.3$, $+6.9$] \\
+\midrule
+Dep.: $-$ edges per question & Gemma & $-5.0$ [$-11.4$, $+1.6$] & $-5.0$ [$-11.7$, $+1.7$] & $-3.9$ [$-10.2$, $+2.2$] \\
+ & Llama & $-5.0$ [$-12.5$, $+2.7$] & $-3.3$ [$-10.8$, $+4.2$] & $-5.7$ [$-13.5$, $+1.9$] \\
+ & Gemini & $+2.5$ [$-5.2$, $+10.6$] & $+4.2$ [$-4.2$, $+12.5$] & $+2.5$ [$-5.4$, $+10.6$] \\
+\midrule
+Dep.: $-$ shared set & Gemma & $+17.5$ [$+8.8$, $+26.5$] & $+15.0$ [$+6.7$, $+24.2$] & $+17.3$ [$+9.0$, $+25.8$] \\
+ & Llama & $+20.8$ [$+11.4$, $+30.6$] & $+20.0$ [$+10.8$, $+29.2$] & $+20.9$ [$+12.0$, $+29.8$] \\
+ & Gemini & $+24.2$ [$+14.7$, $+33.9$] & $+23.3$ [$+14.2$, $+32.5$] & $+24.7$ [$+16.0$, $+33.6$] \\
+\botrule\end{tabular}
+\end{table}
+
+The planned rule accepts any answer that contains the reference. Table~\ref{tab:robust} repeats the comparisons with three stricter rules: the reference must appear as whole words, the answer must equal the reference, or the answer receives its token F1. It also gives cluster-level intervals for the planned rule.
+
+The result for independent agents is sensitive to the rule. Whole-word matching (not shown) changes no difference by more than 0.5 points, and clustering changes the intervals little. With exact match, however, the H1 difference falls to 2.7 points on Gemma and 0.5 on Llama, no H1 interval excludes zero, and the lower limits of the H2 comparison lie below $-5$ on all models. Token F1 is in between. Exact match penalises correct answers with an added qualifier, so we do not regard it as the better measure, but a difference that depends on the rule is not firmly established. H1 and H2 should be read as support under the planned rule only.
+
+The first-round result for dependent agents is not sensitive. The advantage over the shared set is between 15.0 and 24.7 points under every rule and on every model, and all intervals exclude zero.
+
+\subsection{Independent agents}
+
+\begin{table}[t]
+\caption{Independent agents: accuracy (\%), prompt tokens per instance, and share of agents (\%) whose set contained the supporting paragraph}\label{tab:indep}
+\footnotesize\setlength{\tabcolsep}{3pt}
+% generated by code/make_jaamas_tables.py
+\begin{tabular}{@{}lrrrrrrr@{}}\toprule
+ & \multicolumn{2}{c}{Gemma 4 31B} & \multicolumn{2}{c}{Llama 3.3 70B} & \multicolumn{2}{c}{Gemini 3.5 Flash-Lite} & Evidence \\
+Policy & Acc. & Tokens & Acc. & Tokens & Acc. & Tokens & delivered \\\midrule
+Everything & 85.7 & 5{,}121 & 81.9 & 4{,}953 & 83.0 & 5{,}097 & 100 \\
+Shared set, CE top 3 & 79.7 & 826 & 73.6 & 802 & 79.1 & 802 & 91 \\
+Router, 256-token budget & 81.3 & 693 & 71.4 & 672 & 79.7 & 669 & 91 \\
+Router, 512-token budget & 85.7 & 1{,}279 & 74.2 & 1{,}241 & 84.6 & 1{,}255 & 97 \\
+Per receiver, lexical top 3 & 69.8 & 725 & 66.5 & 704 & 68.7 & 701 & 78 \\
+Per receiver, CE top 1 & 83.5 & 350 & 79.7 & 340 & 81.3 & 326 & 93 \\
+Per receiver, CE top 2 & 85.2 & 620 & 78.6 & 602 & 81.9 & 596 & 96 \\
+Per receiver, CE top 3 & 85.7 & 886 & 78.6 & 858 & 83.5 & 862 & 96 \\
+Per receiver, LLM judge top 1 & 84.6 & 5{,}592 & 81.3 & 5{,}394 & 85.7 & 5{,}544 & 93--94 \\
+Labelled evidence & 87.4 & 360 & 84.6 & 348 & 88.5 & 336 & 100 \\
+Nothing & 0.0 & 145 & 32.4 & 137 & 31.3 & 121 & 0 \\
+\botrule\end{tabular}
+\end{table}
+
+CE top 2 used about one eighth of the tokens of sending everything (Table~\ref{tab:indep}). A single CE paragraph cost about one fifteenth and lost 1.6 to 2.2 points, with intervals that include zero. The labelled evidence was 1.6 to 5.5 points better than everything, so excess text did limited harm in this setting.
+
+Our selector is not the best one in the table. With 512 tokens the router matched or exceeded CE top 2 on Gemma and Gemini, at twice the tokens, and was 4.4 points behind on Llama. Asking the answering model to choose the paragraph gave the best practical accuracy on Gemini, but reading all 20 paragraphs to choose one costs more than sending them. The scorer matters at least as much as the decision to select per receiver: with word overlap as the score, per-receiver selection lost 14 to 16 points against everything and was below the shared CE set on every model. With the same scorer and the same number of paragraphs, three, selecting per receiver was 6.0, 4.9 and 4.4 points better than sharing.
+
+Llama and Gemini answered about a third of the questions correctly with no documents at all, from what they learned in training. Gemma answered none, because it always followed the instruction to reply UNKNOWN. This prior knowledge raises all rows for the two models and compresses the differences between policies.
+
+\subsection{Dependent agents}\label{sec:dep}
+
+\begin{table}[t]
+\caption{Dependent agents: accuracy of the team's final answer (\%), prompt tokens per instance, and share of agents (\%) whose set contained the supporting paragraph}\label{tab:team}
+\footnotesize\setlength{\tabcolsep}{3pt}
+% generated by code/make_jaamas_tables.py
+\begin{tabular}{@{}lrrrrrrr@{}}\toprule
+ & \multicolumn{2}{c}{Gemma 4 31B} & \multicolumn{2}{c}{Llama 3.3 70B} & \multicolumn{2}{c}{Gemini 3.5 Flash-Lite} & Evidence \\
+Policy & Acc. & Tokens & Acc. & Tokens & Acc. & Tokens & delivered \\\midrule
+Everything + full transcript & 45.0 & 9{,}346 & 41.7 & 9{,}136 & 49.2 & 9{,}281 & 100 \\
+Everything & 40.0 & 9{,}071 & 40.0 & 8{,}774 & 47.5 & 9{,}027 & 100 \\
+Edges, fixed random half & 24.2 & 6{,}030 & 27.5 & 5{,}828 & 24.2 & 5{,}986 & 69 \\
+Edges, chosen per question & 38.3 & 5{,}306 & 38.3 & 5{,}158 & 38.3 & 5{,}291 & 89 \\
+Edges, labelled choice & 45.8 & 4{,}601 & 45.0 & 4{,}447 & 51.7 & 4{,}559 & 100 \\
+Shared set, CE top 3 & 15.8 & 1{,}709 & 12.5 & 1{,}643 & 16.7 & 1{,}667 & 47 \\
+Router, 256-token budget & 25.0 & 1{,}259 & 25.0 & 1{,}214 & 31.7 & 1{,}216 & 71--73 \\
+Router, 512-token budget & 38.3 & 2{,}285 & 35.0 & 2{,}210 & 39.2 & 2{,}243 & 86--87 \\
+Per receiver, lexical top 3 & 23.3 & 1{,}406 & 24.2 & 1{,}365 & 30.8 & 1{,}367 & 60--61 \\
+Per receiver, CE top 1 & 36.7 & 750 & 30.8 & 709 & 48.3 & 703 & 74--77 \\
+Per receiver, CE top 2 & 33.3 & 1{,}238 & 33.3 & 1{,}190 & 40.8 & 1{,}199 & 82 \\
+Labelled evidence & 54.2 & 763 & 58.3 & 730 & 64.2 & 718 & 100 \\
+\botrule\end{tabular}
+\end{table}
+
+With dependent agents CE top 2 and the fixed shared set differ sharply (Table~\ref{tab:team}, Fig.~\ref{fig:frontier}). CE top 2 was better than the shared set by 17.5 points on Gemma (95\% interval 8.3 to 26.7), 20.8 on Llama (11.7 to 30.0) and 24.2 on Gemini (15.0 to 33.3), with fewer tokens. The shared set delivered the supporting paragraph to 47\% of the agents and CE top 2 to 82\%. As noted, the shared set has three places for three or four needs and is fixed in advance. Section~\ref{sec:timing} separates the two effects.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{Fig1.pdf}
+\caption{Accuracy against prompt tokens per instance (logarithmic scale)}\label{fig:frontier}
+\end{figure}
+
+Edges chosen per question reached 38.3\% on each model, against 33.3\%, 33.3\% and 40.8\% for CE top 2, which used less than a quarter of the tokens. The planned test (H4) cannot separate the two. Edge choice clearly matters: choosing per question was 11 to 14 points better than a fixed random half. The router with 512 tokens was again close to these policies.
+
+No practical policy reached the labelled evidence, which scored 54.2\%, 58.3\% and 64.2\%. It was also 14.2, 18.3 and 16.7 points better than sending everything, so here the excess text does harm. Sending everything was 6.7 points better than CE top 2 on each model, with intervals that touch or include zero. The saving of selection on dependent tasks is therefore not established to be without loss.
+
+\subsection{Early or late selection}\label{sec:timing}
+\begin{table}[t]
+\caption{2Wiki teams, 200 instances. ``Facts'' is the primary outcome, the accuracy (\%) of the dependent agents 3 and 4; ``Dec.'' the accuracy of the joint decision, where a guess is right about half the time but agents usually answer UNKNOWN if a fact is missing. The last four columns are for Gemma: share of agents 1 to 4 (\%) that received their supporting paragraph, and bill per instance in full-price token equivalents, decision agent excluded}\label{tab:wiki}
+\footnotesize\setlength{\tabcolsep}{2.9pt}
+% generated by code/analyze_shared.py
+\begin{tabular}{@{}lrrrrrrrrrr@{}}\toprule
+& \multicolumn{2}{c}{Gemma} & \multicolumn{2}{c}{Llama} & \multicolumn{2}{c}{Gemini} & & \multicolumn{3}{c}{Bill at $\gamma=$}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){9-11}
+Policy & Facts & Dec. & Facts & Dec. & Facts & Dec. & Del. & 1 & 0.5 & 0.1\\\midrule
+Nothing & 0.0 & 0.0 & 3.0 & 1.5 & 22.5 & 10.5 & 0 & 316 & 316 & 316\\
+Everything (10) & 97.8 & 96.5 & 98.2 & 97.5 & 98.8 & 99.5 & 100 & 3{,}940 & 2{,}670 & 1{,}655\\
+Fixed shared{,} summed CE{,} 3 & 14.2 & 4.0 & 20.2 & 12.0 & 18.5 & 9.0 & 57 & 1{,}656 & 1{,}166 & 775\\
+Fixed shared{,} covering{,} 3 & 26.8 & 6.0 & 30.8 & 12.0 & 29.2 & 10.5 & 62 & 1{,}514 & 1{,}079 & 731\\
+Fixed shared{,} covering{,} 6 & 75.8 & 58.0 & 77.5 & 64.0 & 77.5 & 64.0 & 89 & 2{,}868 & 1{,}969 & 1{,}250\\
+Fixed shared{,} links{,} 3 & 43.5 & 6.5 & 46.8 & 21.0 & 45.5 & 20.0 & 71 & 1{,}698 & 1{,}196 & 794\\
+Fixed shared{,} links{,} 6 & 94.8 & 91.5 & 95.2 & 93.5 & 95.8 & 95.0 & 98 & 2{,}950 & 2{,}017 & 1{,}271\\
+Growing shared{,} CE top 2 & 97.2 & 95.0 & 97.8 & 97.0 & 98.8 & 97.5 & 100 & 2{,}135 & 1{,}558 & 1{,}096\\
+Router{,} 256 tokens & 82.2 & 70.5 & 84.0 & 76.0 & 83.5 & 73.5 & 89 & 1{,}575 & 1{,}575 & 1{,}575\\
+Per receiver{,} CE top 1 & 97.8 & 96.0 & 97.8 & 96.5 & 97.8 & 96.0 & 99 & 812 & 812 & 812\\
+Per receiver{,} CE top 2 & 97.2 & 95.0 & 98.2 & 97.0 & 98.5 & 97.5 & 100 & 1{,}282 & 1{,}282 & 1{,}282\\
+Labelled evidence & 98.8 & 98.0 & 99.0 & 98.0 & 98.8 & 98.5 & 100 & 814 & 814 & 814\\
+\botrule\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Effect of the time of selection. Differences in points with 95\% intervals. ``Covering'' and ``links'' are the two kinds of fixed shared set. The first two comparisons on 2Wiki are H5 and H6, the second on MuSiQue is H7, the fourth on 2Wiki is H8; the others are secondary}\label{tab:timing}
+\footnotesize\setlength{\tabcolsep}{4pt}
+% generated by code/analyze_shared.py
+\begin{tabular}{@{}lrrr@{}}\toprule
+Comparison & Gemma & Llama & Gemini\\\midrule
+\multicolumn{4}{@{}l}{\emph{2Wiki teams, agents 3 and 4 ($200$ instances)}}\\
+Per receiver $-$ covering, bill matched at 0.5 & $+70.5$ [$66.5$, $74.5$] & $+67.5$ [$63.2$, $71.8$] & $+69.2$ [$65.2$, $73.2$]\\
+Per receiver $-$ covering, bill matched at 0.1 & $+21.5$ [$17.5$, $25.5$] & $+20.8$ [$16.8$, $24.8$] & $+21.0$ [$17.0$, $25.0$]\\
+Growing $-$ covering, bill matched at 0.1 & $+21.5$ [$17.5$, $25.5$] & $+20.2$ [$16.2$, $24.2$] & $+21.2$ [$17.2$, $25.2$]\\
+Per receiver $-$ growing & $+0.0$ [$-1.0$, $1.0$] & $+0.5$ [$-0.8$, $1.8$] & $-0.2$ [$-1.2$, $0.5$]\\
+Per receiver $-$ links, bill matched at 0.1 & $+2.5$ [$0.5$, $4.5$] & $+3.0$ [$0.8$, $5.2$] & $+2.8$ [$0.8$, $5.0$]\\
+Growing $-$ links, bill matched at 0.1 & $+2.5$ [$0.2$, $4.8$] & $+2.5$ [$0.5$, $4.5$] & $+3.0$ [$1.0$, $5.0$]\\
+Links $-$ covering, both matched at 0.1 & $+19.0$ [$14.5$, $23.5$] & $+17.8$ [$13.2$, $22.2$] & $+18.2$ [$14.0$, $22.8$]\\
+\multicolumn{4}{@{}l}{\emph{MuSiQue teams, final answer ($120$ instances)}}\\
+Per receiver $-$ covering, bill matched at 0.5 & $+17.5$ [$8.3$, $26.7$] & $+18.3$ [$10.0$, $26.7$] & $+20.0$ [$11.7$, $29.2$]\\
+Per receiver $-$ covering, bill matched at 0.1 & $+10.0$ [$1.7$, $18.3$] & $+7.5$ [$-0.8$, $16.7$] & $+12.5$ [$3.3$, $21.7$]\\
+Growing $-$ covering, bill matched at 0.1 & $+15.0$ [$7.5$, $22.5$] & $+7.5$ [$-0.8$, $15.8$] & $+15.0$ [$6.7$, $23.3$]\\
+Per receiver $-$ growing & $-5.0$ [$-10.8$, $0.8$] & $+0.0$ [$-5.8$, $6.7$] & $-2.5$ [$-10.0$, $5.0$]\\
+Per receiver $-$ links, bill matched at 0.1 & $+12.5$ [$3.3$, $21.7$] & $+12.5$ [$3.3$, $21.7$] & $+15.8$ [$6.7$, $25.0$]\\
+Growing $-$ links, bill matched at 0.1 & $+17.5$ [$9.2$, $25.8$] & $+12.5$ [$3.3$, $21.7$] & $+18.3$ [$9.2$, $27.5$]\\
+Links $-$ covering, both matched at 0.1 & $-2.5$ [$-11.7$, $6.7$] & $-5.0$ [$-15.0$, $5.0$] & $-3.3$ [$-13.3$, $5.8$]\\
+\botrule\end{tabular}
+\end{table}
+
+The shared set used so far has two handicaps: it holds only three paragraphs, and it is fixed before the chain runs. The second round of experiments separates them (Tables~\ref{tab:wiki} and~\ref{tab:timing}).
+
+\paragraph{Sets fixed from unresolved questions lose at a similar bill} H5 and H6 are supported on all three models (corrected $p<0.001$). H5 was predictable: three paragraphs cannot serve four needs. H6 is the harder test. With repeats at one tenth of the price, a shared set of six of the ten paragraphs costs about as much as two private ones, and it was still 20.8 to 21.5 points worse. The joint decision suffered more, by 33 to 37 points, because it needs both chains. On MuSiQue (H7) the difference was 10.0 points on Gemma (corrected $p=0.032$), 7.5 on Llama (interval $-0.8$ to $16.7$, not significant) and 12.5 on Gemini (corrected $p=0.015$). The larger covering sets scored 23.3\%, 25.8\% and 28.3\% there, and delivered the supporting paragraph to 65\% of the agents, against 82\% for private selection. A larger covering set therefore narrowed the gap of Section~\ref{sec:dep} but did not close it. H7 is less certain than H6 under another scoring rule: with exact match the differences are 8.3 (interval 0.0 to 16.7), 7.5 ($-0.8$ to 15.8) and 14.2 points (5.8 to 22.5).
+
+\paragraph{A fixed set that follows links closes most of the gap on one benchmark} In 2Wiki the paragraph on a film names its director, and the director's own page is in the pool. The link-following set uses this without waiting for an answer. With six paragraphs it raised delivery to agents 3 and 4 from 77\% to 96\%, and came within 2.5 to 3.0 points of private selection. The intervals exclude zero, but the differences are below the margin of about 5 points that we had set for saying that late selection is not needed. Most of the loss behind H6 was therefore a loss from reading the pool badly, not from choosing early. Three paragraphs remained too few: private selection was 51 to 54 points better. On MuSiQue the same rule did not help. It raised delivery to the dependent agents from 51\% to 63\%, against 76 to 77\% for private selection, but not accuracy. It stayed 12.5, 12.5 and 15.8 points behind private and 17.5, 12.5 and 18.3 behind growing selection (Gemma, Llama, Gemini), with all intervals above zero, also under exact match. The first version of the rule, which treated other paragraphs with the parent's title as links, gave similar results: 3.0 to 3.8 points behind private and 3.0 to 3.2 behind growing selection on 2Wiki, and 13.3 to 15.8 and 15.0 to 18.3 on MuSiQue. It was 17.0 to 18.5 points better than the covering set on 2Wiki and 3.3 to 7.5 worse on MuSiQue, where none of these differences is significant.
+
+\paragraph{A growing shared context does not lose} H8 is supported on all three models: private selection was not worse than the growing context by more than 5 points. The converse was not a planned test, but the data support it as well. On 2Wiki the differences lay between $-0.2$ and $+0.5$ points, with every interval inside $\pm2$. On MuSiQue the growing context scored 38.3\%, 33.3\% and 43.3\%, against 33.3\%, 33.3\% and 40.8\% for private selection; none of these differences is significant, and the intervals are wide enough to hide several points either way.
+
+\paragraph{The gap is one of delivery to dependent agents} On 2Wiki, agents 1 and 2, whose questions are complete from the start, received their paragraph in at least 99\% of the cases under every policy of Table~\ref{tab:timing}. For agents 3 and 4 the covering sets delivered it in 26\% (three paragraphs) and 77\% (six) of the cases, and both policies that select after the first answers in at least 99.7\%. Once the paragraph was delivered, accuracy was 97 to 99\% under the covering, growing and private policies on every model. This is the situation of Proposition~\ref{prop:late}. What a fixed set loses depends on how far the need can be foreseen from the pool with the selector that is used: nearly all of it could be foreseen here once links were followed, and much less of it on MuSiQue.
+
+\paragraph{Which of the two late forms is cheaper depends on the price} On 2Wiki the growing context cost more than private selection at $\gamma=0.5$ and 15\% less at $\gamma=0.1$ (Gemma); the two bills are equal at $\gamma\approx0.26$. On MuSiQue the bills are equal at $\gamma\approx0.13$ to $0.15$. These are computed bills. In our runs only the provider of Gemma reported cached tokens, and the discount is not guaranteed: the prompts were mostly shorter than 1{,}000 tokens, and providers may cache only longer prefixes. In a pool as small as that of 2Wiki, sending all ten paragraphs is also a reasonable choice. It was as accurate as any selection, at 3.1 times the bill of private selection without a cache and 1.3 times at $\gamma=0.1$.
+
+\subsection{Where dependent teams fail}
+
+\begin{table}[t]
+\caption{Exploratory. Dependent agents: share of chains in which every agent had its supporting paragraph (``full chain'', \%), and accuracy (\%) on those chains and on the others}\label{tab:chains}
+\footnotesize\setlength{\tabcolsep}{2.6pt}
+% generated by code/make_jaamas_tables.py
+\begin{tabular}{@{}lrrrrrrrrr@{}}\toprule
+ & \multicolumn{3}{c}{Gemma 4 31B} & \multicolumn{3}{c}{Llama 3.3 70B} & \multicolumn{3}{c}{Gemini 3.5 Flash-Lite} \\
+Policy & Full & Acc. & Acc. & Full & Acc. & Acc. & Full & Acc. & Acc. \\
+ & chain & full & broken & chain & full & broken & chain & full & broken \\\midrule
+Everything & 100 & 40 & -- & 100 & 40 & -- & 100 & 48 & -- \\
+Edges, chosen per question & 65 & 51 & 14 & 68 & 51 & 11 & 67 & 50 & 15 \\
+Shared set, CE top 3 & 6 & 100 & 11 & 6 & 86 & 8 & 6 & 100 & 12 \\
+Router, 256-token budget & 36 & 44 & 14 & 33 & 55 & 10 & 38 & 61 & 14 \\
+Router, 512-token budget & 62 & 50 & 20 & 60 & 50 & 12 & 64 & 52 & 16 \\
+Per receiver, CE top 1 & 42 & 68 & 14 & 44 & 58 & 9 & 47 & 82 & 19 \\
+Per receiver, CE top 2 & 55 & 55 & 7 & 56 & 54 & 8 & 55 & 73 & 2 \\
+Labelled evidence & 100 & 54 & -- & 100 & 58 & -- & 100 & 64 & -- \\
+\botrule\end{tabular}
+\end{table}
+
+A chain works only if every link does. CE top 2 delivers the right paragraph to 82\% of the agents, yet only about 55\% of its chains are served completely (Table~\ref{tab:chains}). On those chains it scored 54 to 73\%, close to or above the labelled evidence on all chains; on the others 2 to 8\%. These are different sets of chains, so the split describes the failures and does not isolate a cause; the shared set, for instance, serves only seven chains completely. Delivery is also not the only cause. Sending everything serves every chain, and still scores 40 to 48\%. Agents often declined: depending on the model, at least one early agent answered UNKNOWN in 36 to 52\% of the chains when everything was sent, and in 39 to 56\% with CE top 2. Both the evidence that arrives and the text that surrounds it matter.
+
+One paragraph per agent did better than two on Gemma and Gemini although it delivered less evidence. We did not plan this comparison and draw no conclusion from it.
+
+\subsection{Team size}
+
+\begin{table}[t]
+\caption{Exploratory. Share of receivers (\%) whose set contains the supporting paragraph, and mean tokens per receiver, when instances with independent agents are pooled into larger teams. CE scores, 480 receivers per team size, tokens estimated from word counts, no language model calls}\label{tab:scaling}
+\small
+% generated by code/make_jaamas_tables.py
+\begin{tabular}{@{}rrrrrrrrr@{}}\toprule
+$n$ & \multicolumn{2}{c}{Shared, top 3} & \multicolumn{2}{c}{Shared, top $n$} & \multicolumn{2}{c}{Per receiver, top 1} & \multicolumn{2}{c}{Per receiver, top 2} \\
+ & Recall & Tokens & Recall & Tokens & Recall & Tokens & Recall & Tokens \\\midrule
+2 & 84.2 & 318 & 79.4 & 204 & 91.0 & 100 & 93.5 & 217 \\
+8 & 26.0 & 321 & 60.0 & 881 & 88.7 & 100 & 93.3 & 220 \\
+16 & 11.9 & 337 & 51.0 & 1{,}830 & 85.2 & 100 & 93.1 & 216 \\
+\botrule\end{tabular}
+\end{table}
+
+Proposition~\ref{prop:share} says that with disjoint needs and full price, the disadvantage of sharing grows with the team. Table~\ref{tab:scaling} shows this on pooled questions, where larger teams also face a larger pool. For $n=16$ a shared set of 16 paragraphs reached 51\% of the needs at 1{,}830 tokens per receiver, and one private paragraph reached 85\% at 100. The proposition concerns the best shared set, which could hold all 16 needed paragraphs here. The low coverage is thus a second disadvantage of sharing, beyond cost: paragraphs that score well for several agents crowd out those that one agent needs. With $\gamma=0.1$ the billed cost of the shared set falls to $1{,}830\cdot\dstar/16\approx286$ tokens per receiver. A cache makes sharing much cheaper, but it does not repair the coverage of a set that was chosen for everyone.
+
+\subsection{Do personalised budgets help?}\label{sec:budgettest}
+
+\begin{table}[t]
+\caption{Exploratory. Value of personalised budgets with calibrated CE scores: recall of the supporting paragraph under a uniform budget of $k$ paragraphs per receiver, the bound of Theorem~\ref{thm:value}, the gain expected under the calibrated scores, and the gain realised. All in percentage points per receiver}\label{tab:budget}
+% generated by code/make_jaamas_tables.py
+\begin{tabular}{@{}rrrrrl@{}}\toprule
+$n$ & $k$ & Uniform recall & Bound & Predicted gain & Realised gain [95\% interval] \\\midrule
+2 & 1 & 91.6 & 5.0 & 0.0 & $0.0$ [$0.0$, $0.0$] \\
+2 & 2 & 94.2 & 3.8 & 1.6 & $+0.1$ [$0.0$, $+0.4$] \\
+2 & 3 & 94.6 & 2.8 & 1.3 & $+1.0$ [$+0.3$, $+1.9$] \\
+8 & 1 & 91.5 & 22.4 & 0.2 & $-0.6$ [$-1.3$, $-0.1$] \\
+8 & 2 & 94.3 & 18.2 & 3.1 & $+0.4$ [$-0.1$, $+1.0$] \\
+8 & 3 & 94.7 & 13.5 & 2.3 & $+1.1$ [$+0.2$, $+2.0$] \\
+16 & 1 & 91.5 & 30.4 & 0.3 & $-0.9$ [$-1.7$, $-0.2$] \\
+16 & 2 & 94.0 & 27.5 & 3.5 & $+0.4$ [$-0.2$, $+1.0$] \\
+16 & 3 & 94.5 & 20.9 & 2.7 & $+1.1$ [$+0.3$, $+1.9$] \\
+\botrule\end{tabular}
+\end{table}
+
+To apply Theorem~\ref{thm:value} we turned the CE scores of a receiver's 20 paragraphs into probabilities with a softmax, whose temperature was fitted on 300 training questions. The expected recall of the top $b$ paragraphs is then a concave function of $b$. We formed teams from 702 receivers of the validation split, not used to fit the temperature, and compared the best split under these curves with the uniform one (Table~\ref{tab:budget}).
+
+The bound allows up to 30 points for large teams, because a few receivers have flat scores and most do not. It is loose here: it assumes that a steep curve stays steep, whereas the expected recall of these receivers levels off after a few paragraphs. The best split was expected to gain at most 3.5 points, and it gained at most 1.1. With one paragraph per receiver, personalised budgets lowered recall slightly in larger teams: moving a paragraph away from a receiver whose top score looks safe costs more than the scores suggest. We conjecture that better calibration for each receiver would remove this loss.
+
+Two limits of this test should be kept in mind. First, the uniform split already reaches 92 to 95\% recall because each receiver needs one paragraph, so no allocation could gain more than 5 to 9 points. An earlier exploratory experiment used 250 validation instances with a different allocation rule and measured whether a receiver got \emph{all} its paragraphs. When a third receiver that needs every supporting paragraph was added to each instance, so that needs were deliberately unequal, optimised budgets gained 0.9 points with lexical scores, 1.8 with CE scores, and 20.0 (95\% interval 19.1 to 21.0) with perfect scores. Without that receiver they lost 1.2 points with lexical scores. Unequal needs therefore leave room for personalised budgets, and real scores captured little of it. Second, both tests measure recall. We did not compare uniform and personalised budgets with a language model in the loop.
+
+\subsection{Sharing key--value pairs instead of text}\label{sec:kv}
+\begin{table}[t]
+\caption{Secondary. Text and key--value (KV) sharing with Llama 3.2 3B on 182 independent receivers: accuracy (\%), tokens the receiver processes itself, size of the KV pairs sent to it, and median time from the start of its own computation to its first token. The time excludes the sender's computation and the transfer}\label{tab:kv}
+\footnotesize
+% generated by code/analyze_kv.py
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Policy & Accuracy & Receiver's tokens & KV sent (MB) & First token (s) \\\midrule
+Nothing & 8.2 & 93 & -- & 0.05 \\
+Text, everything & 64.8 & 2{,}501 & -- & 1.59 \\
+Text, shared set, CE top 3 & 58.8 & 426 & -- & 0.19 \\
+Text, per receiver, CE top 2 & 52.7 & 326 & -- & 0.14 \\
+Text, labelled evidence & 67.0 & 199 & -- & 0.08 \\
+\midrule
+KV of everything, 30\% of layers & 20.3 & 89 & 89 & 0.11 \\
+KV of everything, 50\% of layers & 53.8 & 89 & 138 & 0.11 \\
+KV of everything, 70\% of layers & 55.5 & 89 & 198 & 0.11 \\
+KV of CE top 2, 50\% of layers & 44.5 & 89 & 14 & 0.07 \\
+KV of CE top 2, 70\% of layers & 48.9 & 89 & 19 & 0.07 \\
+\botrule\end{tabular}
+\end{table}
+
+Selection shortens the text; a system that controls its own models can instead hand over computation. KVComm \cite{kvcomm} lets a sender read the context and passes the KV pairs of some layers to a receiver that reads only its question. This needs access to the model's internals, so it is not available through a commercial interface, and its cost is bytes and time, not billed tokens. We reimplemented it from the paper with Llama 3.2 3B as sender and receiver, on one T4 GPU. The authors have released code, which we did not use, so differences in detail are possible. Layers are ranked by the attention that question tokens pay to context tokens on eight training examples. We had to exclude the first token of the sequence from this score. It attracts most of the attention in many layers whatever the content, and with it, sharing 70\% of the layers answered 2 of 16 training questions, against 10 without it. This change was made on training data and recorded in the analysis plan. An evaluation run already started with the old score was discarded without being examined.
+
+Table~\ref{tab:kv} shows a trade between the two forms of sharing. KV pairs of all 20 paragraphs at 70\% of the layers cut the receiver's own time to the first token from 1.59 to 0.11 seconds, at 198 MB for each receiver. Accuracy was 9.3 points below reading the same text (interval 3.8 to 14.8) and not distinguishable from CE top 2 sent as text ($+2.7$, $-4.4$ to $9.9$). The two methods can be combined: KV pairs of only the two selected paragraphs need a tenth of the bytes and were 3.8 points below their text ($-10.4$ to $2.7$).
+
+The table also contains a warning about our main recommendation. With this small model, CE top 2 was 12.1 points \emph{worse} than sending everything (interval 4.9 to 19.2 points) and 6.0 points worse than the shared set (0.0 to 12.1). These two comparisons were not planned. The delivered paragraphs are the same as for the large models and contain the supporting one for 96\% of the receivers, so delivery is not the reason. The small model often found the fact and still answered UNKNOWN, and even with the labelled paragraph alone it was correct in only 67\% of the cases. Whether a short, selected context suffices thus depends on the receiver's ability to use it. The advantage for independent agents that we found with three larger models does not carry over to this one.
+
+\section{Discussion}\label{sec:discussion}
+
+\paragraph{Guidance for designers} First, select late unless the documents reveal what later agents will need. If they do, as when one document names the next, a fixed set that follows these links can be nearly as good, provided that it is large enough and repeats are cheap: with three paragraphs it was far behind, and with six its bill matches that of private selection only near $\gamma=0.1$. If this is unknown, late selection is the safer choice: its estimated accuracy was at least that of every fixed set of similar cost that we tried. Second, let the price decide between private and growing contexts: growing pays if later agents would select again more than a share $\gamma$ of what has been sent. Items that at least $1+(n-1)\gamma$ agents need, such as instructions and shared goals, belong in the common prefix if they do little harm to the others. Third, choose the scorer with care and start from the same budget for all. In our tests a standard re-ranker without tuning was adequate, and word overlap was not. Fourth, test the receiving model: our smallest one did better with everything than with a good selection. Fifth, measure how often the \emph{whole} chain is served, because the rate per agent looks reassuring when the chain rate does not.
+
+\paragraph{Relation to models of team communication} In decision-theoretic work the value of a message is the change it makes to the receiver's action. Our utilities $u_i$ are the same quantity, reduced to one step. The analysis shows how the cost side changes the answer: a discount for repeats rewards common knowledge, and a price per receiver penalises it. In agent teams with cheap repeats a broadcast can be rational even if most receivers do not need the message. This is not so if irrelevant messages harm. The value of late selection is the value of information in this setting: a message chosen after an observation is worth at least as much as one chosen before it.
+
+\paragraph{Limitations} The study has several.
+\begin{itemize}
+\item All tasks are question answering over given paragraphs, with labelled and mostly disjoint needs. Items needed by several agents, the case that the break-even rule is about, hardly occur in our data.
+\item The decomposition is given. The joint decision on 2Wiki is a simple comparison of two facts. Planning, negotiation and tool use are absent.
+\item The 2Wiki pool is small and easy: with the right paragraph all three models were almost always correct. It shows the effect of delivery clearly and says little about distraction. The relation words in its sub-questions are uninformative without the name, which makes early selection from the questions hard, while the film paragraphs give the name away, which makes link following easy. Both are properties of this benchmark.
+\item The router and the key--value baseline are reimplementations, and the router lacks the learned budget allocator of the original.
+\item Two of the three models know part of the answers in advance.
+\item Dependent teams were run only with the three larger models. The small model of Section~\ref{sec:kv} reversed the ranking for independent agents, and we do not know how it would behave in a chain.
+\item The intervals are about $\pm4$ points wide for independent and $\pm8$ for dependent agents. H3 and H4 remain open on the main model, and the differences for independent agents depend on the scoring rule.
+\item The fixed shared sets are heuristics, and link following shows how much a better one can gain. Its title rule was developed on 2Wiki. A method that predicts later questions, for example with a language model, might also do better on MuSiQue.
+\item The second round was designed after the first was known, and its MuSiQue questions had been used before. The link-following set was added later still. The equality of growing and private contexts is established within 5 points on 2Wiki only.
+\item Bills at $\gamma<1$ are computed, not invoiced. Minimum prefix lengths and the lifetime of a cache can remove the discount.
+\item The model charges for distraction item by item. Degradation that depends on total context length would need a different utility.
+\end{itemize}
+
+\section{Conclusion}\label{sec:conclusion}
+
+For teams of language-model agents we asked whether context should be shared or selected per receiver, when it should be selected, and whether budgets should be personalised. Sharing an item with all agents can pay only if at least $1+(n-1)\gamma$ of them need it, and more if it distracts the others. When agents depend on each other, a shared set chosen in advance from their unresolved questions was worse than private selection at a similar bill, although not significantly so in one of six comparisons. Following links between documents removed most of this loss on the benchmark whose documents name what is needed next, and none of it on the other. A shared context that grew with the task was not worse than private selection on the first and not detectably different on the second. The advantage of private contexts in such teams was therefore mostly an advantage of late selection. It exists where later needs cannot be foreseen, and price can decide between the two late forms. With independent agents private selection had a smaller advantage, which depended on how answers were scored and was absent for a small model. Personalised budgets can gain no more than the spread of the agents' marginal values allows, and with real scores they gained little recall. On the harder benchmark the distance to teams with the right evidence remains large. Closing it requires better estimates of what each agent will need, which is the question that models of communication in teams have asked from the start.
+
+\backmatter
+
+\section*{Statements and Declarations}
+
+\noindent\textbf{Funding} The author received no specific funding for this work.
+
+\noindent\textbf{Competing interests} The author has no competing interests to declare that are relevant to the content of this article.
+
+\noindent\textbf{Ethics approval} Not applicable. The study uses public data and involves no human participants.
+
+\noindent\textbf{Data availability} MuSiQue \cite{trivedi2022} and 2WikiMultihopQA \cite{ho2020} are publicly available. Recorded model outputs, analysis plan and summaries are available from the author and will be placed in a public repository on publication.
+
+\noindent\textbf{Code availability} The code for all policies, analyses and tables will be placed in the same repository.
+
+\noindent\textbf{Author contributions} Q.-V.D. is the sole author and is responsible for conceptualisation, methodology, software, formal analysis, investigation, and writing.
+
+\bibliography{references}
+\end{document}

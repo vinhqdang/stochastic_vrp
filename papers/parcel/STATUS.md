@@ -14,6 +14,8 @@
   submitted), with `jaamas/information_sheet.md` and `jaamas/cover_letter.md`.
   Tables and figure only via `code/make_jaamas_tables.py`,
   `code/analyze_shared.py --table` and `code/analyze_kv.py`; never edit `jaamas/tables/*` by hand.
+- **Submission package:** `submission_jaamas/` (PDF, `source.zip`, information sheet,
+  cover letter), built from `jaamas/`; rebuild it after any change there.
 - **What holds:** dependent agents, per receiver vs the fixed summed-score set, +15 to
   +25 points on three models under every scoring rule; private and growing shared
   contexts do not differ detectably. **What is conditional:** fixed sets lose to late

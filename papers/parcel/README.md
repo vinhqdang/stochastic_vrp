@@ -11,7 +11,8 @@ framing above; the AAMAS 2027 manuscript (`parcel.tex`, rejected) is kept as a
 record. Spec of the AAMAS version: `PROJECT.md`. State: `STATUS.md`.
 
 Rebuild the journal version: `python3 code/make_jaamas_tables.py`,
-`python3 code/analyze_kv.py code/results/raw/kv_eval.jsonl --table`, then
+`python3 code/analyze_shared.py` (second round: `results/summary_shared.json`),
+`python3 code/analyze_shared.py --table`, `python3 code/analyze_kv.py code/results/raw/kv_eval.jsonl --table`, then
 `pdflatex`, `bibtex`, `pdflatex` twice in `jaamas/`. Raw model outputs are in
 `code/results/raw/*.jsonl.gz` (unpack first). Analysis plan:
 `ijcai/PREREGISTRATION.md`.

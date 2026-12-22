@@ -1,0 +1,539 @@
+%% BioMed_Central_Bib_Style_v1.01
+
+\begin{thebibliography}{29}
+% BibTex style file: bmc-mathphys.bst (version 2.1), 2014-07-24
+\ifx \bisbn   \undefined \def \bisbn  #1{ISBN #1}\fi
+\ifx \binits  \undefined \def \binits#1{#1}\fi
+\ifx \bauthor  \undefined \def \bauthor#1{#1}\fi
+\ifx \batitle  \undefined \def \batitle#1{#1}\fi
+\ifx \bjtitle  \undefined \def \bjtitle#1{#1}\fi
+\ifx \bvolume  \undefined \def \bvolume#1{\textbf{#1}}\fi
+\ifx \byear  \undefined \def \byear#1{#1}\fi
+\ifx \bissue  \undefined \def \bissue#1{#1}\fi
+\ifx \bfpage  \undefined \def \bfpage#1{#1}\fi
+\ifx \blpage  \undefined \def \blpage #1{#1}\fi
+\ifx \burl  \undefined \def \burl#1{\textsf{#1}}\fi
+\ifx \doiurl  \undefined \def \doiurl#1{\url{https://doi.org/#1}}\fi
+\ifx \betal  \undefined \def \betal{\textit{et al.}}\fi
+\ifx \binstitute  \undefined \def \binstitute#1{#1}\fi
+\ifx \binstitutionaled  \undefined \def \binstitutionaled#1{#1}\fi
+\ifx \bctitle  \undefined \def \bctitle#1{#1}\fi
+\ifx \beditor  \undefined \def \beditor#1{#1}\fi
+\ifx \bpublisher  \undefined \def \bpublisher#1{#1}\fi
+\ifx \bbtitle  \undefined \def \bbtitle#1{#1}\fi
+\ifx \bedition  \undefined \def \bedition#1{#1}\fi
+\ifx \bseriesno  \undefined \def \bseriesno#1{#1}\fi
+\ifx \blocation  \undefined \def \blocation#1{#1}\fi
+\ifx \bsertitle  \undefined \def \bsertitle#1{#1}\fi
+\ifx \bsnm \undefined \def \bsnm#1{#1}\fi
+\ifx \bsuffix \undefined \def \bsuffix#1{#1}\fi
+\ifx \bparticle \undefined \def \bparticle#1{#1}\fi
+\ifx \barticle \undefined \def \barticle#1{#1}\fi
+\bibcommenthead
+\ifx \bconfdate \undefined \def \bconfdate #1{#1}\fi
+\ifx \botherref \undefined \def \botherref #1{#1}\fi
+\ifx \url \undefined \def \url#1{\textsf{#1}}\fi
+\ifx \bchapter \undefined \def \bchapter#1{#1}\fi
+\ifx \bbook \undefined \def \bbook#1{#1}\fi
+\ifx \bcomment \undefined \def \bcomment#1{#1}\fi
+\ifx \oauthor \undefined \def \oauthor#1{#1}\fi
+\ifx \citeauthoryear \undefined \def \citeauthoryear#1{#1}\fi
+\ifx \endbibitem  \undefined \def \endbibitem {}\fi
+\ifx \bconflocation  \undefined \def \bconflocation#1{#1}\fi
+\ifx \arxivurl  \undefined \def \arxivurl#1{\textsf{#1}}\fi
+\csname PreBibitemsHook\endcsname
+
+%%% 1
+\bibitem[\protect\citeauthoryear{Pynadath and Tambe}{2002}]{pynadath2002}
+\begin{barticle}
+\bauthor{\bsnm{Pynadath}, \binits{D.V.}},
+\bauthor{\bsnm{Tambe}, \binits{M.}}:
+\batitle{The communicative multiagent team decision problem: Analyzing teamwork
+  theories and models}.
+\bjtitle{Journal of Artificial Intelligence Research}
+\bvolume{16},
+\bfpage{389}--\blpage{423}
+(\byear{2002})
+\doiurl{10.1613/jair.1024}
+\end{barticle}
+\endbibitem
+
+%%% 2
+\bibitem[\protect\citeauthoryear{Goldman and Zilberstein}{2004}]{goldman2004}
+\begin{barticle}
+\bauthor{\bsnm{Goldman}, \binits{C.V.}},
+\bauthor{\bsnm{Zilberstein}, \binits{S.}}:
+\batitle{Decentralized control of cooperative systems: Categorization and
+  complexity analysis}.
+\bjtitle{Journal of Artificial Intelligence Research}
+\bvolume{22},
+\bfpage{143}--\blpage{174}
+(\byear{2004})
+\doiurl{10.1613/jair.1427}
+\end{barticle}
+\endbibitem
+
+%%% 3
+\bibitem[\protect\citeauthoryear{Becker et~al.}{2009}]{becker2009}
+\begin{barticle}
+\bauthor{\bsnm{Becker}, \binits{R.}},
+\bauthor{\bsnm{Carlin}, \binits{A.}},
+\bauthor{\bsnm{Lesser}, \binits{V.}},
+\bauthor{\bsnm{Zilberstein}, \binits{S.}}:
+\batitle{Analyzing myopic approaches for multi-agent communication}.
+\bjtitle{Computational Intelligence}
+\bvolume{25}(\bissue{1}),
+\bfpage{31}--\blpage{50}
+(\byear{2009})
+\doiurl{10.1111/j.1467-8640.2008.01329.x}
+\end{barticle}
+\endbibitem
+
+%%% 4
+\bibitem[\protect\citeauthoryear{Cuconasu et~al.}{2024}]{cuconasu2024}
+\begin{bchapter}
+\bauthor{\bsnm{Cuconasu}, \binits{F.}},
+\bauthor{\bsnm{Trappolini}, \binits{G.}},
+\bauthor{\bsnm{Siciliano}, \binits{F.}},
+\bauthor{\bsnm{Filice}, \binits{S.}},
+\bauthor{\bsnm{Campagnano}, \binits{C.}},
+\bauthor{\bsnm{Maarek}, \binits{Y.}},
+\bauthor{\bsnm{Tonellotto}, \binits{N.}},
+\bauthor{\bsnm{Silvestri}, \binits{F.}}:
+\bctitle{The power of noise: Redefining retrieval for {RAG} systems}.
+In: \bbtitle{Proceedings of the 47th International ACM SIGIR Conference on
+  Research and Development in Information Retrieval},
+pp. \bfpage{719}--\blpage{729}
+(\byear{2024}).
+\doiurl{10.1145/3626772.3657834}
+\end{bchapter}
+\endbibitem
+
+%%% 5
+\bibitem[\protect\citeauthoryear{Liu et~al.}{2024}]{liu2024lost}
+\begin{barticle}
+\bauthor{\bsnm{Liu}, \binits{N.F.}},
+\bauthor{\bsnm{Lin}, \binits{K.}},
+\bauthor{\bsnm{Hewitt}, \binits{J.}},
+\bauthor{\bsnm{Paranjape}, \binits{A.}},
+\bauthor{\bsnm{Bevilacqua}, \binits{M.}},
+\bauthor{\bsnm{Petroni}, \binits{F.}},
+\bauthor{\bsnm{Liang}, \binits{P.}}:
+\batitle{Lost in the middle: How language models use long contexts}.
+\bjtitle{Transactions of the Association for Computational Linguistics}
+\bvolume{12},
+\bfpage{157}--\blpage{173}
+(\byear{2024})
+\doiurl{10.1162/tacl_a_00638}
+\end{barticle}
+\endbibitem
+
+%%% 6
+\bibitem[\protect\citeauthoryear{Zhang et~al.}{2024}]{agentprune}
+\begin{botherref}
+\oauthor{\bsnm{Zhang}, \binits{G.}},
+\oauthor{\bsnm{Yue}, \binits{Y.}},
+\oauthor{\bsnm{Li}, \binits{Z.}},
+\oauthor{\bsnm{Yun}, \binits{S.}},
+\oauthor{\bsnm{Wan}, \binits{G.}},
+\oauthor{\bsnm{Wang}, \binits{K.}},
+\oauthor{\bsnm{Cheng}, \binits{D.}},
+\oauthor{\bsnm{Yu}, \binits{J.X.}},
+\oauthor{\bsnm{Chen}, \binits{T.}}:
+{Cut the Crap: An economical communication pipeline for LLM-based multi-agent
+  systems}.
+arXiv:2410.02506
+(2024).
+\doiurl{10.48550/arXiv.2410.02506}
+\end{botherref}
+\endbibitem
+
+%%% 7
+\bibitem[\protect\citeauthoryear{Jiang et~al.}{2025}]{gtd}
+\begin{botherref}
+\oauthor{\bsnm{Jiang}, \binits{E.H.}},
+\oauthor{\bsnm{Li}, \binits{M.}},
+\oauthor{\bsnm{Wan}, \binits{G.}},
+\oauthor{\bsnm{Yin}, \binits{S.}},
+\oauthor{\bsnm{Wu}, \binits{Y.}},
+\oauthor{\bsnm{Liang}, \binits{X.}},
+\oauthor{\bsnm{Li}, \binits{X.}},
+\oauthor{\bsnm{Sun}, \binits{Y.}},
+\oauthor{\bsnm{Wang}, \binits{W.}},
+\oauthor{\bsnm{Chang}, \binits{K.-W.}},
+\oauthor{\bsnm{Wu}, \binits{Y.N.}}:
+{Dynamic generation of multi-LLM agents communication topologies with graph
+  diffusion models}.
+arXiv:2510.07799
+(2025).
+\doiurl{10.48550/arXiv.2510.07799}
+\end{botherref}
+\endbibitem
+
+%%% 8
+\bibitem[\protect\citeauthoryear{Liu et~al.}{2025}]{rcrrouter}
+\begin{botherref}
+\oauthor{\bsnm{Liu}, \binits{J.}},
+\oauthor{\bsnm{Kong}, \binits{Z.}},
+\oauthor{\bsnm{Yang}, \binits{C.}},
+\oauthor{\bsnm{Yang}, \binits{F.}},
+\oauthor{\bsnm{Li}, \binits{T.}},
+\oauthor{\bsnm{Dong}, \binits{P.}},
+\oauthor{\bsnm{Nanjekye}, \binits{J.}},
+\oauthor{\bsnm{Tang}, \binits{H.}},
+\oauthor{\bsnm{Yuan}, \binits{G.}},
+\oauthor{\bsnm{Niu}, \binits{W.}},
+\oauthor{\bsnm{Zhang}, \binits{W.}},
+\oauthor{\bsnm{Zhao}, \binits{P.}},
+\oauthor{\bsnm{Lin}, \binits{X.}},
+\oauthor{\bsnm{Huang}, \binits{D.}},
+\oauthor{\bsnm{Wang}, \binits{Y.}}:
+{RCR-Router: Efficient role-aware context routing for multi-agent LLM systems
+  with structured memory}.
+arXiv:2508.04903
+(2025).
+\doiurl{10.48550/arXiv.2508.04903}
+\end{botherref}
+\endbibitem
+
+%%% 9
+\bibitem[\protect\citeauthoryear{Lumer et~al.}{2026}]{lumer2026}
+\begin{botherref}
+\oauthor{\bsnm{Lumer}, \binits{E.}},
+\oauthor{\bsnm{Nizar}, \binits{F.}},
+\oauthor{\bsnm{Jangiti}, \binits{A.}},
+\oauthor{\bsnm{Frank}, \binits{K.}},
+\oauthor{\bsnm{Gulati}, \binits{A.}},
+\oauthor{\bsnm{Phadate}, \binits{M.}},
+\oauthor{\bsnm{Subbiah}, \binits{V.K.}}:
+{Don't break the cache: An evaluation of prompt caching for long-horizon
+  agentic tasks}.
+arXiv:2601.06007
+(2026).
+\doiurl{10.48550/arXiv.2601.06007}
+\end{botherref}
+\endbibitem
+
+%%% 10
+\bibitem[\protect\citeauthoryear{Roth et~al.}{2005}]{roth2005}
+\begin{bchapter}
+\bauthor{\bsnm{Roth}, \binits{M.}},
+\bauthor{\bsnm{Simmons}, \binits{R.}},
+\bauthor{\bsnm{Veloso}, \binits{M.}}:
+\bctitle{Reasoning about joint beliefs for execution-time communication
+  decisions}.
+In: \bbtitle{Proceedings of the Fourth International Joint Conference on
+  Autonomous Agents and Multiagent Systems (AAMAS)},
+pp. \bfpage{786}--\blpage{793}
+(\byear{2005}).
+\doiurl{10.1145/1082473.1082593}
+\end{bchapter}
+\endbibitem
+
+%%% 11
+\bibitem[\protect\citeauthoryear{Zhu et~al.}{2024}]{zhu2024survey}
+\begin{barticle}
+\bauthor{\bsnm{Zhu}, \binits{C.}},
+\bauthor{\bsnm{Dastani}, \binits{M.}},
+\bauthor{\bsnm{Wang}, \binits{S.}}:
+\batitle{A survey of multi-agent deep reinforcement learning with
+  communication}.
+\bjtitle{Autonomous Agents and Multi-Agent Systems}
+\bvolume{38}(\bissue{1}),
+\bfpage{4}
+(\byear{2024})
+\doiurl{10.1007/s10458-023-09633-6}
+\end{barticle}
+\endbibitem
+
+%%% 12
+\bibitem[\protect\citeauthoryear{Huang et~al.}{2026}]{huang2026}
+\begin{botherref}
+\oauthor{\bsnm{Huang}, \binits{J.}},
+\oauthor{\bsnm{Mallavarapu}, \binits{A.}},
+\oauthor{\bsnm{Kalt}, \binits{E.}}:
+{Beyond evidence coverage: Encoding-time access in multi-agent systems}.
+arXiv:2611.29107
+(2026).
+\doiurl{10.48550/arXiv.2611.29107}
+\end{botherref}
+\endbibitem
+
+%%% 13
+\bibitem[\protect\citeauthoryear{Mao et~al.}{2026}]{mao2026}
+\begin{botherref}
+\oauthor{\bsnm{Mao}, \binits{Y.}},
+\oauthor{\bsnm{Gu}, \binits{J.}},
+\oauthor{\bsnm{Chauhan}, \binits{A.}},
+\oauthor{\bsnm{Zhang}, \binits{Q.}},
+\oauthor{\bsnm{Kang}, \binits{H.}},
+\oauthor{\bsnm{Mirhoseini}, \binits{A.}}:
+{Decentralized multi-agent systems with shared context}.
+arXiv:2606.10662
+(2026).
+\doiurl{10.48550/arXiv.2606.10662}
+\end{botherref}
+\endbibitem
+
+%%% 14
+\bibitem[\protect\citeauthoryear{Zheng et~al.}{2023}]{sglang}
+\begin{botherref}
+\oauthor{\bsnm{Zheng}, \binits{L.}},
+\oauthor{\bsnm{Yin}, \binits{L.}},
+\oauthor{\bsnm{Xie}, \binits{Z.}},
+\oauthor{\bsnm{Sun}, \binits{C.}},
+\oauthor{\bsnm{Huang}, \binits{J.}},
+\oauthor{\bsnm{Yu}, \binits{C.H.}},
+\oauthor{\bsnm{Cao}, \binits{S.}},
+\oauthor{\bsnm{Kozyrakis}, \binits{C.}},
+\oauthor{\bsnm{Stoica}, \binits{I.}},
+\oauthor{\bsnm{Gonzalez}, \binits{J.E.}},
+\oauthor{\bsnm{Barrett}, \binits{C.}},
+\oauthor{\bsnm{Sheng}, \binits{Y.}}:
+{SGLang: Efficient execution of structured language model programs}.
+arXiv:2312.07104
+(2023).
+\doiurl{10.48550/arXiv.2312.07104}
+\end{botherref}
+\endbibitem
+
+%%% 15
+\bibitem[\protect\citeauthoryear{Kwon et~al.}{2023}]{kwon2023}
+\begin{bchapter}
+\bauthor{\bsnm{Kwon}, \binits{W.}},
+\bauthor{\bsnm{Li}, \binits{Z.}},
+\bauthor{\bsnm{Zhuang}, \binits{S.}},
+\bauthor{\bsnm{Sheng}, \binits{Y.}},
+\bauthor{\bsnm{Zheng}, \binits{L.}},
+\bauthor{\bsnm{Yu}, \binits{C.H.}},
+\bauthor{\bsnm{Gonzalez}, \binits{J.}},
+\bauthor{\bsnm{Zhang}, \binits{H.}},
+\bauthor{\bsnm{Stoica}, \binits{I.}}:
+\bctitle{Efficient memory management for large language model serving with
+  {PagedAttention}}.
+In: \bbtitle{Proceedings of the 29th Symposium on Operating Systems Principles
+  (SOSP)},
+pp. \bfpage{611}--\blpage{626}
+(\byear{2023}).
+\doiurl{10.1145/3600006.3613165}
+\end{bchapter}
+\endbibitem
+
+%%% 16
+\bibitem[\protect\citeauthoryear{Bian et~al.}{2026}]{tokendance}
+\begin{botherref}
+\oauthor{\bsnm{Bian}, \binits{Z.}},
+\oauthor{\bsnm{Wu}, \binits{F.}},
+\oauthor{\bsnm{Zhang}, \binits{C.}},
+\oauthor{\bsnm{Dong}, \binits{H.}},
+\oauthor{\bsnm{Liang}, \binits{Y.}},
+\oauthor{\bsnm{Zhuo}, \binits{Y.}}:
+{TokenDance: Scaling multi-agent LLM serving via collective KV cache sharing}.
+arXiv:2604.03143
+(2026).
+\doiurl{10.48550/arXiv.2604.03143}
+\end{botherref}
+\endbibitem
+
+%%% 17
+\bibitem[\protect\citeauthoryear{Shi et~al.}{2026}]{kvcomm}
+\begin{bchapter}
+\bauthor{\bsnm{Shi}, \binits{X.}},
+\bauthor{\bsnm{Chiesa}, \binits{M.}},
+\bauthor{\bsnm{Maguire}, \binits{G.Q.} \bsuffix{Jr.}},
+\bauthor{\bsnm{Kosti{\'c}}, \binits{D.}}:
+\bctitle{{KVComm}: Enabling efficient {LLM} communication through selective
+  {KV} sharing}.
+In: \bbtitle{International Conference on Learning Representations (ICLR)}
+(\byear{2026}).
+\bcomment{arXiv:2510.03346}
+\end{bchapter}
+\endbibitem
+
+%%% 18
+\bibitem[\protect\citeauthoryear{Chen et~al.}{2026}]{bps2026}
+\begin{botherref}
+\oauthor{\bsnm{Chen}, \binits{Y.}},
+\oauthor{\bsnm{Chen}, \binits{R.}},
+\oauthor{\bsnm{Wang}, \binits{X.}},
+\oauthor{\bsnm{Li}, \binits{Z.}},
+\oauthor{\bsnm{Huang}, \binits{L.}}:
+{Optimal skill selection for LLM agents with provable bicriteria guarantees}.
+arXiv:2608.19993
+(2026).
+\doiurl{10.48550/arXiv.2608.19993}
+\end{botherref}
+\endbibitem
+
+%%% 19
+\bibitem[\protect\citeauthoryear{Ghulyani et~al.}{2026}]{pacms2026}
+\begin{botherref}
+\oauthor{\bsnm{Ghulyani}, \binits{M.}},
+\oauthor{\bsnm{Singh}, \binits{A.}},
+\oauthor{\bsnm{Bharadwaj}, \binits{K.}},
+\oauthor{\bsnm{Nath}, \binits{A.}},
+\oauthor{\bsnm{Goswami}, \binits{S.}}:
+{PACMS: Submodular context selection as a pluggable engine for LLM agents}.
+arXiv:2606.20047
+(2026).
+\doiurl{10.48550/arXiv.2606.20047}
+\end{botherref}
+\endbibitem
+
+%%% 20
+\bibitem[\protect\citeauthoryear{Yang et~al.}{2026}]{yang2026price}
+\begin{botherref}
+\oauthor{\bsnm{Yang}, \binits{Z.}},
+\oauthor{\bsnm{Dong}, \binits{M.}},
+\oauthor{\bsnm{Xue}, \binits{Q.}},
+\oauthor{\bsnm{Zhang}, \binits{C.}},
+\oauthor{\bsnm{Zheng}, \binits{X.}},
+\oauthor{\bsnm{Wang}, \binits{X.}},
+\oauthor{\bsnm{Ruan}, \binits{H.}},
+\oauthor{\bsnm{Niu}, \binits{X.}},
+\oauthor{\bsnm{Song}, \binits{G.}},
+\oauthor{\bsnm{Zhang}, \binits{W.}},
+\oauthor{\bsnm{Han}, \binits{W.}},
+\oauthor{\bsnm{Bai}, \binits{B.}}:
+{Context has a price: Adding and removing context for LLM coding agents under
+  prefix caching}.
+arXiv:2611.22238
+(2026).
+\doiurl{10.48550/arXiv.2611.22238}
+\end{botherref}
+\endbibitem
+
+%%% 21
+\bibitem[\protect\citeauthoryear{Dong et~al.}{2026}]{dong2026}
+\begin{botherref}
+\oauthor{\bsnm{Dong}, \binits{Z.}},
+\oauthor{\bsnm{Qin}, \binits{F.}},
+\oauthor{\bsnm{Shah}, \binits{M.}}:
+{Know before you fetch: When does confidence-based retrieval-budget allocation
+  pay off?}
+arXiv:2606.29959
+(2026).
+\doiurl{10.48550/arXiv.2606.29959}
+\end{botherref}
+\endbibitem
+
+%%% 22
+\bibitem[\protect\citeauthoryear{Zhu et~al.}{2026}]{zhu2026escalation}
+\begin{botherref}
+\oauthor{\bsnm{Zhu}, \binits{J.}},
+\oauthor{\bsnm{Yang}, \binits{Y.}},
+\oauthor{\bsnm{Ding}, \binits{X.}},
+\oauthor{\bsnm{Qi}, \binits{R.}}:
+{Token-budgeted escalation for financial document question answering: Cost is
+  predictable, benefit is the bottleneck}.
+arXiv:2610.07760
+(2026).
+\doiurl{10.48550/arXiv.2610.07760}
+\end{botherref}
+\endbibitem
+
+%%% 23
+\bibitem[\protect\citeauthoryear{Kellerer et~al.}{2004}]{kellerer2004}
+\begin{bbook}
+\bauthor{\bsnm{Kellerer}, \binits{H.}},
+\bauthor{\bsnm{Pferschy}, \binits{U.}},
+\bauthor{\bsnm{Pisinger}, \binits{D.}}:
+\bbtitle{Knapsack Problems}.
+\bpublisher{Springer},
+\blocation{Berlin, Heidelberg}
+(\byear{2004}).
+\doiurl{10.1007/978-3-540-24777-7}
+\end{bbook}
+\endbibitem
+
+%%% 24
+\bibitem[\protect\citeauthoryear{Fox}{1966}]{fox1966}
+\begin{barticle}
+\bauthor{\bsnm{Fox}, \binits{B.}}:
+\batitle{Discrete optimization via marginal analysis}.
+\bjtitle{Management Science}
+\bvolume{13}(\bissue{3}),
+\bfpage{210}--\blpage{216}
+(\byear{1966})
+\doiurl{10.1287/mnsc.13.3.210}
+\end{barticle}
+\endbibitem
+
+%%% 25
+\bibitem[\protect\citeauthoryear{Trivedi et~al.}{2022}]{trivedi2022}
+\begin{barticle}
+\bauthor{\bsnm{Trivedi}, \binits{H.}},
+\bauthor{\bsnm{Balasubramanian}, \binits{N.}},
+\bauthor{\bsnm{Khot}, \binits{T.}},
+\bauthor{\bsnm{Sabharwal}, \binits{A.}}:
+\batitle{{MuSiQue}: Multihop questions via single-hop question composition}.
+\bjtitle{Transactions of the Association for Computational Linguistics}
+\bvolume{10},
+\bfpage{539}--\blpage{554}
+(\byear{2022})
+\doiurl{10.1162/tacl_a_00475}
+\end{barticle}
+\endbibitem
+
+%%% 26
+\bibitem[\protect\citeauthoryear{Ho et~al.}{2020}]{ho2020}
+\begin{bchapter}
+\bauthor{\bsnm{Ho}, \binits{X.}},
+\bauthor{\bsnm{Duong~Nguyen}, \binits{A.-K.}},
+\bauthor{\bsnm{Sugawara}, \binits{S.}},
+\bauthor{\bsnm{Aizawa}, \binits{A.}}:
+\bctitle{Constructing a multi-hop {QA} dataset for comprehensive evaluation of
+  reasoning steps}.
+In: \bbtitle{Proceedings of the 28th International Conference on Computational
+  Linguistics},
+pp. \bfpage{6609}--\blpage{6625}
+(\byear{2020}).
+\doiurl{10.18653/v1/2020.coling-main.580}
+\end{bchapter}
+\endbibitem
+
+%%% 27
+\bibitem[\protect\citeauthoryear{Nogueira and Cho}{2019}]{nogueira2019}
+\begin{botherref}
+\oauthor{\bsnm{Nogueira}, \binits{R.}},
+\oauthor{\bsnm{Cho}, \binits{K.}}:
+{Passage re-ranking with BERT}.
+arXiv:1901.04085
+(2019).
+\doiurl{10.48550/arXiv.1901.04085}
+\end{botherref}
+\endbibitem
+
+%%% 28
+\bibitem[\protect\citeauthoryear{Wang et~al.}{2020}]{minilm}
+\begin{botherref}
+\oauthor{\bsnm{Wang}, \binits{W.}},
+\oauthor{\bsnm{Wei}, \binits{F.}},
+\oauthor{\bsnm{Dong}, \binits{L.}},
+\oauthor{\bsnm{Bao}, \binits{H.}},
+\oauthor{\bsnm{Yang}, \binits{N.}},
+\oauthor{\bsnm{Zhou}, \binits{M.}}:
+{MiniLM: Deep self-attention distillation for task-agnostic compression of
+  pre-trained transformers}.
+arXiv:2002.10957
+(2020).
+\doiurl{10.48550/arXiv.2002.10957}
+\end{botherref}
+\endbibitem
+
+%%% 29
+\bibitem[\protect\citeauthoryear{Reimers and Gurevych}{2019}]{reimers2019}
+\begin{bchapter}
+\bauthor{\bsnm{Reimers}, \binits{N.}},
+\bauthor{\bsnm{Gurevych}, \binits{I.}}:
+\bctitle{Sentence-{BERT}: Sentence embeddings using {Siamese} {BERT}-networks}.
+In: \bbtitle{Proceedings of the 2019 Conference on Empirical Methods in Natural
+  Language Processing and the 9th International Joint Conference on Natural
+  Language Processing (EMNLP-IJCNLP)},
+pp. \bfpage{3980}--\blpage{3990}
+(\byear{2019}).
+\doiurl{10.18653/v1/D19-1410}
+\end{bchapter}
+\endbibitem
+
+\end{thebibliography}
