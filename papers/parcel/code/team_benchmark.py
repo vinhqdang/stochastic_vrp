@@ -94,7 +94,8 @@ ANALYSIS_PAIRS = {
 WIKI_ARMS = ["none", "all_docs", "oracle", "shared_ce_k3", "shared_cov_g50", "shared_cov_g10",
              "grow_k2", "pr_ce_k1", "pr_ce_k2", "rcr_256"]
 # Amendment 5 arms: accepted for team and wiki, left out of `--arms all` for team.
-TEAM_EXTRA_ARMS = ["shared_cov_g50", "shared_cov_g10", "grow_k2", "shared_link_g50", "shared_link_g10"]
+TEAM_EXTRA_ARMS = ["shared_cov_g50", "shared_cov_g10", "grow_k2", "shared_link_g50", "shared_link_g10",
+                   "shared_link2_g50", "shared_link2_g10"]
 ANALYSIS_PAIRS["team"] += [("pr_ce_k2", "shared_cov_g50"), ("pr_ce_k2", "shared_cov_g10"),
                            ("pr_ce_k2", "grow_k2")]
 ANALYSIS_PAIRS["wiki"] = [("pr_ce_k2", "shared_cov_g50"), ("pr_ce_k2", "shared_cov_g10"),
@@ -263,7 +264,7 @@ def shared_cov(inst, ce, arm):
     g = int(arm.rsplit("g", 1)[1]) / 100
     recv = [s for s in inst["subs"] if not s.get("decide")]
     m = min(shared_budget(len(recv), g), len(paras))
-    ranks = link_ranks(inst, ce) if arm.startswith("shared_link_") else []
+    ranks = link_ranks(inst, ce, arm.startswith("shared_link_")) if arm.startswith("shared_link") else []
     for s in [] if ranks else recv:
         lg = ce.logits(REF.sub("", s["q"]), paras)
         ranks.append(sorted(range(len(paras)), key=lambda i: -lg[i]))
@@ -277,9 +278,10 @@ def shared_cov(inst, ce, arm):
     return [paras[i] for i in taken]
 
 
-def link_ranks(inst, ce):
+def link_ranks(inst, ce, siblings=True):
     """Rankings for shared_link: a sub-question that refers to '#j' is scored with the text of agent
-    j's top paragraph in place of '#j', and paragraphs whose title occurs in that text come first."""
+    j's top paragraph in place of '#j', and paragraphs whose title occurs in that text come first.
+    siblings=False (shared_link2, Amendment 8): a paragraph with the parent's own title is not a link."""
     paras = inst["paragraphs"]
     bare = [norm(re.sub(r"\s*\([^)]*\)$", "", p["title"])) for p in paras]
     top, ranks = [], []
@@ -289,7 +291,8 @@ def link_ranks(inst, ce):
         parents = [top[k - 1] for k in referenced(s["q"])]
         lg = ce.logits(REF.sub(lambda m: _ptext(paras[top[int(m.group(1)) - 1]])[:600], s["q"]), paras)
         text = [f" {norm(paras[p]['text'])} " for p in parents]
-        linked = [i not in parents and len(bare[i]) > 3 and any(f" {bare[i]} " in t for t in text)
+        linked = [i not in parents and len(bare[i]) > 3 and any(f" {bare[i]} " in t and (siblings or bare[i] != bare[p])
+                                                                  for p, t in zip(parents, text))
                   for i in range(len(paras))]
         rk = sorted(range(len(paras)), key=lambda i: (i in parents, not linked[i], -lg[i]))
         top.append(rk[0])
@@ -341,7 +344,7 @@ def select(arm, inst, j, q, shards, owner, mask, ce, rcr, shared):
         senders = {s for s, r in mask[k_agents] if r == j}
         keep = {j} | senders
         chosen = [p for p in paras if owner[p["idx"]] in keep]
-    elif arm == "shared_ce_k3" or arm.startswith(("shared_cov_", "shared_link_")):
+    elif arm == "shared_ce_k3" or arm.startswith(("shared_cov_", "shared_link")):
         chosen = list(shared)
     elif arm.startswith("rcr_"):
         chosen = rcr.select(paras, q, int(arm.split("_")[1]))
@@ -356,7 +359,7 @@ def select(arm, inst, j, q, shards, owner, mask, ce, rcr, shared):
     else:
         raise ValueError(f"unknown arm {arm!r}")
     chosen = list(chosen)
-    if arm.startswith(("shared_cov_", "shared_link_")):
+    if arm.startswith(("shared_cov_", "shared_link")):
         return chosen                   # one fixed order for every agent, not shuffled
     # one random order of all paragraphs per (instance, agent), shared by every arm, so that
     # arms choosing the same set send the same prompt
@@ -668,7 +671,7 @@ def run_job(inst, arm, cfg):
     shared = None
     if arm == "shared_ce_k3":
         shared = shared_top3(inst, cfg["ce"])
-    elif arm.startswith(("shared_cov_", "shared_link_")):
+    elif arm.startswith(("shared_cov_", "shared_link")):
         shared = shared_cov(inst, cfg["ce"], arm)
     by_idx = {p["idx"]: p for p in inst["paragraphs"]}
     grow = []                                   # grow_k2 context, in order of arrival

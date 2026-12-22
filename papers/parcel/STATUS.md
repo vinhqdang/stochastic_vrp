@@ -12,16 +12,18 @@
   and dropped the same day.
 - **Manuscript:** `jaamas/parcel_jaamas.tex` (draft of 2026-12-22, not
   submitted), with `jaamas/information_sheet.md` and `jaamas/cover_letter.md`.
-  Tables and figure only via `code/make_jaamas_tables.py` and
-  `code/analyze_kv.py`; never edit `jaamas/tables/*` by hand.
-- **What holds:** dependent agents, per receiver vs shared set, +15 to +25 points on
-  three models under every scoring rule. **What is fragile:** H1 for independent
-  agents (null with exact match; reversed on Llama 3.2 3B). The text says so; do
-  not strengthen these claims without new data.
-- **Before submission:** the author checks the proofs of Propositions 1 and 2 and
-  Theorem 3 and the statement on language-model use (Section 6.5). Open items
-  that would strengthen the paper: B4 (second benchmark), B5 (joint-decision
-  task), B6 (billed cost with caching) in `jaamas/EXTENSION_PLAN.md`.
+  Tables and figure only via `code/make_jaamas_tables.py`,
+  `code/analyze_shared.py --table` and `code/analyze_kv.py`; never edit `jaamas/tables/*` by hand.
+- **What holds:** dependent agents, per receiver vs the fixed summed-score set, +15 to
+  +25 points on three models under every scoring rule; private and growing shared
+  contexts do not differ detectably. **What is conditional:** fixed sets lose to late
+  selection only as far as the pool does not reveal later needs. On 2Wiki a set that
+  follows links comes within 3 to 4 points. **What is fragile:** H1 for independent agents
+  (null with exact match; reversed on Llama 3.2 3B) and H7 on Llama.
+- **Before submission:** the author checks the proofs of Propositions 1 to 3 and
+  Theorem 4 and the statement on language-model use (Section 6.5). In the submission
+  form: author contributions, competing interests and funding are entered again (only the
+  form version is published); subscription route, not open access.
 - **Where the work is:** `jaamas/EXTENSION_PLAN.md` (venue rules, work list).
   Shared material written before the change of venue stays in `ijcai/`:
   `THEORY_V2.md`, `EXPERIMENT_SPEC.md`, `PREREGISTRATION.md` (unchanged, still

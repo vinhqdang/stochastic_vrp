@@ -386,3 +386,18 @@ def test_shared_link_follows_titles():
                                                 {"q": "q", "decide": True}]}
     assert [p["idx"] for p in shared_cov(inst, CE(), "shared_link_g100")] == [0, 2]
     assert [p["idx"] for p in shared_cov(inst, CE(), "shared_cov_g100")] == [0, 1]
+
+
+def test_shared_link2_ignores_siblings():
+    from team_benchmark import shared_cov
+
+    class CE:
+        def logits(self, q, ps):
+            w = set(q.lower().split())
+            return [len(w & set((p["title"] + " " + p["text"]).lower().split())) for p in ps]
+    P = [{"idx": 0, "title": "Film A", "text": "film a is directed by Jane Roe"},
+         {"idx": 1, "title": "Film A", "text": "film a of a"},
+         {"idx": 2, "title": "Jane Roe", "text": "born 2 June 1910"}]
+    inst = {"id": "x", "paragraphs": P, "subs": [{"q": "film a directed"}, {"q": "#1 date"}]}
+    assert [p["idx"] for p in shared_cov(inst, CE(), "shared_link_g100")] == [0, 1]
+    assert [p["idx"] for p in shared_cov(inst, CE(), "shared_link2_g100")] == [0, 2]
