@@ -43,7 +43,7 @@ experiment.
 | A3 | T2 tested on data: estimate slope spread from scores, compare the bound with the realised gain | links theory to experiment | done, `code/budget_value.py`, manuscript Table 7 |
 | B1 | Pre-registered run on untouched data (`../ijcai/PREREGISTRATION.md`), Gemma 4 31B | small sample, one model family | done on three models, 0 failed calls |
 | B2 | RCR-Router reimplementation; edge pruning; LLM judge | closest methods missing | done |
-| B3 | KVComm on an open-weight model (GPU, Colab), as a separate comparison in latency and transferred bytes, not billed tokens | closest methods missing | KVComm-style sharing reimplemented, `code/kv_sharing.py`, Llama 3.2 3B on a T4 |
+| B3 | KVComm on an open-weight model (GPU, Colab), as a separate comparison in latency and transferred bytes, not billed tokens | closest methods missing | done: KVComm-style sharing reimplemented, `code/kv_sharing.py`, Llama 3.2 3B on a T4; manuscript Section 7.8 |
 | B4 | A second QA benchmark (2WikiMultihop or HotPotQA, both used by RCR-Router) | one benchmark | to do |
 | B5 | One task that is not question answering, with agents that hold different information and must decide jointly | "still a QA proxy" | to choose; the largest gap |
 | B6 | Billed cost with prompt caching switched on, shared prefix vs private contexts | tokens are not cost; tests T1 | to do; needs paid API |

@@ -14,6 +14,10 @@
   submitted), with `jaamas/information_sheet.md` and `jaamas/cover_letter.md`.
   Tables and figure only via `code/make_jaamas_tables.py` and
   `code/analyze_kv.py`; never edit `jaamas/tables/*` by hand.
+- **What holds:** dependent agents, per receiver vs shared set, +15 to +25 points on
+  three models under every scoring rule. **What is fragile:** H1 for independent
+  agents (null with exact match; reversed on Llama 3.2 3B). The text says so; do
+  not strengthen these claims without new data.
 - **Before submission:** the author checks the proofs of Propositions 1 and 2 and
   Theorem 3 and the statement on language-model use (Section 6.5). Open items
   that would strengthen the paper: B4 (second benchmark), B5 (joint-decision

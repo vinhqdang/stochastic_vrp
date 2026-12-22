@@ -10,15 +10,13 @@ import json
 import pathlib
 import sys
 
-import numpy as np
-
 from musique_benchmark import norm
+from robustness_clusters import clusters, test
 from team_benchmark import eval_instances
 
 HERE = pathlib.Path(__file__).resolve().parent
 PAIRS = {"indep": [("pr_ce_k2", "shared_ce_k3"), ("pr_ce_k2", "broadcast"), ("pr_ce_k2", "rcr_256")],
          "team": [("pr_ce_k2", "edge_adaptive"), ("pr_ce_k2", "shared_ce_k3"), ("pr_ce_k2", "all_docs")]}
-B = 10000
 
 
 def f1(p, g):
@@ -31,37 +29,11 @@ RULES = {"contain": lambda p, g: float(bool(g) and g in p), "word": lambda p, g:
          "exact": lambda p, g: float(p == g), "f1": f1}
 
 
-def test(d, cl):
-    """Bootstrap interval and sign-flip p over clusters; the statistic is the mean over instances."""
-    ks = sorted(set(cl))
-    s = np.array([sum(x for x, c in zip(d, cl) if c == k) for k in ks])
-    m = np.array([cl.count(k) for k in ks])
-    rng = np.random.default_rng(0)
-    i = rng.integers(0, len(ks), (B, len(ks)))
-    b = s[i].sum(1) / m[i].sum(1)
-    flip = (rng.choice([-1, 1], (B, len(ks))) * s).sum(1)
-    return {"diff": sum(d) / len(d), "ci95": np.percentile(b, [2.5, 97.5]).tolist(),
-            "p": float(((np.abs(flip) >= abs(s.sum()) - 1e-9).sum() + 1) / (B + 1))}
-
-
 out = {}
 for st in ("indep", "team"):
     inst = {i["id"]: i for i in eval_instances(st)}
-    parent = {i: i for i in inst}
-
-    def find(x):
-        while parent[x] != x:
-            x = parent[x]
-        return x
-    seen = {}
-    for i, v in inst.items():
-        for s in v["subs"]:
-            if "#" in s["q"]:
-                continue
-            k = norm(s["q"])
-            parent[find(i)] = find(seen.setdefault(k, i))
     ids = sorted(inst)
-    cl = [find(i) for i in ids]
+    cl = clusters(st, ids)
     out[st] = {"instances": len(ids), "clusters": len(set(cl)), "largest": max(cl.count(c) for c in set(cl))}
     print(st, out[st])
     for m in ("gemma", "llama", "gemini"):

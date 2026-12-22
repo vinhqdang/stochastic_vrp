@@ -133,7 +133,7 @@ Spec: `papers/eclair/PROJECT.md`; adoption record: `RESEARCH_LOG.md`.
 ### Paper 6 — PARCEL (papers/parcel/, REJECTED at AAMAS 2027 on 2026-12-22 — open, being extended for JAAMAS)
 
 **Current target: JAAMAS** (Autonomous Agents and Multi-Agent Systems, Springer; no deadline;
-IJCAI 2027 considered and dropped). Plan: `papers/parcel/jaamas/EXTENSION_PLAN.md`; AAMAS review
+IJCAI 2027 considered and dropped). Manuscript: `papers/parcel/jaamas/parcel_jaamas.tex` (complete draft 2026-12-22, not submitted). Plan: `papers/parcel/jaamas/EXTENSION_PLAN.md`; AAMAS review
 checklist: `papers/parcel/ijcai/REVISION_PLAN.md`. The influence-maximization
 framing described below is dropped in the new version.
 
