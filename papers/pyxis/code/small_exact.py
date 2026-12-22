@@ -53,6 +53,8 @@ def one(n,T,K):
         return run(f)
     o=V(Z,K,T);return run(after)/o,price/o,run(budget)/o,run(lambda c,k,t:budget(c,k,t,K/T))/o,max(level(d) for d in lam)/o,max(run(lambda c,k,t,w=w:best(c,w)) for w in LV)/o,run(lambda c,k,t:best(c,0.))/o
 if __name__=='__main__':
+    o=open('../tables/small.tex','w')
     for K in(1,2,3):
         for T in(4,8):
             a=np.array([one(4,T,K) for _ in range(60)]);print(f'K={K} T={T} guarantee {rho(K,T):.3f} | mean and worst share of the optimum:',*(f'{n} {x:.3f}/{y:.3f}' for n,x,y in zip(('table price','price before gain','budget k/n','budget K/T','best level','best constant price','no price'),a.mean(0),a.min(0))),sep='  ',flush=True)
+            o.write(f'{K} & {T} & {rho(K,T):.3f} & '+' & '.join(f'{a[:,j].mean():.3f} & {a[:,j].min():.3f}' for j in(0,2,4,5))+'\\\\\n')

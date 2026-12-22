@@ -6,7 +6,7 @@ H=os.path.dirname(os.path.abspath(__file__));TAB=os.path.join(H,'../tables');FIG
 NAME=c.OrderedDict(rkopen='Random keys, open routes',rkey='Random keys, reserve',surv='Survival bound',level='Risk level',reserve='Reserve',const='Constant price',budget='Fleet budget, $k/n$',mix='Spare drone',old='Price before gain')
 PUB=['rkopen','rkey','surv','level','reserve'];OWN=['const','budget','mix','old']
 TAG=['none','base','high','uneven'];TN=dict(none='None',base='Base',high='High',uneven='Uneven');CS=[0,.005,.02,.05]
-fam=lambda m:dict(surv5='surv',surv2='surv').get(m.split('@')[0],m.split('@')[0])
+fam=lambda m:dict(surv5='surv').get(m.split('@')[0],m.split('@')[0])
 def load(dirs):
     D=c.defaultdict(lambda:c.defaultdict(lambda:c.defaultdict(list)))
     for d in dirs:
@@ -56,8 +56,8 @@ if __name__=='__main__':
         with open(TAB+f'/{nm}.tex','w') as o:
             for f in fs:
                 if f in F:
-                    r=[pooled(D,S,f,co) for co in CS];print(nm,f,*(f'c={co:g} {b[0]:+.1f} [{b[1]:.1f},{b[2]:.1f}]' for co,b in zip(CS,r)));o.write(NAME[f]+' & '+' & '.join(ci(b) for b in r)+'\\\\\n')
-    for f in F:print('find location',f,*('c=%g %+.1f [%.1f,%.1f]'%(co,*pooled(D,S,f,co,1)) for co in CS))
+                    r=[pooled(D,S,f,co) for co in CS];print(nm,f,*(f'c={co:g} {b[0]:+.1f} [{b[1]:.1f},{b[2]:.1f}]' for co,b in zip(CS,r)));o.write(NAME[f]+' & '+' & '.join(ci(b) for b in r+[pooled(D,S,f,0,1)])+'\\\\\n')
+    for f in F:print('find location, c=0',f,'%+.1f [%.1f,%.1f]'%pooled(D,S,f,0,1))
     for co in CS:
         for f in F:
             r=[boot(net(ours(D[s][1],co),co),net(tuned(*D[s],f,co)[0],co),D[s][0]) for s in S];print(f'c={co:g} {f:8s} range {min(x[0] for x in r):+.1f} .. {max(x[0] for x in r):+.1f} median {np.median([x[0] for x in r]):+.1f} ahead {sum(x[1]>0 for x in r)} behind {sum(x[2]<0 for x in r)} of {len(S)}')
