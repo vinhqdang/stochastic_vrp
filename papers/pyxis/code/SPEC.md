@@ -8,14 +8,14 @@ visibility classes p=(0.80,0.59,0.33) with probabilities (0.5,0.3,0.2). Transit 
 **Found mass** with n_v looks: F(n)=sum q_v * sum_s P_s*(1-(1-p_s)^n_v). Marginal gain of one more look at v: q_v*sum_s P_s p_s (1-p_s)^{n_v}.
 Fractional n_v (mean-field plans) use the same formula.
 
-**Flight dynamics** (`fly`): start true charge 100, reading = true + B, B~truncated N(0,sigB) fixed within a sortie. Moving a leg of length d and then sweeping the cell uses e=(e_km*d+e_sweep)*(1+cv_leg*xi), xi~N(0,1) clipped to +-2.5
+**Flight dynamics** (`fly`): the gauge reads 100 at launch, true charge = reading - B, B~truncated N(0,sigB) fixed within a sortie (new draw for each sortie). Moving a leg of length d and then sweeping the cell uses e=(e_km*d+e_sweep)*(1+cv_leg*xi), xi~N(0,1) clipped to +-2.5
 (return leg: e_km*d*(1+cv_leg*xi)). If true charge < 0 at the end of a leg the drone is lost and that cell's look does not count. Otherwise hazard: lost with probability 1-(transit survival)(1-h_v) (return: transit only); if lost to a hazard on
 an outbound leg the look does not count either. Looks already made always count.
 
 **Route evaluation and stopping** (`stop_dp(route, gain, w)`): for a fixed ordered list of L cells with marginal gains gain[i] (a cell occurs at most once in a route), compute the optimal turn-back rule and its value. State after completing cell i (i=0 is at base before
-launch, decision to launch at all belongs to it): reading r on a grid of step 1 from -15 to 115. Keep values per bias node b (9 equally spaced nodes on +-2.5 sd with normal weights, normalised): A[i,r,b] = expected (gain still to come - w*loss) under the chosen action, G and Lm the same split into
+launch, decision to launch at all belongs to it): reading r on a grid of step 0.5 from -15 to 115. Keep values per bias node b (9 equally spaced nodes on +-2.5 sd with normal weights, normalised): A[i,r,b] = expected (gain still to come - w*loss) under the chosen action, G and Lm the same split into
 gain and loss probability. Node b is alive at reading r iff r-b >= 0. Action home: loss probability h = 1 - P(return-leg use <= r-b)*transit survival. Action continue: expectation over 5 quadrature nodes of xi of: if r-b-e<0 lost; else with hazard probability lost; else gain[i+1] + A[i+1, r-e, b]
-(linear interpolation in r). Choose continue iff sum_b wt_b*alive_b*cont_b > sum_b wt_b*alive_b*home_b. At base i=0: r-b=100 exactly for every b, so use the start value sum_b wt_b*A at r=100+b; the choice to stay at base has value 0. At i=0 always continue if launching.
+(linear interpolation in r). Choose continue iff sum_b wt_b*alive_b*cont_b > sum_b wt_b*alive_b*home_b. At base i=0 the reading is 100 for every b (true charge 100-b), so the path of readings has the same law for every b and the weights wt_b on the nodes still alive are the exact posterior; the choice to stay at base has value 0. At i=0 always continue if launching.
 Return (value, gain, loss, policy table cont[i,r]). All numba, no allocation inside inner loops where easy.
 `fly(route, policy, rng)` simulates one sortie with that table (nearest grid reading) and returns number of looks completed and lost flag. A Monte Carlo test must agree with stop_dp's gain and loss within 3 standard errors.
 

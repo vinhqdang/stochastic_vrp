@@ -1,0 +1,432 @@
+"""PYXIS launch / sortie policies (see SPEC.md, section Policies).
+
+Every policy exposes plan(looks, k, n) -> Sortie or None, where n counts the slots
+left including the current one and k the drones left. A Sortie carries the route and
+the in-flight policy table used by engine.fly.
+"""
+
+from __future__ import annotations
+
+import math
+
+import numpy as np
+from numba import njit
+
+from engine import (CAP, CAND_TOP, NR, READINGS, Instance, Sortie, best_sortie, fly,
+                    found_mass, marginal_gain, rule_table, _build_route, _plen)
+
+LEVELS = np.array([0.0, 0.01, 0.02, 0.04, 0.08, 0.16, 0.32])
+
+
+def _seed(*parts) -> int:
+    h = 1469598103
+    for p in parts:
+        h = ((h * 1000003) ^ int(p)) & 0x7FFFFFFF
+    return h
+
+
+def _nonempty(s: Sortie):
+    return s if s.route.size else None
+
+
+# --------------------------------------------------------------------------- #
+# 1. Fleet price (mean-field DP)
+# --------------------------------------------------------------------------- #
+class FleetPrice:
+    def __init__(self, inst: Instance, nsim: int = 200, ngrid: int = 60,
+                 every: int = 99, seed: int = 0, factor: float = 1.0):
+        self.inst = inst
+        self.nsim = nsim
+        self.ngrid = ngrid
+        self.every = every                           # 99: value table computed once, before the first launch
+        self.factor = factor
+        self.seed = seed
+        self._V = None
+        self._M = None
+        self._n_rec = None
+        self._kmax = 0
+
+    def _path(self, looks, w, T, seed):
+        inst = self.inst
+        lk = np.asarray(looks, dtype=np.float64).copy()
+        ms, gs, ls = [], [], []
+        for t in range(T):
+            m = found_mass(inst, lk)
+            sr = best_sortie(inst, lk, w, _seed(seed, t))
+            ms.append(m)
+            if sr.route.size:
+                gs.append(sr.gain)
+                ls.append(sr.loss)
+                counts = np.zeros(inst.C)
+                rng = np.random.default_rng(_seed(seed, t, 17))
+                for _ in range(self.nsim):
+                    comp, _lost = fly(inst, sr.route, sr.cont, rng)
+                    counts[comp] += 1.0
+                lk = lk + counts / self.nsim
+            else:
+                gs.append(0.0)
+                ls.append(0.0)
+        return np.array(ms), np.array(gs), np.array(ls)
+
+    @staticmethod
+    def _eval(ms, gs, ls, Fmax, mvec):
+        if ms.size == 0:
+            return np.zeros_like(mvec), np.zeros_like(mvec)
+        og = np.interp(mvec, ms, gs)
+        ol = np.interp(mvec, ms, ls)
+        beyond = mvec > ms[-1]
+        den = Fmax - ms[-1]
+        if den > 1e-12:
+            scale = np.clip((Fmax - mvec) / den, 0.0, 1.0)
+        else:
+            scale = np.zeros_like(mvec)
+        og = np.where(beyond, gs[-1] * scale, og)
+        ol = np.where(beyond, ls[-1] * scale, ol)
+        return og, ol
+
+    def _recompute(self, looks, kmax, T):
+        inst = self.inst
+        key = (T, kmax, self.seed)
+        fresh = not np.any(looks)
+        cache = inst.__dict__.setdefault('_vcache', {})
+        if fresh and key in cache:
+            self._V, self._M, self._n_rec, self._kmax = cache[key]
+            return
+        Qtot = inst.mass
+        M = np.linspace(0.0, Qtot, self.ngrid)
+        nl = LEVELS.size
+        G = np.zeros((nl, self.ngrid))
+        Lg = np.zeros((nl, self.ngrid))
+        for j, w in enumerate(LEVELS):
+            ms, gs, ls = self._path(looks, float(w), T, _seed(self.seed, j, T))
+            G[j], Lg[j] = self._eval(ms, gs, ls, Qtot, M)
+        V = np.zeros((kmax + 1, T + 1, self.ngrid))
+        for n in range(1, T + 1):
+            for k in range(1, kmax + 1):
+                prev = V[k, n - 1]
+                prevk = V[k - 1, n - 1]
+                best = prev.copy()
+                for j in range(nl):
+                    m2 = np.minimum(M + G[j], Qtot)
+                    vk = np.interp(m2, M, prev)
+                    vk1 = np.interp(m2, M, prevk)
+                    cand = G[j] + (1.0 - Lg[j]) * vk + Lg[j] * vk1
+                    best = np.maximum(best, cand)
+                V[k, n] = best
+        self._V = V
+        self._M = M
+        self._n_rec = T
+        self._kmax = kmax
+        if fresh:
+            cache[key] = (V, M, T, kmax)
+
+    def plan(self, looks, k, n):
+        if k <= 0 or n <= 0:
+            return None
+        if self._V is None or self._n_rec - n >= self.every or k > self._kmax:
+            self._recompute(looks, k, n)
+        m = found_mass(self.inst, looks)
+        vk = np.interp(m, self._M, self._V[k, n - 1])
+        vk1 = np.interp(m, self._M, self._V[k - 1, n - 1])
+        w = self.factor * max(0.0, float(vk - vk1))
+        sr = best_sortie(self.inst, looks, w, _seed(self.seed, n, k))
+        return _nonempty(sr)
+
+
+# --------------------------------------------------------------------------- #
+# 2. Constant price
+# --------------------------------------------------------------------------- #
+class ConstantPrice:
+    def __init__(self, inst: Instance, w: float, seed: int = 0):
+        self.inst = inst
+        self.w = float(w)
+        self.seed = seed
+
+    def plan(self, looks, k, n):
+        if k <= 0 or n <= 0:
+            return None
+        return _nonempty(best_sortie(self.inst, looks, self.w, _seed(self.seed, n, k)))
+
+
+# --------------------------------------------------------------------------- #
+# 3-4. Loss-target bisection (per-slot budget, constant risk level)
+# --------------------------------------------------------------------------- #
+def _loss_bisect(inst, looks, target, seed):
+    s0 = best_sortie(inst, looks, 0.0, seed)
+    if s0.loss <= target or s0.route.size == 0:
+        return s0
+    lo, hi = 0.0, 0.01
+    for _ in range(40):
+        if best_sortie(inst, looks, hi, seed).loss <= target:
+            break
+        lo, hi = hi, hi * 2.0
+    for _ in range(5):
+        mid = 0.5 * (lo + hi)
+        if best_sortie(inst, looks, mid, seed).loss <= target:
+            hi = mid
+        else:
+            lo = mid
+    return best_sortie(inst, looks, hi, seed)
+
+
+class Budget:
+    def __init__(self, inst: Instance, seed: int = 0):
+        self.inst = inst
+        self.seed = seed
+
+    def plan(self, looks, k, n):
+        if k <= 0 or n <= 0:
+            return None
+        return _nonempty(_loss_bisect(self.inst, looks, k / n, _seed(self.seed, n, k)))
+
+
+class RiskLevel:
+    def __init__(self, inst: Instance, delta: float, seed: int = 0):
+        self.inst = inst
+        self.delta = float(delta)
+        self.seed = seed
+
+    def plan(self, looks, k, n):
+        if k <= 0 or n <= 0:
+            return None
+        return _nonempty(_loss_bisect(self.inst, looks, self.delta, _seed(self.seed, n, k)))
+
+
+# --------------------------------------------------------------------------- #
+# 5. Survival-constrained orienteering
+# --------------------------------------------------------------------------- #
+def _hazard_H(inst, route):
+    """Accumulated hazard H = sum -log(1-h_v) + h_km * km (incl. return); survival = exp(-H)."""
+    if route.size == 0:
+        return 0.0
+    return float(inst.hcost[route].sum() + inst.params.h_km * _plen(route, route.size,
+                                                                 inst.grid.d0, inst.grid.D))
+
+
+def survival_route(inst: Instance, looks, ps: float, reserve: float = 10.0):
+    g = marginal_gain(inst, looks)
+    p = inst.params
+    beta = p.battery - reserve
+    e1 = 2.0 * p.e_km * inst.grid.d0 + p.e_sweep
+    cand = np.where((g > 0) & (e1 <= beta))[0]
+    if cand.size == 0:
+        return np.zeros(0, dtype=np.int64)
+    cand = cand[np.argsort(-g[cand] / e1[cand], kind="stable")][:CAND_TOP].astype(np.int64)
+    Hmax = -math.log(ps)
+    d0, D = inst.grid.d0, inst.grid.D
+
+    def build(mu):
+        route = np.zeros(CAP, dtype=np.int64)
+        L = _build_route(route, 0, cand, cand.size, g, 0.0, beta, mu, inst.hcost, d0, D,
+                         p.e_km, p.e_sweep, p.h_km)
+        return route[:L].copy()
+
+    r0 = build(0.0)
+    if _hazard_H(inst, r0) <= Hmax:
+        return r0
+    lo, hi = 0.0, 1.0
+    for _ in range(40):
+        if _hazard_H(inst, build(hi)) <= Hmax:
+            break
+        lo, hi = hi, hi * 2.0
+    for _ in range(20):
+        mid = 0.5 * (lo + hi)
+        if _hazard_H(inst, build(mid)) <= Hmax:
+            hi = mid
+        else:
+            lo = mid
+    return build(hi)
+
+
+class Survival:
+    def __init__(self, inst: Instance, ps: float, reserve: float = 10.0):
+        self.inst = inst
+        self.ps = float(ps)
+        self.reserve = float(reserve)
+
+    def plan(self, looks, k, n):
+        if k <= 0 or n <= 0:
+            return None
+        route = survival_route(self.inst, looks, self.ps, self.reserve)
+        if route.size == 0:
+            return None
+        g = marginal_gain(self.inst, looks)
+        return Sortie(route, rule_table(self.inst, route, self.reserve), float("nan"),
+                      float(g[route].sum()), float("nan"))
+
+
+# --------------------------------------------------------------------------- #
+# 6. Random-key optimiser (BRKGA + simulated annealing on the keys)
+# --------------------------------------------------------------------------- #
+@njit(cache=True)
+def _rk_decode(keys, cand, gain_c, d0, D, budget, e_km, e_sweep, out, rw=1.0):
+    order = np.argsort(keys)
+    L = 0
+    plen = 0.0
+    obj = 0.0
+    for t in range(order.shape[0]):
+        c = order[t]
+        v = cand[c]
+        if L == 0:
+            newlen = (1.0 + rw) * d0[v]
+        else:
+            last = out[L - 1]
+            newlen = plen - rw * d0[last] + D[last, v] + rw * d0[v]
+        E = e_km * newlen + e_sweep * (L + 1)
+        if E <= budget:
+            out[L] = v
+            L += 1
+            plen = newlen
+            obj += gain_c[c]
+    return L, obj
+
+
+@njit(cache=True)
+def _rk_opt(cand, gain_c, d0, D, budget, e_km, e_sweep, seed, n_ga, n_sa, out, rw=1.0):
+    np.random.seed(seed)
+    m = cand.shape[0]
+    P = 60
+    nel = 10
+    nmut = 12
+    rho = 0.7
+    tmp = np.empty(CAP, dtype=np.int64)
+    pop = np.random.random((P, m))
+    fit = np.empty(P)
+    for i in range(P):
+        res = _rk_decode(pop[i], cand, gain_c, d0, D, budget, e_km, e_sweep, tmp, rw)
+        fit[i] = res[1]
+    calls = P
+    while calls < n_ga:
+        order = np.argsort(-fit)
+        newpop = np.empty((P, m))
+        newfit = np.empty(P)
+        for i in range(nel):
+            newpop[i, :] = pop[order[i], :]
+            newfit[i] = fit[order[i]]
+        for i in range(nel, P - nmut):
+            e = order[np.random.randint(0, nel)]
+            o = order[nel + np.random.randint(0, P - nel)]
+            for g in range(m):
+                if np.random.random() < rho:
+                    newpop[i, g] = pop[e, g]
+                else:
+                    newpop[i, g] = pop[o, g]
+            res = _rk_decode(newpop[i], cand, gain_c, d0, D, budget, e_km, e_sweep, tmp, rw)
+            newfit[i] = res[1]
+            calls += 1
+        for i in range(P - nmut, P):
+            for g in range(m):
+                newpop[i, g] = np.random.random()
+            res = _rk_decode(newpop[i], cand, gain_c, d0, D, budget, e_km, e_sweep, tmp, rw)
+            newfit[i] = res[1]
+            calls += 1
+        pop = newpop
+        fit = newfit
+    bi = np.argmax(fit)
+    bk = pop[bi].copy()
+    fb = fit[bi]
+    cur = bk.copy()
+    fcur = fb
+    T0 = 0.1 * max(fb, 1e-6)
+    for it in range(n_sa):
+        temp = T0 * (1.0 - it / n_sa) + 1e-12
+        nk = cur.copy()
+        j = np.random.randint(0, m)
+        nk[j] = min(1.0, max(0.0, nk[j] + 0.2 * np.random.standard_normal()))
+        res = _rk_decode(nk, cand, gain_c, d0, D, budget, e_km, e_sweep, tmp, rw)
+        f = res[1]
+        if f >= fcur or np.random.random() < math.exp((f - fcur) / temp):
+            cur = nk
+            fcur = f
+            if f > fb:
+                fb = f
+                bk = nk.copy()
+    L, obj = _rk_decode(bk, cand, gain_c, d0, D, budget, e_km, e_sweep, out, rw)
+    return L, obj
+
+
+class RandomKey:
+    def __init__(self, inst: Instance, reserve: float = 10.0, n_ga: int = 3000,
+                 n_sa: int = 1000, seed: int = 0, back: float = 1.0):
+        self.inst = inst
+        self.reserve = float(reserve)
+        self.n_ga = n_ga
+        self.back = back                             # 0: open routes, as in the 2026 paper
+        self.n_sa = n_sa
+        self.seed = seed
+
+    def plan(self, looks, k, n):
+        if k <= 0 or n <= 0:
+            return None
+        inst = self.inst
+        p = inst.params
+        g = marginal_gain(inst, looks)
+        budget = p.battery - self.reserve
+        e1 = (1.0 + self.back) * p.e_km * inst.grid.d0 + p.e_sweep
+        cand = np.where((g > 0) & (e1 <= budget))[0]
+        if cand.size == 0:
+            return None
+        cand = cand[np.argsort(-g[cand] / e1[cand], kind="stable")][:60].astype(np.int64)
+        out = np.zeros(CAP, dtype=np.int64)
+        L, obj = _rk_opt(cand, g[cand].copy(), inst.grid.d0, inst.grid.D, budget,
+                         p.e_km, p.e_sweep, _seed(self.seed, n, k), self.n_ga, self.n_sa, out, self.back)
+        if L == 0:
+            return None
+        route = out[:L].copy()
+        return Sortie(route, rule_table(inst, route, self.reserve, self.back), float("nan"),
+                      float(obj), float("nan"))
+
+
+# --------------------------------------------------------------------------- #
+# 7. Greedy with in-flight reserve rule
+# --------------------------------------------------------------------------- #
+class Greedy:
+    def __init__(self, inst: Instance, reserve: float = 10.0, seed: int = 0):
+        self.inst = inst
+        self.reserve = float(reserve)
+        self.seed = seed
+
+    def plan(self, looks, k, n):
+        if k <= 0 or n <= 0:
+            return None
+        sr = best_sortie(self.inst, looks, 0.0, _seed(self.seed, n, k), oneway=False)
+        if sr.route.size == 0:
+            return None
+        return Sortie(sr.route, rule_table(self.inst, sr.route, self.reserve),
+                      sr.value, sr.gain, sr.loss)
+
+
+class OpenRandomKey(RandomKey):
+    """Routes that end in the field (Dantas et al. 2026); the drone still tries to come back with what is left."""
+    def __init__(self, inst, reserve=0.0, seed=0):
+        super().__init__(inst, reserve, seed=seed, back=0.0)
+
+
+class Mixed(RandomKey):
+    """Simple rule: open routes while drones left > slots left - 1, closed routes with a reserve otherwise."""
+    def plan(self, looks, k, n):
+        self.back = 0.0 if k >= n else 1.0
+        r, self.reserve = self.reserve, (self.reserve if k < n else 0.0)
+        try:
+            return super().plan(looks, k, n)
+        finally:
+            self.reserve = r
+
+
+class MixedGreedy:
+    """Same simple rule with our route search and exact stopping at price 0 when a drone is spare."""
+    def __init__(self, inst, reserve=10.0, seed=0):
+        self.a, self.inst, self.seed = Greedy(inst, reserve, seed), inst, seed
+
+    def plan(self, looks, k, n):
+        return self.a.plan(looks, k, n) if k < n else _nonempty(best_sortie(self.inst, looks, 0.0, _seed(self.seed, n, k)))
+
+
+class ReplanPrice(FleetPrice):
+    def __init__(self, inst, every=4):
+        super().__init__(inst, every=int(every))
+
+
+class ScaledPrice(FleetPrice):
+    def __init__(self, inst, factor):
+        super().__init__(inst, factor=factor)

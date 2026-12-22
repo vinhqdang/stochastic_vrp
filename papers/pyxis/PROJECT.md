@@ -30,3 +30,10 @@ Baseline parameters are tuned on incidents that are not used for testing.
 ## Data
 Yosemite missing-person incidents 2000-2010 (Doherty, Doke; CC BY-NC-SA 4.0; 213 incidents with both initial planning point and find location): used for priors (other years only) and true locations.
 Quadcopter energy logs (Rodrigues et al., doi 10.1184/R1/12683453, CC BY 4.0): log sd of cruise power between flights 0.040, within flight 0.024; energy read from voltage has a persistent error of 1.9% of the pack.
+
+## Protocol of the main experiment (fixed on 22 December 2026, before it was run)
+Design changes after the first trials (recorded): gauge reads full at launch and capacity is uncertain; routes that need not come back were added to the sortie search; the value table is computed once before the first launch.
+In the first trial, without one-way routes, the method did not beat the tuned reserve (+0.4% [-4.6, 5.3]). Trials used 12 to 53 incidents and hazard fields i; the main run uses all 213 incidents and new hazard fields and random numbers (off=100).
+Cells: hazard {none, base 0.004, high 0.012, uneven 0.012 with log sd 1.5} x K {1,2,4} x T {6,12}. Every baseline has one parameter, chosen for each cell on the incidents of the other half of the years (even / odd), by the mean found mass.
+Main measure: found mass F under the prior; second: probability of detection at the recorded find location. Intervals: bootstrap over incidents. The simple spare-drone rule (`mix`, `rkmix`), the constant price and the budget rule are ours and are reported as ablations.
+Published families: random-key routes with reserve or open (2026), survival-constrained orienteering, per-flight risk level, fixed reserve.

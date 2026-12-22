@@ -1,0 +1,168 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,natbib,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}\newtheorem{proposition}[theorem]{Proposition}\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{assumption}{Assumption}
+\newcommand{\E}{\mathbb{E}}\renewcommand{\P}{\mathbb{P}}\newcommand{\opt}{\mathrm{OPT}}\newcommand{\ind}{\mathbf{1}}
+\input{tables/numbers}
+\title{The price of a drone: searching for a missing person\\with a fleet that may not come back}
+\author{Quang-Vinh Dang\thanks{British University Vietnam, Hung Yen, Vietnam. \texttt{vinh.dq4@buv.edu.vn}. ORCID 0000-0002-3877-8024.}}
+\date{}
+\begin{document}\maketitle
+\begin{abstract}
+A search team has a few drones and a limited number of flights to find a missing person. Each flight may lose the drone, because the state of charge is only estimated and the terrain is hazardous, and a lost drone cannot fly again.
+Common practice, and most of the planning literature, controls this risk flight by flight, with a battery reserve or a bound on the probability of loss. We show that the risk should instead be priced at the level of the fleet.
+For any fleet size, when single locations are searched one per flight without a deadline, searching in decreasing order of detection probability per unit of loss probability is optimal.
+With a deadline and general flights, a policy that spends an expected loss of $K/T$ drones per flight finds the person with probability at least $\rho_{K,T}$ times that of the best adaptive policy, where $K$ is the fleet size and $T$ the number of flights; the
+factor is at least $1/e$ for one drone and tends to $1-1/e$ as the fleet grows. In contrast, any rule that holds every flight to one common risk level can be worse than one constant price by an arbitrarily large factor.
+The resulting algorithm computes the price of a drone from a small table before the first launch, and uses it to choose routes, to decide when to turn back, and to decide when a drone should not come back at all.
+\abstractresults
+\end{abstract}
+\noindent\textbf{Keywords:} search theory; search and rescue; unmanned aerial vehicles; orienteering; submodular maximisation; Pandora's problem
+
+\section{Introduction}\label{sec:intro}
+When a hiker is reported missing, the first hours matter, and small drones are now often the first asset in the air. The team has a map of where the person may be, a handful of drones, and time for a limited number of flights. Every flight is a gamble with the equipment. The battery
+indicator is an estimate, gusts and terrain bring aircraft down, and a drone that does not return is not available for the next flight. A cautious team turns back early and searches little; a bold team searches more on each flight and may run out of drones.
+
+Planning models usually settle this trade-off one flight at a time. They keep a battery reserve, or they require that each vehicle survives with at least a given probability \citep{jorgensen2018team,jorgensen2024matroid,shi2022risk}. A recent formulation for drone search does the reverse and lets routes end in the field \citep{dantas2026maximizing}.
+Both are fixed answers to a question whose answer changes during the mission. What a drone is worth depends on how many remain, how many flights are left, and how much of the map is still promising. With three drones and one flight left, two of them are worth nothing, and the last flight should not reserve battery for the way home.
+
+This paper treats the fleet as a stock of a losable resource and asks how to spend it. The problem is a relative of \citeauthor{weitzman1979optimal}'s (\citeyear{weitzman1979optimal}) Pandora problem, in which boxes with unknown contents are opened at a cost and an index gives the optimal order. Here opening a box costs no money, but the key may break. We make four contributions.
+\begin{enumerate}
+\item \emph{An index rule for any fleet} (Theorem~\ref{thm:index}). If each flight searches one location and there is no deadline, it is optimal for every fleet size to search next where the probability of detection per unit of loss probability is largest. For one drone this is a classical rule \citep{kadane1969quiz}; we show that the same order stays optimal with $K$ drones.
+\item \emph{A guarantee for general flights} (Theorem~\ref{thm:budget}). With $T$ flights, arbitrary adaptive flight plans, imperfect cameras and unknown visibility, spending an expected $K/T$ drones per flight gives at least $\rho_{K,T}$ of the optimum, with $\rho_{1,T}\ge 1/e$ and $\rho_{K,T}\to 1-1/e$.
+The multiplier of this budget is the price of a drone.
+\item \emph{A separation} (Theorem~\ref{thm:level}). One common risk level for all flights, however well tuned, can be worse than one common price by any factor.
+\item \emph{An algorithm and an evaluation} (Sections~\ref{sec:algorithm}--\ref{sec:results}). A table computed in seconds gives the price at every state. We test the method on 213 incidents in Yosemite National Park against tuned versions of published approaches.
+\end{enumerate}
+
+\section{Related work}\label{sec:related}
+\paragraph{Search theory.} The allocation of search effort with an imperfect sensor goes back to \citet{koopman1956theory}; see \citet{benkoski1991survey} for a survey. For discrete boxes, \citet{kadane1971optimal} and \citet{ross1969problem} study optimal orders and stopping. Path constraints make the problem hard \citep{trummel1986complexity}. In these models the searcher pays time or money and survives.
+\paragraph{Risk of ruin.} In the quiz-show problem, a contestant chooses questions and is out after the first failure; the optimal order is by expected gain over failure probability \citep{kadane1969quiz}. \citet{glazebrook2007index} derive index policies for a shooter that may be destroyed. In reliability engineering, mission abort policies decide when an unmanned vehicle should give up a task,
+including missions that allow several attempts \citep{levitin2019optimal,xing2025mission}. These papers consider tasks on a fixed profile rather than the choice of where to search next with a fleet.
+\paragraph{Routing with risky travel.} The team surviving orienteers problem \citep{jorgensen2018team,jorgensen2024matroid} plans paths for a team when each edge may destroy a robot, under a survival constraint for each robot, with a constant-factor guarantee. \citet{simon2024biobjective} compute trade-offs between reward and survivors.
+\citet{shi2022risk} bound the probability that a drone runs out of charge. Plans in these papers are for one deployment. We consider repeated flights in which survivors are reused, which is what gives a drone a value.
+\citet{dantas2026maximizing} maximise detection probability by random-key optimisation and replan as the search proceeds, with deterministic energy; \citet{zhang2024shrinking} plan single flights by tree search.
+\paragraph{Stochastic orienteering and submodular maximisation.} Stochastic orienteering \citep{gupta2015running} and stochastic knapsack \citep{dean2008approximating} study random consumption of a budget. For submodular objectives, adaptive greedy policies reach $1-1/e$ under cardinality constraints \citep{asadpour2016maximizing,golovin2011adaptive}, and \citet{golovin2011adaptive} also when a budget holds only in expectation.
+With consumption correlated with reward and a hard budget, \citet{yang2022correlated} obtain about $0.197$ for general sizes. Our resource is lost in units, each flight costs one unit or none, and flights can be repeated. This structure allows a short argument and a better factor, which improves with the size of the fleet. A 2026 working paper by Yuan and Tang studies stochastic submodular knapsack with
+arbitrary dependence of cost and performance; we could not access its text and make no claim relative to it.
+
+\section{Model}\label{sec:model}
+One person is hidden at a cell of a finite set $\mathcal V$; the prior probability of cell $v$ is $q_v$, and $\sum_v q_v\le 1$ because the person may be outside the map. The team has $K$ drones and $T$ launch slots before the deadline. One drone is in the air at a time.
+
+A \emph{sortie} $\sigma$ is a complete flight plan: which cells to visit, in which order, and when to turn back, possibly depending on what the crew observes in flight. It produces a random multiset of looks $R_\sigma$ and a loss indicator $\ell_\sigma\in\{0,1\}$, with mean $\lambda_\sigma$. The two may be dependent, since a lost drone usually sees less. Images are sent live, so
+looks completed before a loss count. The set $\Sigma$ of sorties is finite and contains the empty sortie, which stands for an unused slot.
+\begin{assumption}\label{ass:indep} Given the sorties chosen, the pairs $(R_\sigma,\ell_\sigma)$ of different slots are independent, and independent of the location of the person and of the visibility.\end{assumption}
+A look at $v$ detects a person at $v$ with probability $p_{s}$, where $s$ is a visibility class (clear, haze, fog) with prior $\pi_s$, common to the mission and not observed. Until detection, the only news about the person is that nobody has been found. If $S$ is the multiset of looks so far, with $n_v(S)$ looks at $v$, the probability that the person has been found is
+\begin{equation}f(S)=\sum_{v}q_v\sum_s\pi_s\bigl(1-(1-p_s)^{n_v(S)}\bigr).\label{eq:f}\end{equation}
+This function is monotone and submodular on multisets. A policy chooses the sortie of each slot from the history of looks and losses, and stops when the person is found, when the slots are used, or when the $K$th drone is lost. By Assumption~\ref{ass:indep}, its probability of success is $\E f(S_T)$, where $S_T$ is the multiset of looks in a mission that is run on without
+stopping at detection. We write $\opt$ for the largest value over all adaptive policies. All results in Section~\ref{sec:theory} hold for any monotone submodular $f$ with $f(\emptyset)=0$.
+
+\section{What a drone is worth}\label{sec:theory}
+\subsection{Single locations and no deadline: an index}
+Suppose first that a sortie searches one cell and that the number of slots is not binding. The $m$th look at cell $v$ has gain $g_{v,m}=q_vp_v(1-p_v)^{m-1}$ with known detection probability $p_v$, at most $M_v$ looks are allowed, and a sortie to $v$ loses the drone with probability $\lambda_v>0$.
+\begin{theorem}\label{thm:index}
+For every fleet size $K$, it is optimal to fly next to the cell with the largest index $g_{v,m}/\lambda_v$, where $m$ is the number of the next look at $v$.
+\end{theorem}
+\begin{proof}
+Take first a fixed sequence of looks, numbered $1,2,\dots$, with gains $g_i$ and loss probabilities $\lambda_i$. Its value is $\sum_i g_i\,\P(\text{fewer than }K\text{ losses among }1,\dots,i-1)$. Exchange two neighbours $i$ and $j$. Let $a$ be the probability of fewer than $K$ losses before the pair, and $b$ the probability of exactly $K-1$ losses. With $i$ first, the pair contributes
+$g_ia+g_j(a-\lambda_ib)$; with $j$ first, $g_ja+g_i(a-\lambda_jb)$. All other terms are unchanged. So $i$ first is at least as good exactly when $g_i/\lambda_i\ge g_j/\lambda_j$, whatever $K$ is. Since $g_{v,m}$ decreases in $m$, sorting by index respects the order of looks at each cell, and the index sequence is best among sequences.
+
+For adaptive policies, use induction on the number of looks not yet used. After the first sortie, by induction, it is optimal to continue in index order, with either number of drones. This continuation does not depend on whether the first drone survived, so some fixed sequence attains the optimum, and the first part applies.
+\end{proof}
+The rule does not depend on $K$: a larger fleet searches further down the same list. The deadline is what destroys this simplicity, because a slot then has a value of its own.
+
+\subsection{General sorties: a fleet budget}
+Let $S$ be the current looks and $\Delta_\sigma(S)=\E[f(S\cup R_\sigma)-f(S)]$. The \emph{fleet budget policy} solves, in each slot while a drone is left,
+\begin{equation}\max_{\mu}\ \sum_\sigma\mu_\sigma\Delta_\sigma(S)\quad\text{s.t.}\quad\sum_\sigma\mu_\sigma\lambda_\sigma\le \frac KT,\label{eq:budget}\end{equation}
+over probability distributions $\mu$ on $\Sigma$, and flies a sortie drawn from the solution. The Lagrangian of \eqref{eq:budget} is $\Delta_\sigma(S)-w\lambda_\sigma$: the multiplier $w$ is the price of a drone, in units of detection probability, and the sorties used are those that maximise gain minus price times loss probability. At most two sorties are mixed. Define
+\begin{equation}\rho_{K,T}=\frac1T\sum_{t=1}^{T}\Bigl(1-\frac1T\Bigr)^{T-t}\P\bigl(\mathrm{Bin}(t-1,K/T)<K\bigr),\qquad K\le T.\end{equation}
+\begin{theorem}\label{thm:budget}
+The fleet budget policy has value at least $\rho_{K,T}\,\opt$. Moreover $\rho_{1,T}\ge 1/e$, and $\rho_{K,T}\to1-1/e$ as $K\to\infty$, uniformly in $T\ge K$.
+\end{theorem}
+\begin{proof}
+\emph{One slot.} Fix a multiset $S$. Let an optimal policy fly $\sigma_1,\dots,\sigma_T$ (random, with empty sorties after it ends). By monotonicity and submodularity,
+\[\opt\le\E f\bigl(S\cup R_{\sigma_1}\cup\dots\cup R_{\sigma_T}\bigr)\le f(S)+\sum_{t=1}^T\E\bigl[f(S\cup R_{\sigma_t})-f(S)\bigr]=f(S)+\sum_{t=1}^T\E\,\Delta_{\sigma_t}(S),\]
+where the last step uses that $R_{\sigma_t}$ is independent of the past given $\sigma_t$. The policy loses at most $K$ drones, so $\sum_t\E\lambda_{\sigma_t}\le K$. The distribution $\mu=\frac1T\sum_t\mathrm{law}(\sigma_t)$ is therefore feasible in \eqref{eq:budget} and has expected gain at least $(\opt-f(S))/T$. So has the optimal solution.
+
+\emph{The mission.} Let $S_{t}$ be the looks of the budget policy after slot $t$, $x_t=\E f(S_t)$, and $A_t$ the event that a drone is left before slot $t$. In each slot the conditional probability of a loss is at most $K/T$, so the number of losses before slot $t$ is stochastically at most $\mathrm{Bin}(t-1,K/T)$ and $\P(A_t)\ge a_t:=\P(\mathrm{Bin}(t-1,K/T)<K)$. Hence
+\[x_t-x_{t-1}\ge\frac1T\,\E\bigl[\ind_{A_t}(\opt-f(S_{t-1}))\bigr]\ge\frac1T\bigl(a_t\opt-x_{t-1}\bigr),\]
+because $f\ge0$. Solving the recursion from $x_0=0$ gives $x_T\ge\rho_{K,T}\opt$.
+
+\emph{The factor.} For $K=1$, $a_t=(1-1/T)^{t-1}$ and every term of the sum equals $(1-1/T)^{T-1}\ge1/e$. For the limit, let $\varepsilon\in(0,1)$ and $t\le(1-\varepsilon)T$. The mean of $\mathrm{Bin}(t-1,K/T)$ is at most $(1-\varepsilon)K$ and its variance at most $K$, so by Chebyshev's inequality $a_t\ge1-1/(\varepsilon^2K)$. The remaining $\varepsilon T+1$ slots contribute at most
+$\varepsilon+1/T$ to the sum with $a_t=1$, which is $1-(1-1/T)^T\ge1-1/e$. Thus $\rho_{K,T}\ge1-1/e-\varepsilon-1/T-1/(\varepsilon^2K)$; take $\varepsilon=K^{-1/3}$ and use $T\ge K$. The upper bound $\rho_{K,T}\le1-(1-1/T)^T\to 1-1/e$ is immediate.
+\end{proof}
+For $K=1,2,3,5,10$ the smallest value of $\rho_{K,T}$ over $K\le T\le400$ is $0.368$, $0.428$, $0.458$, $0.490$ and $0.527$. A factor above $1-1/e$ is impossible in polynomial time in general, even if drones are never lost, because the problem contains maximum coverage \citep{feige1998threshold}. Finding the best sortie is itself an orienteering problem. If \eqref{eq:budget} is solved within a factor $\alpha\le 1$ of its optimum, the same proof gives
+the factor $\frac\alpha T\sum_t(1-\frac\alpha T)^{T-t}a_t$.
+
+The team may also attach a cost $c$ to a lost drone, as a fraction of the value of finding the person. Weighting the gain in slot $t$ by $\beta_t=(1-1/T)^{T-t}$ gives a guarantee for the net value.
+\begin{proposition}\label{prop:cost}
+Let the policy maximise $\sum_\sigma\mu_\sigma(\beta_t\Delta_\sigma(S)-c\lambda_\sigma)$ subject to the constraint in \eqref{eq:budget}. For every adaptive policy with found mass $F^*$ and expected number of losses $\Lambda^*$, its found mass $F$ and expected losses $\Lambda$ satisfy $F-c\Lambda\ge\rho_{K,T}F^*-c\Lambda^*$.
+\end{proposition}
+\begin{proof}
+Put $\Phi_t=\beta_t\,\E f(S_t)-c\,\E(\text{losses up to }t)$, with $\beta_0=(1-1/T)^T$, so that $\Phi_0=0$ and $\Phi_T=F-c\Lambda$. As $\beta_{t-1}=(1-1/T)\beta_t$,
+\[\Phi_t-\Phi_{t-1}=\E\bigl[\beta_t(f(S_t)-f(S_{t-1}))-c\,(\text{loss in slot }t)\bigr]+\tfrac1T\beta_t\,\E f(S_{t-1}).\]
+As in the previous proof, now with the averaged sorties of the comparison policy, the first term is at least $\frac1T\E[\ind_{A_t}(\beta_t(F^*-f(S_{t-1}))-c\Lambda^*)]\ge\frac1T(a_t\beta_tF^*-\beta_t\E f(S_{t-1})-c\Lambda^*)$. Adding the second term and summing over $t$ gives the claim.
+\end{proof}
+
+\subsection{Why not one risk level for all flights}
+A \emph{level rule} fixes $\delta$ and flies in every slot the sortie with the largest gain among those with $\lambda_\sigma\le\delta$. A \emph{price rule} fixes $w$ and flies the sortie with the largest $\Delta_\sigma(S)-w\lambda_\sigma$.
+\begin{theorem}\label{thm:level}
+For every $m\ge2$ there is an instance with $K=1$ in which every level rule has value at most $3/m$, while a price rule has value at least $0.49$.
+\end{theorem}
+\begin{proof}
+Let $B=m^2$. For $i=1,\dots,m$ there are $n_i=B^{i-1}$ cells of type $i$, each with $q_i=1/(mn_i)$ and perfect detection. A cell of type $i$ can be searched by sorties with loss probability $\varphi_i=1/(2mn_i)$ or more: for every $x$ in a finite set $X\subset[\varphi_i,1]$ that contains $\varphi_1,\dots,\varphi_m$ where they are at least $\varphi_i$, there is a sortie with $\lambda=x$ and detection probability $1-\eta(1-x)$, for a small $\eta>0$. The extra
+risk buys a slightly longer look. Let $T$ be larger than twice the number of cells.
+
+\emph{Level rule.} The rule is constant in $\delta$ between elements of $X$, so let $\delta\in X$. If $\delta<\varphi_m$ nothing can be searched. Otherwise let $j$ be the smallest type with $\varphi_j\le\delta$. Types $1,\dots,j-1$ are never searched. Type $j$ contributes at most its total mass $1/m$. Every flight to an unsearched cell uses the full risk $\delta\ge\varphi_j$, because gain increases with $x$. The expected number of flights until the loss is therefore at most $1/\varphi_j=2mn_j$, and a flight to a type above $j$
+gains at most $q_{j+1}=1/(mBn_j)$, in total at most $2/B$. Second looks at searched cells gain at most $\eta$ in total. The value is at most $1/m+2/m^2+\eta\le 3/m$ for $m\ge2$ and $\eta$ small, as $1/m+2/m^2\le2/m$.
+
+\emph{Price rule.} Take $w=1$. For an unsearched cell of type $i$, raising $x$ by one unit adds gain $\eta q_i<w$, so the rule uses $x=\varphi_i$, and the net value $q_i(1-\eta(1-\varphi_i))-\varphi_i\ge q_i(\frac12-\eta)$ is positive. Searched cells have negative net value for small $\eta$. The rule thus searches every cell once with minimal risk. The drone survives all flights with probability at least $1-\sum_in_i\varphi_i=\frac12$, so the value is at least $\frac12(1-\eta)\ge0.49$.
+\end{proof}
+The reason is general. A level treats a flight that searches the best cell on the map and a flight that searches a poor one alike. A price lets the first take a risk that it refuses to the second. The budget in \eqref{eq:budget} avoids the problem because it holds in expectation, over a mixture of sorties, and not for each sortie.
+
+\section{Algorithm}\label{sec:algorithm}
+The budget policy spends evenly over the slots, which is safe but not efficient: a team should take more risk when the best cells are still unsearched, and when drones are plentiful relative to flights. We therefore compute the price from the future value of a drone. We call the method \emph{fleet pricing}.
+
+\paragraph{Price table.} The state of a mission is the number of drones, the number of slots and the looks made so far. We replace the looks by the found mass $m=f(S)$. For each of seven prices $w_j$ from 0 to 0.32 we simulate, before the first launch, a mean-field mission: in each of $T$ slots take the best sortie at price $w_j$, record its expected gain and loss probability, and add its expected looks. This yields
+functions $g_j(m)$ and $\lambda_j(m)$ by linear interpolation. Then
+\begin{equation}V(k,n,m)=\max\Bigl\{V(k,n-1,m),\ \max_j\bigl[g_j+(1-\lambda_j)V(k,n-1,m+g_j)+\lambda_jV(k-1,n-1,m+g_j)\bigr]\Bigr\},\end{equation}
+with $V=0$ when $k=0$ or $n=0$, is solved on a grid of 60 values of $m$. At a launch with $k$ drones, $n$ slots and found mass $m$, the price is
+\begin{equation}w=V(k,n-1,m)-V(k-1,n-1,m).\end{equation}
+In the last slot the price is zero.
+
+\paragraph{Turning back.} For a given route and price, the crew decides after each cell whether to go on. The gauge reads full at launch, but the usable capacity is uncertain: the true charge equals the reading minus an error $B$ that is fixed during the flight, and the energy used on each leg is random. As long as the drone flies, the readings carry no information about $B$ beyond the fact that the charge has not run out.
+The state (cells completed, reading) is therefore sufficient, and the posterior of $B$ is the prior restricted to values below the reading. Backward induction over the route gives the best decision at every reading, and with it the exact expected gain and loss probability of the sortie, up to the grid. A drone that is unlikely to get home has little to lose, so in principle the rule can tell it to go on at low readings. In \shapecases{} route stages that we inspected the
+rule was always a single level below which the drone turns back.
+
+\paragraph{Routes.} Cells are scored by gain minus price times hazard. For eight combinations of an energy budget and a return requirement we build a route by insertion with local search, evaluate each by the backward induction, and improve the best by removing and reinserting parts. Half of the combinations do not require energy for the way home. These one-way routes win when the price is low, and the turn-back rule still brings the drone home when that is better.
+
+\section{Experimental design}\label{sec:design}
+\paragraph{Incidents.} We use the public data of missing-person incidents in Yosemite National Park from 2000 to 2010 \citep{doherty2011georeferencing,doherty2014analysis}, and keep the 213 incidents for which both the initial planning point and the place where the person was found are recorded. Launches are made from the planning point. For each incident the prior is estimated from the incidents of the other years: a kernel estimate of the
+logarithm of the distance, with uniform bearing, on cells of 250\,m within 5\,km. The prior mass on the map is about 0.82, and 178 of the 213 persons were found inside it.
+\paragraph{Drones.} A full battery corresponds to 15\,km of cruise, and sweeping a cell costs 8.3\% of it. Energy per leg has a coefficient of variation of 0.10, and the capacity error a standard deviation of 5\% of the battery. These are deliberately more pessimistic than what we find in the public energy logs of a delivery quadcopter \citep{rodrigues2021inflight}: for 200 flights, given speed and payload, the cruise
+power differs between flights by 4.0\% and within flights by 2.4\%, and energy use inferred from battery voltage has a persistent error of 1.9\% of the battery. We vary these values in Section~\ref{sec:sens}. A look detects the person with probability 0.80, 0.59 or 0.33 in clear air, haze and fog, with prior 0.5, 0.3 and 0.2.
+\paragraph{Hazard.} A sweep of cell $v$ destroys the drone with probability $h_v$, from a smooth lognormal random field, a new one for each incident, and transit with probability 0.001 per km. We found no public data on drone losses in search operations, so the level is a scenario and not an estimate: \emph{none} ($h_v=0$), \emph{base} (mean 0.4\%), \emph{high} (mean 1.2\%), and \emph{uneven} (mean about 1.2\% with a heavier tail). A sortie sweeps
+up to ten cells. Fleet sizes are 1, 2 and 4, with 6 or 12 slots.
+\paragraph{Compared methods.} All methods use the same simulator, the same random numbers and the same knowledge of the prior and the hazard. \emph{Random keys}: our implementation of the approach of \citet{dantas2026maximizing}, a biased random-key genetic algorithm with simulated annealing that maximises detection probability and is run again after each sortie, in two versions, with a battery reserve for the return and with open routes as in
+the paper. \emph{Survival}: orienteering under a bound on the survival probability of each flight, following \citet{jorgensen2018team}. \emph{Risk level}: our own route search and turn-back rule with a bound on the loss probability of each flight, in the spirit of \citet{shi2022risk}. \emph{Reserve}: our route search with a fixed battery reserve. Each has one parameter. We select it separately for each setting on the
+incidents of the other half of the years (even or odd), which favours these methods, since fleet pricing has no tuned parameter.
+We also report ablations of our method: the budget policy with $k/n$ in place of $K/T$, a constant price (tuned), and a simple rule that we derived from the price, \emph{spare drone}: ignore the return whenever at least as many drones as slots are left, and otherwise keep a tuned reserve.
+\paragraph{Measures.} The main measure is the found mass $f(S_T)$, the probability of finding the person under the prior. The second is the probability of detection at the recorded find location, which does not rely on the prior being right. Intervals are 95\% bootstrap intervals over incidents. The settings, methods and measures were fixed before the main run. Earlier trials on some of the same incidents with other hazard fields
+shaped the design; in the first of them, without one-way routes, fleet pricing did not beat a tuned reserve.
+
+\section{Results}\label{sec:results}
+\input{results}
+
+\section{Discussion}\label{sec:discussion}
+\input{discussion}
+
+\section*{Data and code availability}
+The incident data are published by the Yosemite Search and Rescue Georeferencing Project under CC BY-NC-SA 4.0, and the energy logs by Carnegie Mellon University (doi 10.1184/R1/12683453) under CC BY 4.0. Code, derived data and outcomes are available from the author on request.
+\section*{Declarations}
+\textbf{Funding.} None. \textbf{Conflict of interest.} The author declares none. \textbf{Ethics.} The study uses published, anonymised records; no person was contacted. \textbf{Author contributions.} Q.-V.\ Dang is the sole author.
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
