@@ -122,7 +122,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 plt.rcParams.update({"font.size": 8, "font.family": "serif", "pdf.fonttype": 42})
 KIND = {"Everything": ("#444444", "s", ["broadcast", "all_docs"]),
-        "Edge pruning": ("#b35806", "D", ["edge_static", "edge_adaptive"]),
+        "Edge selection": ("#b35806", "D", ["edge_static", "edge_adaptive"]),
         "Shared set": ("#c51b7d", "v", ["shared_ce_k3"]),
         "Router": ("#1b7837", "^", ["rcr_256", "rcr_512"]),
         "Per receiver, cross-encoder": ("#2166ac", "o", ["pr_ce_k1", "pr_ce_k2", "pr_ce_k3"]),
@@ -134,7 +134,7 @@ for i, s in enumerate(("indep", "team")):
             xy = sorted((total(E[s, m]["arms"][a]), 100 * E[s, m]["arms"][a]["accuracy"])
                         for a in arms if a in E[s, m]["arms"])
             if xy:
-                ax[i, j].plot(*zip(*xy), marker=mk, color=col, lw=0.8 if lab != "Edge pruning" else 0, ms=6 if mk == "*" else 4.5, label=lab)
+                ax[i, j].plot(*zip(*xy), marker=mk, color=col, lw=0.8 if lab != "Edge selection" else 0, ms=6 if mk == "*" else 4.5, label=lab)
         ax[i, j].set_xscale("log")
         ax[i, j].set_xticks([300, 1000, 3000, 10000], ["300", "1k", "3k", "10k"])
         ax[i, j].minorticks_off()
