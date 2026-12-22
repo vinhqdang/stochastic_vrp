@@ -130,10 +130,11 @@ NO code, instances, or results with papers 1–3 (same separation
 argument as paper 3) — all ECLAIR code stays inside `papers/eclair/`.
 Spec: `papers/eclair/PROJECT.md`; adoption record: `RESEARCH_LOG.md`.
 
-### Paper 6 — PARCEL (papers/parcel/, REJECTED at AAMAS 2027 on 2026-12-22 — open, in revision for IJCAI 2027)
+### Paper 6 — PARCEL (papers/parcel/, REJECTED at AAMAS 2027 on 2026-12-22 — open, being extended for JAAMAS)
 
-**Current target: IJCAI 2027** (abstract 4 Jan, paper 11 Jan 2027 AoE). Plan and
-per-review status: `papers/parcel/ijcai/REVISION_PLAN.md`. The influence-maximization
+**Current target: JAAMAS** (Autonomous Agents and Multi-Agent Systems, Springer; no deadline;
+IJCAI 2027 considered and dropped). Plan: `papers/parcel/jaamas/EXTENSION_PLAN.md`; AAMAS review
+checklist: `papers/parcel/ijcai/REVISION_PLAN.md`. The influence-maximization
 framing described below is dropped in the new version.
 
 *Price-Aware Relay of Context over Endogenous Links.* Target:
@@ -310,7 +311,7 @@ Code self-contained in the paper directory; see its STATUS.md.
   earlier at INFORMS J. Computing and rejected at MCAP — `submission_ijoc/` and `manuscript/`
   are that record).
 - `papers/parcel/` — paper 6 (PARCEL), **rejected at AAMAS 2027 (2026-12-22), open**;
-  IJCAI 2027 version in `ijcai/` (see its STATUS.md). Self-contained.
+  journal extension for JAAMAS in `jaamas/` (see its STATUS.md). Self-contained.
 - `papers/transvrp/` — paper 10 (TRANSVRP), **under review at Operations Research Letters,
   frozen** (short theory note in `orl/`, submitted 2026-12-11; the original paper was
   desk-rejected at TR Part C and Computers & Industrial Engineering); see its STATUS.md.
@@ -321,7 +322,7 @@ Code self-contained in the paper directory; see its STATUS.md.
   frozen mid-session the moment the author submits it. As of now
   papers 1 (BATON, published; closed), 10 (TRANSVRP, ORL), 3, 7 (QUASAR, Discover Quantum Science), 8
   (RARECERT, Queueing Systems) and 9 (SORTIE, EJOR) are closed to edits while
-  under review, paper 4 is abandoned, paper 11 (PICKCAST) is stopped, paper 5 (ECLAIR) is **under review at Constraints (SI LLM-Solve), frozen**, paper 2 (TEMPO) is **under review at Transportation Research Interdisciplinary Perspectives (submitted 2026-12-14), frozen**, paper 6 (PARCEL) is **open** (IJCAI 2027 revision), and *informative pickup routing* (desk-rejected at OR Spectrum 2026-12-18) is **open** for the sequential extension (`EXTENSION_PLAN.md`, `SEQ_MODEL.md`).
+  under review, paper 4 is abandoned, paper 11 (PICKCAST) is stopped, paper 5 (ECLAIR) is **under review at Constraints (SI LLM-Solve), frozen**, paper 2 (TEMPO) is **under review at Transportation Research Interdisciplinary Perspectives (submitted 2026-12-14), frozen**, paper 6 (PARCEL) is **open** (JAAMAS extension), and *informative pickup routing* (desk-rejected at OR Spectrum 2026-12-18) is **open** for the sequential extension (`EXTENSION_PLAN.md`, `SEQ_MODEL.md`).
   Manuscript files are named after the paper (`rarecert.tex`, `quasar.tex`,
   `eclair.tex`, `parcel.tex`), never `main.*`.
 - **Adding a new paper:** create `papers/<shortname>/` holding the

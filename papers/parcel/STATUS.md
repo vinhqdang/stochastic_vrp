@@ -4,25 +4,25 @@
   Endogenous Links — budget-constrained information dissemination in
   multi-agent LLM systems when utility is neither monotone nor
   submodular.
-- **Venue:** **IJCAI 2027** main track (Kyoto, 7–13 Aug 2027). Abstract
-  4 Jan 2027 AoE (5 Jan 18:59 GMT+7); full paper 11 Jan 2027 AoE (12 Jan
-  18:59 GMT+7).
-- **State:** **OPEN, in revision for IJCAI 2027.** Rejected at AAMAS 2027 on
+- **Venue:** *Autonomous Agents and Multi-Agent Systems* (JAAMAS, Springer),
+  regular article, subscription route (no fee). No deadline.
+- **State:** **OPEN, being extended for JAAMAS.** Rejected at AAMAS 2027 on
   2026-12-22 (submission 106; final scores 6/7, 5/5, 5/4; not recommended for
-  Findings; `reviews/aamas_decision_2026-12-22.md`).
-- **Where the work is:** `ijcai/REVISION_PLAN.md` (venue rules, every review
-  point and its status), `ijcai/THEORY_V2.md`, `ijcai/EXPERIMENT_SPEC.md`,
-  `ijcai/PREREGISTRATION.md`, `ijcai/parcel_ijcai.tex` (structure, statements,
-  tables; the author writes the prose, as the venue's policy requires).
+  Findings; `reviews/aamas_decision_2026-12-22.md`). IJCAI 2027 was considered
+  and dropped the same day.
+- **Where the work is:** `jaamas/EXTENSION_PLAN.md` (venue rules, work list).
+  Shared material written before the change of venue stays in `ijcai/`:
+  `THEORY_V2.md`, `EXPERIMENT_SPEC.md`, `PREREGISTRATION.md` (unchanged, still
+  in force) and the per-review checklist in `REVISION_PLAN.md`.
+  `ijcai/parcel_ijcai.tex` is a superseded skeleton.
 - **AAMAS record, do not edit:** `parcel.tex`, `rebuttal/`,
-  `supplementary_material/`. `rebuttal/NEW_RESULTS.md` has the
-  rebuttal-phase results; corrections to the posted wording are at the end of
-  the revision plan.
+  `supplementary_material/`.
 
 | Venue | Submitted | Outcome |
 |---|---|---|
 | AAMAS 2027 | Sept 2026 | rejected 2026-12-22 |
-| IJCAI 2027 | due 11 Jan 2027 AoE | in preparation |
+| IJCAI 2027 | not submitted | dropped 2026-12-22 |
+| JAAMAS | in preparation | |
 
 Everything below this line is the AAMAS-era log.
 
