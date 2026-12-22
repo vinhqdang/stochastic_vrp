@@ -36,6 +36,8 @@ def one(n,T,K):
     for t in range(1,T+1):
         for k in range(1,K+1):U[k,t]=np.max([U[k,t-1]]+[G+(1-L)*np.interp(M+G,M,U[k,t-1])+L*np.interp(M+G,M,U[k-1,t-1]) for G,L in P],0)
     price=run(lambda c,k,t:best(c,max(0,np.interp(m(c),M,U[k,t-1])-np.interp(m(c),M,U[k-1,t-1]))))
+    def after(c,k,t):   # price read after the gain of the sortie, as in FleetPrice
+        a=m(c);G=g(c);up1=np.interp(a+G,M,U[k,t-1]);w=np.maximum(0,up1-np.interp(a+G,M,U[k-1,t-1]));s=G-w*lam+up1;i=int(s.argmax());return i if s[i]>np.interp(a,M,U[k,t-1]) else None
     def budget(c,k,t,b=None):
         b=min(1,k/t) if b is None else b;G=g(c);ok=[i for i in range(n) if lam[i]<=b];o=(max(((G[i],i) for i in ok),default=(0,None)));r=(o[0],o[1],o[1],1.)
         for i in range(n):
@@ -49,8 +51,8 @@ def one(n,T,K):
         def f(c,k,t):
             ok=np.where(lam<=d)[0];return int(ok[g(c)[ok].argmax()]) if len(ok) else None
         return run(f)
-    o=V(Z,K,T);return price/o,run(budget)/o,run(lambda c,k,t:budget(c,k,t,K/T))/o,max(level(d) for d in lam)/o,max(run(lambda c,k,t,w=w:best(c,w)) for w in LV)/o,run(lambda c,k,t:best(c,0.))/o
+    o=V(Z,K,T);return run(after)/o,price/o,run(budget)/o,run(lambda c,k,t:budget(c,k,t,K/T))/o,max(level(d) for d in lam)/o,max(run(lambda c,k,t,w=w:best(c,w)) for w in LV)/o,run(lambda c,k,t:best(c,0.))/o
 if __name__=='__main__':
     for K in(1,2,3):
         for T in(4,8):
-            a=np.array([one(4,T,K) for _ in range(60)]);print(f'K={K} T={T} guarantee {rho(K,T):.3f} | mean and worst share of the optimum:',*(f'{n} {x:.3f}/{y:.3f}' for n,x,y in zip(('table price','budget k/n','budget K/T','best level','best constant price','no price'),a.mean(0),a.min(0))),sep='  ',flush=True)
+            a=np.array([one(4,T,K) for _ in range(60)]);print(f'K={K} T={T} guarantee {rho(K,T):.3f} | mean and worst share of the optimum:',*(f'{n} {x:.3f}/{y:.3f}' for n,x,y in zip(('table price','price before gain','budget k/n','budget K/T','best level','best constant price','no price'),a.mean(0),a.min(0))),sep='  ',flush=True)

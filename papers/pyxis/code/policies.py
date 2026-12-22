@@ -34,8 +34,10 @@ def _nonempty(s: Sortie):
 # --------------------------------------------------------------------------- #
 class FleetPrice:
     def __init__(self, inst: Instance, nsim: int = 200, ngrid: int = 60,
-                 every: int = 99, seed: int = 0, factor: float = 1.0):
+                 every: int = 99, seed: int = 0, factor: float = 1.0, cost: float = 0.0, before: bool = False):
         self.inst = inst
+        self.cost = float(cost)                      # value of a lost drone, in units of P(find)
+        self.before = before                         # True: first design, price read before the gain of the sortie
         self.nsim = nsim
         self.ngrid = ngrid
         self.every = every                           # 99: value table computed once, before the first launch
@@ -86,21 +88,27 @@ class FleetPrice:
 
     def _recompute(self, looks, kmax, T):
         inst = self.inst
-        key = (T, kmax, self.seed)
+        key = (T, kmax, self.seed, self.cost)
         fresh = not np.any(looks)
         cache = inst.__dict__.setdefault('_vcache', {})
         if fresh and key in cache:
-            self._V, self._M, self._n_rec, self._kmax = cache[key]
+            self._V, self._M, self._n_rec, self._kmax, self._G, self._L = cache[key]
             return
         Qtot = inst.mass
         M = np.linspace(0.0, Qtot, self.ngrid)
         nl = LEVELS.size
         G = np.zeros((nl, self.ngrid))
         Lg = np.zeros((nl, self.ngrid))
-        for j, w in enumerate(LEVELS):
-            ms, gs, ls = self._path(looks, float(w), T, _seed(self.seed, j, T))
+        pk = ('paths', T, self.seed)
+        paths = cache.get(pk) if fresh else None     # the paths do not depend on the fleet size or the cost
+        if paths is None:
+            paths = [self._path(looks, float(w), T, _seed(self.seed, j, T)) for j, w in enumerate(LEVELS)]
+            if fresh:
+                cache[pk] = paths
+        for j, (ms, gs, ls) in enumerate(paths):
             G[j], Lg[j] = self._eval(ms, gs, ls, Qtot, M)
         V = np.zeros((kmax + 1, T + 1, self.ngrid))
+        C = self.cost * (1.0 - M)                    # a loss is paid only if the person is not yet found
         for n in range(1, T + 1):
             for k in range(1, kmax + 1):
                 prev = V[k, n - 1]
@@ -110,15 +118,16 @@ class FleetPrice:
                     m2 = np.minimum(M + G[j], Qtot)
                     vk = np.interp(m2, M, prev)
                     vk1 = np.interp(m2, M, prevk)
-                    cand = G[j] + (1.0 - Lg[j]) * vk + Lg[j] * vk1
+                    cand = G[j] + (1.0 - Lg[j]) * vk + Lg[j] * (vk1 - C)
                     best = np.maximum(best, cand)
                 V[k, n] = best
         self._V = V
         self._M = M
+        self._G, self._L = G, Lg
         self._n_rec = T
         self._kmax = kmax
         if fresh:
-            cache[key] = (V, M, T, kmax)
+            cache[key] = (V, M, T, kmax, G, Lg)
 
     def plan(self, looks, k, n):
         if k <= 0 or n <= 0:
@@ -126,11 +135,33 @@ class FleetPrice:
         if self._V is None or self._n_rec - n >= self.every or k > self._kmax:
             self._recompute(looks, k, n)
         m = found_mass(self.inst, looks)
-        vk = np.interp(m, self._M, self._V[k, n - 1])
-        vk1 = np.interp(m, self._M, self._V[k - 1, n - 1])
-        w = self.factor * max(0.0, float(vk - vk1))
-        sr = best_sortie(self.inst, looks, w, _seed(self.seed, n, k))
-        return _nonempty(sr)
+        if self.before:
+            return _nonempty(best_sortie(self.inst, looks, self.factor * self._price(k, n, m, 0.0), _seed(self.seed, n, k)))
+        # the drone is worth what it can still find after this sortie: price at m + gain
+        M, V = self._M, self._V
+        g = np.array([np.interp(m, M, x) for x in self._G])
+        l = np.array([np.interp(m, M, x) for x in self._L])
+        w = self._price(k, n, m, g)
+        a = np.interp(m + g, M, V[k, n - 1])
+        j = int(np.argmax(g - l * w + a))
+        best = None
+        for gain in (float(g[j]), None):
+            gain = best[1].gain if gain is None else gain
+            w = self.factor * float(self._price(k, n, m, gain))
+            sr = best_sortie(self.inst, looks, w, _seed(self.seed, n, k))
+            v = self._total(k, n, m, sr)
+            if best is None or v > best[0]:
+                best = (v, sr)
+        return _nonempty(best[1])
+
+    def _price(self, k, n, m, gain):
+        """fall in the value of the mission when one drone is lost in a sortie with this gain"""
+        M, V = self._M, self._V
+        return np.maximum(0.0, np.interp(m + gain, M, V[k, n - 1]) - np.interp(m + gain, M, V[k - 1, n - 1])) + self.cost * (1.0 - m)
+
+    def _total(self, k, n, m, sr):
+        g, l = (sr.gain, sr.loss) if sr.route.size else (0.0, 0.0)
+        return g - l * float(self._price(k, n, m, g)) + float(np.interp(m + g, self._M, self._V[k, n - 1]))
 
 
 # --------------------------------------------------------------------------- #
@@ -430,3 +461,25 @@ class ReplanPrice(FleetPrice):
 class ScaledPrice(FleetPrice):
     def __init__(self, inst, factor):
         super().__init__(inst, factor=factor)
+
+
+class CostPrice(FleetPrice):
+    """fleet pricing when a lost drone also costs c, in units of the probability of a find"""
+    def __init__(self, inst, c):
+        super().__init__(inst, cost=c)
+
+
+class OldPrice(FleetPrice):
+    """first design: price read at the found mass before the sortie"""
+    def __init__(self, inst):
+        super().__init__(inst, before=True)
+
+
+class Survival5(Survival):
+    def __init__(self, inst, ps):
+        super().__init__(inst, ps, 5.0)
+
+
+class Survival2(Survival):
+    def __init__(self, inst, ps):
+        super().__init__(inst, ps, 2.5)
