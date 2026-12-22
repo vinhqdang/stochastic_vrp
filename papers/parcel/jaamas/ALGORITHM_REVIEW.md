@@ -50,3 +50,33 @@ The candidate is dropped if either fails:
   on UNKNOWN, in accuracy at no more tokens, with an interval that excludes zero on pooled models.
 
 Baselines that a referee will ask for: Stop-RAG or TASR as a stopping rule, ReAgent-style verification, one-way escalation.
+
+## Outcome (22 December 2026): gain gate failed, candidate dropped
+
+MuSiQue development chains, exact match of the final answer, about 3.5 agents per chain.
+Prototype code was a scratch script and is not kept in the repository.
+
+| Policy | Gemma (120 chains) | tokens | Gemini (60 chains) | tokens |
+|---|---|---|---|---|
+| 2 paragraphs per agent | 48.3 | 1,225 | 56.7 | 1,148 |
+| 20 paragraphs per agent | 48.3 | 9,359 | 58.3 | 9,081 |
+| one-way escalation on UNKNOWN (known idea) | 48.3 | 3,543 | 61.7 | 2,436 |
+| search with going back (candidate) | 39.2 | 4,603 | 56.7 | 3,048 |
+| labelled evidence | 62.5 | 743 | 65.0 | 676 |
+
+- Candidate minus escalation: Gemma -9.2 points [-15.0, -3.3], Gemini -5.0 [-11.7, 0.0].
+- The prototype returned UNKNOWN when its search ran out, where escalation passes UNKNOWN on. That is a flaw of the
+  prototype, but not the reason for the result: taking, for every chain, the better of the two answers gives
+  49.2 (Gemma) and 61.7 (Gemini), so going back rescues at most one chain in 180.
+- The prototype used fixed success probabilities. The belief update was not built, because the bound above leaves no room for it
+  with this set of moves.
+- Llama was not run for the gain gate.
+
+Why there is no room (signal test, partial: 143 of 360 chains, three models):
+
+- With the right upstream answer, the labelled paragraph is in the top 5 for 98.9% of dependent sub-questions (n = 283).
+  Ranking is not the bottleneck once the chain is right.
+- With the right upstream answer and the labelled paragraph present, agents still abstain in 20.0% of cases (n = 280). In a
+  hand look at 14 abstentions with the evidence present, several labelled paragraphs do not state the answer (for example the place of birth of
+  Silvio Berlusconi, whose paragraph is about a daughter born in Milan). Part of the abstention is label noise.
+- The next agent abstains in 44.0% of cases after a wrong upstream answer (n = 50) and in 33.7% after a right one (n = 163): a weak signal.
