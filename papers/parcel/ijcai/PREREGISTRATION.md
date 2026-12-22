@@ -32,3 +32,20 @@ the completed prefix is analysed and its size reported. No interim testing
 changes the design.
 
 All other comparisons are secondary and labelled so.
+
+## Amendment 1, 2026-12-22, before any call on the evaluation data
+
+Paid API access became available, so the models are now served through
+OpenRouter with a pinned provider and no fallback:
+
+| Role | Model | Provider | Reasoning |
+|---|---|---|---|
+| main | `google/gemma-4-31b-it` | `parasail/fp8` | off |
+| replication | `meta-llama/llama-3.3-70b-instruct` | `deepinfra/turbo` (fp8) | none |
+| replication | `google/gemini-3.5-flash-lite` | `google-ai-studio` | off, if the provider accepts the setting |
+
+Hypotheses, primary arm, statistics and instance lists are unchanged. H1–H4 are
+decided on the main model. Each replication model is analysed in the same way,
+with its own Holm correction, and reported whatever it shows. The three models
+are not pooled. If a pinned provider becomes unavailable, the switch is recorded
+here and affected arms are rerun in full, so that no comparison mixes providers.
