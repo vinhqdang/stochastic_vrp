@@ -53,3 +53,15 @@ The checker is the recorded score, which is unrealistic for multiple choice. The
 Theory targets if it passes: hardness; an approximation bound for a greedy start schedule with correlated failures; a bound on what either extreme (all at once, one at a time) can lose.
 
 Code: `../code/trigger/`. Data: `withmartian/routerbench`, `CARROT-LLM-Routing/SPROUT` (Hugging Face).
+
+## Rules for the real-time check (written before the full run)
+
+- Tasks: LeetCodeDataset (Hugging Face), 228 test problems and the 180 most recent medium or hard training problems, 408 in all. Checker: the test code of the data set, in a sandbox.
+- Agents: 9 models through OpenRouter, one streamed call each per task. Response time, tokens and billed cost are recorded. A pilot of 10 tasks (USD 0.15) was used only to set prices and
+  deadlines; Gemini 3.6 Flash was replaced by GPT-6.1 Terra after it because it would have exceeded the budget of USD 5.
+- Deadlines: 5, 10 and 20 s. Success targets: 80, 90 and 95% of what all agents together solve by the deadline. Nine cells.
+- Rules compared, all fitted by the same local search on one half of the tasks and scored on the other: all at once (best subset), one at a time (best order), one common patience, own patience per agent (ours).
+- Cost of a cancelled call: input tokens in full, output in proportion to elapsed time. Second scenario: cancelled calls are billed in full.
+- Measure: cost at equal success, read from the frontier obtained by varying the value of a solved task; ours against the cheapest rival in each cell, averaged over the cells.
+  Interval: bootstrap over tasks with a new split and refitting each time.
+- Pass: mean saving of at least 10% and an interval above zero.
