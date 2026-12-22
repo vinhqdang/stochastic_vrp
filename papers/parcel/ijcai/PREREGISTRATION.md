@@ -62,3 +62,19 @@ here and affected arms are rerun in full, so that no comparison mixes providers.
   are the meaningful edge baselines.
 - Each comparison uses the instances complete for its two arms.
 - Failed calls are retried by resuming the run at most three times.
+
+## Amendment 3, 2026-12-22, key-value sharing, before any run of it on the evaluation data
+
+Added after H1–H4 were evaluated, so this part is secondary. It does not change H1–H4.
+
+- `code/kv_sharing.py`: KVComm (arXiv 2510.03346) reimplemented from the paper, not the authors'
+  code. Sender and receiver are the same model, Llama 3.2 3B Instruct (`unsloth/Llama-3.2-3B-Instruct`,
+  a mirror of the official weights), one T4 GPU, fp16, greedy decoding, at most 160 new tokens.
+- Data: the 182 receivers of the independent setting, with the paragraph sets recorded in the main run.
+- Arms: nothing; text of all 20, of CE top 2, of the shared top 3, of the labelled paragraph; key-value
+  pairs of all 20 paragraphs at 30, 50 and 70% of the layers; of CE top 2 at 50 and 70%.
+- Layers: the paper's attention score (alpha = 1 for Llama), 8 calibration receivers from MuSiQue train.
+- Open detail of the paper: whether receiver positions start after the context or at 0. Chosen on 32
+  other train receivers: higher accuracy at 70% of the layers; if tied, at 100%; if tied, after the context.
+- Comparisons: KV all 70% vs text CE top 2; KV all 70% vs text all; KV CE top 2 70% vs text CE top 2.
+  Instance-level bootstrap and sign-flip test as before; no correction. Reported whatever they show.

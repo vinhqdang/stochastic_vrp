@@ -123,9 +123,9 @@ def main(payload, out, split):
         off = os.environ.get("KV_OFFSET", "1") == "1"
         arms = {"none": lambda r: kv.run("(no documents provided)\n\n" + r["question"]),
                 "text_all": text("all"), "text_oracle": text("oracle")}
-        arms |= {f"text_{a}": text(a) for a in ("pr_ce_k1", "pr_ce_k2", "shared_ce_k3")}
+        arms |= {f"text_{a}": text(a) for a in ("pr_ce_k2", "shared_ce_k3")}
         arms |= {f"kv_all_{r}": share("all", r, off) for r in (.3, .5, .7)}
-        arms |= {f"kv_pr_ce_k2_{r}": share("pr_ce_k2", r, off) for r in (.3, .5, .7)}
+        arms |= {f"kv_pr_ce_k2_{r}": share("pr_ce_k2", r, off) for r in (.5, .7)}
     done = {(x["id"], x["agent"], x["arm"]) for x in map(json.loads, open(out))} if os.path.exists(out) else set()
     t0 = time.time()
     with open(out, "a") as fh:
