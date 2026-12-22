@@ -1,0 +1,176 @@
+{
+  "gemma": {
+    "all_docs": {
+      "n": 120,
+      "all_gold": 1.0,
+      "acc_all_gold": 0.4,
+      "acc_missing": null,
+      "upstream_unknown": 0.5166666666666667
+    },
+    "edge_adaptive": {
+      "n": 120,
+      "all_gold": 0.65,
+      "acc_all_gold": 0.5128205128205128,
+      "acc_missing": 0.14285714285714285,
+      "upstream_unknown": 0.5
+    },
+    "shared_ce_k3": {
+      "n": 120,
+      "all_gold": 0.058333333333333334,
+      "acc_all_gold": 1.0,
+      "acc_missing": 0.10619469026548672,
+      "upstream_unknown": 0.6833333333333333
+    },
+    "rcr_256": {
+      "n": 120,
+      "all_gold": 0.35833333333333334,
+      "acc_all_gold": 0.4418604651162791,
+      "acc_missing": 0.14285714285714285,
+      "upstream_unknown": 0.65
+    },
+    "rcr_512": {
+      "n": 120,
+      "all_gold": 0.6166666666666667,
+      "acc_all_gold": 0.5,
+      "acc_missing": 0.1956521739130435,
+      "upstream_unknown": 0.5333333333333333
+    },
+    "pr_ce_k1": {
+      "n": 120,
+      "all_gold": 0.4166666666666667,
+      "acc_all_gold": 0.68,
+      "acc_missing": 0.14285714285714285,
+      "upstream_unknown": 0.5333333333333333
+    },
+    "pr_ce_k2": {
+      "n": 120,
+      "all_gold": 0.55,
+      "acc_all_gold": 0.5454545454545454,
+      "acc_missing": 0.07407407407407407,
+      "upstream_unknown": 0.5583333333333333
+    },
+    "oracle": {
+      "n": 120,
+      "all_gold": 1.0,
+      "acc_all_gold": 0.5416666666666666,
+      "acc_missing": null,
+      "upstream_unknown": 0.48333333333333334
+    }
+  },
+  "llama": {
+    "all_docs": {
+      "n": 120,
+      "all_gold": 1.0,
+      "acc_all_gold": 0.4,
+      "acc_missing": null,
+      "upstream_unknown": 0.35833333333333334
+    },
+    "edge_adaptive": {
+      "n": 120,
+      "all_gold": 0.6833333333333333,
+      "acc_all_gold": 0.5121951219512195,
+      "acc_missing": 0.10526315789473684,
+      "upstream_unknown": 0.36666666666666664
+    },
+    "shared_ce_k3": {
+      "n": 120,
+      "all_gold": 0.058333333333333334,
+      "acc_all_gold": 0.8571428571428571,
+      "acc_missing": 0.07964601769911504,
+      "upstream_unknown": 0.55
+    },
+    "rcr_256": {
+      "n": 120,
+      "all_gold": 0.3333333333333333,
+      "acc_all_gold": 0.55,
+      "acc_missing": 0.1,
+      "upstream_unknown": 0.5833333333333334
+    },
+    "rcr_512": {
+      "n": 120,
+      "all_gold": 0.6,
+      "acc_all_gold": 0.5,
+      "acc_missing": 0.125,
+      "upstream_unknown": 0.4083333333333333
+    },
+    "pr_ce_k1": {
+      "n": 120,
+      "all_gold": 0.44166666666666665,
+      "acc_all_gold": 0.5849056603773585,
+      "acc_missing": 0.08955223880597014,
+      "upstream_unknown": 0.4583333333333333
+    },
+    "pr_ce_k2": {
+      "n": 120,
+      "all_gold": 0.5583333333333333,
+      "acc_all_gold": 0.5373134328358209,
+      "acc_missing": 0.07547169811320754,
+      "upstream_unknown": 0.425
+    },
+    "oracle": {
+      "n": 120,
+      "all_gold": 1.0,
+      "acc_all_gold": 0.5833333333333334,
+      "acc_missing": null,
+      "upstream_unknown": 0.35833333333333334
+    }
+  },
+  "gemini": {
+    "all_docs": {
+      "n": 120,
+      "all_gold": 1.0,
+      "acc_all_gold": 0.475,
+      "acc_missing": null,
+      "upstream_unknown": 0.36666666666666664
+    },
+    "edge_adaptive": {
+      "n": 120,
+      "all_gold": 0.6666666666666666,
+      "acc_all_gold": 0.5,
+      "acc_missing": 0.15,
+      "upstream_unknown": 0.38333333333333336
+    },
+    "shared_ce_k3": {
+      "n": 120,
+      "all_gold": 0.058333333333333334,
+      "acc_all_gold": 1.0,
+      "acc_missing": 0.11504424778761062,
+      "upstream_unknown": 0.5833333333333334
+    },
+    "rcr_256": {
+      "n": 120,
+      "all_gold": 0.38333333333333336,
+      "acc_all_gold": 0.6086956521739131,
+      "acc_missing": 0.13513513513513514,
+      "upstream_unknown": 0.4583333333333333
+    },
+    "rcr_512": {
+      "n": 120,
+      "all_gold": 0.6416666666666667,
+      "acc_all_gold": 0.5194805194805194,
+      "acc_missing": 0.16279069767441862,
+      "upstream_unknown": 0.425
+    },
+    "pr_ce_k1": {
+      "n": 120,
+      "all_gold": 0.4666666666666667,
+      "acc_all_gold": 0.8214285714285714,
+      "acc_missing": 0.1875,
+      "upstream_unknown": 0.2833333333333333
+    },
+    "pr_ce_k2": {
+      "n": 120,
+      "all_gold": 0.55,
+      "acc_all_gold": 0.7272727272727273,
+      "acc_missing": 0.018518518518518517,
+      "upstream_unknown": 0.39166666666666666
+    },
+    "oracle": {
+      "n": 120,
+      "all_gold": 1.0,
+      "acc_all_gold": 0.6416666666666667,
+      "acc_missing": null,
+      "upstream_unknown": 0.25833333333333336
+    }
+  }
+}
