@@ -136,3 +136,14 @@ recorded pr_ce_k2.
 Llama 3.3 70B and Gemini are replications. The bill is reported in full-price token equivalents at
 g = 1, 0.5 and 0.1, computed from the prompts, together with the cached tokens that providers report.
 Agent 5 is excluded from the bill. All results are reported, whatever their direction.
+
+## Amendment 6, 2026-12-22, after 20 development instances of 2Wiki, before any call on its evaluation set
+
+- Scoring: the gold country is sometimes an adjective and sometimes a name ("Italian", "America"). A
+  prediction is correct if it contains any form of the same country in a fixed table (`wiki2.COUNTRY`).
+- What the development set showed (Gemma, 20 instances, agents 3–4): all_docs and grow_k2 0.95,
+  pr_ce_k2 0.90, shared_cov_g10 0.75, shared_cov_g50 0.18. H5 is therefore close to certain: a set
+  fixed in advance cannot name the directors. It is kept because it was announced.
+- This suggests that the gain comes from selecting after the earlier answers are known, not from
+  separate contexts. Added secondary comparisons on both benchmarks: grow_k2 - shared_cov_g10
+  (effect of timing) and pr_ce_k2 - grow_k2 (effect of separate contexts).

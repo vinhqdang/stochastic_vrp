@@ -7,6 +7,9 @@ Two settings, one runner:
   team   k dependent agents answer the sub-questions in order; '#j' is
          replaced by agent j's answer. The 20 paragraphs are dealt at random
          to the k agents; an arm decides which paragraphs agent j sees.
+  wiki   2WikiMultihopQA bridge_comparison (wiki2.py): agents 1-2 find each
+         film's director, agents 3-4 the relation of each director, and
+         agent 5 (decide, no documents) answers from the four answers alone.
 
 Eval instances come from the MuSiQue VALIDATION split (reserved for the
 pre-registered run). --split dev draws from the TRAIN split pool that
@@ -50,6 +53,7 @@ from pipeline_agents import (REF, build_prompt, bootstrap_ci, extract,  # noqa: 
                              messages_for, referenced, resolve, sample_instances,
                              sign_flip_p, to_instance)
 from rcr_baseline import RCRScorer, train_partitions, valid_chain  # noqa: E402
+import wiki2  # noqa: E402
 
 TZ = timezone(timedelta(hours=7))
 DEFAULT_MODEL = "google/gemma-4-31b-it"
@@ -87,7 +91,16 @@ ANALYSIS_PAIRS = {
              ("edge_oracle", "all_docs"), ("rcr_512", "pr_ce_k2"),
              ("rcr_512", "shared_ce_k3"), ("full_history", "all_docs")],
 }
-REFERENCE_ARM = {"indep": "broadcast", "team": "all_docs"}
+WIKI_ARMS = ["none", "all_docs", "oracle", "shared_ce_k3", "shared_cov_g50", "shared_cov_g10",
+             "grow_k2", "pr_ce_k1", "pr_ce_k2", "rcr_256"]
+# Amendment 5 arms: accepted for team and wiki, left out of `--arms all` for team.
+TEAM_EXTRA_ARMS = ["shared_cov_g50", "shared_cov_g10", "grow_k2"]
+ANALYSIS_PAIRS["team"] += [("pr_ce_k2", "shared_cov_g50"), ("pr_ce_k2", "shared_cov_g10"),
+                           ("pr_ce_k2", "grow_k2")]
+ANALYSIS_PAIRS["wiki"] = [("pr_ce_k2", "shared_cov_g50"), ("pr_ce_k2", "shared_cov_g10"),
+                          ("pr_ce_k2", "grow_k2"), ("pr_ce_k2", "shared_ce_k3"),
+                          ("pr_ce_k2", "rcr_256"), ("pr_ce_k2", "pr_ce_k1")]
+REFERENCE_ARM = {"indep": "broadcast", "team": "all_docs", "wiki": "all_docs"}
 
 
 # ================================================================ instances
@@ -146,6 +159,8 @@ def used_ids():
 
 def eval_instances(setting):
     """Validation-split instances for the pre-registered run."""
+    if setting == "wiki":
+        return wiki2.load()[0]
     used = used_ids()
     indep_rows = [r for r in load_instances(None, offset=250) if r["id"] not in used]
     indep_ids = {r["id"] for r in indep_rows}
@@ -160,6 +175,8 @@ def eval_instances(setting):
 
 def dev_instances(setting):
     """Train-split instances for smoke tests and tuning (never used for the scorer or mask)."""
+    if setting == "wiki":
+        return wiki2.load()[1]
     pool = train_partitions()["dev_pool"]
     if setting == "indep":
         rows = [r for r in pool if r["id"].split("__")[0] in BRANCHING
@@ -224,11 +241,52 @@ def shared_top3(inst, ce):
     paras = inst["paragraphs"]
     total = [0.0] * len(paras)
     for s in inst["subs"]:
+        if s.get("decide"):
+            continue
         q = REF.sub("", s["q"])
         for i, lg in enumerate(ce.logits(q, paras)):
             total[i] += _sigmoid(lg)
     order = sorted(range(len(paras)), key=lambda i: -total[i])
     return [paras[i] for i in order[:3]]
+
+
+def shared_budget(n, g, k=2):
+    """Paragraphs in a shared set for n receivers of k each, repeated copies billed at g."""
+    return math.floor(k * n / (1 + (n - 1) * g) + 1e-9)
+
+
+def shared_cov(inst, ce, arm):
+    """One set for all receivers, in a fixed order. Round-robin over the CE rankings of the
+    receivers' sub-questions ('#j' removed): rank 1 of each, then rank 2, skipping paragraphs
+    already taken, until m are taken. The order taken is the prompt order for every agent."""
+    paras = inst["paragraphs"]
+    g = int(arm.rsplit("g", 1)[1]) / 100
+    recv = [s for s in inst["subs"] if not s.get("decide")]
+    m = min(shared_budget(len(recv), g), len(paras))
+    ranks = []
+    for s in recv:
+        lg = ce.logits(REF.sub("", s["q"]), paras)
+        ranks.append(sorted(range(len(paras)), key=lambda i: -lg[i]))
+    taken = []
+    for r in range(len(paras)):
+        for rk in ranks:
+            if len(taken) < m and rk[r] not in taken:
+                taken.append(rk[r])
+        if len(taken) >= m:
+            break
+    return [paras[i] for i in taken]
+
+
+def grow_step(grow, inst, q, ce):
+    """grow_k2: append the CE top 2 for the resolved question if not present; return the context."""
+    paras = inst["paragraphs"]
+    lg = ce.logits(q, paras)
+    have = {p["idx"] for p in grow}
+    for i in sorted(range(len(paras)), key=lambda i: -lg[i])[:2]:
+        if paras[i]["idx"] not in have:
+            grow.append(paras[i])
+            have.add(paras[i]["idx"])
+    return list(grow)
 
 
 def select(arm, inst, j, q, shards, owner, mask, ce, rcr, shared):
@@ -263,7 +321,7 @@ def select(arm, inst, j, q, shards, owner, mask, ce, rcr, shared):
         senders = {s for s, r in mask[k_agents] if r == j}
         keep = {j} | senders
         chosen = [p for p in paras if owner[p["idx"]] in keep]
-    elif arm == "shared_ce_k3":
+    elif arm == "shared_ce_k3" or arm.startswith("shared_cov_"):
         chosen = list(shared)
     elif arm.startswith("rcr_"):
         chosen = rcr.select(paras, q, int(arm.split("_")[1]))
@@ -278,6 +336,8 @@ def select(arm, inst, j, q, shards, owner, mask, ce, rcr, shared):
     else:
         raise ValueError(f"unknown arm {arm!r}")
     chosen = list(chosen)
+    if arm.startswith("shared_cov_"):
+        return chosen                   # one fixed order for every agent, not shuffled
     # one random order of all paragraphs per (instance, agent), shared by every arm, so that
     # arms choosing the same set send the same prompt
     order = sorted(p["idx"] for p in paras)
@@ -447,6 +507,8 @@ def _parse(model, body):
                 "output_tokens": int(u.get("completion_tokens", 0)),
                 "thought_tokens": int((u.get("completion_tokens_details") or {})
                                       .get("reasoning_tokens") or 0),
+                "cached_tokens": int((u.get("prompt_tokens_details") or {})
+                                     .get("cached_tokens") or 0),
                 "cost": float(u.get("cost") or 0.0),
                 "model_version": body.get("model", model),
                 "provider": body.get("provider"), "finish_reason": finish}
@@ -463,6 +525,7 @@ def _parse(model, body):
         meta = {"prompt_tokens": int(um.get("promptTokenCount", 0)),
                 "output_tokens": int(um.get("candidatesTokenCount", 0)),
                 "thought_tokens": int(um.get("thoughtsTokenCount", 0)),
+                "cached_tokens": int(um.get("cachedContentTokenCount", 0)),
                 "cost": 0.0, "model_version": body.get("modelVersion", model),
                 "provider": "google-native", "finish_reason": finish}
     meta["text"] = text
@@ -575,12 +638,20 @@ def _judge(inst, j, q, paras, ce, limiter, stop, model):
 
 
 def run_job(inst, arm, cfg):
-    """One (instance, arm). Team chains stop at the first failed agent; indep receivers are independent."""
+    """One (instance, arm). Team and wiki chains stop at the first failed agent; indep receivers are independent."""
     K = len(inst["subs"])
-    team = inst["setting"] == "team"
-    shards = deal(inst["id"], [p["idx"] for p in inst["paragraphs"]], K) if team else None
-    owner = _shard_of(shards) if team else None
-    shared = shared_top3(inst, cfg["ce"]) if arm == "shared_ce_k3" else None
+    team = inst["setting"] in ("team", "wiki")
+    wiki = inst["setting"] == "wiki"
+    shards = deal(inst["id"], [p["idx"] for p in inst["paragraphs"]], K) \
+        if inst["setting"] == "team" else None
+    owner = _shard_of(shards) if shards else None
+    shared = None
+    if arm == "shared_ce_k3":
+        shared = shared_top3(inst, cfg["ce"])
+    elif arm.startswith("shared_cov_"):
+        shared = shared_cov(inst, cfg["ce"], arm)
+    by_idx = {p["idx"]: p for p in inst["paragraphs"]}
+    grow = []                                   # grow_k2 context, in order of arrival
     prior = cfg["prior"].get((inst["id"], arm), {})
     answers, transcript = [], []
     n_ok = n_err = 0
@@ -590,6 +661,7 @@ def run_job(inst, arm, cfg):
             r = prior[j + 1]
             answers.append(r["pred"])
             transcript.append({"q": r["q_resolved"], "reply": r["reply"]})
+            grow = [by_idx[i] for i in r["delivered"]]   # the state after this agent
             continue
         q = resolve(s["q"], answers)
         judge_fields = {"judge_prompt_tokens": 0, "judge_output_tokens": 0,
@@ -600,15 +672,22 @@ def run_job(inst, arm, cfg):
                 "id": inst["id"], "family": inst["family"], "arm": arm, "agent": j + 1,
                 "n_agents": K, "q_raw": s["q"], "q_resolved": q, "gold_idx": s["gold_idx"]}
         try:
-            if arm == "judge_k1":
-                chosen, judge_fields = _judge(inst, j, q, inst["paragraphs"], cfg["ce"],
-                                              cfg["limiter"], cfg["stop"], cfg["model"])
-                paras_sel = [chosen]
+            if s.get("decide"):
+                paras_sel = []
+                msgs = "\n".join(f"{t['q']}: {a}" for t, a in zip(transcript, answers))
             else:
-                paras_sel = select(arm, inst, j, q, shards, owner, cfg["mask"], cfg["ce"],
-                                   cfg["rcr"], shared)
-            msgs = messages_for("full_history" if arm == "full_history" else "all_docs_answers",
-                                j, transcript, answers, s["q"])
+                if arm == "judge_k1":
+                    chosen, judge_fields = _judge(inst, j, q, inst["paragraphs"], cfg["ce"],
+                                                  cfg["limiter"], cfg["stop"], cfg["model"])
+                    paras_sel = [chosen]
+                elif arm == "grow_k2":
+                    grow = grow_step(grow, inst, q, cfg["ce"])
+                    paras_sel = list(grow)
+                else:
+                    paras_sel = select(arm, inst, j, q, shards, owner, cfg["mask"], cfg["ce"],
+                                       cfg["rcr"], shared)
+                msgs = messages_for("full_history" if arm == "full_history" else "all_docs_answers",
+                                    j, transcript, answers, s["q"])
             prompt = build_prompt(paras_sel, msgs, q)
             resp = call_model(cfg["model"], prompt, cfg["limiter"], cfg["stop"])
             if not resp["text"].strip():
@@ -616,7 +695,8 @@ def run_job(inst, arm, cfg):
                                  f"provider={resp['provider']})")
         except CallFailed as e:
             print(f"[error] {inst['id']} {arm} agent {j + 1}: {e}", flush=True)
-            cfg["writer"].write({**base, "error": str(e), "ts": _now()})
+            cfg["writer"].write({**base, "error": str(e), "cached_tokens": 0,
+                                 "doc_words": 0, "ts": _now()})
             n_err += 1
             if team:
                 break
@@ -629,7 +709,9 @@ def run_job(inst, arm, cfg):
         pred = extract(text) or ""
         ids = [p["idx"] for p in paras_sel]
         final = (not team) or j == K - 1
-        if not final:
+        if wiki:
+            correct, gold_answer = wiki2.answer_correct(inst, j, pred), s["answer"]
+        elif not final:
             correct, gold_answer = None, None
         elif team:
             gold_answer = inst["answer"]
@@ -641,6 +723,8 @@ def run_job(inst, arm, cfg):
                "gold_delivered": s["gold_idx"] in ids,
                "prompt_tokens": resp["prompt_tokens"], "output_tokens": resp["output_tokens"],
                "thought_tokens": resp["thought_tokens"], "cost": resp["cost"],
+               "cached_tokens": resp.get("cached_tokens", 0),
+               "doc_words": sum(len((p["title"] + " " + p["text"]).split()) for p in paras_sel),
                "provider": resp["provider"], "finish_reason": resp["finish_reason"],
                "truncated": truncated, **judge_fields,
                "reply": text, "pred": pred, "gold_answer": gold_answer,
@@ -764,6 +848,11 @@ def analyze(args, arms):
     def inst_score(iid, arm):
         """Instance score for arm, or None if any agent is missing or failed."""
         K = inst_n[iid]
+        if args.setting == "wiki":
+            rows = [ok.get((iid, arm, a)) for a in (3, 4)]
+            if any(r is None for r in rows):
+                return None
+            return sum(float(bool(r["correct"])) for r in rows) / 2
         rows = [ok.get((iid, arm, a)) for a in range(1, K + 1)]
         if any(r is None for r in rows):
             return None
@@ -790,7 +879,8 @@ def analyze(args, arms):
         insts_arm = [i for i in ids if inst_score(i, arm) is not None]
         scores = [inst_score(i, arm) for i in insts_arm]
         # rows of instances complete for this arm only, so per-instance means are consistent
-        rows_ok = [ok[(i, arm, a)] for i in insts_arm for a in range(1, inst_n[i] + 1)]
+        rows_ok = [ok[(i, arm, a)] for i in insts_arm for a in range(1, inst_n[i] + 1)
+                   if (i, arm, a) in ok]
         errs = sum(1 for (i, a, _), r in last.items() if a == arm and r.get("error"))
         n_inst = len(scores)
         acc = sum(scores) / n_inst if n_inst else float("nan")
@@ -798,7 +888,8 @@ def analyze(args, arms):
         jt = sum(r["judge_prompt_tokens"] + r["judge_output_tokens"] for r in rows_ok) \
             / max(1, len(insts_arm))
         ot = sum(r["output_tokens"] for r in rows_ok) / max(1, len(insts_arm))
-        gd = sum(1 for r in rows_ok if r["gold_delivered"]) / max(1, len(rows_ok))
+        recv = [r for r in rows_ok if args.setting != "wiki" or r["gold_idx"] is not None]
+        gd = sum(1 for r in recv if r["gold_delivered"]) / max(1, len(recv))
         cost = sum(r["cost"] + r["judge_cost"] for r in rows_ok) / max(1, len(insts_arm))
         jcost = sum(r["judge_cost"] for r in rows_ok) / max(1, len(insts_arm))
         rsn = sum(r["thought_tokens"] + r["judge_thought_tokens"] for r in rows_ok) \
@@ -808,7 +899,7 @@ def analyze(args, arms):
         n_empty_err = sum(1 for (i, a, _), r in last.items()
                           if a == arm and str(r.get("error", "")).startswith("empty"))
         providers = dict(collections.Counter(r.get("provider") for r in rows_ok))
-        ppa = sum(r["n_delivered"] for r in rows_ok) / max(1, len(rows_ok))
+        ppa = sum(r["n_delivered"] for r in recv) / max(1, len(recv))
         fb = sum(1 for r in rows_ok if r["judge_fallback"]) / max(1, len(rows_ok)) \
             if arm == "judge_k1" else None
         summary["arms"][arm] = {"n_instances": n_inst, "errors": errs, "accuracy": acc,
@@ -870,7 +961,7 @@ def analyze(args, arms):
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--setting", choices=["indep", "team"], default="team")
+    ap.add_argument("--setting", choices=["indep", "team", "wiki"], default="team")
     ap.add_argument("--split", choices=["eval", "dev"], default="dev")
     ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--arms", nargs="+", default=["all"],
@@ -896,9 +987,10 @@ def main():
         print(f"mask -> {MASK_PATH}")
         return 0
 
-    all_arms = INDEP_ARMS if args.setting == "indep" else TEAM_ARMS
+    all_arms = {"indep": INDEP_ARMS, "team": TEAM_ARMS, "wiki": WIKI_ARMS}[args.setting]
+    valid = all_arms + (TEAM_EXTRA_ARMS if args.setting == "team" else [])
     arms = all_arms if args.arms == ["all"] else args.arms
-    bad = [a for a in arms if a not in all_arms]
+    bad = [a for a in arms if a not in valid]
     if bad:
         ap.error(f"arms {bad} not in the {args.setting} setting")
     if not args.out:
