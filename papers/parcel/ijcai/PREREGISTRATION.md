@@ -90,3 +90,49 @@ Added after H1–H4 were evaluated, so this part is secondary. It does not chang
   prior added were not better: 0.625 and 0.31; the prior alone: 0.19 and 0.06).
 - Change: the token is excluded from the score. Everything else in Amendment 3 stands. Positions start
   after the context, by the rule of Amendment 3 and as the paper's appendix prescribes.
+
+## Amendment 5, 2026-12-22, second benchmark and stronger shared baselines, before any call on them
+
+Planned after all results above were known. H5–H8 form a new family with its own Holm correction and do
+not change H1–H4. The MuSiQue team questions were used before; only the new arms on them are new.
+
+**Why.** Every result so far comes from MuSiQue, and the shared baseline held three paragraphs. A system
+whose provider discounts repeated prompt prefixes could afford a larger shared set for the same bill.
+
+**Data.** 2WikiMultihopQA (`xanhho/2WikiMultihopQA`, revision 612bc503, `dev.parquet`), type
+`bridge_comparison`, relations director then date of birth, date of death or country of citizenship. An
+instance is kept if it has 4 evidence triples whose subjects match the 4 distinct supporting titles in
+order, the two chains link up, and the pool has its native 10 paragraphs. After a shuffle with seed 1,
+instances are taken greedily such that no film or director repeats: the first 200 are the evaluation
+set, the next 20 the development set. No paragraphs are added to the pool.
+
+**Team ("wiki").** Agents 1 and 2 answer `film >> director`; agents 3 and 4 answer `#1 >> relation` and
+`#2 >> relation`; agent 5 answers the original question from the four answers alone, without
+documents, in every arm. Prompts and models as before.
+
+**Outcomes.** Primary: share of agents 3 and 4 that are correct, per instance. A date is correct if
+day, month and year in the gold answer all agree with a date in the prediction; countries use the
+existing containment rule. Secondary: agent 5 correct (chance is about one half).
+
+**New arms.** All per-receiver arms are as before. With n receivers of documents (the length of the
+chain in MuSiQue, 4 in 2Wiki) and k = 2 paragraphs each, a shared set of m paragraphs costs
+m(1 + (n-1)g) when a repeated copy is billed at g, against kn for separate selection.
+- `shared_cov_g50`, `shared_cov_g10`: m = floor(kn / (1 + (n-1)g)) for g = 0.5 and 0.1, thus the
+  same bill as `pr_ce_k2`. Paragraphs are taken round-robin from the CE rankings of the
+  sub-questions ('#j' removed), so that every sub-question is covered; one fixed order for all agents.
+- `grow_k2`: a shared context that only grows. Agent j appends the CE top 2 for its resolved question,
+  if not yet present, and reads everything appended so far, in order of arrival.
+
+**Arms run.** 2Wiki: none, all_docs, oracle, shared_ce_k3, shared_cov_g50, shared_cov_g10, grow_k2,
+pr_ce_k1, pr_ce_k2, rcr_256. MuSiQue teams: shared_cov_g50, shared_cov_g10, grow_k2, compared with the
+recorded pr_ce_k2.
+
+**Hypotheses (Gemma; two-sided sign-flip, Holm over H5–H7).**
+- H5: 2Wiki, pr_ce_k2 > shared_cov_g50.
+- H6: 2Wiki, pr_ce_k2 > shared_cov_g10.
+- H7: MuSiQue teams, pr_ce_k2 > shared_cov_g10.
+- H8: 2Wiki, pr_ce_k2 is not worse than grow_k2 by more than 5 points (lower 95% limit).
+
+Llama 3.3 70B and Gemini are replications. The bill is reported in full-price token equivalents at
+g = 1, 0.5 and 0.1, computed from the prompts, together with the cached tokens that providers report.
+Agent 5 is excluded from the bill. All results are reported, whatever their direction.
