@@ -48,7 +48,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 RESULTS = HERE / "results"
 sys.path.insert(0, str(HERE))
 
-from musique_benchmark import BRANCHING, _lexical, em, load_instances, tokens_of  # noqa: E402
+from musique_benchmark import BRANCHING, _lexical, em, load_instances, norm, tokens_of  # noqa: E402
 from pipeline_agents import (REF, build_prompt, bootstrap_ci, extract,  # noqa: E402
                              messages_for, referenced, resolve, sample_instances,
                              sign_flip_p, to_instance)
@@ -94,7 +94,7 @@ ANALYSIS_PAIRS = {
 WIKI_ARMS = ["none", "all_docs", "oracle", "shared_ce_k3", "shared_cov_g50", "shared_cov_g10",
              "grow_k2", "pr_ce_k1", "pr_ce_k2", "rcr_256"]
 # Amendment 5 arms: accepted for team and wiki, left out of `--arms all` for team.
-TEAM_EXTRA_ARMS = ["shared_cov_g50", "shared_cov_g10", "grow_k2"]
+TEAM_EXTRA_ARMS = ["shared_cov_g50", "shared_cov_g10", "grow_k2", "shared_link_g50", "shared_link_g10"]
 ANALYSIS_PAIRS["team"] += [("pr_ce_k2", "shared_cov_g50"), ("pr_ce_k2", "shared_cov_g10"),
                            ("pr_ce_k2", "grow_k2")]
 ANALYSIS_PAIRS["wiki"] = [("pr_ce_k2", "shared_cov_g50"), ("pr_ce_k2", "shared_cov_g10"),
@@ -263,8 +263,8 @@ def shared_cov(inst, ce, arm):
     g = int(arm.rsplit("g", 1)[1]) / 100
     recv = [s for s in inst["subs"] if not s.get("decide")]
     m = min(shared_budget(len(recv), g), len(paras))
-    ranks = []
-    for s in recv:
+    ranks = link_ranks(inst, ce) if arm.startswith("shared_link_") else []
+    for s in [] if ranks else recv:
         lg = ce.logits(REF.sub("", s["q"]), paras)
         ranks.append(sorted(range(len(paras)), key=lambda i: -lg[i]))
     taken = []
@@ -275,6 +275,26 @@ def shared_cov(inst, ce, arm):
         if len(taken) >= m:
             break
     return [paras[i] for i in taken]
+
+
+def link_ranks(inst, ce):
+    """Rankings for shared_link: a sub-question that refers to '#j' is scored with the text of agent
+    j's top paragraph in place of '#j', and paragraphs whose title occurs in that text come first."""
+    paras = inst["paragraphs"]
+    bare = [norm(re.sub(r"\s*\([^)]*\)$", "", p["title"])) for p in paras]
+    top, ranks = [], []
+    for s in inst["subs"]:
+        if s.get("decide"):
+            continue
+        parents = [top[k - 1] for k in referenced(s["q"])]
+        lg = ce.logits(REF.sub(lambda m: _ptext(paras[top[int(m.group(1)) - 1]])[:600], s["q"]), paras)
+        text = [f" {norm(paras[p]['text'])} " for p in parents]
+        linked = [i not in parents and len(bare[i]) > 3 and any(f" {bare[i]} " in t for t in text)
+                  for i in range(len(paras))]
+        rk = sorted(range(len(paras)), key=lambda i: (i in parents, not linked[i], -lg[i]))
+        top.append(rk[0])
+        ranks.append(rk)
+    return ranks
 
 
 def grow_step(grow, inst, q, ce):
@@ -321,7 +341,7 @@ def select(arm, inst, j, q, shards, owner, mask, ce, rcr, shared):
         senders = {s for s, r in mask[k_agents] if r == j}
         keep = {j} | senders
         chosen = [p for p in paras if owner[p["idx"]] in keep]
-    elif arm == "shared_ce_k3" or arm.startswith("shared_cov_"):
+    elif arm == "shared_ce_k3" or arm.startswith(("shared_cov_", "shared_link_")):
         chosen = list(shared)
     elif arm.startswith("rcr_"):
         chosen = rcr.select(paras, q, int(arm.split("_")[1]))
@@ -336,7 +356,7 @@ def select(arm, inst, j, q, shards, owner, mask, ce, rcr, shared):
     else:
         raise ValueError(f"unknown arm {arm!r}")
     chosen = list(chosen)
-    if arm.startswith("shared_cov_"):
+    if arm.startswith(("shared_cov_", "shared_link_")):
         return chosen                   # one fixed order for every agent, not shuffled
     # one random order of all paragraphs per (instance, agent), shared by every arm, so that
     # arms choosing the same set send the same prompt
@@ -648,7 +668,7 @@ def run_job(inst, arm, cfg):
     shared = None
     if arm == "shared_ce_k3":
         shared = shared_top3(inst, cfg["ce"])
-    elif arm.startswith("shared_cov_"):
+    elif arm.startswith(("shared_cov_", "shared_link_")):
         shared = shared_cov(inst, cfg["ce"], arm)
     by_idx = {p["idx"]: p for p in inst["paragraphs"]}
     grow = []                                   # grow_k2 context, in order of arrival
@@ -988,7 +1008,7 @@ def main():
         return 0
 
     all_arms = {"indep": INDEP_ARMS, "team": TEAM_ARMS, "wiki": WIKI_ARMS}[args.setting]
-    valid = all_arms + (TEAM_EXTRA_ARMS if args.setting == "team" else [])
+    valid = all_arms + (TEAM_EXTRA_ARMS if args.setting in ("team", "wiki") else [])
     arms = all_arms if args.arms == ["all"] else args.arms
     bad = [a for a in arms if a not in valid]
     if bad:

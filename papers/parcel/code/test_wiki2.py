@@ -369,3 +369,20 @@ def test_country_forms():
     from wiki2 import country_correct as c
     assert c("Italy", "Italian") and c("He was a British director", "United Kingdom") and c("USA", "America")
     assert not c("Austria", "Australia") and not c("Indiana", "Indian") and not c("UNKNOWN", "French")
+
+
+def test_shared_link_follows_titles():
+    from team_benchmark import shared_cov
+
+    class CE:                                  # word overlap
+        def logits(self, q, ps):
+            w = set(q.lower().split())
+            return [len(w & set((p["title"] + " " + p["text"]).lower().split())) for p in ps]
+    P = [{"idx": 0, "title": "Film A", "text": "film a is directed by Jane Roe"},
+         {"idx": 1, "title": "Bob Poe", "text": "date of birth date of birth 1 May 1900"},
+         {"idx": 2, "title": "Jane Roe (director)", "text": "born 2 June 1910"},
+         {"idx": 3, "title": "Other", "text": "nothing"}]
+    inst = {"id": "x", "paragraphs": P, "subs": [{"q": "Film A >> director"}, {"q": "#1 >> date of birth"},
+                                                {"q": "q", "decide": True}]}
+    assert [p["idx"] for p in shared_cov(inst, CE(), "shared_link_g100")] == [0, 2]
+    assert [p["idx"] for p in shared_cov(inst, CE(), "shared_cov_g100")] == [0, 1]

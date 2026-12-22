@@ -147,3 +147,18 @@ Agent 5 is excluded from the bill. All results are reported, whatever their dire
 - This suggests that the gain comes from selecting after the earlier answers are known, not from
   separate contexts. Added secondary comparisons on both benchmarks: grow_k2 - shared_cov_g10
   (effect of timing) and pr_ce_k2 - grow_k2 (effect of separate contexts).
+
+## Amendment 7, 2026-12-22, a fixed shared set that follows links, before any call with it on evaluation data
+
+- Internal review after H5–H8 were evaluated found that in 2Wiki each film's paragraph names its
+  director and the director's page is in the pool. A set fixed in advance could follow this link, so
+  H5–H7 only concern sets built from the unresolved sub-questions.
+- New arms `shared_link_g50`, `shared_link_g10`: as `shared_cov`, but the ranking for a sub-question
+  that refers to agent j starts from agent j's own top paragraph (by the same rule, so links chain).
+  Its text (600 characters) replaces '#j' in the CE query; paragraphs whose title (trailing parenthesis
+  removed, more than three characters) occurs in it come first, itself last. No model call is used.
+- On 20 development instances of 2Wiki the set for g = 0.1 contained the needed paragraph for 95% of
+  agents 3–4 (shared_cov 75%; without the title rule 80%), so the title rule was kept.
+- Comparisons, secondary, both benchmarks, three models: pr_ce_k2 and grow_k2 minus shared_link_g10,
+  and shared_link_g10 minus shared_cov_g10. If the link-following set is within about 5 points of late
+  selection on a benchmark, the paper will say that late selection is not needed there.
