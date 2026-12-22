@@ -65,3 +65,35 @@ Code: `../code/trigger/`. Data: `withmartian/routerbench`, `CARROT-LLM-Routing/S
 - Measure: cost at equal success, read from the frontier obtained by varying the value of a solved task; ours against the cheapest rival in each cell, averaged over the cells.
   Interval: bootstrap over tasks with a new split and refitting each time.
 - Pass: mean saving of at least 10% and an interval above zero.
+
+## Outcome (22 December 2026): gate failed
+
+**Reading.** Streeter-Golovin-Smith 2007: dependence across heuristics is covered (it works on the matrix of run times), but on one processor with suspend and resume, and without a deadline.
+Batched Pandora: independent rewards, batches end together. Pandora over time and with deadlines: sequential, independent. Task cascades: sequential. 2602.08003 and ThriftLLM: choice of a set.
+Added: Badita, Parag, Aggarwal 1911.05918 (staggered replicas): identical servers, independent times, no wrong results. These papers were read in their opening and model sections and searched
+for the relevant terms, not line by line. No paper with all conditions was found.
+
+**Data.** 408 tasks, 9 models, 3,672 calls; 403 tasks kept (the reference solution fails the checker on 5). Median response 0.5 to 12 s; success 7 to 86%.
+Failures are strongly dependent: all nine fail on 6.9% of tasks, against 0.01% under independence. Billed cost of the recorded calls USD 3.73; the key shows USD 4.93 for the stage,
+the difference being the replaced pilot model and calls that were cut off or retried.
+
+**Saving of own patience per agent against the cheapest rival, mean over the nine cells (95% bootstrap interval):**
+
+| Version | Cancelled calls | Saving |
+|---|---|---|
+| rules as fixed | output billed by elapsed time | -3.4% [-12.8, 6.7] (80 resamples) |
+| rules as fixed | billed in full | -1.2% [-10.0, 5.4] (39) |
+| corrected search | output billed by elapsed time | -5.0% [-18.4, 4.4] (78) |
+| corrected search | billed in full | -3.8% [-15.2, 2.3] (79) |
+| corrected search, scored on the fitting data | output billed by elapsed time | 0.5% [-3.4, 4.3] (44) |
+
+The corrected search was added after the first result was seen: it forbids calling the same agent twice and also starts from the best common-patience rule. The last row is optimistic by construction and still
+far below 10%. Runs that hit the time limit contributed the resamples they had finished. Cells that a rule cannot reach are left out of the averages, and the 95% success target is often out of reach for every rule.
+
+**Why check 2 looked good.** It lacked the common-patience rival. On the SPROUT data with simulated times the saving is 28% against all at once and 12 to 15% against one at a time,
+but -0.4% [-6.7, 7.5] (MATH, 38 resamples) and 3.1% [-6.9, 9.5] (MMLU-Pro, 14) against one common patience. Overlap helps there, and one fixed delay already gets the gain.
+
+**What is left.** If the cheapest agent that solves each task were known in advance, 85.6% would be solved at USD 0.28 per 1000 tasks at 10 s, while the fitted rules pay about 1.04 for 80.6%. That gap is information about the
+individual task (routing), and part of it is luck that no rule can know.
+
+Code and outcomes: `../code/trigger/real/` (`outcomes.csv`; answers are not stored).

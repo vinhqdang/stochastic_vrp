@@ -1,0 +1,38 @@
+{
+ "llama8b": {
+  "id": "meta-llama/llama-3.1-8b-instruct"
+ },
+ "gemma31": {
+  "id": "google/gemma-4-31b-it",
+  "extra": {
+   "reasoning": {
+    "enabled": false
+   }
+  }
+ },
+ "qwencoder": {
+  "id": "qwen/qwen3-coder-30b-a3b-instruct"
+ },
+ "gemlite": {
+  "id": "google/gemini-3.5-flash-lite"
+ },
+ "luna": {
+  "id": "openai/gpt-6-luna",
+  "max": 8000
+ },
+ "haiku": {
+  "id": "anthropic/claude-haiku-5.5",
+  "max": 8000
+ },
+ "dsflash": {
+  "id": "deepseek/deepseek-v4.1-flash",
+  "max": 8000
+ },
+ "codestral": {
+  "id": "mistralai/codestral-2508"
+ },
+ "terra": {
+  "id": "openai/gpt-6.1-terra",
+  "max": 8000
+ }
+}
