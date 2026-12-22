@@ -162,3 +162,18 @@ Agent 5 is excluded from the bill. All results are reported, whatever their dire
 - Comparisons, secondary, both benchmarks, three models: pr_ce_k2 and grow_k2 minus shared_link_g10,
   and shared_link_g10 minus shared_cov_g10. If the link-following set is within about 5 points of late
   selection on a benchmark, the paper will say that late selection is not needed there.
+
+## Amendment 8, 2026-12-22, same-title paragraphs in the link rule, after the Amendment 7 results, before any call with the corrected rule
+
+- A code review after the Amendment 7 runs found that `shared_link` treats another paragraph with the
+  title of the parent's own article as a link. MuSiQue pools often hold several such paragraphs (79 of
+  the 120 evaluation instances have a repeated title), so the baseline may have been handicapped there.
+- New arms `shared_link2_g50`, `shared_link2_g10`: identical, except that a paragraph with the parent's
+  own title does not count as linked. (As in Amendment 7, the CE query holds the first 600 characters of
+  the parent; titles are matched in its full text.)
+- On 60 MuSiQue development instances both rules delivered the needed paragraph to the same number of
+  dependent agents (85 of 129 at g = 0.1, covering set 71; 56 at g = 0.5, covering set 36).
+- MuSiQue: both arms are run on all 120 instances and three models. 2Wiki: they are run on the instances
+  whose set changes; elsewhere the prompts are identical and the recorded results are reused.
+- The comparisons of Amendment 7 are repeated with the corrected rule. The corrected rule is the one
+  reported as the link-following set; the results of the first rule are reported next to it.
