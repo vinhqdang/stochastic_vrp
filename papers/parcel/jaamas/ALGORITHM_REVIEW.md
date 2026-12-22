@@ -80,3 +80,10 @@ Why there is no room (signal test, partial: 143 of 360 chains, three models):
   hand look at 14 abstentions with the evidence present, several labelled paragraphs do not state the answer (for example the place of birth of
   Silvio Berlusconi, whose paragraph is about a daughter born in Milan). Part of the abstention is label noise.
 - The next agent abstains in 44.0% of cases after a wrong upstream answer (n = 50) and in 33.7% after a right one (n = 163): a weak signal.
+
+Update: the signal test finished on all 360 chains. The labelled paragraph is in the top 5 for 98.1% of dependent
+sub-questions with the right upstream answer (n = 780), and agents abstain in 16.5% of cases with it present (n = 765).
+The next agent abstains in
+48.0% of cases after a wrong upstream answer (n = 98) and in 27.0% after a right one (n = 507). The signal is therefore
+clearer than the partial figures above suggested; it still does not carry a gain, because the bound of one chain in 180 comes
+from the gain gate. The decision is unchanged.
