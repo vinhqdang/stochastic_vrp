@@ -10,6 +10,14 @@
   2026-12-22 (submission 106; final scores 6/7, 5/5, 5/4; not recommended for
   Findings; `reviews/aamas_decision_2026-12-22.md`). IJCAI 2027 was considered
   and dropped the same day.
+- **Manuscript:** `jaamas/parcel_jaamas.tex` (draft of 2026-12-22, not
+  submitted), with `jaamas/information_sheet.md` and `jaamas/cover_letter.md`.
+  Tables and figure only via `code/make_jaamas_tables.py` and
+  `code/analyze_kv.py`; never edit `jaamas/tables/*` by hand.
+- **Before submission:** the author checks the proofs of Propositions 1 and 2 and
+  Theorem 3 and the statement on language-model use (Section 6.5). Open items
+  that would strengthen the paper: B4 (second benchmark), B5 (joint-decision
+  task), B6 (billed cost with caching) in `jaamas/EXTENSION_PLAN.md`.
 - **Where the work is:** `jaamas/EXTENSION_PLAN.md` (venue rules, work list).
   Shared material written before the change of venue stays in `ijcai/`:
   `THEORY_V2.md`, `EXPERIMENT_SPEC.md`, `PREREGISTRATION.md` (unchanged, still

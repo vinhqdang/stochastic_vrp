@@ -6,8 +6,15 @@ maximization toolchain does not transfer; the paper says precisely why,
 proves hardness, and recovers a guarantee in the regime real
 deployments operate in.
 
-Target: **AAMAS 2027**, Hanoi, 3–7 May 2027 (main track). Spec:
-`PROJECT.md`. Review-state tracker: `STATUS.md`.
+**Current version:** `jaamas/parcel_jaamas.tex` for JAAMAS (journal). It drops the
+framing above; the AAMAS 2027 manuscript (`parcel.tex`, rejected) is kept as a
+record. Spec of the AAMAS version: `PROJECT.md`. State: `STATUS.md`.
+
+Rebuild the journal version: `python3 code/make_jaamas_tables.py`,
+`python3 code/analyze_kv.py code/results/raw/kv_eval.jsonl --table`, then
+`pdflatex`, `bibtex`, `pdflatex` twice in `jaamas/`. Raw model outputs are in
+`code/results/raw/*.jsonl.gz` (unpack first). Analysis plan:
+`ijcai/PREREGISTRATION.md`.
 
 ## Files
 

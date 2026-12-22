@@ -271,3 +271,12 @@ representation at all.
 RCR-Router (2508.04903) is now at **v5 (2 Nov 2026)**: new method description
 and results (about 35% fewer tokens, HotPotQA/ALFWorld/WebShop, MuSiQue in the
 appendix). The current text says "up to 30%", from an older version: update.
+
+## JAAMAS reference list, 2026-12-22 (`jaamas/references.bib`)
+
+All 28 entries checked: authors, titles and years against arXiv citation
+metadata, journal and proceedings entries against Crossref. **Read only as
+abstracts:** 2611.22238, 2610.07760, 2606.29959, 2604.03143, 2601.06007,
+2611.29107, 2606.10662; the manuscript cites them only for what the abstract
+says. KVComm was read in full (Section 3, Appendix B). An IJCAI 2024 survey
+(10.24963/ijcai.2024/890) could not be verified and is not cited.
