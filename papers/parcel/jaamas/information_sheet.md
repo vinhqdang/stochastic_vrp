@@ -24,4 +24,4 @@ A team of language-model agents pays for every token each agent reads. When agen
 
 **4. Has any part of the paper been published or submitted elsewhere?**
 
-No part has been published, and it is not under consideration elsewhere. An earlier and substantially different version was submitted to AAMAS 2027 and not accepted. The preregistered experiments, Propositions 1 to 3 and Theorem 4 in their present form, the key–value comparison and the text are new. Table 9 (team size) and the earlier exploratory experiment described in Section 7.8 were first reported in the author response for that submission, which is not published.
+No part has been published, and it is not under consideration elsewhere. An earlier and substantially different version was submitted to AAMAS 2027 and not accepted. The planned experiments, Propositions 1 to 3 and Theorem 4 in their present form, the key–value comparison and the text are new. Table 9 (team size) and the earlier exploratory experiment described in Section 7.8 were first reported in the author response for that submission, which is not published.

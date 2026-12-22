@@ -60,7 +60,7 @@ For the agents community, the results suggest that context should be selected wh
 
 \paragraph{Sharing computation} Another line reduces the cost of a shared context instead of its length. SGLang \cite{sglang} and paged attention \cite{kwon2023} reuse key--value pairs across requests with a common prefix, TokenDance \cite{tokendance} does so for multi-agent workloads, and KVComm \cite{kvcomm} passes selected layers of the sender's key--value pairs to the receiver. A study of agent workloads reports that prompt caching lowers the cost of model calls by 41--80\% \cite{lumer2026}. In our model such techniques lower the price $\gamma$ of a repeated copy, so they move the break-even point and do not compete with the analysis. Section~\ref{sec:kv} compares KVComm-style sharing with text selection on one open model.
 
-\paragraph{Selection for one receiver} Budgeted context selection for a single model has been studied with submodular and knapsack formulations \cite{bps2026,pacms2026}. Retrieval code in coding agents can raise total cost even with cached input \cite{yang2026price}. Two studies are close to our second question. Dong et al.\ \cite{dong2026} find that allocating retrieval depth by model confidence often does not beat a fixed depth, and Zhu et al.\ \cite{zhu2026escalation} find that the cost of an escalation is much easier to predict than its benefit. Theorem~\ref{thm:value} gives a reason for such findings: what counts is how well scores separate marginal values.
+\paragraph{Selection for one receiver} Budgeted context selection for a single model has been studied with submodular and knapsack formulations \cite{bps2026,pacms2026}. Retrieval code in coding agents can raise total cost even with cached input \cite{yang2026price}. Two studies are close to our third question. Dong et al.\ \cite{dong2026} find that allocating retrieval depth by model confidence often does not beat a fixed depth, and Zhu et al.\ \cite{zhu2026escalation} find that the cost of an escalation is much easier to predict than its benefit. Theorem~\ref{thm:value} gives a reason for such findings: what counts is how well scores separate marginal values.
 
 We searched arXiv, Crossref and the web in December 2026 for an analysis of when sharing context among LLM agents beats private delivery under discounted repeats and found none. This is a statement about our search, not a claim of priority.
 
@@ -128,7 +128,7 @@ So far the needs were known. In a team of dependent agents a later agent's need 
 Let agents act in the order $1,\dots,n$, let $S_j$ be the set selected for agent $j$ when its question is complete, and let $U_j=S_1\cup\dots\cup S_j$ with $U_0=\emptyset$. Write $c(S)=\sum_{f\in S}c_f$. Under \emph{private} late selection agent $j$ reads $S_j$. Under a \emph{growing} context it reads $U_j$, of which $U_{j-1}$ is billed at $\gamma$.
 
 \begin{proposition}[Late selection]\label{prop:late}
-(a) Let an agent need one item $J$ from a finite set, and let $X$ be the earlier answers. A set of $m$ items fixed before $X$ is known contains $J$ with probability at most the sum of the $m$ largest values of $P(J=f)$. One item selected after $X$ is known can be chosen to equal $J$ with probability $\mathbb{E}\max_fP(J=f\mid X)$. If $J$ is uniform on $N$ items and determined by $X$, these are $m/N$ for $m\le N$, and $1$.
+(a) Let an agent need one item $J$ from a finite set, let $P$ be the distribution of $J$ given everything known before the team starts, including the pool, and let $X$ be the earlier answers. A set of $m$ items fixed before $X$ is known contains $J$ with probability at most the sum of the $m$ largest values of $P(J=f)$. One item selected after $X$ is known can be chosen to equal $J$ with probability $\mathbb{E}\max_fP(J=f\mid X)$. If $J$ is uniform on $N$ items under $P$ and determined by $X$, these are $m/N$ for $m\le N$, and $1$.
 
 (b) The growing context costs less than private late selection if and only if
 \[
@@ -140,7 +140,7 @@ If no item is selected twice, it is never cheaper.
 (a) A fixed set $M$ contains $J$ with probability $\sum_{f\in M}P(J=f)$. Given $X$, the best single choice is a most probable item. The special case follows by substitution. (b) Agent $j$ costs $c(S_j\setminus U_{j-1})+\gamma c(U_{j-1})$ under the growing context and $c(S_j\setminus U_{j-1})+c(S_j\cap U_{j-1})$ under private selection. Subtract and sum over $j$. If no item is selected twice, the right side of the condition is zero.
 \end{proof}
 
-Part (a) says that a fixed set buys coverage with size, and has to grow with the number of candidates and not with the number of agents. Part (b) compares two averages: the growing context is cheaper if the share of the already sent text that later agents would select again exceeds $\gamma$. The growing context contains every private one, so it can lose in accuracy only through the additional text. It also imposes an order on the agents, whereas private contexts allow agents with complete questions to run in parallel.
+Part (a) says that a fixed set buys coverage of an uncertain need with size, in proportion to the number of candidates if they are equally likely. It also says when late selection gains nothing: if the pool already reveals the need, $P$ is concentrated and a fixed set of one item is enough. How much a fixed set loses is therefore a property of the task and of how well the selector reads the pool. Part (b) compares two averages: the growing context is cheaper if the share of the already sent text that later agents would select again exceeds $\gamma$. The growing context contains every private one, so it can lose in accuracy only through the additional text. It also imposes an order on the agents, whereas private contexts allow agents with complete questions to run in parallel.
 
 \section{What can personalised budgets gain?}\label{sec:budgets}
 
@@ -181,7 +181,7 @@ The teams answer questions from MuSiQue \cite{trivedi2022}, whose multi-hop ques
 
 \paragraph{Dependent agents} Each of 120 instances (60 with three and 60 with four hops) gives a team that answers the sub-questions in order. Where a sub-question refers to an earlier answer, the agent gets the answer that its predecessor actually produced. The team is correct if the last answer is. For policies that act on edges, the 20 paragraphs are dealt at random to the agents, so evidence is spread over the team.
 
-\paragraph{Dependent agents with a joint decision (2Wiki)} The second benchmark uses questions that compare two films through their directors, such as which film has the director who was born later. Agents 1 and 2 each name the director of one film. Agents 3 and 4 find the date of birth, date of death or country of the director that agent 1 or 2 named. Agent 5 decides the original question from the four answers alone, without documents, under every policy. The pool is the 10 paragraphs of the original question, 530 words on average. We drew 200 instances such that no film or director occurs twice, so instances do not overlap. The primary outcome is the accuracy of agents 3 and 4, averaged within the instance. The decision is secondary because a guess is right about half the time. A date counts as correct if day, month and year agree, and a country if any form of its name or adjective appears.
+\paragraph{Dependent agents with a joint decision (2Wiki)} The second benchmark uses questions that compare two films through their directors, such as which film has the director who was born later. Agents 1 and 2 each name the director of one film. Agents 3 and 4 find the date of birth, date of death or country of the director that agent 1 or 2 named. Agent 5 decides the original question from the four answers alone, without documents, under every policy. The pool is the 10 paragraphs of the original question, 580 words on average. We drew 200 instances such that no film or director occurs twice, so instances do not overlap. The primary outcome is the accuracy of agents 3 and 4, averaged within the instance. The decision is secondary because a guess is right about half the time. A date counts as correct if day, month and year agree, and a country if any form of its name or adjective appears.
 
 The MuSiQue evaluation instances are from the validation split and were not used in any earlier experiment of ours. The router's scorer was trained on the training split. The cross-encoder and the choice of $k=2$ came from our earlier experiments on other validation instances.
 
@@ -218,7 +218,7 @@ Nothing & none & $\bullet$ & \\
 
 \subsection{Models and measurement}
 
-Gemma 4 31B is the main model. Llama 3.3 70B and Gemini 3.5 Flash-Lite are replications. All were called through one commercial gateway with the provider pinned, at temperature 0. Reasoning was off except for Gemini, whose provider does not allow this. All policies used the same prompt and, for a given agent, the same relative order of paragraphs. Gemma and Llama were served in 8-bit precision. We report the prompt tokens that the provider counted, summed over a team, plus all tokens that a judge reads and writes. In five of 546 cases the judge's reply could not be parsed and the CE paragraph was sent. No cache discount was applied, so the token counts correspond to $\gamma=1$. For the second round we also compute the bill at $\gamma=0.5$ and $0.1$: document text that an earlier agent of the team has already received is priced at $\gamma$ if the policy keeps it in a common prefix. None of the 54{,}906 agent calls of the two rounds is missing from the final data.
+Gemma 4 31B is the main model. Llama 3.3 70B and Gemini 3.5 Flash-Lite are replications. All were called through one commercial gateway with the provider pinned, at temperature 0. Reasoning was off except for Gemini, whose provider does not allow this. All policies used the same prompt template. The paragraphs of an agent came in one random order under every policy, except for the covering and link-following sets (one fixed order for the team) and the growing context (order of arrival). Gemma and Llama were served in 8-bit precision. We report the prompt tokens that the provider counted, summed over a team, plus all tokens that a judge reads and writes. In five of 546 cases the judge's reply could not be parsed and the CE paragraph was sent. No cache discount was applied, so the token counts correspond to $\gamma=1$. For the second round we also compute the bill at $\gamma=0.5$ and $0.1$: document text that an earlier agent of the team has already received is priced at $\gamma$ if the policy keeps it in a common prefix. For sending everything and for the summed-score set this assumes a fixed order, which these two did not use in our runs. None of the 54{,}906 agent calls of the two rounds is missing from the final data.
 
 \subsection{Analysis plan}
 
@@ -245,10 +245,10 @@ Besides being the object of study, a large language model was used as an assista
 
 \section{Results}\label{sec:results}
 
-\subsection{Preregistered comparisons of the first round}
+\subsection{Planned comparisons of the first round}
 
 \begin{table}[t]
-\caption{Preregistered comparisons of the first round (MuSiQue). Differences are in percentage points of accuracy. H2 is decided by whether the lower limit exceeds $-5$}\label{tab:primary}
+\caption{Planned comparisons of the first round (MuSiQue). Differences are in percentage points of accuracy. H2 is decided by whether the lower limit exceeds $-5$}\label{tab:primary}
 \footnotesize\setlength{\tabcolsep}{4pt}
 \input{tables/primary}
 \end{table}
@@ -260,7 +260,7 @@ The replications agree in part. On Llama, H1 is again supported, and the router 
 \subsection{Robustness}\label{sec:robust}
 
 \begin{table}[t]
-\caption{Not preregistered. Difference between CE top 2 and four policies (points, 95\% interval) under the planned scoring rule with whole clusters resampled, and under two other scoring rules with instances resampled}\label{tab:robust}
+\caption{Not planned. Difference between CE top 2 and four policies (points, 95\% interval) under the planned scoring rule with whole clusters resampled, and under two other scoring rules with instances resampled}\label{tab:robust}
 \footnotesize\setlength{\tabcolsep}{4pt}
 \input{tables/robustness}
 \end{table}
@@ -269,7 +269,7 @@ The planned rule accepts any answer that contains the reference. Table~\ref{tab:
 
 The result for independent agents is sensitive to the rule. Whole-word matching (not shown) changes no difference by more than 0.5 points, and clustering changes the intervals little. With exact match, however, the H1 difference falls to 2.7 points on Gemma and 0.5 on Llama, no H1 interval excludes zero, and the lower limits of the H2 comparison lie below $-5$ on all models. Token F1 is in between. Exact match penalises correct answers with an added qualifier, so we do not regard it as the better measure, but a difference that depends on the rule is not firmly established. H1 and H2 should be read as support under the planned rule only.
 
-The result for dependent agents is not sensitive. The advantage over the shared set is between 15.0 and 24.7 points under every rule and on every model, and all intervals exclude zero.
+The first-round result for dependent agents is not sensitive. The advantage over the shared set is between 15.0 and 24.7 points under every rule and on every model, and all intervals exclude zero.
 
 \subsection{Independent agents}
 
@@ -293,7 +293,7 @@ Llama and Gemini answered about a third of the questions correctly with no docum
 \input{tables/team}
 \end{table}
 
-With dependent agents the choice between shared and per-receiver context dominates (Table~\ref{tab:team}, Fig.~\ref{fig:frontier}). CE top 2 was better than the shared set by 17.5 points on Gemma (95\% interval 8.3 to 26.7), 20.8 on Llama (11.7 to 30.0) and 24.2 on Gemini (15.0 to 33.3), with fewer tokens. The shared set delivered the supporting paragraph to 47\% of the agents and CE top 2 to 82\%. As noted, the shared set has three places for three or four needs and is fixed in advance. Section~\ref{sec:timing} separates the two effects.
+With dependent agents CE top 2 and the fixed shared set differ sharply (Table~\ref{tab:team}, Fig.~\ref{fig:frontier}). CE top 2 was better than the shared set by 17.5 points on Gemma (95\% interval 8.3 to 26.7), 20.8 on Llama (11.7 to 30.0) and 24.2 on Gemini (15.0 to 33.3), with fewer tokens. The shared set delivered the supporting paragraph to 47\% of the agents and CE top 2 to 82\%. As noted, the shared set has three places for three or four needs and is fixed in advance. Section~\ref{sec:timing} separates the two effects.
 
 \begin{figure}[t]
 \centering
@@ -348,7 +348,7 @@ Two limits of this test should be kept in mind. First, the uniform split already
 
 \section{Discussion}\label{sec:discussion}
 
-\paragraph{Guidance for designers} First, select late. Do not fix the evidence for an agent before the answers it depends on are known, even if a fixed prefix is cheap. Second, let the price decide between private and growing contexts: growing pays if later agents would select again more than a share $\gamma$ of what has been sent. Items that at least $1+(n-1)\gamma$ agents need, such as instructions and shared goals, belong in the common prefix in any case. Third, choose the scorer with care and start from the same budget for all. In our tests a standard re-ranker without tuning was adequate, and word overlap was not. Fourth, test the receiving model: our smallest one did better with everything than with a good selection. Fifth, measure how often the \emph{whole} chain is served, because the rate per agent looks reassuring when the chain rate does not.
+\paragraph{Guidance for designers} First, select late. Do not fix the evidence for an agent before the answers it depends on are known, even if a fixed prefix is cheap. Second, let the price decide between private and growing contexts: growing pays if later agents would select again more than a share $\gamma$ of what has been sent. Items that at least $1+(n-1)\gamma$ agents need, such as instructions and shared goals, belong in the common prefix if they do little harm to the others. Third, choose the scorer with care and start from the same budget for all. In our tests a standard re-ranker without tuning was adequate, and word overlap was not. Fourth, test the receiving model: our smallest one did better with everything than with a good selection. Fifth, measure how often the \emph{whole} chain is served, because the rate per agent looks reassuring when the chain rate does not.
 
 \paragraph{Relation to models of team communication} In decision-theoretic work the value of a message is the change it makes to the receiver's action. Our utilities $u_i$ are the same quantity, reduced to one step. The analysis shows how the cost side changes the answer: a discount for repeats rewards common knowledge, and a price per receiver penalises it. In agent teams with cheap repeats a broadcast can be rational even if most receivers do not need the message. This is not so if irrelevant messages harm. The value of late selection is the value of information in this setting: a message chosen after an observation is worth at least as much as one chosen before it.
 

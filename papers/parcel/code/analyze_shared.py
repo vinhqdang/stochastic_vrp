@@ -12,9 +12,11 @@ import collections
 import json
 import pathlib
 import sys
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
+from musique_benchmark import norm
 from pipeline_agents import bootstrap_ci, sign_flip_p
 from robustness_clusters import clusters, test
 from team_benchmark import WIKI_ARMS, eval_instances, load_rows
@@ -23,11 +25,14 @@ from wiki2 import answer_correct
 HERE = pathlib.Path(__file__).resolve().parent
 RAW = HERE / "results/raw"
 MODELS = ["gemma", "llama", "gemini"]
-SHARED = {"shared_ce_k3", "shared_cov_g50", "shared_cov_g10", "all_docs"}
-TEAM = ["all_docs", "oracle", "shared_ce_k3", "shared_cov_g50", "shared_cov_g10", "grow_k2", "pr_ce_k1", "pr_ce_k2"]
+LINK = ["shared_link_g50", "shared_link_g10"]                 # Amendment 7
+SHARED = {"shared_ce_k3", "shared_cov_g50", "shared_cov_g10", "all_docs", *LINK}
+TEAM = ["all_docs", "oracle", "shared_ce_k3", "shared_cov_g50", "shared_cov_g10", "grow_k2", "pr_ce_k1", "pr_ce_k2", *LINK]
 PAIRS = [("pr_ce_k2", "shared_cov_g50"), ("pr_ce_k2", "shared_cov_g10"), ("pr_ce_k2", "grow_k2"),
          ("grow_k2", "shared_cov_g10"), ("pr_ce_k2", "shared_ce_k3"), ("pr_ce_k2", "all_docs"),
-         ("grow_k2", "all_docs"), ("pr_ce_k2", "rcr_256"), ("pr_ce_k2", "pr_ce_k1")]
+         ("grow_k2", "all_docs"), ("pr_ce_k2", "rcr_256"), ("pr_ce_k2", "pr_ce_k1"),
+         ("pr_ce_k2", "shared_link_g50"), ("pr_ce_k2", "shared_link_g10"), ("grow_k2", "shared_link_g10"),
+         ("shared_link_g10", "shared_cov_g10")]
 
 
 def words(inst):
@@ -60,7 +65,7 @@ def load(setting, model):
 def run(setting, model):
     inst, by, err = load(setting, model)
     ids, wiki = sorted(inst), setting == "wiki"
-    arms = WIKI_ARMS if wiki else TEAM
+    arms = WIKI_ARMS + LINK if wiki else TEAM
     W = {i: words(inst[i]) for i in ids}
     full = lambda a, i: len(by[a, i]) == len(inst[i]["subs"])
     X, y = [], []
@@ -68,7 +73,7 @@ def run(setting, model):
         for r in v.values():
             X.append([sum(W[i][k] for k in r["delivered"]), 1]); y.append(r["prompt_tokens"])
     slope = float(np.linalg.lstsq(np.array(X, float), np.array(y, float), rcond=None)[0][0])
-    score, out = {}, {"errors": err, "tokens_per_word": slope, "arms": {}, "pairs": {}}
+    score, exact, out = {}, {}, {"errors": err, "tokens_per_word": slope, "arms": {}, "pairs": {}}
     for a in arms:
         ok = [i for i in ids if full(a, i)]
         s = {}
@@ -85,6 +90,13 @@ def run(setting, model):
              "cached": sum(r.get("cached_tokens", 0) for i in ok for r in docs[i])}
         if wiki:
             d["decision"] = float(np.mean([answer_correct(inst[i], 4, by[a, i][5]["pred"]) for i in ok]))
+        if not wiki:       # exact match instead of containment, last agent
+            e = {i: float(norm(by[a, i][len(inst[i]["subs"])]["pred"]) in
+                          {norm(x) for x in [inst[i]["answer"], *inst[i]["aliases"]]}) for i in ok}
+            exact[a], d["exact"] = e, float(np.mean(list(e.values())))
+        dep = [r for i in ok for r in docs[i] if "#" in r["q_raw"]]
+        d["gold_dep"] = float(np.mean([bool(r["gold_delivered"]) for r in dep]))
+        d["gold_self"] = float(np.mean([bool(r["gold_delivered"]) for i in ok for r in docs[i] if "#" not in r["q_raw"]]))
         out["arms"][a] = d
     cl = None if wiki else dict(zip(ids, clusters("team", ids)))
     for a, b in PAIRS:
@@ -96,6 +108,8 @@ def run(setting, model):
                                           "p": sign_flip_p(d)}
         if cl:
             r["cluster"] = test(d, [cl[i] for i in both])
+            e = [exact[a][i] - exact[b][i] for i in both]
+            r["exact"] = {"diff": float(np.mean(e)), "ci95": list(bootstrap_ci(e)), "p": sign_flip_p(e)}
         if wiki:
             e = [float(answer_correct(inst[i], 4, by[a, i][5]["pred"])) - answer_correct(inst[i], 4, by[b, i][5]["pred"])
                  for i in both]
@@ -138,7 +152,10 @@ if __name__ == "__main__":
     if "--table" in sys.argv:              # from the stored summary
         tables(json.load(open(HERE / "results/summary_shared.json")))
         sys.exit()
-    S = {s: {m: run(s, m) for m in MODELS} for s in ("wiki", "team")}
+    jobs = [(s, m) for s in ("wiki", "team") for m in MODELS]
+    with ProcessPoolExecutor(3) as ex:
+        res = dict(zip(jobs, ex.map(run, *zip(*jobs))))
+    S = {s: {m: res[s, m] for m in MODELS} for s in ("wiki", "team")}
     for m in MODELS:
         fam = {"H5": S["wiki"][m]["pairs"]["pr_ce_k2 - shared_cov_g50"],
                "H6": S["wiki"][m]["pairs"]["pr_ce_k2 - shared_cov_g10"],
@@ -158,9 +175,9 @@ if __name__ == "__main__":
             print(f"== {s} {m} errors {S[s][m]['errors']} tok/word {S[s][m]['tokens_per_word']:.2f}")
             for a, d in S[s][m]["arms"].items():
                 print(f"{a:15s} n={d['n']} {100*d['score']:5.1f} dec {100*d.get('decision', 0):5.1f} gold {d['gold']:.2f} "
-                      f"par {d['paragraphs']:.1f} bill " + " ".join(f"{v:6.0f}" for v in d["bill"].values()) + f" cached {d['cached']}")
+                      f"par {d['paragraphs']:.1f} self {d['gold_self']:.2f} dep {d['gold_dep']:.2f} bill " + " ".join(f"{v:6.0f}" for v in d["bill"].values()) + f" cached {d['cached']}")
             for k, r in S[s][m]["pairs"].items():
                 print(f"  {k:32s} {100*r['diff']:+5.1f} [{100*r['ci95'][0]:+.1f},{100*r['ci95'][1]:+.1f}] p={r['p']:.4f}",
                       {k2: [round(100 * r[k2]['diff'], 1), [round(100 * c, 1) for c in r[k2]['ci95']], round(r[k2]['p'], 4)]
-                       for k2 in ("cluster", "decision") if k2 in r})
+                       for k2 in ("cluster", "exact", "decision") if k2 in r})
     print(json.dumps(S["tests"], indent=0))
