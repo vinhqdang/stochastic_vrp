@@ -34,3 +34,31 @@ may be too clean or too random; (3) cache write surcharge, minimum cacheable len
 
 **Gate.** Need sets from real data, not synthetic. Continue only if the saving over both baselines is at least 10% at g = 0.1 and the
 accuracy loss from the extra documents, measured with the three models, has an interval that excludes a loss above 2 points.
+
+## Outcome (22 December 2026): gate failed on real need sets
+
+**Reading.** 2609.13692 read in full except part of its reference list and appendix; CacheWeaver: method and related work read, results searched;
+ContextPilot (MLSys 2026, 2511.03475) searched for the relevant terms; SOLO: abstract only, the full text could not be opened. In all of them the content
+of each prompt stays the set it needs (ordering, and in ContextPilot de-duplication). Extra deliveries were not found. One remark for the record: with exact deliveries the bill is
+(1 - g) times the trie cost plus a constant, so the cache price does not change the best tree; it matters only once extra deliveries are allowed.
+
+**Need sets.** BM25 lists (top k) for the queries of NFCorpus and SciFact, the source used in 2609.13692. A topic team is a random query and the queries whose
+top 30 overlaps it most. Saving in input document tokens (words x 1.35) at g = 0.1, against the better of the published tree greedy and the optimal single prefix, 20 teams, 95% bootstrap interval:
+
+| Agents | k | NFCorpus | SciFact |
+|---|---|---|---|
+| 8 | 8 | 6.2% [4.3, 8.2] | 4.7% [2.9, 7.3] |
+| 8 | 16 | 8.5% [6.7, 10.2] | 6.7% [5.0, 8.4] |
+| 8 | 30 | 9.1% [7.6, 9.7] | 8.8% [7.4, 10.2] |
+| 24 | 8 | 5.2% [4.0, 6.7] | 4.3% [3.4, 5.2] |
+| 24 | 16 | 6.6% [5.1, 8.5] | 5.5% [4.7, 6.7] |
+| 24 | 30 | 7.8% [6.3, 9.4] | 7.4% [6.4, 8.4] |
+
+At g = 0.25 the saving is 1 to 3%, and for random teams under 1%. Extra text is 10 to 32% of the private volume at g = 0.1.
+A better algorithm cannot help: with 6 agents all 945 trees were enumerated, and the optimal padded tree saves 2.4 to 6.8%, the same as the greedy to
+within 0.1 points.
+
+No setting reaches 10%, so the accuracy test was not run and no model was called. The synthetic generator overstated the gain, as 2609.13692 also reports for its own
+synthetic workload. Need sets come from retrieval lists; agents with other kinds of needs were not tested.
+
+Reproduce from `../code/prefix_tree/`: `retrieval_needs.py`, then `teams.py nfcorpus 24 16 topic 20` and `exact.py nfcorpus 6 8 topic`.
