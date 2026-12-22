@@ -13,7 +13,7 @@ import numpy as np
 from numba import njit
 
 from engine import (CAP, CAND_TOP, NR, READINGS, Instance, Sortie, best_sortie, fly,
-                    found_mass, marginal_gain, eval_policy, rule_table, _build_route, _plen)
+                    found_mass, marginal_gain, eval_policy, rule_table, _build_route, _plen, _local, _insert_once)
 
 LEVELS = np.array([0.0, 0.01, 0.02, 0.04, 0.08, 0.16, 0.32])
 
@@ -532,3 +532,167 @@ class EvenBudget:
             else:
                 a, hi = c, x
         return _nonempty(hi if u < (self.b - lo.loss) / (hi.loss - lo.loss) else lo)
+
+
+# --------------------------------------------------------------------------- #
+# Added after the second review: stronger random keys, state price with a guarantee
+# --------------------------------------------------------------------------- #
+@njit(cache=True)
+def _rk_decode_ins(keys, cand, gain_c, d0, D, budget, e_km, e_sweep, out, rw):
+    """cells in key order, each at its cheapest position if the energy budget allows it; one local search at the end, then the cells left out are tried again"""
+    order = np.argsort(keys)
+    m = order.shape[0]
+    used = np.zeros(m, dtype=np.bool_)
+    L = 0
+    plen = 0.0
+    obj = 0.0
+    for sweep in range(2):
+        for t in range(m):
+            c = order[t]
+            if used[c] or L >= CAP - 1:
+                continue
+            v = cand[c]
+            if L == 0:
+                bd = (1.0 + rw) * d0[v]
+                bp = 0
+            else:
+                bd = d0[v] + D[v, out[0]] - d0[out[0]]
+                bp = 0
+                for p in range(1, L):
+                    x = D[out[p - 1], v] + D[v, out[p]] - D[out[p - 1], out[p]]
+                    if x < bd:
+                        bd = x
+                        bp = p
+                x = D[out[L - 1], v] + rw * (d0[v] - d0[out[L - 1]])
+                if x < bd:
+                    bd = x
+                    bp = L
+            if e_km * (plen + bd) + e_sweep * (L + 1) <= budget:
+                for i in range(L, bp, -1):
+                    out[i] = out[i - 1]
+                out[bp] = v
+                L += 1
+                plen += bd
+                obj += gain_c[c]
+                used[c] = True
+        if sweep == 0:
+            _local(out, L, d0, D, rw)
+            plen = _plen(out, L, d0, D, rw)
+    return L, obj
+
+
+@njit(cache=True)
+def _rk_opt_ins(cand, gain_c, d0, D, budget, e_km, e_sweep, seed, n_ga, n_sa, out, rw):
+    """as _rk_opt with the insertion decoder; one key vector starts at the order of gain per energy, one at the order of gain"""
+    np.random.seed(seed)
+    m = cand.shape[0]
+    P, nel, nmut, rho = 40, 8, 8, 0.7
+    tmp = np.empty(CAP, dtype=np.int64)
+    pop = np.random.random((P, m))
+    r2 = np.argsort(np.argsort(-gain_c))
+    for g in range(m):
+        pop[0, g] = (g + 0.5) / m
+        pop[1, g] = (r2[g] + 0.5) / m
+    fit = np.empty(P)
+    for i in range(P):
+        fit[i] = _rk_decode_ins(pop[i], cand, gain_c, d0, D, budget, e_km, e_sweep, tmp, rw)[1]
+    calls = P
+    while calls < n_ga:
+        order = np.argsort(-fit)
+        newpop = np.random.random((P, m))
+        newfit = np.empty(P)
+        for i in range(nel):
+            newpop[i] = pop[order[i]]
+            newfit[i] = fit[order[i]]
+        for i in range(nel, P):
+            if i < P - nmut:
+                e = order[np.random.randint(0, nel)]
+                o = order[nel + np.random.randint(0, P - nel)]
+                for g in range(m):
+                    newpop[i, g] = pop[e, g] if np.random.random() < rho else pop[o, g]
+            newfit[i] = _rk_decode_ins(newpop[i], cand, gain_c, d0, D, budget, e_km, e_sweep, tmp, rw)[1]
+            calls += 1
+        pop = newpop
+        fit = newfit
+    bi = np.argmax(fit)
+    bk = pop[bi].copy()
+    fb = fit[bi]
+    cur = bk.copy()
+    fcur = fb
+    T0 = 0.05 * max(fb, 1e-6)
+    for it in range(n_sa):
+        temp = T0 * (1.0 - it / n_sa) + 1e-12
+        nk = cur.copy()
+        j = np.random.randint(0, m)
+        nk[j] = np.random.random()
+        f = _rk_decode_ins(nk, cand, gain_c, d0, D, budget, e_km, e_sweep, tmp, rw)[1]
+        if f >= fcur or np.random.random() < math.exp((f - fcur) / temp):
+            cur = nk
+            fcur = f
+            if f > fb:
+                fb = f
+                bk = nk.copy()
+    return _rk_decode_ins(bk, cand, gain_c, d0, D, budget, e_km, e_sweep, out, rw)
+
+
+class RandomKeyPlus:
+    """random keys with an insertion decoder and local search; up to four nominal energies, both directions of closed routes,
+    and the best expected gain under the reserve rule in force"""
+    back = 1.0
+
+    def __init__(self, inst, reserve=10.0, seed=0, n_ga=400, n_sa=300):
+        self.inst, self.reserve, self.seed, self.n_ga, self.n_sa = inst, float(reserve), seed, n_ga, n_sa
+
+    def plan(self, looks, k, n):
+        if k <= 0 or n <= 0:
+            return None
+        inst, r, bk = self.inst, self.reserve, self.back
+        p, g, d0 = inst.params, marginal_gain(inst, looks), inst.grid.d0
+        e1 = (1.0 + bk) * p.e_km * d0 + p.e_sweep
+        best = None
+        for beta in sorted({90.0 - r, 100.0 - r, min(100.0, 105.0 - r), 100.0}):
+            cand = np.where((g > 0) & (e1 <= beta))[0]
+            if cand.size == 0:
+                continue
+            cand = cand[np.argsort(-g[cand] / e1[cand], kind="stable")][:60].astype(np.int64)
+            out = np.zeros(CAP, dtype=np.int64)
+            L, _ = _rk_opt_ins(cand, g[cand].copy(), d0, inst.grid.D, beta, p.e_km, p.e_sweep, _seed(self.seed, n, k, int(beta)), self.n_ga, self.n_sa, out, bk)
+            for x in ((out[:L].copy(), out[:L][::-1].copy()) if bk > 0 else (out[:L].copy(),)):
+                tab = rule_table(inst, x, r, bk)
+                v, G, Lo = eval_policy(inst, x, g[x], 0.0, tab)
+                if best is None or v > best.value:
+                    best = Sortie(x, tab, v, G, Lo)
+        return best
+
+
+class OpenRandomKeyPlus(RandomKeyPlus):
+    back = 0.0
+
+
+class MixedSearched(MixedGreedy):
+    """spare-drone rule with the route search of fleet pricing in both branches"""
+    def __init__(self, inst, reserve=10.0, seed=0):
+        super().__init__(inst, reserve, seed)
+        self.a = SearchedReserve(inst, reserve, seed)
+
+
+class StatePrice:
+    """price from the certified potential of the guarantee: w = Z (a[k,n-1] - a[k-1,n-1]) / (1-1/T)^(n-1) + c (1-m);
+    Z is the value of the mission in the mean-field table"""
+    def __init__(self, inst, cost=0.0, seed=0):
+        self.inst, self.cost, self.seed, self.a = inst, float(cost), seed, None
+
+    def plan(self, looks, k, n):
+        if k <= 0 or n <= 0:
+            return None
+        if self.a is None:                           # first launch: k = K, n = T
+            K, T = min(k, n), n
+            f = FleetPrice(self.inst)
+            f._recompute(looks, k, n)
+            self.Z, self.T, a = float(f._V[k, n, 0]), T, np.zeros((k + 1, T + 1))
+            for t in range(1, T + 1):
+                for j in range(1, k + 1):
+                    a[j, t] = (1 - K / T) * a[j, t - 1] + K / T * a[j - 1, t - 1] + (1 - 1 / T) ** (t - 1) / T
+            self.a = a
+        w = self.Z * (self.a[k, n - 1] - self.a[k - 1, n - 1]) / (1 - 1 / self.T) ** (n - 1) + self.cost * (1 - found_mass(self.inst, looks))
+        return _nonempty(best_sortie(self.inst, looks, w, _seed(self.seed, n, k)))

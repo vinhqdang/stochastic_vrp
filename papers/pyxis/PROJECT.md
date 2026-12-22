@@ -59,3 +59,9 @@ A review of the manuscript and of the partial outcomes (83 to 97 incidents) foun
 Added on the same incidents, hazard fields and random numbers (`extra.sh`), all of which can only help the baselines or test our own claims:
 risk level 0.4, 0.7; constant price 0, 0.005; hazard survival 0.1, 0.3, also with reserve 2.5; reserve 0 for the reserve, random-key and spare-drone methods; `sres`: fixed reserve with the route search of fleet pricing (joined to the reserve family);
 `even`: the K/T mixture policy of the guarantee; `closed`: fleet pricing without one-way routes.
+
+## Fourth change of the protocol (23 December 2026, 06:30 GMT+7), after the results on all 213 incidents were seen
+A second review found that our random-key implementation was weak: with the same reserve, one of its sorties gained 3 to 5% less than a simple insertion route. Most of the 6 to 7% advantage over random keys was therefore an advantage in route construction and must not be reported as an effect of pricing.
+Added on the same incidents, hazard fields and random numbers (`extra2.sh`, `sens2.sh`):
+`rkeyp`, `rkopenp`: random keys with an insertion decoder, local search, several nominal energies and choice by expected gain under the reserve rule (one sortie now equals the best closed route we know at the same reserve); joined to the random-key families, the better version is kept by the tuning;
+`level@0.02`; `smix`: spare-drone rule with the route search of fleet pricing; `state@c`: the state price that has the guarantee (new theorem). Fleet pricing is not changed.

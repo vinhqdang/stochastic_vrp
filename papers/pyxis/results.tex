@@ -1,14 +1,14 @@
 \subsection{Small instances with known optimum}
 We first compare rules with the exact optimum on random instances with four cells, one cell per sortie, repeated looks and up to three drones (60 instances per row of Table~\ref{tab:small}).
 \begin{table}[t]\centering\small
-\caption{Share of the optimal value on small instances, mean and worst of 60. The level and the constant price are the best for each instance, chosen with knowledge of the instance.}\label{tab:small}
+\caption{Share of the optimal value on small instances, mean of 60 and worst in parentheses. The level and the constant price are the best for each instance, chosen with knowledge of the instance.}\label{tab:small}
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}ccc cc cc cc cc cc@{}}\toprule
-&&&\multicolumn{2}{c}{Price table}&\multicolumn{2}{c}{Budget $K/T$}&\multicolumn{2}{c}{Budget $k/n$}&\multicolumn{2}{c}{Best level}&\multicolumn{2}{c}{Best constant}\\
-$K$&$T$&$\rho_{K,T}$&mean&worst&mean&worst&mean&worst&mean&worst&mean&worst\\\midrule
+\begin{tabular}{@{}ccc cccccc@{}}\toprule
+$K$&$T$&$\rho_{K,T}$&Price table&State price&Budget $K/T$&Best level&Best constant&No price\\\midrule
 \tableinput{tables/small.tex}\bottomrule
 \end{tabular}\end{table}
-The price table obtains at least 98.5\% of the optimum on average and 91.7\% in the worst case. The budget policy of Theorem~\ref{thm:budget} is far better than its guarantee, but clearly below the price table for one drone. With $K=1$ and $T=8$ even the best level for each instance can lose 28\% of the optimum.
+The state price of Theorem~\ref{thm:price} obtains at least 98.2\% of the optimum on average and 93.3\% in the worst case, far more than its guarantee. A price table built as in Section~\ref{sec:algorithm}, simplified for these instances (exact looks, a finer grid of prices), is equally good. The budget policy has the same guarantee as the state price and is clearly worse for one drone.
+With $K=1$ and $T=8$ even the best level for each instance can lose 28\% of the optimum. For two and three drones and few slots all rules are close to the optimum, also one that ignores the risk, so these cases do not separate the methods.
 
 \subsection{Main comparison}
 Table~\ref{tab:main} gives the relative advantage of fleet pricing in found mass for each setting, and Table~\ref{tab:pooled} the average over the 24 settings for several costs of a drone and for the recorded find locations.

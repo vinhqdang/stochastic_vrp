@@ -5,7 +5,7 @@ from analyse import load,fam,FIG,TAG
 from instances import incident,Params
 from policies import FleetPrice
 plt.rcParams.update({'font.size':8,'font.family':'serif','axes.spines.top':False,'axes.spines.right':False,'pdf.fonttype':42})
-ST=dict(rkopen=('#0072B2','s','Random keys, open'),rkey=('#56B4E9','D','Random keys, reserve'),surv=('#D55E00','^','Survival bound'),level=('#CC79A7','v','Risk level'),reserve=('#009E73','P','Reserve'))
+ST=dict(rkopen=('#0072B2','s','Random keys, open'),rkey=('#56B4E9','D','Random keys, closed'),surv=('#D55E00','^','Survival bound'),level=('#CC79A7','v','Risk level'),reserve=('#009E73','P','Reserve'))
 D=load(sys.argv[1:]);fig,ax=plt.subplots(1,3,figsize=(6.4,2.5))
 for a,K in zip(ax,(1,2,4)):
     S=[s for s in D if s[1]==K];ids=sorted(set.intersection(*[set(D[s][0]) for s in S]));P={}

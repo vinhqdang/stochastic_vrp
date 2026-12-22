@@ -4,7 +4,7 @@ from dataclasses import replace
 from instances import incident,Params
 from engine import mission
 import policies as P
-C=dict(price=P.FleetPrice,const=P.ConstantPrice,budget=P.Budget,level=P.RiskLevel,surv=P.Survival,rkey=P.RandomKey,reserve=P.Greedy,rkopen=P.OpenRandomKey,rkmix=P.Mixed,mix=P.MixedGreedy,replan=P.ReplanPrice,scaled=P.ScaledPrice,pricec=P.CostPrice,old=P.OldPrice,surv5=P.Survival5,surv2=P.Survival2,closed=P.ClosedPrice,sres=P.SearchedReserve,even=P.EvenBudget)
+C=dict(price=P.FleetPrice,const=P.ConstantPrice,budget=P.Budget,level=P.RiskLevel,surv=P.Survival,rkey=P.RandomKey,reserve=P.Greedy,rkopen=P.OpenRandomKey,rkmix=P.Mixed,mix=P.MixedGreedy,replan=P.ReplanPrice,scaled=P.ScaledPrice,pricec=P.CostPrice,old=P.OldPrice,surv5=P.Survival5,surv2=P.Survival2,closed=P.ClosedPrice,sres=P.SearchedReserve,even=P.EvenBudget,rkeyp=P.RandomKeyPlus,rkopenp=P.OpenRandomKeyPlus,smix=P.MixedSearched,state=P.StatePrice)
 if __name__=='__main__':
     out,sl,Ks,Ts,ms=sys.argv[1:6];kv=dict(a.split('=') for a in sys.argv[6:]);tag=kv.pop('tag','base');reps=int(kv.pop('reps',1));off=int(kv.pop('off',0));kp={k[5:]:float(kv.pop(k)) for k in list(kv) if k.startswith('plan_')};p=replace(Params(),**{k:float(v) for k,v in kv.items()})
     with open(out,'a') as f:

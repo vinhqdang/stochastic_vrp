@@ -3,11 +3,11 @@ Each parameter is chosen per setting and per drone cost c on the incidents of th
 import sys,glob,json,os,collections as c,numpy as np
 from instances import INC
 H=os.path.dirname(os.path.abspath(__file__));TAB=os.path.join(H,'../tables');FIG=os.path.join(H,'../figures')
-NAME=c.OrderedDict(rkopen='Random keys, open routes',rkey='Random keys, reserve',surv='Survival bound',level='Risk level',reserve='Reserve',const='Constant price',budget='Fleet budget, $k/n$',mix='Spare drone',old='Price before gain',closed='No one-way routes',even='Fleet budget, $K/T$')
-PUB=['rkopen','rkey','surv','level','reserve'];OWN=['const','closed','mix','old','budget','even']
+NAME=c.OrderedDict(rkopen='Random keys, open routes',rkey='Random keys, reserve',surv='Survival bound',level='Risk level',reserve='Reserve',const='Constant price',budget='Fleet budget, $k/n$',mix='Spare drone',old='Price before gain',closed='No one-way routes',even='Fleet budget, $K/T$',state='State price')
+PUB=['rkopen','rkey','surv','level','reserve'];OWN=['state','const','closed','mix','old','budget','even']
 NOC=['budget','mix','old','closed','even'] # not told the drone cost, compared at c=0 only
 TAG=['none','base','high','uneven'];TN=dict(none='None',base='Base',high='High',uneven='Uneven');CS=[0,.005,.02,.05]
-fam=lambda m:dict(surv5='surv',surv2='surv',sres='reserve').get(m.split('@')[0],m.split('@')[0])
+fam=lambda m:dict(surv5='surv',surv2='surv',sres='reserve',rkeyp='rkey',rkopenp='rkopen',smix='mix').get(m.split('@')[0],m.split('@')[0])
 def load(dirs):
     D=c.defaultdict(lambda:c.defaultdict(lambda:c.defaultdict(list)))
     for d in dirs:
@@ -24,7 +24,7 @@ def load(dirs):
 def net(x,co,z=0):return x[...,z]-co*x[...,3]
 def ours(X,co):return X['price' if co==0 else f'pricec@{co:g}']
 def tuned(ids,X,f,co):
-    par=np.array([int(INC[i][0])%2 for i in ids]);ms=[m for m in X if fam(m)==f];out=np.zeros_like(X[ms[0]]);pick=[]
+    par=np.array([int(INC[i][0])%2 for i in ids]);ms=[m for m in X if fam(m)==f];ms=[f'state@{co:g}'] if f=='state' else ms;out=np.zeros_like(X[ms[0]]);pick=[]
     for h in(0,1):
         if (par==h).any():
             b=max(ms,key=lambda m:net(X[m][par!=h],co).mean());out[par==h]=X[b][par==h];pick.append(b)
@@ -48,7 +48,7 @@ if __name__=='__main__':
     L=[]
     for s in S:
         ids,X=D[s];p=X['price'];r=[boot(p[:,0],tuned(ids,X,f,0)[0][:,0],ids) for f in F];print(s,'F %.4f hit %.3f lost %.2f'%tuple(p[:,:3].mean(0)),*(f"| {f} {b[0]:+.1f} [{b[1]:.1f},{b[2]:.1f}] {'/'.join(m.partition('@')[0][4:]+'@'+m.partition('@')[2] for m in tuned(ids,X,f,0)[1])}" for f,b in zip(F,r)))
-        L.append((s,p[:,0].mean(),p[:,2].mean(),r))
+        L.append((s,p[:,0].mean(),p[:,3].mean(),r))
     with open(TAB+'/main.tex','w') as o:
         for t in TAG:
             for j,(s,m,l,r) in enumerate(x for x in L if x[0][0]==t):o.write(f"{TN[t] if j==0 else ''} & {s[2]} & {s[1]} & {m:.3f} & {l:.2f} & "+' & '.join(star(b) for f,b in zip(F,r) if f in PUB)+'\\\\\n')
@@ -58,6 +58,11 @@ if __name__=='__main__':
             for f in fs:
                 if f in F:
                     r=[pooled(D,S,f,co) for co in CS];print(nm,f,*(f'c={co:g} {b[0]:+.1f} [{b[1]:.1f},{b[2]:.1f}]' for co,b in zip(CS,r)));o.write(NAME[f]+' & '+' & '.join('--' if f in NOC and 0<j<len(CS) else ci(b) for j,b in enumerate(r+[pooled(D,S,f,0,1)]))+'\\\\\n')
+    with open(TAB+'/losses.tex','w') as o:           # mean found mass and losses before a find of each tuned method
+        for f in ['price']+[f for f in ('state','const') if f in F]+[f for f in PUB if f in F]+['mix']:
+            v=[np.mean([(ours(D[s][1],co) if f=='price' else tuned(*D[s],f,co)[0]).mean(0)[[0,3]] for s in S],0) for co in CS if not(f=='mix' and co)]
+            print('losses',f,*(f'{a:.4f}/{b:.3f}' for a,b in v));o.write((NAME[f] if f in NAME else 'Fleet pricing')+' & '+' & '.join(f'{a:.3f} & {b:.2f}' for a,b in v)+(' & -- & -- & -- & -- & -- & --' if f=='mix' else '')+'\\\\\n')
+    n=c.Counter((f,co,m) for s in S for f in PUB+['const'] for co in CS for m in tuned(*D[s],f,co)[1]);print('choices of the tuning (48 per method and cost)');[print(' ',f,co,{m:k for (a,b,m),k in sorted(n.items()) if (a,b)==(f,co)}) for f in PUB+['const'] for co in CS]
     for f in F:print('find location, c=0',f,'%+.1f [%.1f,%.1f]'%pooled(D,S,f,0,1))
     for co in CS:
         for f in F:

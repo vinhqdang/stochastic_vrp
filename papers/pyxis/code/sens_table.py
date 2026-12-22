@@ -2,7 +2,7 @@
 import sys
 from analyse import *
 D=load(sys.argv[1:]);R=[('high','Reference'),('bias0','No capacity error'),('bias10','Capacity error 10\\%'),('leg20','Leg noise 0.20'),('severe','Hazard three times higher'),('planflat','Uneven hazard, planned as constant'),('planhalf','Hazard believed at half its value'),('plandouble','Hazard believed at twice its value')]
-F=['rkopen','rkey','surv','level','reserve','mix']
+F=['rkopen','rkey','surv','level','reserve','state']
 with open(TAB+'/sens.tex','w') as o:
     for t,n in R:
         if (t,2,12) not in D:continue
@@ -10,4 +10,4 @@ with open(TAB+'/sens.tex','w') as o:
         c=[f"{m} {boot(p[:,0],X[m][:,0],ids)[0]:+.1f} [{boot(p[:,0],X[m][:,0],ids)[1]:.1f},{boot(p[:,0],X[m][:,0],ids)[2]:.1f}]" for m in('closed','scaled@0.5','scaled@2') if m in X];print('   price against',*c)
         q='pricec@0.02'
         print('   c=.02',*(f'| {f} %+.1f [%.1f,%.1f]'%boot(net(X[q],.02),net(tuned(ids,X,f,.02)[0],.02),ids) for f in F))
-        o.write(f'{n} & {p[:,0].mean():.3f} & {p[:,2].mean():.2f} & '+' & '.join(star(b) for b in r)+'\\\\\n')
+        o.write(f'{n} & {p[:,0].mean():.3f} & {p[:,3].mean():.2f} & '+' & '.join(star(b) for b in r)+'\\\\\n')

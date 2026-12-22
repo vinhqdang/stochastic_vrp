@@ -51,10 +51,14 @@ def one(n,T,K):
         def f(c,k,t):
             ok=np.where(lam<=d)[0];return int(ok[g(c)[ok].argmax()]) if len(ok) else None
         return run(f)
-    o=V(Z,K,T);return run(after)/o,price/o,run(budget)/o,run(lambda c,k,t:budget(c,k,t,K/T))/o,max(level(d) for d in lam)/o,max(run(lambda c,k,t,w=w:best(c,w)) for w in LV)/o,run(lambda c,k,t:best(c,0.))/o
+    A=np.zeros((K+1,T+1))
+    for t in range(1,T+1):
+        for k in range(1,K+1):A[k,t]=(1-K/T)*A[k,t-1]+K/T*A[k-1,t-1]+(1-1/T)**(t-1)/T
+    state=lambda c,k,t:best(c,U[K,T,0]*(A[k,t-1]-A[k-1,t-1])/(1-1/T)**(t-1))   # price of the theorem, Z from the table
+    o=V(Z,K,T);return run(after)/o,price/o,run(budget)/o,run(lambda c,k,t:budget(c,k,t,K/T))/o,max(level(d) for d in lam)/o,max(run(lambda c,k,t,w=w:best(c,w)) for w in LV)/o,run(lambda c,k,t:best(c,0.))/o,run(state)/o
 if __name__=='__main__':
     o=open('../tables/small.tex','w')
     for K in(1,2,3):
         for T in(4,8):
-            a=np.array([one(4,T,K) for _ in range(60)]);print(f'K={K} T={T} guarantee {rho(K,T):.3f} | mean and worst share of the optimum:',*(f'{n} {x:.3f}/{y:.3f}' for n,x,y in zip(('table price','price before gain','budget k/n','budget K/T','best level','best constant price','no price'),a.mean(0),a.min(0))),sep='  ',flush=True)
-            o.write(f'{K} & {T} & {rho(K,T):.3f} & '+' & '.join(f'{a[:,j].mean():.3f} & {a[:,j].min():.3f}' for j in(0,3,2,4,5))+'\\\\\n')
+            a=np.array([one(4,T,K) for _ in range(60)]);print(f'K={K} T={T} guarantee {rho(K,T):.3f} | mean and worst share of the optimum:',*(f'{n} {x:.3f}/{y:.3f}' for n,x,y in zip(('table price','price before gain','budget k/n','budget K/T','best level','best constant price','no price','state price'),a.mean(0),a.min(0))),sep='  ',flush=True)
+            o.write(f'{K} & {T} & {rho(K,T):.3f} & '+' & '.join(f'{a[:,j].mean():.3f} ({a[:,j].min():.3f})' for j in(0,7,3,4,5,6))+'\\\\\n')
