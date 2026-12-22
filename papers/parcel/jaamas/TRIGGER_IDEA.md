@@ -102,3 +102,22 @@ Code and outcomes: `../code/trigger/real/` (`outcomes.csv`; answers are not stor
 Room of the best schedule over the best one with a common patience, at success targets 80 / 90 / 95%: 5 s 0.5 / 4.4 / 14.1%; 10 s 0.0 / 1.1 / 15.3%; 20 s 0.0 / 2.8 / 5.3%; mean 4.8%.
 This is optimistic (best of all schedules on the scoring data) and the mean is still below 10%, so within fixed schedules the problem has little room. Only the 95% target at 5 and 10 s exceeds 10%.
 Schedules that use information about the individual task are not covered. Script: `exact.py`.
+
+## Information about the individual task (22 December 2026): gate failed
+
+Rule stated before the run: continue only if using the task text and the first agent's failure saves at least 10% over fixed rules. Same outcomes, no new model calls. Tasks were put in three groups and each group got its own schedule
+(common patience), fitted on half of the tasks and scored on the other half; 80 splits, deadlines 10 and 20 s, targets 80 and 90%.
+
+| Grouping | Saving over one fixed schedule (range over splits, 2.5 to 97.5%) |
+|---|---|
+| hardness predicted from the text (word features, ridge regression, out of fold) | -9.0% [-29.8, 3.5] |
+| LeetCode difficulty label | 1.1% [-16.2, 14.7] |
+| true hardness (share of the nine models that succeed; not available in practice) | 6.4% [-14.1, 20.8] |
+
+Predicted and true hardness correlate at 0.33. After gemma31 fails (111 tasks), text and error type predict the success of the two strongest models with AUC 0.65 (haiku) and 0.72 (terra); this signal was not turned into a schedule.
+Limits: about 200 tasks for fitting, so about 67 per group, and simple word features.
+
+**Relation to known problems.** With a checker, known success rates and paid calls, the undelayed version is Pandora's box with 0/1 rewards; with dependent failures it is Pandora's box with correlations / min-sum set cover,
+where constant-factor results exist (Chawla et al. 2020, 2023; Gergatsouli and Tzamos 2023; Bansal, Huang and Zhu 2025, as cited in 2610.13775, not read). It is not the secretary problem: the order is chosen, calls cost money and there is no comparison by rank.
+
+**Decision proposed to the author:** stop the search for a scheduling algorithm in PARCEL.
