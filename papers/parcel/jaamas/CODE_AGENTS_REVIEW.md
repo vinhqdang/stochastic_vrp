@@ -64,3 +64,35 @@ replay every policy offline on the same pool, so that policies cost no further m
 - Stop if module versions rarely differ in correctness, or if whole-program sampling beats modular sampling at equal tokens.
 - Stop if an allocator with perfect knowledge saves less than 30% of tokens against uniform k.
 - Continue only if the inferred posterior recovers at least half of that saving and beats REx-style repair.
+
+## Outcome of the small batch (22 December 2026): gate failed
+
+ClassEval (Hugging Face), 30 classes with at least 4 methods drawn at random, 29 usable, 141 methods; a method is a module.
+Ten versions of each method and ten whole classes per model, temperature 0.8, 3,540 calls, USD 0.43. A method version counts as correct if the
+reference class with that method replaced passes all tests. Generation and grading scripts were scratch code and are not kept.
+
+| | Llama 3.1 8B | Gemma 4 31B |
+|---|---|---|
+| methods never / sometimes / always correct in 10 draws | 24 / 98 / 19 | 21 / 18 / 102 |
+| whole class passes, one draw | 24.8% | 61.0% |
+| saving of perfect knowledge against uniform k (dollars) | 46% | 14% |
+
+Classes solved (%) at equal dollars, budget in units of one whole-class draw:
+
+| Budget | 8B: uniform | 8B: perfect knowledge | 8B: whole | 31B: uniform | 31B: perfect knowledge | 31B: whole |
+|---|---|---|---|---|---|---|
+| 2 | 12 | 22 | 31 | 50 | 51 | 63 |
+| 4 | 27 | 41 | 37 | 55 | 58 | 65 |
+| 8 | 41 | 52 | 40 | 60 | 62 | 68 |
+
+- Gemma fails both stop rules: the ceiling is under 30%, and repeated whole-class sampling wins at every budget even
+  against an allocator with perfect knowledge. Its methods are almost all always right or never right, so choosing
+  which one to resample has little value.
+- With the 8B model the ceiling is 46%, and perfect knowledge beats whole-class sampling from 4 draws on. An
+  allocator that must infer the state would get less. Every module call pays again for the class specification.
+- On output tokens alone (specification free), the 8B model solves 43 / 51 / 37 (uniform / perfect / whole) at budget 4, and
+  Gemma 61 / 62 / 66.
+
+Limits: 29 small classes, no intervals, one benchmark. Correctness is judged next to reference methods, so a version that is only
+consistent with other generated versions counts as wrong, which works against modular sampling. Programs too large to write in one call
+were not tested.
