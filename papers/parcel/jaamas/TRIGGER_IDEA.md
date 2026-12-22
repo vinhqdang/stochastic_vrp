@@ -97,3 +97,8 @@ but -0.4% [-6.7, 7.5] (MATH, 38 resamples) and 3.1% [-6.9, 9.5] (MMLU-Pro, 14) a
 individual task (routing), and part of it is luck that no rule can know.
 
 Code and outcomes: `../code/trigger/real/` (`outcomes.csv`; answers are not stored).
+
+**Problem or algorithm?** All 390,969 schedules of up to 4 agents (patience 0, D/8, D/4, D/2, none) were enumerated and scored on all 403 tasks, with output of cancelled calls billed by elapsed time.
+Room of the best schedule over the best one with a common patience, at success targets 80 / 90 / 95%: 5 s 0.5 / 4.4 / 14.1%; 10 s 0.0 / 1.1 / 15.3%; 20 s 0.0 / 2.8 / 5.3%; mean 4.8%.
+This is optimistic (best of all schedules on the scoring data) and the mean is still below 10%, so within fixed schedules the problem has little room. Only the 95% target at 5 and 10 s exceeds 10%.
+Schedules that use information about the individual task are not covered. Script: `exact.py`.
