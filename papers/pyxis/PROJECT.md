@@ -1,0 +1,32 @@
+# PYXIS: searching with drones that may not come back
+
+Paper 13. Self-contained: no code, instances or results shared with the other papers.
+
+## Problem
+One missing person, hidden in cell v with prior q_v (total mass at most 1). K drones, T launch slots before the deadline, one drone in the air at a time.
+A sortie visits cells and sends looks live. A look at v succeeds with probability p_{v,s}, where the visibility class s is common to the mission and unknown.
+Charge is read through a biased gauge and use per leg is random; a drone is lost if it runs empty before landing or to a hazard on the way. A drone that returns flies again.
+Maximise the probability of finding the person before T slots are used or K drones are lost.
+Until detection the only news is "not found", so with looks S the found mass is f(S) = sum_v q_v E_s[1-(1-p_{v,s})^{n_v(S)}], monotone submodular.
+
+## Results to prove
+Sortie policy sigma: random looks R, loss indicator l, mean loss lam(sigma); independent across sorties given the policies chosen.
+1. **Index rule.** Single-cell sorties, each cell once, no deadline: the order q_v/lam_v decreasing is optimal for every K. (K=1 is the classical quiz / gold-mining rule.)
+2. **Fleet budget theorem.** In every slot, with looks S, fly the (possibly randomised) sortie maximising E[f(S+R)-f(S)] subject to mean loss <= K/T. While alive the gain is at least (OPT-f(S))/T, because the slot-average
+   of the optimal policy is feasible. With a_t = P(Bin(t-1,K/T) < K), value >= rho_{K,T} OPT, rho = (1/T) sum_t (1-1/T)^{T-t} a_t; K=1: rho >= 1/e; K to infinity: 1-1/e. With an alpha-approximate sortie oracle replace 1/T by alpha/T.
+   OPT is the best adaptive policy. The Lagrange multiplier of the constraint is the price of a drone.
+3. **One risk level per flight fails.** There are instances with m scales where every rule that holds each flight to one common loss level, however tuned, gets O(1/m) of OPT, while one price gets a constant.
+4. **Flight rule.** For a fixed route and price w: turn back iff the reading is below a stage-dependent level.
+
+## Algorithm (fleet price)
+Launch decision: price w = V(k,n-1,m) - V(k-1,n-1,m) from a small dynamic programme on (drones k, slots n, found mass m), where a sortie at price level w_j has gain g_j(m) and loss lam_j(m) read off mean-field greedy plans.
+Sortie: route search maximising E[gain - w loss], then the exact stopping rule on the gauge.
+
+## Gates (fixed before the full run)
+G1 small exact model: fleet price within 2% of the optimum. G2 on Yosemite incidents: beats every tuned baseline (fixed reserve with random-key routes 2026, survival-constrained orienteering, per-flight risk level) with the paired
+95% interval above zero in the base setting, K in {1,2}. The tuned constant price is reported as an ablation, whatever the result.
+Baseline parameters are tuned on incidents that are not used for testing.
+
+## Data
+Yosemite missing-person incidents 2000-2010 (Doherty, Doke; CC BY-NC-SA 4.0; 213 incidents with both initial planning point and find location): used for priors (other years only) and true locations.
+Quadcopter energy logs (Rodrigues et al., doi 10.1184/R1/12683453, CC BY 4.0): log sd of cruise power between flights 0.040, within flight 0.024; energy read from voltage has a persistent error of 1.9% of the pack.
