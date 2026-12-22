@@ -671,8 +671,9 @@ def _candidates(inst: Instance, s: np.ndarray, e1: np.ndarray):
     return order.astype(np.int64)
 
 
-def best_sortie(inst: Instance, nlooks, w: float, seed: int, oneway: bool = True) -> Sortie:
-    """Route search maximising the optimal-stopping value of a sortie at price w."""
+def best_sortie(inst: Instance, nlooks, w: float, seed: int, oneway: bool = True, ev=None) -> Sortie:
+    """Route search maximising the optimal-stopping value of a sortie at price w, or the value under another rule ev(route, gains)."""
+    ev = ev or (lambda r, x: stop_dp(inst, r, x, w))
     p = inst.params
     g = marginal_gain(inst, nlooks)
     s = g - w * inst.h                              # cell score
@@ -710,7 +711,7 @@ def best_sortie(inst: Instance, nlooks, w: float, seed: int, oneway: bool = True
     for r in routes:
         if r.size == 0:
             continue
-        val, G, Lm, cont = stop_dp(inst, r, g[r], w)
+        val, G, Lm, cont = ev(r, g[r])
         if val > best_val + 1e-15:
             best_val, best_route, best_res = val, r, (G, Lm, cont)
 
@@ -729,7 +730,7 @@ def best_sortie(inst: Instance, nlooks, w: float, seed: int, oneway: bool = True
             if L2 == 0:
                 continue
             r = route[:L2].copy()
-            val, G, Lm, cont = stop_dp(inst, r, g[r], w)
+            val, G, Lm, cont = ev(r, g[r])
             if val > best_val + 1e-12:
                 best_val, best_route, best_res = val, r, (G, Lm, cont)
 

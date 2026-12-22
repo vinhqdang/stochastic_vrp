@@ -53,3 +53,9 @@ The off=200 run was stopped after 20 of 128 parts, following an independent chec
 4. Grids: rkopen 5..20 (0 dropped, 20 added); rkmix dropped (never better than mix).
 The rule of fleet pricing itself was not changed. The final run uses off=400; the sensitivity runs use off=500.
 
+
+## Third change of the protocol (23 December 2026, 01:40 GMT+7), made while the off=400 run was in progress
+A review of the manuscript and of the partial outcomes (83 to 97 incidents) found that the best value of several baseline parameters was still at the end of its grid, and that the search effort for routes differed between methods. The method itself is not changed.
+Added on the same incidents, hazard fields and random numbers (`extra.sh`), all of which can only help the baselines or test our own claims:
+risk level 0.4, 0.7; constant price 0, 0.005; hazard survival 0.1, 0.3, also with reserve 2.5; reserve 0 for the reserve, random-key and spare-drone methods; `sres`: fixed reserve with the route search of fleet pricing (joined to the reserve family);
+`even`: the K/T mixture policy of the guarantee; `closed`: fleet pricing without one-way routes.

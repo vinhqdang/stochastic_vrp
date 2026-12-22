@@ -1,0 +1,55 @@
+\subsection{Small instances with known optimum}
+We first compare rules with the exact optimum on random instances with four cells, one cell per sortie, repeated looks and up to three drones (60 instances per row of Table~\ref{tab:small}).
+\begin{table}[t]\centering\small
+\caption{Share of the optimal value on small instances, mean and worst of 60. The level and the constant price are the best for each instance, chosen with knowledge of the instance.}\label{tab:small}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}ccc cc cc cc cc cc@{}}\toprule
+&&&\multicolumn{2}{c}{Price table}&\multicolumn{2}{c}{Budget $K/T$}&\multicolumn{2}{c}{Budget $k/n$}&\multicolumn{2}{c}{Best level}&\multicolumn{2}{c}{Best constant}\\
+$K$&$T$&$\rho_{K,T}$&mean&worst&mean&worst&mean&worst&mean&worst&mean&worst\\\midrule
+\tableinput{tables/small.tex}\bottomrule
+\end{tabular}\end{table}
+The price table obtains at least 98.5\% of the optimum on average and 91.7\% in the worst case. The budget policy of Theorem~\ref{thm:budget} is far better than its guarantee, but clearly below the price table for one drone. With $K=1$ and $T=8$ even the best level for each instance can lose 28\% of the optimum.
+
+\subsection{Main comparison}
+Table~\ref{tab:main} gives the relative advantage of fleet pricing in found mass for each setting, and Table~\ref{tab:pooled} the average over the 24 settings for several costs of a drone and for the recorded find locations.
+\begin{table}[t]\centering\small
+\caption{Found mass of fleet pricing ($F$), number of drones lost per mission, and advantage in found mass over tuned methods, in percent, without a cost for lost drones. Bold: the 95\% interval is above zero. Underlined: below zero.}\label{tab:main}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcccc rrrrr@{}}\toprule
+&&&&&\multicolumn{2}{c}{Random keys}&Survival&Risk&\\
+Hazard&$T$&$K$&$F$&lost&open&reserve&bound&level&Reserve\\\midrule
+\tableinput{tables/main.tex}\bottomrule
+\end{tabular}\end{table}
+\begin{table}[t]\centering\small
+\caption{Advantage of fleet pricing over tuned methods in percent, average over the 24 settings, with 95\% intervals. Columns 2 to 5: net value for a cost $c$ of a lost drone. Last column: probability of detection at the recorded find location ($c=0$).}\label{tab:pooled}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccc@{}}\toprule
+&$c=0$&$c=0.005$&$c=0.02$&$c=0.05$&Find location\\\midrule
+\tableinput{tables/pooled.tex}\bottomrule
+\end{tabular}\end{table}
+%MAINTEXT
+\begin{figure}[t]\centering\includegraphics[width=\textwidth]{figures/frontier}
+\caption{Found mass against the expected number of drones lost before a find, average over hazards and slots. Each point is one method with one parameter for all settings. Fleet pricing is shown for $c=0$, $0.005$, $0.02$ and $0.05$ (right to left). Points far below the range are not shown.}\label{fig:frontier}\end{figure}
+
+\subsection{Which parts matter}
+\begin{table}[t]\centering\small
+\caption{Advantage of fleet pricing over its variants, as in Table~\ref{tab:pooled}. Variants that were not told the cost of a drone are compared at $c=0$ only.}\label{tab:ablation}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccc@{}}\toprule
+&$c=0$&$c=0.005$&$c=0.02$&$c=0.05$&Find location\\\midrule
+\tableinput{tables/ablation.tex}\bottomrule
+\end{tabular}\end{table}
+%ABLTEXT
+\begin{figure}[t]\centering\includegraphics[width=.92\textwidth]{figures/price}
+\caption{Price of a drone at $c=0$ in the table of one incident (high hazard), by number of drones and flights left.}\label{fig:price}\end{figure}
+
+\subsection{Sensitivity}\label{sec:sens}
+\begin{table}[t]\centering\small
+\caption{Changes of one assumption at a time ($K=2$, $T=12$, high hazard): found mass and losses of fleet pricing, and its advantage over tuned methods in percent. Bold and underlined as in Table~\ref{tab:main}.}\label{tab:sens}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcc rrrrrr@{}}\toprule
+&&&\multicolumn{2}{c}{Random keys}&Survival&Risk&&Spare\\
+Setting&$F$&lost&open&reserve&bound&level&Reserve&drone\\\midrule
+\tableinput{tables/sens.tex}\bottomrule
+\end{tabular}\end{table}
+%SENSTEXT

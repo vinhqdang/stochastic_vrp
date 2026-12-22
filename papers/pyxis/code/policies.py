@@ -488,3 +488,47 @@ class ClosedPrice(FleetPrice):
     """ablation: fleet pricing without one-way routes"""
     def __init__(self, inst, c=0.0):
         super().__init__(inst, cost=c, oneway=False)
+
+
+class SearchedReserve:
+    """fixed battery reserve with the same route search as fleet pricing (closed routes)"""
+    def __init__(self, inst, reserve=10.0, seed=0):
+        self.inst, self.reserve, self.seed = inst, float(reserve), seed
+
+    def plan(self, looks, k, n):
+        inst = self.inst
+
+        def ev(r, x):
+            tab = rule_table(inst, r, self.reserve)
+            return (*eval_policy(inst, r, x, 0.0, tab), tab)
+        return _nonempty(best_sortie(inst, looks, 0.0, _seed(self.seed, n, k), oneway=False, ev=ev)) if k > 0 and n > 0 else None
+
+
+class EvenBudget:
+    """the policy of the guarantee: expected loss at most K/T in every slot, two sorties mixed (route search is heuristic)"""
+    def __init__(self, inst, seed=0):
+        self.inst, self.seed, self.b = inst, seed, None
+
+    def plan(self, looks, k, n):
+        if k <= 0 or n <= 0:
+            return None
+        if self.b is None:                           # first launch: k = K, n = T
+            self.b, self.rng = min(1.0, k / n), np.random.default_rng(int(1e9 * float(self.inst.h.sum())) + self.seed)
+        s, u = _seed(self.seed, n, k), self.rng.random()
+        hi = best_sortie(self.inst, looks, 0.0, s)
+        if hi.route.size == 0 or hi.loss <= self.b:
+            return _nonempty(hi)
+        a, b, lo = 0.0, 0.01, None
+        for _ in range(40):
+            lo = best_sortie(self.inst, looks, b, s)
+            if lo.loss <= self.b:
+                break
+            a, b, hi = b, 2 * b, lo
+        for _ in range(5):
+            c = 0.5 * (a + b)
+            x = best_sortie(self.inst, looks, c, s)
+            if x.loss <= self.b:
+                b, lo = c, x
+            else:
+                a, hi = c, x
+        return _nonempty(hi if u < (self.b - lo.loss) / (hi.loss - lo.loss) else lo)
