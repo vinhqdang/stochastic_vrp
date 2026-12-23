@@ -47,4 +47,4 @@ Run from `code/`; OUT is any directory; finished parts are skipped when a script
 | `python3 rescue_game.py` | numerical check of the proposition on the rescue game |
 | `python3 factor_check.py` | numerical check of the bound 1/e for the factor |
 | `python3 strata_table.py OUT/tune OUT/test` | `tables/strata.tex` |
-| `bash sens4.sh OUT` | wrong hazard map on the random numbers of the main experiment, random keys with ten times the budget |
+| `bash sens4.sh OUT/sens4; python map_table.py OUT/main OUT/extra OUT/extra2 OUT/extra3 OUT/extra4 OUT/sens4` | wrong hazard map on the random numbers of the main experiment (`tables/map.tex`), random keys with ten times the budget (printed) |

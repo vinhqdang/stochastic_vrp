@@ -117,7 +117,7 @@ Fleet pricing and the state price need no instance-specific parameter tuning.
 
 \paragraph{Computing time.} On one core of a 4-core server, the price table and the first flight plan take on average 0.7 seconds for 6 slots and 1.2 seconds for 12 (ten incidents, high hazard). The decisions of a whole mission take 0.1 to 0.4 seconds more. In the runs of the main experiment, a whole mission with 12 slots and an uneven hazard took 1.3 seconds with fleet pricing, 0.4 with the second random-key decoder, 0.1 with the survival bound, 0.2 with a reserve and 1.9 with a risk level, which has to search for its price.
 \begin{figure}[t]\centering\includegraphics[width=\textwidth]{figures/frontier}
-\caption{Found mass against the expected number of drones lost before a find, average over hazards and slots. Each point is one method with one parameter for all settings. Fleet pricing and the state price are shown for $c=0$, $0.005$, $0.02$ and $0.05$ (right to left). Points far below the range are not shown.}\label{fig:frontier}\end{figure}
+\caption{Found mass against the expected number of drones lost before a find, average over hazards and slots. Each point is one method with one parameter for all settings. The dotted curve joins the constant prices from 0.005 (right) to 0.2 (left); a higher constant loses fewer drones. Fleet pricing and the state price are shown for $c=0$, $0.005$, $0.02$ and $0.05$ (right to left). Points far below the range are not shown.}\label{fig:frontier}\end{figure}
 
 \FloatBarrier
 \subsection{Variants}\label{sec:variants}
@@ -139,19 +139,29 @@ The two budget policies are much weaker, 9.0\% behind for $K/T$ and 6.4\% for $k
 
 \subsection{Sensitivity}\label{sec:sens}
 \begin{table}[t]\centering\small
-\caption{Changes of one assumption at a time ($T=12$; upper part $K=2$, with the high hazard except in the row ``Uneven hazard''): found mass and losses of fleet pricing, and its advantage over tuned methods in percent. Bold and underlined as in Table~\ref{tab:main}.}\label{tab:sens}
+\caption{Changes of one assumption at a time ($K=2$, $T=12$, high hazard, $c=0$): found mass and losses of fleet pricing, and its advantage over tuned methods in percent. Bold and underlined as in Table~\ref{tab:main}.}\label{tab:sens}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lcc rrrrrr@{}}\toprule
 &&&\multicolumn{2}{c}{Random keys}&Survival&Risk&&State\\
 Setting&$F$&lost&open&closed&bound&level&Reserve&price\\\midrule
 \tableinput{tables/sens.tex}\bottomrule
 \end{tabular}\end{table}
-Table~\ref{tab:sens} changes one assumption at a time for twelve flights and $c=0$. The upper part is for two drones, with the high hazard unless stated otherwise. The reference row and the two rows ``Uneven hazard, known'' are taken from the main experiment. The other rows use new hazard fields and random numbers, and somewhat coarser parameter grids for the other methods, so a known and a wrong map are compared on the same incidents but with different random draws.
+Table~\ref{tab:sens} changes one assumption at a time for two drones, twelve flights, the high hazard and $c=0$. The reference row is taken from the main experiment; the other rows use new hazard fields and random numbers, and somewhat coarser parameter grids for the other methods.
 With other errors of the gauge and of the energy per leg, and with a hazard that is three times higher, fleet pricing stays 1.1 to 7.5\% ahead of all five alternatives. The same holds when all methods plan with a hazard of half or twice its true value (1.7 to 5.0\%).
 
-One case is different. In the rows ``planned as constant'' the hazard is uneven, but all methods plan with a constant one. For one and two drones fleet pricing is then no better than a tuned reserve ($-0.2$ and 0.3\%) or a tuned risk level (1.0 and 0.1\%), with intervals that include zero, whereas it is 3.8 to 14.4\% ahead in the main experiment, where the map is known. With four drones the advantage over these two rules falls to 1.3 and 1.5\%.
-Against the random-key and survival-bound methods the advantage at $c=0$ remains with the wrong map (2.1 to 5.2\%). At $c=0.02$ no significant advantage over the reserve or the risk level is left for any of the three fleet sizes. A wrong map thus costs fleet pricing more than it costs simple rules.
+\paragraph{A map that does not show where the hazard is.}
+\begin{table}[t]\centering\small
+\caption{Known and wrong hazard map (uneven hazard, $T=12$). ``Wrong'' means that all methods plan with a constant hazard. Incidents, hazard fields, random numbers and parameter grids are the same in all rows. Value: found mass minus $c$ per lost drone, for fleet pricing; lost: drones lost by fleet pricing before a find. Then the advantage of fleet pricing in percent; ``all'' compares the means over the three fleet sizes. Bold and underlined as in Table~\ref{tab:main}.}\label{tab:map}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lllcc rrrrrrr@{}}\toprule
+&&&&&\multicolumn{2}{c}{Random keys}&Survival&Risk&&Constant&State\\
+Map&$c$&$K$&Value&lost&open&closed&bound&level&Reserve&price&price\\\midrule
+\tableinput{tables/map.tex}\bottomrule
+\end{tabular}\end{table}
+In Table~\ref{tab:map} the hazard is uneven, but in the rows ``Wrong'' all methods plan with a constant hazard. The parameters are tuned separately for the two cases. With the wrong map fleet pricing loses 2.4\% of its value at $c=0$ and 2.9\% at $c=0.02$. The random keys and the reserve change by 0.5\% or less, and the risk level becomes 2 to 3\% better, probably because a cap on the risk of each flight keeps it away from cells that a map shows as dangerous but that are worth their risk.
+The advantage of fleet pricing therefore shrinks. Averaged over the three fleet sizes it falls from 2.7--6.4\% to 0.9--2.2\% over the five alternatives at $c=0$, with all intervals above zero, and from 2.4--5.6\% to 0.5--1.6\% at $c=0.02$, where only the intervals against random keys with closed routes and the reserve exclude zero. For one drone no advantage over any of the five is significant at either cost.
+Against a constant price the advantage remains (1.4 and 1.2\%). The state price suffers more from the wrong map than the table and is 1.0 and 1.8\% behind it; we have no explanation for this.
+An earlier run with other hazard fields and random numbers was less favourable: at $c=0$ the advantage over the reserve was $-0.2$, 0.3 and 1.3\% for one, two and four drones, and at $c=0.02$ no advantage over the reserve or the risk level was significant. We conclude that most of the advantage over a reserve or a risk level depends on a map that shows where the danger is.
 
-The state price is close to the table in most rows. With one drone and the wrong map it is 3.4\% behind; we have no explanation for this.
 
 \paragraph{Discretisation of the price table.} We varied the number of price levels (4 and 13 instead of 7), the number of grid points (15, 30 and 240 instead of 60) and the number of simulated flights per step (50 and 800 instead of 200), one at a time, for the uneven hazard with twelve slots and one, two and four drones. Averaged over the three fleet sizes, the mean found mass changed by at most 0.4\%, and for one drone alone by at most 0.8\%. On average all seven variants were slightly better than the configuration that we use, the coarser ones included, and four of the seven intervals exclude zero. The fixed values were thus not a favourable choice, and a finer table does not bring a systematic gain.
