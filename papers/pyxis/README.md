@@ -43,4 +43,5 @@ Run from `code/`; OUT is any directory; finished parts are skipped when a script
 | `python3 -m pytest -q test_pool.py test_synth.py` | tests |
 | `bash r1d.sh OUT` | wider grids of the whole methods, added after the first analysis |
 | `python3 subgroup_table.py ANALYSIS.txt` | `tables/subgroups.tex` from the printed output of `analyse_r1.py synth` |
+| `python3 abs_table.py DIR..` | `tables/absolute.tex`, same directories as `analyse.py` |
 | `python3 rescue_game.py` | numerical check of the proposition on the rescue game |

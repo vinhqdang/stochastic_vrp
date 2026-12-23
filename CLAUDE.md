@@ -287,8 +287,7 @@ Code self-contained in the paper directory; see its STATUS.md.
 
 ### Paper 13 — PYXIS (papers/pyxis/, OPEN, complete draft, not submitted)
 
-*The price of a drone: searching for a missing person with a fleet that may not
-come back.* A few drones that may be lost, a limited number of flights, uncertain
+*The price of a drone: state-dependent resource pricing for stochastic search.* A few drones that may be lost, a limited number of flights, uncertain
 charge, imperfect cameras. Index rule for any fleet size, an explicit state price
 with a factor rho_{K,T}, separation of risk-level and price rules, and a table
 method tested in simulation on 213 Yosemite incidents. Code self-contained in

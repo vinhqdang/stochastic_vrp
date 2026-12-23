@@ -233,6 +233,17 @@ Earlier trials on the same incidents, with other hazard fields and random number
 when an independent check of the code showed that the survival bound was not always met and that the reserve method chose its routes without regard to the reserve. Both corrections made these methods stronger. The discretisation of the capacity error was refined at the same time, which changes the turn-back rule of all methods that use it. The averages of the stopped runs had been seen. The results below come from the third run, with new hazard fields and random numbers.
 While it was in progress, a review of partial results showed that several tuned parameters were still at the end of their grids; we then added wider grids, the reserve method with our route search, the budget policy of the theorem and the variant without one-way routes, on the same incidents, hazard fields and random numbers. After all 213 incidents had been evaluated, a second review found that our first random-key decoder built weak routes, which explained most of a 6 to 7\% advantage over it. We added the stronger decoder, a risk level of 0.02, the state price, and the spare-drone rule with our route search, and, after some of the tuned values had again reached the end of a grid, lower values for random keys, the survival bound and the risk level. After a third review we added the runs with a wrong hazard map for one and four drones, widened the grids of the runs with other gauge errors, and added a risk level of 0.005. Fleet pricing itself was not changed after the start of the second run. Because the same incidents were used throughout, the results are not an independent confirmation.
 
+\paragraph{Later runs under a protocol.} After the main experiment we fixed the configuration of fleet pricing and wrote down the design of the runs in Sections~\ref{sec:pool} and~\ref{sec:synth}, with the primary comparison and the subgroups, before the first of them. For lack of computing time the common candidates were run for twelve slots only, a reduction made before any result was seen; the state rules were given the cost $c$ and not tuned; and lower values were added to the grids of several alternatives. After the first analysis of the synthetic missions we widened the grids of the reserve, the survival bound and the random keys, added random keys with closed routes, and added a battery reserve to the survival bound, as described in Section~\ref{sec:synth}. The rules on common candidates and their results were not changed.
+
+\section{Absolute differences in the main comparison}\label{app:absolute}
+\begin{table}[h]\centering
+\caption{Advantage of fleet pricing in net value in percentage points, average over the 24 settings, with 95\% intervals; the same comparisons as in Tables~\ref{tab:pooled} and~\ref{tab:ablation}.}\label{tab:absolute}
+\setlength{\tabcolsep}{4pt}\footnotesize
+\begin{tabular}{@{}lcccc@{}}\toprule
+&$c=0$&$c=0.005$&$c=0.02$&$c=0.05$\\\midrule
+\tableinput{tables/absolute.tex}\bottomrule
+\end{tabular}\end{table}
+
 \section{Proof of Proposition~\ref{prop:game}}\label{app:game}
 Write $q_i=1-p_i$, and let $e_a(U)$ be the sum of $\prod_{i\in A}z_i$ over all $A\subseteq U$ with $a$ elements, with $e_0=1$ and $e_a(U)=0$ if $a<0$ or $a>|U|$.
 

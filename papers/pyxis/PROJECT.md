@@ -1,6 +1,7 @@
 # PYXIS: searching with drones that may not come back
 
 Paper 13. Self-contained: no code, instances or results shared with the other papers.
+The protocol of the later runs (common candidates, synthetic missions) is `code/SPEC_R1.md`.
 
 ## Problem
 One missing person, hidden in cell v with prior q_v (total mass at most 1). K drones, T launch slots before the deadline, one drone in the air at a time.
