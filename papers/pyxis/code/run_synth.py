@@ -1,4 +1,4 @@
-"""python3 run_synth.py OUT.jsonl a:b[:step] METHOD,.. [reps=R]
+"""python3 run_synth.py OUT.jsonl a:b[:step] METHOD,.. [reps=R] [pool=wide]
 
 PYXIS Revision 1, section D: synthetic missions (synth.py). One shared Pool per instance for the
 pool policies (pool.py), class table C of run.py for the whole methods. Mission seed of
@@ -11,7 +11,7 @@ import sys
 import time
 
 from engine import mission
-from pool import POLICY_NAMES, Pool, make_policy
+from pool import POLICY_NAMES, Pool, WidePool, make_policy
 from run import C as WHOLE
 from synth import synth
 
@@ -27,10 +27,10 @@ def seeds_of(spec):
     return range(*map(int, spec.split(':')))
 
 
-def rows(seed, methods, reps=1, log=None):
+def rows(seed, methods, reps=1, wide=False):
     """yields one output dict per (method, replication) of the synthetic mission with this seed"""
     inst, K, T, meta = synth(seed)
-    pool = Pool(inst)
+    pool = (WidePool if wide else Pool)(inst)
     for m in methods:
         name, _, arg = m.partition('@')
         for rep in range(reps):
@@ -47,11 +47,12 @@ if __name__ == '__main__':
     out, sl, ms = sys.argv[1:4]
     kv = dict(a.split('=') for a in sys.argv[4:])
     reps = int(kv.pop('reps', 1))
+    wide = kv.pop('pool', '') == 'wide'
     if kv:
         raise SystemExit(f'unknown options: {sorted(kv)}')
     methods = ms.split(',')
     with open(out, 'a') as f:
         for seed in seeds_of(sl):
-            for row in rows(seed, methods, reps):
+            for row in rows(seed, methods, reps, wide):
                 f.write(json.dumps(row) + '\n')
                 f.flush()

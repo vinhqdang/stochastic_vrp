@@ -34,8 +34,9 @@ def _nonempty(s: Sortie):
 # --------------------------------------------------------------------------- #
 class FleetPrice:
     def __init__(self, inst: Instance, nsim: int = 200, ngrid: int = 60,
-                 every: int = 99, seed: int = 0, factor: float = 1.0, cost: float = 0.0, before: bool = False, oneway: bool = True):
+                 every: int = 99, seed: int = 0, factor: float = 1.0, cost: float = 0.0, before: bool = False, oneway: bool = True, skip: bool = False):
         self.inst = inst
+        self.skip = skip                             # True: leave the slot unused when the table values that more than the sortie found
         self.oneway = oneway                         # False: every planned route ends at the base
         self.cost = float(cost)                      # value of a lost drone, in units of P(find)
         self.before = before                         # True: first design, price read before the gain of the sortie
@@ -153,6 +154,8 @@ class FleetPrice:
             v = self._total(k, n, m, sr)
             if best is None or v > best[0]:
                 best = (v, sr)
+        if self.skip and float(np.interp(m, M, V[k, n - 1])) > best[0]:
+            return None
         return _nonempty(best[1])
 
     def _price(self, k, n, m, gain):
@@ -466,6 +469,12 @@ class CostPrice(FleetPrice):
     """fleet pricing when a lost drone also costs c, in units of the probability of a find"""
     def __init__(self, inst, c):
         super().__init__(inst, cost=c)
+
+
+class SkipPrice(FleetPrice):
+    """fleet pricing that also compares the sortie with an unused slot"""
+    def __init__(self, inst, c=0.0):
+        super().__init__(inst, cost=c, skip=True)
 
 
 class OldPrice(FleetPrice):

@@ -1,0 +1,87 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,natbib,microtype,placeins,xr-hyper}
+\setlength{\abovecaptionskip}{4pt}\setlength{\belowcaptionskip}{6pt}
+\usepackage[hidelinks]{hyperref}
+\externaldocument{pyxis}
+\newcommand{\opt}{\mathrm{OPT}}
+\makeatletter\newcommand{\tableinput}[1]{\@@input #1 }\makeatother
+\renewcommand{\thesection}{S\arabic{section}}\renewcommand{\thetable}{S\arabic{table}}
+\title{Supplement to ``The price of a drone: state-dependent resource pricing for stochastic search''}
+\author{Quang-Vinh Dang}\date{}\emergencystretch=1.5em
+\begin{document}\maketitle
+Sections, tables and equations without the letter S are those of the paper.
+
+\section{Fixed parameters of fleet pricing}\label{app:param}
+Prices $w_j$: 0, 0.01, 0.02, 0.04, 0.08, 0.16 and 0.32. Grid for $m$: 60 equally spaced values from 0 to the prior mass on the map. Gains and losses along the paths are estimated from 200 simulated flights. Energy budgets of the route search: 60, 75, 90 and 100\% of the battery for routes that return, and 75, 90, 100 and 110\% for one-way routes, where the budget refers to mean energy use and is not binding in flight, since the turn-back rule decides there. Each route starts from the cell with the best score per unit of energy; at most 300 candidate cells are considered. Hazard fields: $h_v=\min\{0.5,\,h_0\exp(\alpha X_v-\alpha^2/2)\}$, where $X$ is white noise smoothed by a Gaussian kernel with a standard deviation of three cells and standardised over the map, with $\alpha=0.8$ and $h_0=0.004$ (base) or $0.012$ (high), and $\alpha=1.5$, $h_0=0.012$ (uneven). Random keys, second decoder: population 40, 400 evaluations of the genetic algorithm and 300 steps of simulated annealing for each of up to four energy budgets.
+
+\section{The synthetic missions}\label{app:synth}
+Grid, energy model and turn-back rule are those of Section~\ref{sec:design}. $U(a,b)$ is the uniform distribution. Each mission draws independently
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item $K$ uniformly from $\{1,2,3\}$ and $T$ from $\{4,8,12,18\}$;
+\item the shape of the prior, with equal probability: \emph{ring}, a lognormal distance with median $U(0.8,3)$\,km and standard deviation $U(0.4,1)$ of its logarithm, and a uniform bearing; \emph{sector}, the same times $\exp(4\cos(\theta-\theta_0))$ with uniform $\theta_0$; \emph{clusters}, two to four Gaussian clusters with centres uniform within 4\,km, standard deviations $U(0.3,0.8)$\,km and uniform random weights; \emph{corridor}, density $\exp(-d^2/(2\cdot0.3^2))$ in the distance $d$ (km) to a path of four legs of 1.2\,km from the launch point, with a uniform first bearing and turns that are normal with standard deviation 0.6 radians. The prior is scaled to a total mass of $U(0.7,0.95)$;
+\item the hazard $h_v=\min\{0.5,\bar h\,e^{aX_v}/\overline{e^{aX}}\}$ with $\bar h$ log-uniform on $[0.002,0.03]$, $a\sim U(0.3,1.8)$ and $X=rX^q+\sqrt{1-r^2}X^f$, where $X^f$ is the standardised smooth field of Section~\ref{app:param}, $X^q$ are the normal scores of the ranks of $q_v$, and $r$ is $-0.6$, 0 or 0.6 with equal probability;
+\item the visibility prior from a Dirichlet distribution with parameters $(5,3,2)$, the standard deviation of the capacity error from $U(2,10)$\% of the battery, and the coefficient of variation of the energy per leg from $U(0.05,0.2)$.
+\end{itemize}
+
+\section{General sorties with a cost of lost drones}\label{app:generalcost}
+\begin{table}[!ht]\centering
+\caption{As Table~\ref{tab:general}, with a cost $c=0.05$ of a lost drone: share of the optimal net value, mean of 40 and worst in parentheses. The optimal net value is positive in every instance, so all shares are defined; the smallest optimum is 0.095.}\label{tab:generalcost}
+\setlength{\tabcolsep}{2pt}\footnotesize
+\begin{tabular}{@{}lcc ccccccc@{}}\toprule
+&&&State&Price&Conditional&Sampled&Best&Best&Price\\
+Lost sees&$K$&$T$&price&table&table&table&level&constant&zero\\\midrule
+\tableinput{tables/general_cost.tex}\bottomrule
+\end{tabular}\end{table}
+The state price and the three tables are given the cost. The level and the constant price are the best for the net value of each instance, and price zero ignores both the risk and the cost.
+
+\section{Further tables of the main comparison}\label{app:absolute}
+\begin{table}[!h]\centering\small
+\caption{As Table~\ref{tab:main}, with a cost $c=0.02$ of a lost drone: net value of fleet pricing, number of drones lost before a find, and advantage in net value over tuned methods, in percent.}\label{tab:maincost}
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}lcccc rrrrr@{}}\toprule
+&&&&&\multicolumn{2}{c}{Random keys}&Survival&Risk&\\
+Hazard&$T$&$K$&Value&lost&open&closed&bound&level&Reserve\\\midrule
+\tableinput{tables/main_cost.tex}\bottomrule
+\end{tabular}\end{table}
+\begin{table}[h]\centering
+\caption{Advantage of fleet pricing in net value in percentage points, average over the 24 settings, with 95\% intervals; the comparisons of Table~\ref{tab:pooled}, and those with the constant and the state price of Table~\ref{tab:ablation}.}\label{tab:absolute}
+\setlength{\tabcolsep}{4pt}\footnotesize
+\begin{tabular}{@{}lcccc@{}}\toprule
+&$c=0$&$c=0.005$&$c=0.02$&$c=0.05$\\\midrule
+\tableinput{tables/absolute.tex}\bottomrule
+\end{tabular}\end{table}
+
+\FloatBarrier
+\section{Sensitivity: details}\label{app:sens}
+\begin{table}[t]\centering\small
+\caption{Changes of one assumption at a time ($K=2$, $T=12$, high hazard, $c=0$): found mass and losses of fleet pricing, and its advantage in percent over tuned methods and over the state price, which is not tuned. Bold and underlined as in Table~\ref{tab:main}.}\label{tab:sens}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcc rrrrrr@{}}\toprule
+&&&\multicolumn{2}{c}{Random keys}&Survival&Risk&&State\\
+Setting&$F$&lost&open&closed&bound&level&Reserve&price\\\midrule
+\tableinput{tables/sens.tex}\bottomrule
+\end{tabular}\end{table}
+Table~\ref{tab:sens} changes one assumption at a time for two drones, twelve flights, the high hazard and $c=0$. The reference row is taken from the main experiment; the other rows use new hazard fields and random numbers, and somewhat coarser parameter grids for the other methods.
+With other errors of the gauge and of the energy per leg, and with a hazard that is three times higher, fleet pricing stays 1.1 to 7.5\% ahead of all five alternatives. The same holds when all methods plan with a hazard of half or twice its true value (1.7 to 5.0\%).
+
+\paragraph{Search budget of the random keys.} To see whether the random-key methods are held back by too little computation, we ran the second decoder with ten times as many evaluations in both stages, for the uneven hazard with a known map, twelve flights, three reserves for each route type and all three fleet sizes, on the random numbers of the main experiment. A mission then takes 5 to 7 seconds instead of 0.5. With the reserve tuned over the same three values for both budgets and averaged over the fleet sizes, the net value changes by 0.8\% [0.2, 1.4] for closed and 0.4\% [$-0.2$, 1.0] for open routes at $c=0$, and by 0.6\% [$-0.1$, 1.4] and $-0.1$\% [$-0.8$, 0.6] at $c=0.02$. Fleet pricing stays ahead of the methods with the larger budget by 3.8 and 3.6\% at $c=0$ and by 3.4 and 3.7\% at $c=0.02$, with all intervals above zero.
+
+\paragraph{Discretisation of the price table.} We varied the number of price levels (4 and 13 instead of 7), the number of grid points (15, 30 and 240 instead of 60) and the number of simulated flights per step (50 and 800 instead of 200), one at a time, for the uneven hazard with twelve slots and one, two and four drones. Averaged over the three fleet sizes, the mean found mass changed by at most 0.4\%, and for one drone alone by at most 0.8\%. On average all seven variants were slightly better than the configuration that we use, the coarser ones included, and four of the seven intervals exclude zero. The fixed values were thus not a favourable choice, and a finer table does not bring a systematic gain.
+
+\FloatBarrier
+\section{History of the experiments}\label{app:history}
+The code archive contains the complete protocol with all changes and their dates. This is a summary.
+
+\paragraph{Development and main experiment.} Earlier trials on the same incidents, with other hazard fields and random numbers, shaped the method; in the first of them, without one-way routes, fleet pricing did not beat a tuned reserve. Two runs of the main experiment were stopped after 14 incidents and after 20 of 128 parts, because of a design fault in the price and in the cost of losses, and because of errors in the survival bound and the reserve method whose correction made both stronger. The averages of the stopped runs had been seen. The results in the paper come from the third run, with new hazard fields and random numbers. Fleet pricing itself was not changed after the start of the second run.
+
+While the third run was in progress, and after it, reviews of the results led to additions on the same incidents, hazard fields and random numbers: wider grids for all alternatives; a stronger random-key decoder, because the first built weak routes, which explained most of a 6 to 7\% advantage over it; the reserve and spare-drone rules with our route search; the state price, the budget policy and the variant without one-way routes; and the runs with a wrong hazard map for one and four drones. The last grid extension followed because the survival bound had chosen its largest battery reserve, 10\%, in 39 of 48 cases at $c=0.02$. The new values, a reserve of 15\% for this method, 20 or 25\% for the reserve method and the random keys, and a constant price of 0.4, were chosen in at most two of 48 cases for any method and cost, and no average changed by more than 0.1 percentage points. A few tuned values still lie at the lower end of their grid.
+
+Before the main experiment we had set the goal that fleet pricing beats every tuned alternative in the base setting with one and two drones, with intervals above zero. It does so except for one drone and twelve slots, where the intervals against the survival bound and the reserve include zero. Because the same incidents were used throughout, the results are not an independent confirmation.
+
+\paragraph{Later runs under a protocol.} After the main experiment we fixed the configuration of fleet pricing and wrote down the design of the runs in Sections~\ref{sec:pool} and~\ref{sec:synth}, with the primary comparison and the subgroups, before the first of them. For lack of computing time the common candidates were run for twelve slots only, a reduction made before any result was seen; on the Yosemite incidents only $c=0$ and $c=0.02$ were run; the state rules were given the cost $c$ and not tuned; and lower values were added to the grids of several alternatives, also before any result was seen. After the first analysis of the synthetic missions we widened the grids of the reserve, the survival bound and the random keys, added random keys with closed routes, and added a battery reserve to the survival bound, as described in Section~\ref{sec:synth}. The rules on common candidates and their results were not changed. The constant prices chosen in hindsight (Table~\ref{tab:strata}), the runs with a wrong hazard map on the random numbers of the main experiment and the runs with a larger budget for the random keys (Section~\ref{sec:sens}) were added after a further review. The constant prices scaled to each mission (Table~\ref{tab:scaled}) were added last, when all other results were known; the two families of rules, their grids and the way of tuning were fixed before their first run. The lower part of Table~\ref{tab:strata} followed after that.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

@@ -19,9 +19,9 @@ from functools import cached_property, partial
 
 import numpy as np
 
-from engine import (Instance, Sortie, best_sortie, fly, found_mass, marginal_gain,
+from engine import (Instance, Sortie, best_sortie, eval_policy, fly, found_mass, marginal_gain,
                     mc_route)
-from policies import LEVELS, FleetPrice, _seed
+from policies import LEVELS, FleetPrice, SearchedReserve, Survival, _seed
 
 PRICES = (0.0, 0.01, 0.02, 0.04, 0.08, 0.16, 0.32, 0.8)
 NMC = 2000          # flights per candidate for the conditional gains
@@ -91,8 +91,8 @@ class Pool:
         if hit is not None:
             return hit
         out, kept = [], []
-        for j, w in enumerate(PRICES):
-            sr = best_sortie(self.inst, lk, float(w), _seed(0, n))
+        found = [(w, best_sortie(self.inst, lk, float(w), _seed(0, n))) for w in PRICES]
+        for j, (w, sr) in enumerate(found + [(float("nan"), s) for s in self._extra(lk, n)]):
             if sr.route.size == 0:
                 continue
             if any(np.array_equal(sr.route, o.route) and np.array_equal(sr.cont, o.cont) for o in kept):
@@ -103,11 +103,33 @@ class Pool:
         self._cache[key] = out
         return out
 
+    def _extra(self, lk, n):
+        return []
+
     def table(self, T: int, Kmax: int, cost: float, kind: str):
         key = (int(T), int(Kmax), float(cost), kind)
         if key not in self._tables:
             self._tables[key] = Table(self, T, Kmax, cost, kind)
         return self._tables[key]
+
+
+class WidePool(Pool):
+    """also sorties that no price has produced (SPEC_R1.md, section F): routes under a lower bound on the survival
+    probability with a reserve of 10%, and gain-only routes with a fixed battery reserve"""
+    BOUNDS, RESERVES = (0.98, 0.95, 0.9, 0.8, 0.6), (5.0, 10.0, 20.0)
+
+    def _extra(self, lk, n):
+        out = []
+        for ps in self.BOUNDS:
+            sr = Survival(self.inst, ps).plan(lk, 1, n)
+            if sr is not None:
+                g = marginal_gain(self.inst, lk)[sr.route]
+                out.append(Sortie(sr.route, sr.cont, *eval_policy(self.inst, sr.route, g, 0.0, sr.cont)))
+        for r in self.RESERVES:
+            sr = SearchedReserve(self.inst, r).plan(lk, 1, n)
+            if sr is not None:
+                out.append(sr)
+        return out
 
 
 # --------------------------------------------------------------------------- #
