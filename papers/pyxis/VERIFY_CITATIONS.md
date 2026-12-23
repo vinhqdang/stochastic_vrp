@@ -1,5 +1,5 @@
 # To verify
-- Yuan and Tang (2026), Stochastic submodular knapsack with arbitrary cost-performance dependence, doi 10.2139/ssrn.7790438: SSRN refuses access, NOT READ. Closest title to the state price theorem. Do not claim priority over it.
+- Yuan and Tang (2026), Stochastic submodular knapsack with arbitrary cost-performance dependence, doi 10.2139/ssrn.7790438: READ IN FULL on 23 December 2026 (copy supplied by the author). One knapsack budget, items tried at most once, continuous greedy and randomised rounding, factors 0.21207 (safe start; overflow in pseudo-polynomial time) and 0.16242 (overflow, polynomial). No state price, no limit on the number of attempts, no fleet of units. Does not contain Theorem 2; compared in Related work.
 - Dantas, Shiguemori, Chaves (arXiv 2611.12317): preprint, read (model and method).
 - Mission abort papers (Levitin, Finkelstein, Xing): abstracts only.
 - Jorgensen and Pavone (IJRR 2024): abstract; the 2016 preprint 1612.03232 read in its first part.
