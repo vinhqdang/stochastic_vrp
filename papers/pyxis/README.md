@@ -45,3 +45,6 @@ Run from `code/`; OUT is any directory; finished parts are skipped when a script
 | `python3 subgroup_table.py ANALYSIS.txt` | `tables/subgroups.tex` from the printed output of `analyse_r1.py synth` |
 | `python3 abs_table.py DIR..` | `tables/absolute.tex`, same directories as `analyse.py` |
 | `python3 rescue_game.py` | numerical check of the proposition on the rescue game |
+| `python3 factor_check.py` | numerical check of the bound 1/e for the factor |
+| `python3 strata_table.py OUT/tune OUT/test` | `tables/strata.tex` |
+| `bash sens4.sh OUT` | wrong hazard map on the random numbers of the main experiment, random keys with ten times the budget |
