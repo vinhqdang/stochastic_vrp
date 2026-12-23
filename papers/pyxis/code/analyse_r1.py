@@ -35,15 +35,16 @@ INC_FILE = os.path.join(H, "../data/incidents.csv")
 CS = (0.0, 0.005, 0.02, 0.05)
 NBOOT = 5000
 POOL_ROWS = ("gain", "kn", "cap", "const", "state", "tmean", "tsamp")   # reported against tcond@c
-WHOLE_ROWS = ("sres", "surv0", "level", "rkopenp")                      # reported against price / pricec@.02
+WHOLE_ROWS = ("sres", "surv", "level", "rkopenp", "rkeyp")                      # reported against price / pricec@.02
 LABEL = dict(gain="Price zero", kn="Risk level $k/n$", cap="Risk level", const="Constant price", state="State price",
-             tmean="Price table", tsamp="Sampled table", sres="Reserve", surv0="Survival bound",
-             level="Risk level, own search", rkopenp="Random keys, open")
+             tmean="Price table", tsamp="Sampled table", sres="Reserve", surv="Survival bound",
+             level="Risk level, own search", rkopenp="Random keys, open", rkeyp="Random keys, closed")
 SINGLE = ("gain", "kn")
 
 
 def fam(m):
-    return m.partition("@")[0]
+    f = m.partition("@")[0]
+    return "surv" if f.startswith("surv") else f        # surv0, surv5, surv, surv15: reserve 0, 5, 10, 15
 
 
 def par(m):
