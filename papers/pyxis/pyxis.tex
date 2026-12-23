@@ -14,11 +14,11 @@
 \date{}\emergencystretch=1.5em
 \begin{document}\maketitle
 \begin{abstract}
-A team has $K$ drones and $T$ launches to find a missing person. Each flight may lose its drone, and a lost drone cannot fly again. Common practice limits this risk flight by flight, with a battery reserve or a bound on the probability of loss. We instead charge each flight a price for the drone that it may lose, and ask how this price should depend on the state of the search.
+A team has $K$ drones and $T$ launches to find a missing person. Each flight may lose its drone, and a lost drone cannot fly again. Common practice limits this risk flight by flight. We instead charge each flight a price for the drone that it may lose, and ask how the price should depend on the state of the search.
 If each flight searches one location and launches are not limited, an index rule is optimal for every fleet size and for any dependence between completing a look and losing the drone.
-For $T$ launches and general adaptive flights we give a price in closed form for every number of drones and launches left. With the right scale and an exact search for the best flight, the resulting policy attains at least $1/e$ of the value of the best adaptive policy, and $1-1/e$ in the limit of a large fleet; errors in both enter as explicit terms.
-In contrast, a fixed cap on the risk of every flight can be worse than a constant price by a factor that grows without bound with $T$.
-In practice we compute the price from a small table for the map at hand, a heuristic without a guarantee.
+For $T$ launches and general adaptive flights we give a price in closed form. With the right scale and an exact search for the best flight, the policy attains at least $1/e$ of the value of the best adaptive policy, and $1-1/e$ in the limit of a large fleet; errors in both enter as explicit terms.
+A fixed cap on the risk of every flight, in contrast, can be worse than a constant price by an unbounded factor.
+In practice we compute the price from a small table, a heuristic without a guarantee.
 \abstractresults
 \end{abstract}
 \noindent\textbf{Keywords:} search theory; stochastic resource allocation; depletable resources; shadow price; submodular maximisation; unmanned aerial vehicles
@@ -214,7 +214,7 @@ We also report variants of our own method: the \emph{state price} of Theorem~\re
 \begin{table}[t]\centering\footnotesize
 \caption{Rules of our own and where they are used. ``Common'': rules that choose from the same candidate sorties in Sections~\ref{sec:synth} and~\ref{sec:pool}.}\label{tab:methods}
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lp{5.4cm}ll@{}}\toprule
+\begin{tabular}{@{}lp{4.7cm}ll@{}}\toprule
 Name&Rule&Guarantee&Used in\\\midrule
 Fleet pricing&the proposed method: price table \eqref{eq:V}, own route search&none&\ref{sec:synth}--\ref{sec:sens}\\
 Price table&the same table, best candidate by the recursion&none&exact, common\\
