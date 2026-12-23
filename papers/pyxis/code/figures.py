@@ -12,6 +12,8 @@ for a,K in zip(ax,(1,2,4)):
     for m in D[S[0]][1]:P[m]=np.mean([D[s][1][m][[D[s][0].index(i) for i in ids]].mean(0) for s in S],0)
     for f,(col,mk,lab) in ST.items():
         x=np.array([P[m][[3,0]] for m in P if fam(m)==f]);a.scatter(x[:,0],x[:,1],s=16,c=col,marker=mk,label=lab,linewidths=0)
+    for f,ls,lab in(('state','--','State price'),('const',':','Constant price')):
+        x=np.array(sorted(P[m][[3,0]].tolist() for m in P if fam(m)==f and m!='const@0'));a.plot(x[:,0],x[:,1],ls,c='0.45',lw=1.2,label=lab)
     x=np.array([P[m][[3,0]] for m in('price','pricec@0.005','pricec@0.02','pricec@0.05')]);a.plot(x[:,0],x[:,1],'-o',c='k',ms=4,lw=1.2,label='Fleet pricing');a.set_title(f'$K={K}$',fontsize=8);a.set_xlabel('expected drones lost')
     lo=min(v[0] for v in P.values());print(K,{m:np.round(v[[3,0]],4).tolist() for m,v in P.items()})
     a.set_ylim(np.percentile([v[0] for m,v in P.items() if fam(m) in ST],12)-.004,None)

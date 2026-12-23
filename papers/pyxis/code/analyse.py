@@ -7,7 +7,7 @@ NAME=c.OrderedDict(rkopen='Random keys, open routes',rkey='Random keys, closed r
 PUB=['rkopen','rkey','surv','level','reserve'];OWN=['state','const','closed','mix','old','budget','even']
 NOC=['budget','mix','old','closed','even'] # not told the drone cost, compared at c=0 only
 TAG=['none','base','high','uneven'];TN=dict(none='None',base='Base',high='High',uneven='Uneven');CS=[0,.005,.02,.05]
-fam=lambda m:dict(surv5='surv',surv2='surv',surv0='surv',sres='reserve',rkeyp='rkey',rkopenp='rkopen',smix='mix').get(m.split('@')[0],m.split('@')[0])
+fam=lambda m:dict(surv5='surv',surv2='surv',surv0='surv',surv15='surv',sres='reserve',rkeyp='rkey',rkopenp='rkopen',smix='mix').get(m.split('@')[0],m.split('@')[0])
 def load(dirs):
     D=c.defaultdict(lambda:c.defaultdict(lambda:c.defaultdict(list)))
     for d in dirs:

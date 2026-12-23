@@ -489,6 +489,11 @@ class Survival0(Survival):
         super().__init__(inst, ps, 0.0)
 
 
+class Survival15(Survival):
+    def __init__(self, inst, ps):
+        super().__init__(inst, ps, 15.0)
+
+
 class ClosedPrice(FleetPrice):
     """ablation: fleet pricing without one-way routes"""
     def __init__(self, inst, c=0.0):
