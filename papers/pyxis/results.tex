@@ -1,13 +1,13 @@
 \subsection{Small instances with known optimum}
 We first compare rules with the exact optimum on random instances with four cells, one cell per sortie, repeated looks and up to three drones (60 instances per row of Table~\ref{tab:small}).
 \begin{table}[t]\centering\small
-\caption{Share of the optimal value on small instances, mean of 60 and worst in parentheses. The level and the constant price are the best for each instance, chosen with knowledge of the instance.}\label{tab:small}
+\caption{Share of the optimal value on small instances, mean of 60 and worst in parentheses. Price table: a simplified version of fleet pricing. Budget $K/T$: the fleet budget policy. The risk level and the constant price are the best for each instance, chosen with knowledge of the instance. Price zero ignores the risk.}\label{tab:small}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}ccc cccccc@{}}\toprule
-$K$&$T$&$\rho_{K,T}$&Price table&State price&Budget $K/T$&Best level&Best constant&No price\\\midrule
+$K$&$T$&$\rho_{K,T}$&Price table&State price&Budget $K/T$&Best level&Best constant&Price zero\\\midrule
 \tableinput{tables/small.tex}\bottomrule
 \end{tabular}\end{table}
-The state price of Theorem~\ref{thm:price} obtains at least 98.2\% of the optimum on average and 93.3\% in the worst case, far more than its guarantee. A price table built as in Section~\ref{sec:algorithm}, simplified for these instances (exact looks, one search per launch, a finer grid of prices), is equally good. The budget policy has the same guarantee as the state price and is clearly worse for one drone.
+The state price of Theorem~\ref{thm:price} obtains at least 98.2\% of the optimum on average and 93.3\% in the worst case, far above the factor $\rho_{K,T}$. Its scale $Z$ is taken from the price table here as well, so the factor is not certified. A price table built as in Section~\ref{sec:algorithm}, simplified for these instances (exact looks, one search per launch, a finer grid of prices), is equally good. The budget policy has the same guarantee as the state price and is clearly worse for one drone.
 With $K=1$ and $T=8$ even the best level for each instance can lose 28\% of the optimum. For two and three drones and few slots all rules are close to the optimum, also one that ignores the risk, so these cases do not separate the methods.
 
 \subsection{Main comparison}
@@ -22,7 +22,7 @@ Hazard&$T$&$K$&$F$&lost&open&closed&bound&level&Reserve\\\midrule
 \end{tabular}\end{table}
 \begin{table}[t]\centering\small
 \caption{Advantage of fleet pricing over tuned methods in percent, average over the 24 settings, with 95\% intervals. Columns 2 to 5: net value for a cost $c$ of a lost drone. Last column: probability of detection at the recorded find location ($c=0$).}\label{tab:pooled}
-\setlength{\tabcolsep}{1.9pt}
+\setlength{\tabcolsep}{3.2pt}
 \begin{tabular}{@{}lccccc@{}}\toprule
 &$c=0$&$c=0.005$&$c=0.02$&$c=0.05$&Find location\\\midrule
 \tableinput{tables/pooled.tex}\bottomrule
@@ -41,7 +41,7 @@ The recorded find locations give a noisier picture. The advantage is 1.7 to 4.3\
 &$F$&lost&$F$&lost&$F$&lost&$F$&lost\\\midrule
 \tableinput{tables/losses.tex}\bottomrule
 \end{tabular}\end{table}
-With a cost the comparison is fairer, and the advantage is smaller. At $c=0.005$ fleet pricing loses 0.68 drones, somewhat more than the 0.4 to 0.6 of the tuned alternatives, and finds more; at $c=0.02$ it loses 0.38 and at $c=0.05$ 0.26, with a found mass that is 1.3\% and 2.0\% lower than at $c=0$. Its advantage in net value over the five approaches lies between 1.0\% and 4.4\% for the three costs, and all intervals of the averages are above zero (Table~\ref{tab:pooled}). The margin over a tuned reserve is thin:
+With a cost the comparison is fairer. The advantage is then smaller against most alternatives, although at $c=0.05$ it is larger than at $c=0$ against the risk level (4.4 against 3.0\%) and the open random keys (3.0 against 2.8\%). At $c=0.005$ fleet pricing loses 0.68 drones, somewhat more than the 0.4 to 0.6 of the tuned alternatives, and finds more; at $c=0.02$ it loses 0.38 and at $c=0.05$ 0.26, with a found mass that is 1.3\% and 2.0\% lower than at $c=0$. Its advantage in net value over the five approaches lies between 1.0\% and 4.4\% for the three costs, and all intervals of the averages are above zero (Table~\ref{tab:pooled}). The margin over a tuned reserve is thin:
 about 1\% at $c=0.005$ and $0.02$, and significant in 13 and 9 of the 24 settings. The risk level is significantly ahead in one setting at $c=0.02$ and in four at $c=0.05$, all with no hazard in the terrain and by at most 0.6\%. Figure~\ref{fig:frontier} shows found mass and losses together, with one parameter for all settings. For one and two drones fleet pricing lies above all alternatives with the same losses. For four drones the best alternatives, and also the state price and the constant price, are practically on the same curve.
 
 \paragraph{One parameter for all settings.} A team is unlikely to have a separate tuning for each situation. With $c=0$, the best single parameter leaves the reserve (10\%) 3.0\% behind fleet pricing on average and 5.0\% in the worst setting, the constant price (0.05) 2.8\% and 4.8\%, the survival bound 3.7\% and 5.8\%, random keys 4.0\% and 6.1\%, and the risk level (0.1) 5.6\% and 19.5\%. A wrong parameter can cost more than the choice of the method: with a reserve of 2.5\% instead of 10\% the shortfall is about 6\% on average and 21\% in the worst setting.
@@ -55,15 +55,15 @@ Fleet pricing and the state price have no parameter to tune.
 \subsection{Variants}
 \begin{table}[t]\centering\small
 \caption{Advantage of fleet pricing over its variants, as in Table~\ref{tab:pooled}. Variants that were not told the cost of a drone are compared at $c=0$ only.}\label{tab:ablation}
-\setlength{\tabcolsep}{1.9pt}
+\setlength{\tabcolsep}{2.6pt}
 \begin{tabular}{@{}lccccc@{}}\toprule
 &$c=0$&$c=0.005$&$c=0.02$&$c=0.05$&Find location\\\midrule
 \tableinput{tables/ablation.tex}\bottomrule
 \end{tabular}\end{table}
 Table~\ref{tab:ablation} compares variants that share our route search and turn-back rule. The state price of Theorem~\ref{thm:price} is within 0.5\% of the price table at every cost, and at the find locations there is no difference. The explicit formula thus gives nearly everything that the table gives, once its scale $Z$ is known, and here the scale comes from the table.
 
-A constant price, tuned for each setting, is 1.6\% behind without a cost and 0.5 to 0.7\% behind when a drone has a cost of 0.005 to 0.05. It loses far fewer drones at $c=0$ (0.52 against 1.72). A price that changes with the state therefore matters mainly when lost drones are cheap; when they are costly, the fixed cost makes up most of the price.
-Not allowing one-way routes costs 0.5\%, and reading the price before the gain of the sortie instead of after it makes no measurable difference at $c=0$. The spare-drone rule is 0.9\% behind when its reserve is tuned and 1.2\% behind with a reserve of 10\% everywhere. It gives up drones freely at the end, so it is a poor rule when a loss matters: in net value it is 2.2\% behind at $c=0.005$ and 10\% at $c=0.02$. Without one-way routes fleet pricing still loses 0.96 drones before a find at $c=0$. At the find locations none of these variants can be told apart from fleet pricing.
+A constant price, tuned for each setting, is 1.6\% behind without a cost and 0.5 to 0.7\% behind when a drone has a cost of 0.005 to 0.05. It loses far fewer drones at $c=0$ (0.52 against 1.72). A price that changes with the state therefore matters mainly when lost drones are cheap; when they are costly, a constant price loses little, presumably because the fixed cost is then a large part of the price.
+Not allowing one-way routes costs 0.5\%, and reading the price before the gain of the sortie instead of after it makes no measurable difference at $c=0$. The spare-drone rule is 0.9\% behind when its reserve is tuned and 1.2\% behind with a reserve of 10\% everywhere. It gives up drones freely at the end, so it is a poor rule when a loss matters: in net value it is 2.2\% behind at $c=0.005$ and 10\% at $c=0.02$ (not shown in the table, because this rule is not told the cost while fleet pricing is). Without one-way routes fleet pricing still loses 0.96 drones before a find at $c=0$. At the find locations none of these variants can be told apart from fleet pricing.
 
 The two budget policies are much weaker, 9.0\% behind for $K/T$ and 6.4\% for $k/n$, and also behind the tuned approaches of Table~\ref{tab:pooled}, although the first has the same guarantee as the state price. They spend the fleet evenly, while both the gain of a flight and the value of a drone change during the mission. The guarantee protects against bad cases and does not tell good methods from mediocre ones. Figure~\ref{fig:price} shows the prices in the price table of one incident. With one drone the price is high and rises with the number of flights left; with a second drone it is lower by a factor of three or more.
 \begin{figure}[t]\centering\includegraphics[width=.92\textwidth]{figures/price}
@@ -78,10 +78,10 @@ The two budget policies are much weaker, 9.0\% behind for $K/T$ and 6.4\% for $k
 Setting&$F$&lost&open&closed&bound&level&Reserve&price\\\midrule
 \tableinput{tables/sens.tex}\bottomrule
 \end{tabular}\end{table}
-Table~\ref{tab:sens} changes one assumption at a time for two drones, twelve flights and a high hazard, with $c=0$. The reference row is taken from the main experiment; the other rows use new hazard fields and random numbers, and somewhat coarser parameter grids for the other methods.
+Table~\ref{tab:sens} changes one assumption at a time for two drones, twelve flights and a high hazard, with $c=0$. The reference row and the two rows ``Uneven hazard, known'' are taken from the main experiment. The other rows use new hazard fields and random numbers, and somewhat coarser parameter grids for the other methods, so a known and a wrong map are compared on the same incidents but with different random draws.
 With other errors of the gauge and of the energy per leg, and with a hazard that is three times higher, fleet pricing stays 1.1 to 7.5\% ahead of all five alternatives. The same holds when all methods plan with a hazard of half or twice its true value (1.7 to 5.0\%).
 
 One case is different. In the rows ``planned as constant'' the hazard is uneven, but all methods plan with a constant one. For one and two drones fleet pricing is then no better than a tuned reserve ($-0.2$ and 0.3\%) or a tuned risk level (1.0 and 0.1\%), with intervals that include zero, whereas it is 3.8 to 14.4\% ahead in the main experiment, where the map is known. With four drones the advantage over these two rules falls to 1.3 and 1.5\%.
-At $c=0.02$ no advantage over the two rules is left for any of the three fleet sizes. Against the random-key and survival-bound methods it remains (2.1 to 5.2\% at $c=0$). A wrong map thus costs fleet pricing more than it costs simple rules.
+Against the random-key and survival-bound methods the advantage at $c=0$ remains with the wrong map (2.1 to 5.2\%). At $c=0.02$ no significant advantage over the reserve or the risk level is left for any of the three fleet sizes. A wrong map thus costs fleet pricing more than it costs simple rules.
 
 The state price is close to the table in most rows. With one drone and the wrong map it is 3.4\% behind; we have no explanation for this.

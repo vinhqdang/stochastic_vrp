@@ -3,7 +3,7 @@ Each parameter is chosen per setting and per drone cost c on the incidents of th
 import sys,glob,json,os,collections as c,numpy as np
 from instances import INC
 H=os.path.dirname(os.path.abspath(__file__));TAB=os.path.join(H,'../tables');FIG=os.path.join(H,'../figures')
-NAME=c.OrderedDict(rkopen='Random keys, open routes',rkey='Random keys, closed routes',surv='Survival bound',level='Risk level',reserve='Reserve',const='Constant price',budget='Fleet budget, $k/n$',mix='Spare drone',old='Price before gain',closed='No one-way routes',even='Fleet budget, $K/T$',state='State price')
+NAME=c.OrderedDict(rkopen='Random keys, open',rkey='Random keys, closed',surv='Survival bound',level='Risk level',reserve='Reserve',const='Constant price',budget='Fleet budget, $k/n$',mix='Spare drone',old='Price before gain',closed='No one-way routes',even='Fleet budget, $K/T$',state='State price')
 PUB=['rkopen','rkey','surv','level','reserve'];OWN=['state','const','closed','mix','old','budget','even']
 NOC=['budget','mix','old','closed','even'] # not told the drone cost, compared at c=0 only
 TAG=['none','base','high','uneven'];TN=dict(none='None',base='Base',high='High',uneven='Uneven');CS=[0,.005,.02,.05]
