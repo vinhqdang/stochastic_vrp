@@ -72,3 +72,6 @@ Several tunings had again reached the lowest value of their grid (closed random 
 
 ## Sixth change of the protocol (23 December 2026, 10:10 to 10:55 GMT+7), after the third review
 Added: `sens3.sh` (ends of the grids for the rows with other gauge errors: reserves 2.5 and 20; the wrong hazard map for one and four drones, which was tested only for two); `extra4.sh` (risk level 0.005, because 0.01 was chosen without hazard, where the risk level is up to 0.6% ahead at c=0.05). Fleet pricing is not changed.
+
+## Seventh change of the protocol (23 December 2026, evening GMT+7), after the fourth and fifth reviews
+Added: `sens4.sh` (wrong hazard map on the random numbers and grids of the main experiment; random keys with ten times the budget), `r1e.sh` (constant prices scaled to each mission, `code/SPEC_R1.md` section E), and `extra5.sh` (values above the grids: with a cost of 0.02 the survival bound had chosen its largest battery reserve, 10%, in 39 of 48 cases; now also 15%, and larger reserves for the other methods). Fleet pricing is not changed.

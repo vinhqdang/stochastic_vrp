@@ -327,7 +327,27 @@ class TablePolicy(_PoolPolicy):
         return None if best is None else best.sortie
 
 
-POLICY_NAMES = ("gain", "cap", "kn", "const", "state", "tmean", "tcond", "tsamp")
+class MissionConst(_PoolPolicy):
+    """one constant price for the whole mission, computed for the map at hand (added later, SPEC_R1.md section E):
+    constz: kappa Z / K, constzc: kappa Z / K + 0.02, Z = value of the mission in the mean table without a cost;
+    launch0, launch2: kappa times the price of a drone in the conditional table (cost 0 or 0.02) at the first launch."""
+    def __init__(self, pool, name, kappa):
+        super().__init__(pool)
+        self.name, self.kappa, self.w = name, float(kappa), None
+
+    def choose(self, looks, k, n, cands):
+        if self.w is None:                           # first launch: k = K, n = T
+            m = found_mass(self.inst, looks)
+            if self.name[:6] == "constz":
+                self.w = self.kappa * self.pool.table(n, k, 0.0, "mean").val(k, n, m) / k + (0.02 if self.name == "constzc" else 0.0)
+            else:
+                c = 0.02 if self.name == "launch2" else 0.0
+                t = self.pool.table(n, k, c, "cond")
+                self.w = self.kappa * (max(0.0, t.val(k, n - 1, m) - t.val(k - 1, n - 1, m)) + c * (1 - m))
+        return _pick(cands, lambda c: c.g - self.w * c.l, lambda c, s: s > 0.0)
+
+
+POLICY_NAMES = ("gain", "cap", "kn", "const", "state", "tmean", "tcond", "tsamp", "constz", "constzc", "launch0", "launch2")
 
 
 def make_policy(pool: Pool, name: str, arg=None):
@@ -348,4 +368,6 @@ def make_policy(pool: Pool, name: str, arg=None):
         return TablePolicy(pool, "cond", a)
     if name == "tsamp":
         return TablePolicy(pool, "samp", a)
+    if name in ("constz", "constzc", "launch0", "launch2"):
+        return MissionConst(pool, name, 1.0 if a is None else a)
     raise ValueError(name)

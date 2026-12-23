@@ -75,3 +75,9 @@ Whole methods with their own route search: price, pricec@.02, sres@{2.5,5,10,15}
 
 ## Added AFTER the first analysis of the synthetic missions (post hoc, 23 December 2026)
 The first analysis showed the choices of rkopenp (20), surv0 (0.9) and, at c = .05, sres (15) at the upper end of their grids. The survival bound had been run without any battery reserve, unlike in the main experiment. This made these alternatives too weak. `r1d.sh` adds, on the same missions and random numbers: rkopenp@25,30,40; closed random keys rkeyp@5,10,15,20,30; sres@20,30; the survival bound with reserves 0, 5, 10, 15 (surv0@.95,.98; surv5, surv and surv15 with .7 to .98). The survival bound is then one family over bound and reserve. The pool comparisons (tcond, const, cap, kn, state, tmean, tsamp) are not touched by this.
+
+## E. Constant prices scaled to each mission (added after all results above were known, before the first run of this section, 23 December 2026)
+Question: how much of the advantage over a raw constant price comes from adapting to the mission, and how much from following the state during the mission? `r1e.sh`, same missions, candidates and random numbers as before. Rules (one price for the whole mission, `MissionConst` in pool.py):
+* constz@kappa: price kappa Z / K; constzc@kappa: the same plus 0.02; Z from the mean table without a cost; kappa in 0, .1, .2, .3, .5, .75, 1, 1.5, 2.
+* launch0@kappa, launch2@kappa: kappa times the price of a drone in the conditional table (cost 0 / 0.02) at the first launch; kappa in .25, .5, .75, 1, 1.25, 1.5, 2.
+Two families are reported: scaled by the value (constz, constzc) and by the launch price (launch0, launch2). The rule and kappa are chosen per family and cost on the tuning missions (synthetic: one for all missions, and per class) and per setting on the other half of the years (Yosemite, T = 12). Compared with tcond@c at c = 0 and .02, paired bootstrap as before. All results are reported.

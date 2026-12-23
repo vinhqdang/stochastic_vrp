@@ -86,7 +86,7 @@ def test_policies_return_pool_members_or_none(inst):
     lk = _looks_after_flight(inst, pool)
     for name in POLICY_NAMES:
         arg = {"cap": 0.1, "kn": None, "const": 0.05, "state": 0.0, "tmean": 0.0,
-               "tcond": 0.0, "tsamp": 0.0, "gain": None}[name]
+               "tcond": 0.0, "tsamp": 0.0, "gain": None}.get(name, 1.0)
         pol = make_policy(pool, name, arg)
         # first call defines the tables of the mission: k = K, n = T
         for looks, k, n in ((np.zeros(inst.C), K, T), (lk, K, T - 1), (lk, 1, T - 1), (lk, 1, 1)):
