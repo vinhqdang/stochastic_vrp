@@ -4,14 +4,14 @@
 | File | Content |
 |---|---|
 | `pyxis.tex`, `results.tex`, `discussion.tex`, `references.bib` | manuscript |
-| `tables/`, `figures/` | written by the scripts below, never edited by hand |
+| `tables/`, `figures/` | written by the scripts below, never edited by hand (except `tables/numbers.tex`) |
 | `cover_letter.tex` | letter to the editor |
 | `PROJECT.md` | specification, go/no-go tests, protocol and its changes |
 | `VERIFY_CITATIONS.md` | sources not read in full |
 | `data/incidents.csv` | 213 incidents (year, displacement), CC BY-NC-SA 4.0 |
 | `code/engine.py` | grid, battery and hazard model, turn-back recursion, route search, mission simulator |
 | `code/policies.py` | fleet pricing and compared methods |
-| `code/run.py`, `main.sh`, `sens.sh` | experiments |
+| `code/run.py`, `main.sh`, `extra.sh`, `extra2.sh`, `extra3.sh`, `sens.sh`, `sens2.sh` | experiments; the extra scripts add methods and parameter values on the same missions |
 | `code/analyse.py`, `sens_table.py`, `figures.py` | tables, numbers in the text, figures |
 | `code/theory_check.py`, `theory_index_b.py`, `small_exact.py`, `exact_model.py` | numerical checks of the theorems, small exact models |
 | `code/calibrate.py`, `flight_rule.py`, `prep_incidents.py`, `test_engine.py` | calibration, shape of the turn-back rule, data preparation, tests |
@@ -19,9 +19,10 @@
 Reproduce (from `code/`, 4 cores, Python 3.11, numpy, scipy, numba, matplotlib):
 ```
 python -m pytest -q
-bash main.sh OUT/main        # about 5 h
-bash sens.sh OUT/sens        # about 1 h
-python analyse.py OUT/main && python sens_table.py OUT/sens && python figures.py OUT/main
+bash main.sh OUT/main; bash extra.sh OUT/extra; bash extra2.sh OUT/extra2; bash extra3.sh OUT/extra3   # about 10 h; finished parts are skipped, delete *.part after an interruption
+bash sens.sh OUT/sens; bash sens2.sh OUT/sens2                                                          # about 3 h
+python analyse.py OUT/main OUT/extra OUT/extra2 OUT/extra3 && python figures.py OUT/main OUT/extra OUT/extra2 OUT/extra3
+python sens_table.py OUT/sens OUT/sens2 OUT/main OUT/extra OUT/extra2 OUT/extra3
 python small_exact.py; python flight_rule.py; python theory_check.py; python theory_index_b.py
 cd .. && pdflatex pyxis && bibtex pyxis && pdflatex pyxis && pdflatex pyxis
 ```

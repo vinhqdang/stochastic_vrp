@@ -65,3 +65,6 @@ A second review found that our random-key implementation was weak: with the same
 Added on the same incidents, hazard fields and random numbers (`extra2.sh`, `sens2.sh`):
 `rkeyp`, `rkopenp`: random keys with an insertion decoder, local search, several nominal energies and choice by expected gain under the reserve rule (one sortie now equals the best closed route we know at the same reserve); joined to the random-key families, the better version is kept by the tuning;
 `level@0.02`; `smix`: spare-drone rule with the route search of fleet pricing; `state@c`: the state price that has the guarantee (new theorem). Fleet pricing is not changed.
+
+## Fifth change of the protocol (23 December 2026, 09:55 GMT+7), after the results with the stronger random keys were seen
+Several tunings had again reached the lowest value of their grid (closed random keys 2.5% in 15 of 48 choices at c=0, all with K=4; survival bound with a 2.5% battery reserve; risk level 0.02). Added on the same incidents, hazard fields and random numbers (`extra3.sh`): `rkeyp@0`, `rkopenp@2.5`, `level@0.01`, and the survival bound without battery reserve (`surv0`). Fleet pricing is not changed.

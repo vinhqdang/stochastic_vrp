@@ -285,6 +285,15 @@ on 2026-12-13 (package `submission_orsp/`, commit `b67dbc44`); **desk-rejected o
 information-collection literature missing; `reviews/orsp_decision_2026-12-18.md`); **open**.
 Code self-contained in the paper directory; see its STATUS.md.
 
+### Paper 13 — PYXIS (papers/pyxis/, OPEN, complete draft, not submitted)
+
+*The price of a drone: searching for a missing person with a fleet that may not
+come back.* A few drones that may be lost, a limited number of flights, uncertain
+charge, imperfect cameras. Index rule for any fleet size, an explicit state price
+with a factor rho_{K,T}, separation of risk-level and price rules, and a table
+method tested in simulation on 213 Yosemite incidents. Code self-contained in
+`papers/pyxis/code/`; protocol and its changes in `papers/pyxis/PROJECT.md`.
+
 ## Layout
 
 - `svrpspd_wdro/` — the shared engine + all experiment scripts (see its
@@ -315,6 +324,7 @@ Code self-contained in the paper directory; see its STATUS.md.
 - `papers/transvrp/` — paper 10 (TRANSVRP), **under review at Operations Research Letters,
   frozen** (short theory note in `orl/`, submitted 2026-12-11; the original paper was
   desk-rejected at TR Part C and Computers & Industrial Engineering); see its STATUS.md.
+- `papers/pyxis/` — paper 13 (PYXIS), **open** (complete draft, venue not decided); self-contained.
 - `papers/pickcast/` — paper 11 (PICKCAST), **stopped 2026-12-07** (negative result kept).
 - **Parallel papers, independent review clocks** — always check each
   paper's own `STATUS.md` before touching it; "frozen" is a per-paper

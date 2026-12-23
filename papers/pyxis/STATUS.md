@@ -1,3 +1,5 @@
 # STATUS: PYXIS (paper 13)
-Open, in preparation (started 22 December 2026). Venue not chosen; suggestion: Naval Research Logistics (search theory, no fee without open access).
-Specification and gates: PROJECT.md. Exact small model (`code/exact_model.py`): the optimum is 0 to 15% above the best fixed reserve and 0 to 4.6% above the best constant price of a drone.
+Open, in preparation (started 22 December 2026), complete draft `pyxis.tex`, not submitted. Venue not decided by the author; the cover letter is written for Naval Research Logistics.
+Main results (213 incidents, 24 settings): `tables/pooled.tex`, `tables/losses.tex`. Theory: index rule (Theorem 1), state price with a guarantee (Theorem 2), separation of level and price rules (Theorem 3).
+Known weak points: gains over tuned alternatives are small in absolute terms; a tuned constant price is close when lost drones carry a cost; simulation only; the baselines are our own implementations; the method was developed on the same incidents.
+Protocol and its five changes: PROJECT.md. Before submission: read Yuan and Tang (VERIFY_CITATIONS.md) and check the disclosure policy of the venue.

@@ -14,7 +14,7 @@ With $K=1$ and $T=8$ even the best level for each instance can lose 28\% of the 
 Table~\ref{tab:main} gives the relative advantage of fleet pricing in found mass for each setting, and Table~\ref{tab:pooled} the average over the 24 settings for several costs of a drone and for the recorded find locations.
 \begin{table}[t]\centering\small
 \caption{Found mass of fleet pricing ($F$), number of drones lost before a find, and advantage in found mass over tuned methods, in percent, without a cost for lost drones. Bold: the 95\% interval is above zero. Underlined: below zero.}\label{tab:main}
-\setlength{\tabcolsep}{4.5pt}
+\setlength{\tabcolsep}{3.6pt}
 \begin{tabular}{@{}lcccc rrrrr@{}}\toprule
 &&&&&\multicolumn{2}{c}{Random keys}&Survival&Risk&\\
 Hazard&$T$&$K$&$F$&lost&open&closed&bound&level&Reserve\\\midrule
@@ -22,20 +22,20 @@ Hazard&$T$&$K$&$F$&lost&open&closed&bound&level&Reserve\\\midrule
 \end{tabular}\end{table}
 \begin{table}[t]\centering\small
 \caption{Advantage of fleet pricing over tuned methods in percent, average over the 24 settings, with 95\% intervals. Columns 2 to 5: net value for a cost $c$ of a lost drone. Last column: probability of detection at the recorded find location ($c=0$).}\label{tab:pooled}
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{2.6pt}
 \begin{tabular}{@{}lccccc@{}}\toprule
 &$c=0$&$c=0.005$&$c=0.02$&$c=0.05$&Find location\\\midrule
 \tableinput{tables/pooled.tex}\bottomrule
 \end{tabular}\end{table}
 Without a cost for lost drones, fleet pricing finds more on average than each of the five tuned alternatives: 2.9\% and 3.2\% more than the two random-key versions, 3.2\% more than the risk level, 2.7\% more than the survival bound and 1.9\% more than the best fixed reserve. Over the 24 settings and five approaches, the interval is above zero in 116 of 120 comparisons and never below zero.
-In absolute terms the gains are modest. The mean found mass is 0.283, so 1.9\% is half a percentage point in the probability of finding the person, and 3.2\% is 0.9 points. The advantage is largest for a single drone under an uneven hazard, where it is 4 to 14\%, and smallest for four drones, where a loss matters least.
+In absolute terms the gains are modest. The mean found mass is 0.283, so 1.9\% is half a percentage point in the probability of finding the person, and 3.2\% is 0.9 points. The advantage is largest for a single drone under an uneven hazard, where it is 4 to 14\%; with four drones it is 1 to 4\%.
 
 The recorded find locations give a noisier picture. The advantage is 1.8 to 4.4\%, the order of the approaches changes, and the interval against the risk level includes zero.
 
 \paragraph{The cost of a lost drone.} The comparison at $c=0$ needs care, because fleet pricing then spends almost the whole fleet: it loses 1.72 drones before a find and 2.24 if the mission is run on to the last slot. Nothing in the measure speaks for keeping them. The tuned approaches lose between 0.5 and 0.8 (Table~\ref{tab:losses}).
 \begin{table}[t]\centering\small
 \caption{Mean found mass ($F$) and mean number of drones lost before a find, average over the 24 settings, when the parameter of each method is tuned for the net value at cost $c$. The spare-drone rule was not told the cost.}\label{tab:losses}
-\setlength{\tabcolsep}{4.5pt}
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}l cc cc cc cc@{}}\toprule
 &\multicolumn{2}{c}{$c=0$}&\multicolumn{2}{c}{$c=0.005$}&\multicolumn{2}{c}{$c=0.02$}&\multicolumn{2}{c}{$c=0.05$}\\
 &$F$&lost&$F$&lost&$F$&lost&$F$&lost\\\midrule
@@ -54,7 +54,7 @@ Fleet pricing and the state price have no parameter to tune.
 \subsection{Which parts matter}
 \begin{table}[t]\centering\small
 \caption{Advantage of fleet pricing over its variants, as in Table~\ref{tab:pooled}. Variants that were not told the cost of a drone are compared at $c=0$ only.}\label{tab:ablation}
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{2.6pt}
 \begin{tabular}{@{}lccccc@{}}\toprule
 &$c=0$&$c=0.005$&$c=0.02$&$c=0.05$&Find location\\\midrule
 \tableinput{tables/ablation.tex}\bottomrule
