@@ -11,7 +11,7 @@
 | `data/incidents.csv` | 213 incidents (year, displacement), CC BY-NC-SA 4.0 |
 | `code/engine.py` | grid, battery and hazard model, turn-back recursion, route search, mission simulator |
 | `code/policies.py` | fleet pricing and compared methods |
-| `code/run.py`, `main.sh`, `extra.sh`, `extra2.sh`, `extra3.sh`, `extra4.sh`, `sens.sh`, `sens2.sh`, `sens3.sh` | experiments; the extra scripts add methods and parameter values on the same missions |
+| `code/run.py`, `main.sh`, `extra.sh`, `extra2.sh`, `extra3.sh`, `extra4.sh`, `extra5.sh`, `sens.sh`, `sens2.sh`, `sens3.sh` | experiments; the extra scripts add methods and parameter values on the same missions |
 | `code/analyse.py`, `sens_table.py`, `figures.py` | tables, numbers in the text, figures |
 | `code/theory_check.py`, `theory_index_b.py`, `small_exact.py`, `exact_model.py` | numerical checks of the theorems, small exact models |
 | `code/calibrate.py`, `flight_rule.py`, `prep_incidents.py`, `test_engine.py` | calibration, shape of the turn-back rule, data preparation, tests |
@@ -19,10 +19,10 @@
 Reproduce (from `code/`, 4 cores, Python 3.11, numpy, scipy, numba, matplotlib):
 ```
 python -m pytest -q
-bash main.sh OUT/main; bash extra.sh OUT/extra; bash extra2.sh OUT/extra2; bash extra3.sh OUT/extra3; bash extra4.sh OUT/extra4   # about 10 h; finished parts are skipped, delete *.part after an interruption
+bash main.sh OUT/main; bash extra.sh OUT/extra; bash extra2.sh OUT/extra2; bash extra3.sh OUT/extra3; bash extra4.sh OUT/extra4; bash extra5.sh OUT/extra5 OUT/sens4   # about 10 h; finished parts are skipped, delete *.part after an interruption
 bash sens.sh OUT/sens; bash sens2.sh OUT/sens2; bash sens3.sh OUT/sens3                                                          # about 3 h
-python analyse.py OUT/main OUT/extra OUT/extra2 OUT/extra3 OUT/extra4 && python figures.py OUT/main OUT/extra OUT/extra2 OUT/extra3 OUT/extra4
-python sens_table.py OUT/sens OUT/sens2 OUT/sens3 OUT/main OUT/extra OUT/extra2 OUT/extra3 OUT/extra4
+python analyse.py OUT/main OUT/extra OUT/extra2 OUT/extra3 OUT/extra4 OUT/extra5 && python figures.py OUT/main OUT/extra OUT/extra2 OUT/extra3 OUT/extra4 OUT/extra5
+python sens_table.py OUT/sens OUT/sens2 OUT/sens3 OUT/main OUT/extra OUT/extra2 OUT/extra3 OUT/extra4 OUT/extra5
 python small_exact.py; python flight_rule.py; python theory_check.py; python theory_index_b.py
 cd .. && pdflatex pyxis && bibtex pyxis && pdflatex pyxis && pdflatex pyxis
 ```
@@ -47,4 +47,7 @@ Run from `code/`; OUT is any directory; finished parts are skipped when a script
 | `python3 rescue_game.py` | numerical check of the proposition on the rescue game |
 | `python3 factor_check.py` | numerical check of the bound 1/e for the factor |
 | `python3 strata_table.py OUT/tune OUT/test` | `tables/strata.tex` |
-| `bash sens4.sh OUT/sens4; python map_table.py OUT/main OUT/extra OUT/extra2 OUT/extra3 OUT/extra4 OUT/sens4` | wrong hazard map on the random numbers of the main experiment (`tables/map.tex`), random keys with ten times the budget (printed) |
+| `bash sens4.sh OUT/sens4; python map_table.py OUT/main OUT/extra OUT/extra2 OUT/extra3 OUT/extra4 OUT/extra5 OUT/sens4` | wrong hazard map on the random numbers of the main experiment (`tables/map.tex`), random keys with ten times the budget (printed) |
+| `python3 main_cost.py DIR..` | `tables/main_cost.tex`, same directories as `analyse.py` |
+| `python3 const_check.py` | numerical check of the proposition on a constant price |
+| `bash r1e.sh OUT; python3 scaled_table.py OUT` | constant prices scaled to each mission, `tables/scaled.tex`; OUT also holds the runs of `r1.sh` |

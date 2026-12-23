@@ -48,6 +48,17 @@ Choice of the constant&points&percent&points&percent\\\midrule
 \tableinput{tables/strata.tex}\bottomrule
 \end{tabular}\end{table}
 
+A constant can also be adapted to a mission without any tuning by group. We scale it either by the value of the mission in the price table per drone, $\kappa Z/K$, with or without the cost of 0.02 added, as Proposition~\ref{prop:const} suggests, or by the price in the conditional table at the first launch. The price then stays the same for the whole mission, so the difference to the conditional table is what one gains by following the state.
+\begin{table}[t]\centering
+\caption{Advantage of the conditional table over constant prices that are scaled to each mission and then kept, on common candidate sorties, in percentage points with 95\% intervals and in percent. The factor is tuned as stated in each part. Bold: interval above zero.}\label{tab:scaled}
+\setlength{\tabcolsep}{3pt}\footnotesize
+\begin{tabular}{@{}l cc cc@{}}\toprule
+&\multicolumn{2}{c}{$c=0$}&\multicolumn{2}{c}{$c=0.02$}\\
+Constant price&points&percent&points&percent\\\midrule
+\tableinput{tables/scaled.tex}\bottomrule
+\end{tabular}\end{table}
+Table~\ref{tab:scaled} shows that scaling helps the constant price, and that following the state helps more. With one factor for all missions, the lead of the conditional table falls from 9.4 to 6.7--8.2\% at $c=0$ and from 5.4 to 3.1--4.0\% at $c=0.02$; with a factor for each of six classes of missions it is 6.3 to 6.8\% and 3.3\%. At $c=0$ the table again loses more drones, 1.51 before a find against 0.70 to 0.82; at $c=0.02$ it loses 0.70 against 0.50 to 0.55.
+
 The three tables and the state price are close: their mean values differ by about 1\% or less, and only the sampled table at $c=0.02$ has an interval that excludes zero, in its favour. Keeping the dependence between gain and loss, which protects against bad cases in Section~\ref{sec:exact}, thus has no visible effect on average here.
 
 \begin{table}[t]\centering
@@ -74,6 +85,7 @@ We repeat the comparison of rules on common candidates for the twelve-slot setti
 \end{tabular}\end{table}
 On these incidents the margins are much smaller (Table~\ref{tab:poolyos}). The table is 1.9\% ahead of the tuned constant price without a cost and 0.9\% with $c=0.02$, or 0.6 and 0.3 percentage points. In the single settings the interval is above zero in 10 of 12 at $c=0$ and in 5 of 12 at $c=0.02$, and never below zero. If one constant has to serve all twelve settings, the best one in hindsight (0.05) is 2.8\% behind at $c=0$ and 1.3\% at $c=0.02$, so the way of tuning explains only part of the difference to the synthetic missions. Those vary more, in the fleet, the number of slots and the prior; we did not isolate which of these matters.
 At $c=0$ the table again uses many more drones, 1.63 lost before a find against 0.36 for this constant; at $c=0.02$ the numbers are 0.39 and 0.36.
+Against constant prices scaled to each mission the lead is 1.5 and 1.6\% at $c=0$ and 0.5 and 0.8\% at $c=0.02$ (lower part of Table~\ref{tab:scaled}), and the interval of the smallest, 0.16 points, includes zero. With a cost for lost drones, following the state thus adds little on these incidents once the price fits the mission.
 The fixed risk level is 3.3 and 3.4\% behind. The candidates may contribute to this, because they are the best sorties at some price: when none of them is below a low risk level, the rule leaves the slot unused.
 The closed-form price, the simple table and the sampled table are within 0.2\% of the conditional table, and all these intervals include zero.
 

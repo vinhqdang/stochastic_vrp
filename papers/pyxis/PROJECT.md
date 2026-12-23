@@ -75,3 +75,4 @@ Added: `sens3.sh` (ends of the grids for the rows with other gauge errors: reser
 
 ## Seventh change of the protocol (23 December 2026, evening GMT+7), after the fourth and fifth reviews
 Added: `sens4.sh` (wrong hazard map on the random numbers and grids of the main experiment; random keys with ten times the budget), `r1e.sh` (constant prices scaled to each mission, `code/SPEC_R1.md` section E), and `extra5.sh` (values above the grids: with a cost of 0.02 the survival bound had chosen its largest battery reserve, 10%, in 39 of 48 cases; now also 15%, and larger reserves for the other methods). Fleet pricing is not changed.
+Outcome: the wider grids changed no average by more than 0.1 percentage points. Against constant prices scaled to each mission the conditional table leads by 3.1 to 4.0% (synthetic) and 0.5 to 0.8% (Yosemite, the smallest not significant) at c=0.02.
