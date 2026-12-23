@@ -14,11 +14,11 @@ With $K=1$ and $T=8$ even the best level for each instance can lose 28\% of the 
 
 \paragraph{General sorties.} The second set is closer to the model of Theorem~\ref{thm:price}. Each instance has eight cells, three visibility classes and six sorties that visit two to four cells each and overlap. Their loss probabilities are drawn log-uniformly between 0.02 and 0.6. We consider three forms of dependence: a lost drone has seen only a first part of its route, a lost drone has seen all of it but a returning one only a part, and no dependence. There are 40 instances for each form, solved exactly for one and two drones and three and five slots, with $c=0$ and $c=0.05$.
 \begin{table}[t]\centering\small
-\caption{Share of the optimal value on instances with general sorties, $c=0$, mean of 40 and worst in parentheses. Best level and best constant price are chosen with knowledge of the instance.}\label{tab:general}
-\setlength{\tabcolsep}{2.6pt}\footnotesize
+\caption{Share of the optimal value on instances with general sorties, $c=0$, mean of 40 and worst in parentheses. First column: whether a lost drone has seen less, more or the same as one that returns. Best level and best constant price are chosen with knowledge of the instance.}\label{tab:general}
+\setlength{\tabcolsep}{2pt}\footnotesize
 \begin{tabular}{@{}lcc ccccccc@{}}\toprule
 &&&State&Price&Conditional&Sampled&Best&Best&Price\\
-Dependence&$K$&$T$&price&table&table&table&level&constant&zero\\\midrule
+Lost sees&$K$&$T$&price&table&table&table&level&constant&zero\\\midrule
 \tableinput{tables/general.tex}\bottomrule
 \end{tabular}\end{table}
 Table~\ref{tab:general} shows the results for $c=0$; those for $c=0.05$ differ from them by at most 0.5 percentage points on average for the state price and the three tables. All four rules that use the state reach at least 98.8\% of the optimum on average in every row, and their means lie above that of the best constant price in all rows with one drone and five slots. With two drones the best constant price is as good or better in some rows. The dependence between gain and loss matters mostly for bad cases. When a lost drone has seen more than a returning one, the price table falls to 88.8\% of the optimum in one instance with two drones and five slots, and the conditional table to 99.0\% at worst in the same row; the means differ by 0.3 points.
@@ -61,7 +61,7 @@ With a cost the comparison is fairer. The advantage is then smaller against most
 about 1\% at $c=0.005$ and $0.02$, and significant in 13 and 9 of the 24 settings. The risk level is significantly ahead in one setting at $c=0.02$ and in four at $c=0.05$, all with no hazard in the terrain and by at most 0.6\%. Figure~\ref{fig:frontier} shows found mass and losses together, with one parameter for all settings. For one and two drones fleet pricing lies above all alternatives with the same losses. For four drones the best alternatives, and also the state price and the constant price, are practically on the same curve.
 
 \paragraph{One parameter for all settings.} A team is unlikely to have a separate tuning for each situation. With $c=0$, the best single parameter leaves the reserve (10\%) 3.0\% behind fleet pricing on average and 5.0\% in the worst setting, the constant price (0.05) 2.8\% and 4.8\%, the survival bound 3.7\% and 5.8\%, random keys 4.0\% and 6.1\%, and the risk level (0.1) 5.6\% and 19.5\%. A wrong parameter can cost more than the choice of the method: with a reserve of 2.5\% instead of 10\% the shortfall is about 6\% on average and 21\% in the worst setting.
-Fleet pricing and the state price have no parameter to tune.
+Fleet pricing and the state price need no instance-specific parameter tuning.
 
 \paragraph{Computing time.} On one core of a 4-core server, the price table and the first flight plan take on average 0.7 seconds for 6 slots and 1.2 seconds for 12 (ten incidents, high hazard). The decisions of a whole mission take 0.1 to 0.4 seconds more.
 \begin{figure}[t]\centering\includegraphics[width=\textwidth]{figures/frontier}

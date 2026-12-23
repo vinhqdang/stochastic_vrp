@@ -1,5 +1,5 @@
 """python general_table.py : ../tables/general.tex (c = 0 part of small_general.tex, with names for the dependence)"""
-N=dict(less='Lost sees less',more='Lost sees more',none='Same')
+N=dict(less='Less',more='More',none='Same')
 o=open('../tables/general.tex','w');last=None
 for l in open('../tables/small_general.tex'):
     a=[x.strip() for x in l.rstrip().rstrip('\\').split('&')]

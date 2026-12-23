@@ -26,3 +26,18 @@ python sens_table.py OUT/sens OUT/sens2 OUT/sens3 OUT/main OUT/extra OUT/extra2 
 python small_exact.py; python flight_rule.py; python theory_check.py; python theory_index_b.py
 cd .. && pdflatex pyxis && bibtex pyxis && pdflatex pyxis && pdflatex pyxis
 ```
+
+## Revision 1 (code/SPEC_R1.md)
+
+Run from `code/`; OUT is any directory; finished parts are skipped when a script is started again.
+
+| Command | Result |
+|---|---|
+| `python3 small_general.py`, `python3 general_table.py` | exact optima on general sorties, `tables/small_general.tex`, `tables/general.tex` |
+| `python3 theory_r1.py` | numerical checks of the index and price theorems |
+| `bash r1.sh OUT` | synthetic missions (tuning, test) and common pool on the Yosemite incidents |
+| `bash r1b.sh OUT` | lower ends of the parameter grids for the synthetic missions |
+| `bash r1c.sh OUT` | discretisation of the price table |
+| `python3 analyse_r1.py synth OUT/tune OUT/test` | `tables/synth.tex` |
+| `python3 analyse_r1.py yosemite OUT/pool` | `tables/pool_yosemite.tex` |
+| `python3 -m pytest -q test_pool.py test_synth.py` | tests |
