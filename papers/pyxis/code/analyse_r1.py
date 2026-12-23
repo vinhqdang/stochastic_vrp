@@ -219,6 +219,9 @@ def synth_mode(tune_dir, test_dir, tab):
     TE = make_block(read_dir(test_dir), "test")
     if not TE.ids:
         raise SystemExit("no complete test missions")
+    for nm, B, want in (("tuning", TU, 200), ("test", TE, 600)):
+        if len(B.ids) != want:
+            print(f"WARNING: {nm} set has {len(B.ids)} complete missions, the protocol has {want}")
     kl_te = [cls_of(TE.meta[i]) for i in TE.ids]
     kl_tu = [cls_of(TU.meta[i]) for i in TU.ids]
     classes = sorted(set(kl_te))
@@ -327,6 +330,14 @@ def synth_mode(tune_dir, test_dir, tab):
         for f in POOL_ROWS:
             if (f, c) in chosen and chosen[(f, c)][2] is not None:
                 print(f"  c={c:g} " + line(f"{f:8s} (classes)", compare(ref, chosen[(f, c)][2])))
+        for f in WHOLE_ROWS:
+            if (f, c) in chosen and chosen[(f, c)][2] is not None and whole_ref[c] in TE.F:
+                print(f"  c={c:g} " + line(f"{f:8s} (classes)", compare(TE.net(whole_ref[c], c), chosen[(f, c)][2])))
+    print("\n== Choices at the end of a grid")
+    for (f, c), v in chosen.items():
+        g = sorted(par(m) for m in members(TE.methods, f, c) if par(m) is not None)
+        if len(g) > 1 and par(v[1]["all"]) in (g[0], g[-1]):
+            print(f"  {f} c={c:g}: {v[1]['all']}")
 
     # tables
     os.makedirs(tab, exist_ok=True)
@@ -366,6 +377,8 @@ def yosemite_mode(d, tab):
         common = ids if common is None else common & ids
     common = sorted(common)
     print(f"incidents complete in all settings: {len(common)}")
+    if len(common) != 213 or len(settings) != 12:
+        print(f"WARNING: {len(common)} incidents and {len(settings)} settings, the protocol has 213 and 12")
     if not common:
         raise SystemExit("no incident complete in all settings")
     parity = {i: int(INC[i][0]) % 2 for i in common}

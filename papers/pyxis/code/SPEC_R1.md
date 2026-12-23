@@ -69,3 +69,5 @@ Whole methods with their own route search: price, pricec@.02, sres@{2.5,5,10,15}
 * Yosemite pool runs: T = 12 only (12 settings), because of computing time.
 * analyse_r1.py: state, tmean and tsamp are not tuned; at cost c the version told c is used.
 * Conditional gains of pool candidates are computed at first use (same seeds, same values).
+* After an independent check of the code, still before any result was looked at: lower ends of the grids of the alternatives are added on the same missions (`r1b.sh`): const@0, level@.02, sres@0, surv0@.3, rkopenp@2.5. The per-class comparison also covers the whole methods. The Yosemite pool runs have c = 0 and .02 only.
+* Known property of the pool: it holds sorties that are best at some price, so it may hold none below a low cap (in 200 trial missions with other seeds, none with loss at most .02 / .05 / .1 / .2 at the first launch in 57 / 28 / 12 / 4% of missions). The cap rules then skip the slot. To be disclosed.
