@@ -193,7 +193,7 @@ def row_cells(res02):
     out = []
     for c in (0.0, 0.02):
         r = res02.get(c)
-        out += [cell(r, "abs", 2) if r else "--", cell(r, "rel", 1) if r else "--"]
+        out += [cell(r, "abs", 2) if r else "--", cell(r, "rel", 1).split(" [")[0].replace("\\textbf{", "").replace("\\underline{", "") if r else "--"]
     return " & ".join(out)
 
 
