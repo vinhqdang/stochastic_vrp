@@ -71,14 +71,14 @@ The two budget policies are much weaker, 9.0\% behind for $K/T$ and 6.4\% for $k
 
 \subsection{Sensitivity}\label{sec:sens}
 \begin{table}[t]\centering\small
-\caption{Changes of one assumption at a time ($T=12$; upper part $K=2$ and high hazard): found mass and losses of fleet pricing, and its advantage over tuned methods in percent. Bold and underlined as in Table~\ref{tab:main}.}\label{tab:sens}
+\caption{Changes of one assumption at a time ($T=12$; upper part $K=2$, with the high hazard except in the row ``Uneven hazard''): found mass and losses of fleet pricing, and its advantage over tuned methods in percent. Bold and underlined as in Table~\ref{tab:main}.}\label{tab:sens}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lcc rrrrrr@{}}\toprule
 &&&\multicolumn{2}{c}{Random keys}&Survival&Risk&&State\\
 Setting&$F$&lost&open&closed&bound&level&Reserve&price\\\midrule
 \tableinput{tables/sens.tex}\bottomrule
 \end{tabular}\end{table}
-Table~\ref{tab:sens} changes one assumption at a time for two drones, twelve flights and a high hazard, with $c=0$. The reference row and the two rows ``Uneven hazard, known'' are taken from the main experiment. The other rows use new hazard fields and random numbers, and somewhat coarser parameter grids for the other methods, so a known and a wrong map are compared on the same incidents but with different random draws.
+Table~\ref{tab:sens} changes one assumption at a time for twelve flights and $c=0$. The upper part is for two drones, with the high hazard unless stated otherwise. The reference row and the two rows ``Uneven hazard, known'' are taken from the main experiment. The other rows use new hazard fields and random numbers, and somewhat coarser parameter grids for the other methods, so a known and a wrong map are compared on the same incidents but with different random draws.
 With other errors of the gauge and of the energy per leg, and with a hazard that is three times higher, fleet pricing stays 1.1 to 7.5\% ahead of all five alternatives. The same holds when all methods plan with a hazard of half or twice its true value (1.7 to 5.0\%).
 
 One case is different. In the rows ``planned as constant'' the hazard is uneven, but all methods plan with a constant one. For one and two drones fleet pricing is then no better than a tuned reserve ($-0.2$ and 0.3\%) or a tuned risk level (1.0 and 0.1\%), with intervals that include zero, whereas it is 3.8 to 14.4\% ahead in the main experiment, where the map is known. With four drones the advantage over these two rules falls to 1.3 and 1.5\%.
