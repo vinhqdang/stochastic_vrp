@@ -64,3 +64,8 @@ Whole methods with their own route search: price, pricec@.02, sres@{2.5,5,10,15}
 * Paired differences to tcond (for whole methods: to `price`, at c=.02 to pricec@.02): absolute (percentage points of probability) and relative (ratio of means), 95% bootstrap over missions (5000 draws, whole missions with all their replications).
 * Primary comparison: tcond against const with one parameter for all missions, c=0 and c=.02. Subgroups declared now: K; T; shape; a above/below its median; r. Everything else is secondary.
 * For the Yosemite pool runs (directory pool/): the same comparisons, parameters chosen per setting on the other half of the years as in analyse.py, pooled over the 24 settings with incidents as the bootstrap unit and all settings of an incident kept together.
+
+## Changes of scope (23 December 2026, before any result of these runs was looked at)
+* Yosemite pool runs: T = 12 only (12 settings), because of computing time.
+* analyse_r1.py: state, tmean and tsamp are not tuned; at cost c the version told c is used.
+* Conditional gains of pool candidates are computed at first use (same seeds, same values).

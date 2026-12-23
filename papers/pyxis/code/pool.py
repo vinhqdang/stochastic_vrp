@@ -15,7 +15,7 @@ Policies (plan(looks, k, n) -> Sortie or None) choose among Pool.at(looks, n) on
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from functools import cached_property, partial
 
 import numpy as np
 
@@ -58,14 +58,24 @@ def cond_stats(inst: Instance, looks, sr: Sortie, seed: int):
 # --------------------------------------------------------------------------- #
 # Pool
 # --------------------------------------------------------------------------- #
-@dataclass(frozen=True)
 class Cand:
-    sortie: Sortie
-    w: float        # price that produced the sortie (for reference only)
-    g: float
-    l: float
-    g0: float
-    g1: float
+    """sortie, the price w that produced it (for reference only), gain g, loss l; the conditional gains g0, g1
+    are computed at first use (fixed seed, so the time of use does not matter)"""
+
+    def __init__(self, sortie: Sortie, w: float, g: float, l: float, stats):
+        self.sortie, self.w, self.g, self.l, self._stats = sortie, w, g, l, stats
+
+    @cached_property
+    def _cond(self):
+        return self._stats()
+
+    @property
+    def g0(self):
+        return self._cond[0]
+
+    @property
+    def g1(self):
+        return self._cond[1]
 
 
 class Pool:
@@ -75,7 +85,7 @@ class Pool:
         self._tables = {}
 
     def at(self, looks, n: int):
-        lk = np.ascontiguousarray(looks, dtype=np.float64)
+        lk = np.array(looks, dtype=np.float64)        # a copy: mission() changes looks in place
         key = (lk.tobytes(), int(n))
         hit = self._cache.get(key)
         if hit is not None:
@@ -88,8 +98,8 @@ class Pool:
             if any(np.array_equal(sr.route, o.route) and np.array_equal(sr.cont, o.cont) for o in kept):
                 continue
             kept.append(sr)
-            g0, g1 = cond_stats(self.inst, lk, sr, _seed(0, n, j, 5))
-            out.append(Cand(sr, float(w), float(sr.gain), float(sr.loss), g0, g1))
+            stats = partial(cond_stats, self.inst, lk, sr, _seed(0, n, j, 5))
+            out.append(Cand(sr, float(w), float(sr.gain), float(sr.loss), stats))
         self._cache[key] = out
         return out
 
