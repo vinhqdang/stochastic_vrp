@@ -4,6 +4,8 @@
 | File | Content |
 |---|---|
 | `pyxis.tex`, `results.tex`, `discussion.tex`, `references.bib` | manuscript |
+| `pyxis_supplement.tex` | supplement: parameters, synthetic missions, further tables, sensitivity details, history of the experiments |
+| `build.sh` | compiles both documents, which refer to each other |
 | `tables/`, `figures/` | written by the scripts below, never edited by hand (except `tables/numbers.tex`) |
 | `cover_letter.tex` | letter to the editor |
 | `PROJECT.md` | specification, go/no-go tests, protocol and its changes |
@@ -24,7 +26,7 @@ bash sens.sh OUT/sens; bash sens2.sh OUT/sens2; bash sens3.sh OUT/sens3         
 python analyse.py OUT/main OUT/extra OUT/extra2 OUT/extra3 OUT/extra4 OUT/extra5 && python figures.py OUT/main OUT/extra OUT/extra2 OUT/extra3 OUT/extra4 OUT/extra5
 python sens_table.py OUT/sens OUT/sens2 OUT/sens3 OUT/main OUT/extra OUT/extra2 OUT/extra3 OUT/extra4 OUT/extra5
 python small_exact.py; python flight_rule.py; python theory_check.py; python theory_index_b.py
-cd .. && pdflatex pyxis && bibtex pyxis && pdflatex pyxis && pdflatex pyxis
+cd .. && bash build.sh
 ```
 
 ## Revision 1 (code/SPEC_R1.md)
@@ -33,7 +35,7 @@ Run from `code/`; OUT is any directory; finished parts are skipped when a script
 
 | Command | Result |
 |---|---|
-| `python3 small_general.py`, `python3 general_table.py` | exact optima on general sorties, `tables/small_general.tex`, `tables/general.tex` |
+| `python3 small_general.py`, `python3 general_table.py` | exact optima on general sorties, `tables/small_general.tex`, `tables/general.tex`, `tables/general_cost.tex` |
 | `python3 theory_r1.py` | numerical checks of the index and price theorems |
 | `bash r1.sh OUT` | synthetic missions (tuning, test) and common pool on the Yosemite incidents |
 | `bash r1b.sh OUT` | lower ends of the parameter grids for the synthetic missions |
@@ -51,3 +53,6 @@ Run from `code/`; OUT is any directory; finished parts are skipped when a script
 | `python3 main_cost.py DIR..` | `tables/main_cost.tex`, same directories as `analyse.py` |
 | `python3 const_check.py` | numerical check of the proposition on a constant price |
 | `bash r1e.sh OUT; python3 scaled_table.py OUT` | constant prices scaled to each mission, `tables/scaled.tex`; OUT also holds the runs of `r1.sh` |
+| `bash r2.sh OUT2` | unused slots in the main experiment, wide candidate pool on synthetic missions (SPEC_R1.md, section F), about 2.5 h |
+| `python3 skip_check.py MAIN OUT2` | effect of comparing a sortie with an unused slot (printed) |
+| `python3 wide_table.py OUT OUT2` | `tables/wide.tex`, usual and wide candidates on the same missions |
