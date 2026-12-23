@@ -9,3 +9,5 @@
 - Hall (1978), Yao et al. (2607.12867): abstract / search result only.
 - Lidbetter (2020), search and rescue in the face of uncertain threats: abstract read, bibliographic data from Crossref.
 - Kapralov, Post, Vondrak (2013): abstract read. Alaei (2014): abstract read; that the magician problem is in the body is from background knowledge.
+- Muntendam (2025), Joint Drone Search Operations with Risk of Elimination (University of Twente thesis): NOT READ, the repository refuses automated access. Said to treat a backup strategy with one search agent at a time, close to one case of the index theorem. Not cited until read.
+- Tang (2022), Parthasarathy (2020), Chan and Farias (2009), Yang et al. (2022): abstract, model and main statements read. Fukunaga et al. (2019): bibliographic data confirmed by DOI; its factor is quoted from Yang et al. and Yuan and Tang.

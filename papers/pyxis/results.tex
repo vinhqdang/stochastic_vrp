@@ -1,5 +1,7 @@
-\subsection{Small instances with known optimum}
-We first compare rules with the exact optimum on random instances with four cells, one cell per sortie, repeated looks and up to three drones (60 instances per row of Table~\ref{tab:small}).
+\subsection{Small instances with known optimum}\label{sec:exact}
+We first compare rules with the exact optimum of \eqref{eq:bellman}.
+
+\paragraph{Single locations.} The first set has random instances with four cells, one cell per sortie, repeated looks and up to three drones (60 instances per row of Table~\ref{tab:small}).
 \begin{table}[t]\centering\small
 \caption{Share of the optimal value on small instances, mean of 60 and worst in parentheses. Price table: a simplified version of fleet pricing. Budget $K/T$: the fleet budget policy. The risk level and the constant price are the best for each instance, chosen with knowledge of the instance. Price zero ignores the risk.}\label{tab:small}
 \setlength{\tabcolsep}{4pt}
@@ -9,6 +11,20 @@ $K$&$T$&$\rho_{K,T}$&Price table&State price&Budget $K/T$&Best level&Best consta
 \end{tabular}\end{table}
 The state price of Theorem~\ref{thm:price} obtains at least 98.2\% of the optimum on average and 93.3\% in the worst case, far above the factor $\rho_{K,T}$. Its scale $Z$ is taken from the price table here as well, so the factor is not certified. A price table built as in Section~\ref{sec:algorithm}, simplified for these instances (exact looks, one search per launch, a finer grid of prices), is equally good. The budget policy has the same guarantee as the state price and is clearly worse for one drone.
 With $K=1$ and $T=8$ even the best level for each instance can lose 28\% of the optimum. For two and three drones and few slots all rules are close to the optimum, also one that ignores the risk, so these cases do not separate the methods.
+
+\paragraph{General sorties.} The second set is closer to the model of Theorem~\ref{thm:price}. Each instance has eight cells, three visibility classes and six sorties that visit two to four cells each and overlap. Their loss probabilities are drawn log-uniformly between 0.02 and 0.6. We consider three forms of dependence: a lost drone has seen only a first part of its route, a lost drone has seen all of it but a returning one only a part, and no dependence. There are 40 instances for each form, solved exactly for one and two drones and three and five slots, with $c=0$ and $c=0.05$.
+\begin{table}[t]\centering\small
+\caption{Share of the optimal value on instances with general sorties, $c=0$, mean of 40 and worst in parentheses. Best level and best constant price are chosen with knowledge of the instance.}\label{tab:general}
+\setlength{\tabcolsep}{2.6pt}\footnotesize
+\begin{tabular}{@{}lcc ccccccc@{}}\toprule
+&&&State&Price&Conditional&Sampled&Best&Best&Price\\
+Dependence&$K$&$T$&price&table&table&table&level&constant&zero\\\midrule
+\tableinput{tables/general.tex}\bottomrule
+\end{tabular}\end{table}
+Table~\ref{tab:general} shows the results for $c=0$; those for $c=0.05$ differ from them by at most 0.5 percentage points on average for the state price and the three tables. All four rules that use the state reach at least 98.8\% of the optimum on average in every row, and their means lie above that of the best constant price in all rows with one drone and five slots. With two drones the best constant price is as good or better in some rows. The dependence between gain and loss matters mostly for bad cases. When a lost drone has seen more than a returning one, the price table falls to 88.8\% of the optimum in one instance with two drones and five slots, and the conditional table to 99.0\% at worst in the same row; the means differ by 0.3 points.
+Without dependence the two tables coincide, as they should.
+
+We also used these instances to check the statements of Section~\ref{sec:theory}. The bound of Theorem~\ref{thm:price} held for $Z=\opt$, for $Z=1.5\,\opt$ and for the scale from the table, and for a rule that makes random errors of up to 0.05 in the score. Raising $Z$ from $\opt$ to $1.5\,\opt$ changed the average value of the state price by at most 1\% in any row with $c=0$. The upper bound of Corollary~\ref{cor:pool} exceeded the optimum by 19 to 39\% on average, so it is valid but not tight. The index of Theorem~\ref{thm:index} agreed with the exact optimum in all of 4000 random cases with arbitrary dependence, two looks per cell and one to four drones.
 
 \subsection{Main comparison}
 Table~\ref{tab:main} gives the relative advantage of fleet pricing in found mass for each setting, and Table~\ref{tab:pooled} the average over the 24 settings for several costs of a drone and for the recorded find locations.
@@ -52,7 +68,7 @@ Fleet pricing and the state price have no parameter to tune.
 \caption{Found mass against the expected number of drones lost before a find, average over hazards and slots. Each point is one method with one parameter for all settings. Fleet pricing and the state price are shown for $c=0$, $0.005$, $0.02$ and $0.05$ (right to left). Points far below the range are not shown.}\label{fig:frontier}\end{figure}
 
 \FloatBarrier
-\subsection{Variants}
+\subsection{Variants}\label{sec:pool}
 \begin{table}[t]\centering\small
 \caption{Advantage of fleet pricing over its variants, as in Table~\ref{tab:pooled}. Variants that were not told the cost of a drone are compared at $c=0$ only.}\label{tab:ablation}
 \setlength{\tabcolsep}{2.6pt}
