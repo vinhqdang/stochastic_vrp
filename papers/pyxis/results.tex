@@ -3,7 +3,7 @@ We first compare rules with the exact optimum of \eqref{eq:bellman}.
 
 \paragraph{Single locations.} The first set has random instances with four cells, one cell per sortie, repeated looks and up to three drones (60 instances per row of Table~\ref{tab:small}).
 \begin{table}[t]\centering\small
-\caption{Share of the optimal value on small instances, mean of 60 and worst in parentheses. Price table: a simplified version of fleet pricing. Budget $K/T$: the fleet budget policy. The risk level and the constant price are the best for each instance, chosen with knowledge of the instance. Price zero ignores the risk.}\label{tab:small}
+\caption{Share of the optimal value on small instances, mean of 60 and worst in parentheses. Price table: built as in Section~\ref{sec:algorithm}, simplified for these instances. Budget $K/T$: the fleet budget policy. The risk level and the constant price are the best for each instance, chosen with knowledge of the instance. Price zero ignores the risk.}\label{tab:small}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}ccc cccccc@{}}\toprule
 $K$&$T$&$\rho_{K,T}$&Price table&State price&Budget $K/T$&Best level&Best constant&Price zero\\\midrule
@@ -26,7 +26,7 @@ Without dependence the two tables coincide, as they should.
 
 We also used these instances to check the statements of Section~\ref{sec:theory}. The bound of Theorem~\ref{thm:price} held for $Z=\opt$, for $Z=1.5\,\opt$ and for the scale from the table, and for a rule that makes random errors of up to 0.05 in the score. Raising $Z$ from $\opt$ to $1.5\,\opt$ changed the average value of the state price by at most 1\% in any row with $c=0$. The upper bound of Corollary~\ref{cor:pool} exceeded the optimum by 19 to 39\% on average, so it is valid but not tight. The index of Theorem~\ref{thm:index} agreed with the exact optimum in all of 4000 random cases with arbitrary dependence, two looks per cell and one to four drones.
 
-\subsection{Independent validation on synthetic missions}\label{sec:synth}
+\subsection{Synthetic missions under a fixed protocol}\label{sec:synth}
 The Yosemite incidents were also used to develop the method. For an independent test we fixed the configuration and wrote a protocol before the first run on new missions. This section and the next follow it; the later sections report the earlier main experiment. Each synthetic mission draws the number of drones (1 to 3) and slots (4, 8, 12 or 18), the shape of the prior (ring, sector, clusters or corridor), the level and spread of the hazard, its rank correlation parameter $r$ with the prior, the visibility prior and the errors of gauge and energy (Appendix~\ref{app:synth}). Parameters of the other rules are chosen on 200 missions, one value for all missions, and all rules are compared on 600 others with two replications each. In the upper part of Table~\ref{tab:synth} all rules choose from the same candidate sorties, eight per state, found by our route search at eight prices, so they differ only in how they treat risk. The primary comparison, fixed in advance, is the conditional table against the constant price.
 \begin{table}[t]\centering
 \caption{Synthetic missions: advantage of the conditional table (upper part, common candidate sorties) and of fleet pricing (lower part, whole methods) in net value, in percentage points with 95\% intervals and in percent. Bold: interval above zero. Underlined: below zero.}\label{tab:synth}
@@ -38,9 +38,9 @@ The Yosemite incidents were also used to develop the method. For an independent 
 \end{tabular}\end{table}
 The conditional table is 9.4\% ahead of the constant price without a cost and 5.4\% with $c=0.02$, which is 2.3 and 1.3 percentage points in net value. At $c=0.005$ and $c=0.05$ the margins are 7.8 and 2.9\% (not tabulated). Part of the advantage at $c=0$ is bought with drones: the table loses 1.51 before a find and the constant price 0.54. At $c=0.02$ the numbers are 0.70 and 0.54. Fixed risk levels are 17 to 18\% behind, with a tuned level of 0.3. The candidates are the best sorties at some price, so there may be none below a low cap, and the rule then leaves the slot unused. In 200 trial missions there was no candidate with a loss probability of at most 0.02, 0.05, 0.1 and 0.2 at the first launch in 57, 28, 12 and 4\% of the missions. With its own search, which looks for a sortie that meets the cap, the risk level is still 13 to 16\% behind (lower part of the table), so this explains little of the difference. The level that follows the state, $k/n$, does much better without a cost (5.5\% behind), so it also pays to let a cap follow the state.
 
-One constant for missions of such different kinds is a weak opponent, so Table~\ref{tab:strata} also chooses it separately for groups of missions, and in hindsight, that is, on the test missions themselves. Even with 36 constants picked in hindsight, for each fleet size, number of slots and third of the hazard levels, the table that follows the state is 6.0\% ahead at $c=0$ and 2.2\% at $c=0.02$.
+One constant for missions of such different kinds is a weak opponent, so Table~\ref{tab:strata} also chooses it separately for groups of missions, and in hindsight, that is, on the test missions themselves. The hindsight rows and all comparisons with scaled constants below were not part of the protocol; we added them after the other results were known. Even with 36 constants picked in hindsight, for each fleet size, number of slots and third of the hazard levels, the table that follows the state is 6.0\% ahead at $c=0$ and 2.2\% at $c=0.02$.
 \begin{table}[t]\centering
-\caption{Synthetic missions: advantage of the conditional table over constant prices that are chosen at different levels of detail, in percentage points with 95\% intervals and in percent. In parentheses the number of constants. Hindsight: chosen on the test missions.}\label{tab:strata}
+\caption{Synthetic missions: advantage of the conditional table over constant prices that are chosen at different levels of detail, in percentage points with 95\% intervals and in percent. In parentheses the number of groups. Hindsight: chosen on the test missions. Cross-validated: chosen for each group on a random half of its test missions and used on the other half, average of 50 splits. Lower part: 40 rules, which are the constants of the upper part and the scaled ones of Table~\ref{tab:scaled}.}\label{tab:strata}
 \setlength{\tabcolsep}{3pt}\footnotesize
 \begin{tabular}{@{}l cc cc@{}}\toprule
 &\multicolumn{2}{c}{$c=0$}&\multicolumn{2}{c}{$c=0.02$}\\
@@ -48,7 +48,7 @@ Choice of the constant&points&percent&points&percent\\\midrule
 \tableinput{tables/strata.tex}\bottomrule
 \end{tabular}\end{table}
 
-A constant can also be adapted to a mission without any tuning by group. We scale it either by the value of the mission in the price table per drone, $\kappa Z/K$, with or without the cost of 0.02 added, as Proposition~\ref{prop:const} suggests, or by the price in the conditional table at the first launch. The price then stays the same for the whole mission, so the difference to the conditional table is what one gains by following the state.
+A constant can also be adapted to a mission without any tuning by group. We scale it either by the value of the mission in the price table per drone, $\kappa Z/K$ with a tuned factor $\kappa$, with or without the cost of 0.02 added, as Proposition~\ref{prop:const} suggests, or by the price of a drone at the first launch, read from the conditional table computed with or without this cost. The price then stays the same for the whole mission.
 \begin{table}[t]\centering
 \caption{Advantage of the conditional table over constant prices that are scaled to each mission and then kept, on common candidate sorties, in percentage points with 95\% intervals and in percent. The factor is tuned as stated in each part. Bold: interval above zero.}\label{tab:scaled}
 \setlength{\tabcolsep}{3pt}\footnotesize
@@ -57,7 +57,9 @@ A constant can also be adapted to a mission without any tuning by group. We scal
 Constant price&points&percent&points&percent\\\midrule
 \tableinput{tables/scaled.tex}\bottomrule
 \end{tabular}\end{table}
-Table~\ref{tab:scaled} shows that scaling helps the constant price, and that following the state helps more. With one factor for all missions, the lead of the conditional table falls from 9.4 to 6.7--8.2\% at $c=0$ and from 5.4 to 3.1--4.0\% at $c=0.02$; with a factor for each of six classes of missions it is 6.3 to 6.8\% and 3.3\%. At $c=0$ the table again loses more drones, 1.51 before a find against 0.70 to 0.82; at $c=0.02$ it loses 0.70 against 0.50 to 0.55.
+Table~\ref{tab:scaled} shows that scaling helps the constant price, and that the table remains ahead. With one factor for all missions, the lead of the conditional table falls from 9.4 to 6.7--8.2\% at $c=0$ and from 5.4 to 3.1--4.0\% at $c=0.02$; with a factor for each of six classes of missions it is 6.3 to 6.8\% and 3.3\%. At $c=0$ the table again loses more drones, 1.51 before a find against 0.70 to 0.82; at $c=0.02$ it loses 0.70 against 0.50 to 0.55.
+
+The strongest test lets every group of missions have its own rule among all constants, raw or scaled (lower part of Table~\ref{tab:strata}). Chosen in hindsight for 36 groups, the constants reach the table at $c=0.02$ ($-0.2$\%), and at $c=0$ its lead falls to 3.4\%. With about 17 missions per group and 40 rules to choose from, this choice also fits the noise of the test missions. When the rule of a group is chosen on one half of its missions and used on the other, the table is 2.9 to 3.6\% ahead at $c=0.02$ and 6.3 to 7.0\% at $c=0$. So a constant price that is fitted well enough can match the table when drones have a cost, but we could not find it without knowing the outcomes.
 
 The three tables and the state price are close: their mean values differ by about 1\% or less, and only the sampled table at $c=0.02$ has an interval that excludes zero, in its favour. Keeping the dependence between gain and loss, which protects against bad cases in Section~\ref{sec:exact}, thus has no visible effect on average here.
 
@@ -71,7 +73,7 @@ The three tables and the state price are close: their mean values differ by abou
 \end{tabular}\end{table}
 Table~\ref{tab:subgroups} shows when a price that follows the state pays off. It is ahead in every subgroup. With a cost of 0.02 the relative advantage falls from 11.9\% for one drone to 1.8\% for three, and the absolute advantage grows from 0.4 points for 4 slots to 2.0 points for 18. It is largest when the prior consists of separate clusters. When losses are costly, the fleet has several drones and few flights remain, a tuned constant price comes close.
 
-The lower part of Table~\ref{tab:synth} compares whole methods with their own route construction. Fleet pricing is 8 to 16\% ahead at $c=0$ and 5 to 13\% at $c=0.02$. With parameters chosen for each of six classes of missions (fleet size, and at most or more than eight slots) the ranges are 6 to 15\% and 4 to 14\%. The grids of the survival bound, the random keys and the reserve were widened after a first analysis, in which some choices lay at the end of the grid and the survival bound had no battery reserve; this reduced the advantage over the survival bound from 28.7 to 8.2\% at $c=0$. This part is therefore not free of hindsight, although the change favours the alternatives.
+The lower part of Table~\ref{tab:synth} compares whole methods with their own route construction. Fleet pricing is 8 to 16\% ahead at $c=0$ and 5 to 13\% at $c=0.02$. With parameters chosen for each of six classes of missions (fleet size, and at most or more than eight slots) the ranges are 6 to 15\% and 4 to 14\%; for one class at $c=0$ the random keys with open routes and the constant price take the largest value of their grid. The grids of the survival bound, the random keys and the reserve were widened after a first analysis, in which some choices lay at the end of the grid and the survival bound had no battery reserve; this reduced the advantage over the survival bound from 28.7 to 8.2\% at $c=0$. This part is therefore not free of hindsight, although the change favours the alternatives.
 
 \subsection{Common candidate sorties on the recorded incidents}\label{sec:pool}
 We repeat the comparison of rules on common candidates for the twelve-slot settings of the main experiment, with new hazard fields and random numbers. The analysis was fixed before the runs (Appendix~\ref{app:history}). The reference is the conditional table, and the parameters of the risk level and of the constant price are tuned for each setting on the other half of the years.
@@ -110,7 +112,7 @@ Hazard&$T$&$K$&$F$&lost&open&closed&bound&level&Reserve\\\midrule
 Without a cost for lost drones, fleet pricing finds more on average than each of the five tuned alternatives: 2.8\% and 3.2\% more than the two random-key versions, 3.0\% more than the risk level, 2.7\% more than the survival bound and 1.9\% more than the best fixed reserve. Over the 24 settings and five approaches, the interval is above zero in 116 of 120 comparisons and never below zero.
 In absolute terms the gains are modest. The mean found mass is 0.283, so 1.9\% is half a percentage point in the probability of finding the person, and 3.2\% is 0.9 points. The appendix gives the results of each setting for $c=0.02$ (Table~\ref{tab:maincost}) and the average differences in percentage points (Table~\ref{tab:absolute}); against the five tuned alternatives and with a positive cost they lie between 0.3 and 1.1. The advantage is largest for a single drone under an uneven hazard, where it is 4 to 14\%; with four drones it is between 0.8 and 4.0\%.
 
-The recorded find locations give a noisier picture. The advantage is 1.7 to 4.3\%, the order of the approaches changes, and the interval against the risk level includes zero. Against a constant price tuned for each setting there is no difference (Table~\ref{tab:ablation}). With no hazard on the map the advantage at $c=0$ comes from the way in which battery and fleet are used up, not from the hazard.
+The recorded find locations give a noisier picture. The advantage is 1.7 to 4.3\%, the order of the approaches changes, and the interval against the risk level includes zero. Against a constant price tuned for each setting there is no significant difference (Table~\ref{tab:ablation}). With no hazard on the map the advantage at $c=0$ comes from the way in which battery and fleet are used up, not from the hazard.
 
 \paragraph{The cost of a lost drone.} The comparison at $c=0$ needs care, because fleet pricing then spends almost the whole fleet: it loses 1.72 drones before a find and 2.24 if the mission is run on to the last slot. The measure gives no reason to keep them. The tuned alternatives lose between 0.6 and 0.8 (Table~\ref{tab:losses}).
 \begin{table}[t]\centering\small
@@ -140,7 +142,7 @@ Fleet pricing and the state price need no instance-specific parameter tuning.
 &$c=0$&$c=0.005$&$c=0.02$&$c=0.05$&Find location\\\midrule
 \tableinput{tables/ablation.tex}\bottomrule
 \end{tabular}\end{table}
-Table~\ref{tab:ablation} compares variants that share our route search and turn-back rule. The state price of Theorem~\ref{thm:price} is within 0.5\% of the price table at every cost, and at the find locations there is no difference. The explicit formula thus gives nearly everything that the table gives, once its scale $Z$ is known, and here the scale comes from the table.
+Table~\ref{tab:ablation} compares variants that share our route search and turn-back rule. The state price of Theorem~\ref{thm:price} is within 0.5\% of the price table at every cost, and at the find locations there is no difference. With a correct hazard map the closed-form price thus gives nearly everything that the table gives, once its scale $Z$ is known, and here the scale comes from the table.
 
 A constant price, tuned for each setting, is 1.6\% behind without a cost and 0.5 to 0.7\% behind when a drone has a cost of 0.005 to 0.05. It loses far fewer drones at $c=0$ (0.52 against 1.72). A price that changes with the state therefore matters mainly when lost drones are cheap; when they are costly, a constant price loses little, presumably because the fixed cost is then a large part of the price.
 Not allowing one-way routes costs 0.5\%, and reading the price before the gain of the sortie instead of after it makes no measurable difference at $c=0$. The spare-drone rule is 0.9\% behind when its reserve is tuned and 1.2\% behind with a reserve of 10\% everywhere. It gives up drones freely at the end, so it is a poor rule when a loss matters: in net value it is 2.2\% behind at $c=0.005$ and 10\% at $c=0.02$ (not shown in the table, because this rule is not told the cost while fleet pricing is). Without one-way routes fleet pricing still loses 0.96 drones before a find at $c=0$. At the find locations none of the variants discussed so far can be told apart from fleet pricing.
@@ -151,7 +153,7 @@ The two budget policies are much weaker, 9.0\% behind for $K/T$ and 6.4\% for $k
 
 \subsection{Sensitivity}\label{sec:sens}
 \begin{table}[t]\centering\small
-\caption{Changes of one assumption at a time ($K=2$, $T=12$, high hazard, $c=0$): found mass and losses of fleet pricing, and its advantage over tuned methods in percent. Bold and underlined as in Table~\ref{tab:main}.}\label{tab:sens}
+\caption{Changes of one assumption at a time ($K=2$, $T=12$, high hazard, $c=0$): found mass and losses of fleet pricing, and its advantage in percent over tuned methods and over the state price, which is not tuned. Bold and underlined as in Table~\ref{tab:main}.}\label{tab:sens}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lcc rrrrrr@{}}\toprule
 &&&\multicolumn{2}{c}{Random keys}&Survival&Risk&&State\\
@@ -162,7 +164,7 @@ Table~\ref{tab:sens} changes one assumption at a time for two drones, twelve fli
 With other errors of the gauge and of the energy per leg, and with a hazard that is three times higher, fleet pricing stays 1.1 to 7.5\% ahead of all five alternatives. The same holds when all methods plan with a hazard of half or twice its true value (1.7 to 5.0\%).
 
 \paragraph{A map that does not show where the hazard is.}
-\begin{table}[t]\centering\small
+\begin{table}[!ht]\centering\small
 \caption{Known and wrong hazard map (uneven hazard, $T=12$). ``Wrong'' means that all methods plan with a constant hazard of about the right average. Incidents, hazard fields, random numbers and parameter grids are the same in all rows. Value: found mass minus $c$ per lost drone, for fleet pricing; lost: drones lost by fleet pricing before a find. Then the advantage of fleet pricing in percent; ``all'' compares the means over the three fleet sizes. Bold and underlined as in Table~\ref{tab:main}.}\label{tab:map}
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}lllcc rrrrrrr@{}}\toprule

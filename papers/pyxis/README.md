@@ -1,5 +1,5 @@
 # PYXIS (paper 13)
-*The price of a drone: searching for a missing person with a fleet that may not come back.* Self-contained: imports nothing from `svrpspd_wdro/` and shares no code, instances or results with the other papers.
+*The price of a drone: state-dependent resource pricing for stochastic search.* Self-contained: imports nothing from `svrpspd_wdro/` and shares no code, instances or results with the other papers.
 
 | File | Content |
 |---|---|
@@ -46,7 +46,7 @@ Run from `code/`; OUT is any directory; finished parts are skipped when a script
 | `python3 abs_table.py DIR..` | `tables/absolute.tex`, same directories as `analyse.py` |
 | `python3 rescue_game.py` | numerical check of the proposition on the rescue game |
 | `python3 factor_check.py` | numerical check of the bound 1/e for the factor |
-| `python3 strata_table.py OUT/tune OUT/test` | `tables/strata.tex` |
+| `python3 strata_table.py OUT/tune OUT/test` | `tables/strata.tex`; needs the runs of `r1e.sh` as well |
 | `bash sens4.sh OUT/sens4; python map_table.py OUT/main OUT/extra OUT/extra2 OUT/extra3 OUT/extra4 OUT/extra5 OUT/sens4` | wrong hazard map on the random numbers of the main experiment (`tables/map.tex`), random keys with ten times the budget (printed) |
 | `python3 main_cost.py DIR..` | `tables/main_cost.tex`, same directories as `analyse.py` |
 | `python3 const_check.py` | numerical check of the proposition on a constant price |
