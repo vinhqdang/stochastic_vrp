@@ -68,3 +68,6 @@ Added on the same incidents, hazard fields and random numbers (`extra2.sh`, `sen
 
 ## Fifth change of the protocol (23 December 2026, 09:55 GMT+7), after the results with the stronger random keys were seen
 Several tunings had again reached the lowest value of their grid (closed random keys 2.5% in 15 of 48 choices at c=0, all with K=4; survival bound with a 2.5% battery reserve; risk level 0.02). Added on the same incidents, hazard fields and random numbers (`extra3.sh`): `rkeyp@0`, `rkopenp@2.5`, `level@0.01`, and the survival bound without battery reserve (`surv0`). Fleet pricing is not changed.
+
+## Sixth change of the protocol (23 December 2026, 10:10 to 10:55 GMT+7), after the third review
+Added: `sens3.sh` (ends of the grids for the rows with other gauge errors: reserves 2.5 and 20; the wrong hazard map for one and four drones, which was tested only for two); `extra4.sh` (risk level 0.005, because 0.01 was chosen without hazard, where the risk level is up to 0.6% ahead at c=0.05). Fleet pricing is not changed.
