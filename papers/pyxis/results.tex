@@ -22,7 +22,7 @@ Hazard&$T$&$K$&$F$&lost&open&closed&bound&level&Reserve\\\midrule
 \end{tabular}\end{table}
 \begin{table}[t]\centering\small
 \caption{Advantage of fleet pricing over tuned methods in percent, average over the 24 settings, with 95\% intervals. Columns 2 to 5: net value for a cost $c$ of a lost drone. Last column: probability of detection at the recorded find location ($c=0$).}\label{tab:pooled}
-\setlength{\tabcolsep}{2.6pt}
+\setlength{\tabcolsep}{1.9pt}
 \begin{tabular}{@{}lccccc@{}}\toprule
 &$c=0$&$c=0.005$&$c=0.02$&$c=0.05$&Find location\\\midrule
 \tableinput{tables/pooled.tex}\bottomrule
@@ -32,7 +32,7 @@ In absolute terms the gains are modest. The mean found mass is 0.283, so 1.9\% i
 
 The recorded find locations give a noisier picture. The advantage is 1.7 to 4.3\%, the order of the approaches changes, and the interval against the risk level includes zero.
 
-\paragraph{The cost of a lost drone.} The comparison at $c=0$ needs care, because fleet pricing then spends almost the whole fleet: it loses 1.72 drones before a find and 2.24 if the mission is run on to the last slot. The measure gives no reason to keep them. The tuned alternatives lose between 0.5 and 0.8 (Table~\ref{tab:losses}).
+\paragraph{The cost of a lost drone.} The comparison at $c=0$ needs care, because fleet pricing then spends almost the whole fleet: it loses 1.72 drones before a find and 2.24 if the mission is run on to the last slot. The measure gives no reason to keep them. The tuned alternatives lose between 0.6 and 0.8 (Table~\ref{tab:losses}).
 \begin{table}[t]\centering\small
 \caption{Mean found mass ($F$) and mean number of drones lost before a find, average over the 24 settings, when the parameter of each method is tuned for the net value at cost $c$. The spare-drone rule was not told the cost.}\label{tab:losses}
 \setlength{\tabcolsep}{4pt}
@@ -41,13 +41,13 @@ The recorded find locations give a noisier picture. The advantage is 1.7 to 4.3\
 &$F$&lost&$F$&lost&$F$&lost&$F$&lost\\\midrule
 \tableinput{tables/losses.tex}\bottomrule
 \end{tabular}\end{table}
-With a cost the comparison is fairer, and the advantage is smaller. At $c=0.005$ fleet pricing loses 0.68 drones, somewhat more than the 0.4 to 0.6 of the tuned alternatives, and finds more; at $c=0.02$ it loses 0.38 and at $c=0.05$ 0.26, with a found mass that is 1.3\% and 2.0\% lower than at $c=0$. Its advantage in net value over the five approaches lies between 1.0\% and 4.9\% for the three costs, and all intervals of the averages are above zero (Table~\ref{tab:pooled}). The margin over a tuned reserve is thin:
-about 1\% at $c=0.005$ and $0.02$, and significant in 13 and 9 of the 24 settings. The risk level is significantly ahead in one setting at $c=0.02$. Figure~\ref{fig:frontier} shows found mass and losses together, with one parameter for all settings. For one and two drones fleet pricing lies above all alternatives with the same losses. For four drones the best alternatives, and also the state price and the constant price, are practically on the same curve.
+With a cost the comparison is fairer, and the advantage is smaller. At $c=0.005$ fleet pricing loses 0.68 drones, somewhat more than the 0.4 to 0.6 of the tuned alternatives, and finds more; at $c=0.02$ it loses 0.38 and at $c=0.05$ 0.26, with a found mass that is 1.3\% and 2.0\% lower than at $c=0$. Its advantage in net value over the five approaches lies between 1.0\% and 4.4\% for the three costs, and all intervals of the averages are above zero (Table~\ref{tab:pooled}). The margin over a tuned reserve is thin:
+about 1\% at $c=0.005$ and $0.02$, and significant in 13 and 9 of the 24 settings. The risk level is significantly ahead in one setting at $c=0.02$ and in four at $c=0.05$, all with no hazard in the terrain and by at most 0.6\%. Figure~\ref{fig:frontier} shows found mass and losses together, with one parameter for all settings. For one and two drones fleet pricing lies above all alternatives with the same losses. For four drones the best alternatives, and also the state price and the constant price, are practically on the same curve.
 
 \paragraph{One parameter for all settings.} A team is unlikely to have a separate tuning for each situation. With $c=0$, the best single parameter leaves the reserve (10\%) 3.0\% behind fleet pricing on average and 5.0\% in the worst setting, the constant price (0.05) 2.8\% and 4.8\%, the survival bound 3.7\% and 5.8\%, random keys 4.0\% and 6.1\%, and the risk level (0.1) 5.6\% and 19.5\%. A wrong parameter can cost more than the choice of the method: with a reserve of 2.5\% instead of 10\% the shortfall is about 6\% on average and 21\% in the worst setting.
 Fleet pricing and the state price have no parameter to tune.
 
-\paragraph{Computing time.} On one core the price table takes about 2.3 seconds on average for an incident and a deadline, for all fleet sizes together, and all decisions of a mission together take 0.2 to 0.4 seconds more.
+\paragraph{Computing time.} On one core of a 4-core server, the price table and the first flight plan take on average 0.7 seconds for 6 slots and 1.2 seconds for 12 (ten incidents, high hazard). The decisions of a whole mission take 0.1 to 0.4 seconds more.
 \begin{figure}[t]\centering\includegraphics[width=\textwidth]{figures/frontier}
 \caption{Found mass against the expected number of drones lost before a find, average over hazards and slots. Each point is one method with one parameter for all settings. Fleet pricing and the state price are shown for $c=0$, $0.005$, $0.02$ and $0.05$ (right to left). Points far below the range are not shown.}\label{fig:frontier}\end{figure}
 
@@ -55,7 +55,7 @@ Fleet pricing and the state price have no parameter to tune.
 \subsection{Variants}
 \begin{table}[t]\centering\small
 \caption{Advantage of fleet pricing over its variants, as in Table~\ref{tab:pooled}. Variants that were not told the cost of a drone are compared at $c=0$ only.}\label{tab:ablation}
-\setlength{\tabcolsep}{2.6pt}
+\setlength{\tabcolsep}{1.9pt}
 \begin{tabular}{@{}lccccc@{}}\toprule
 &$c=0$&$c=0.005$&$c=0.02$&$c=0.05$&Find location\\\midrule
 \tableinput{tables/ablation.tex}\bottomrule
