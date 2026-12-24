@@ -8,6 +8,7 @@
 | `build.sh` | compiles both documents, which refer to each other |
 | `tables/`, `figures/` | written by the scripts below, never edited by hand (except `tables/numbers.tex`) |
 | `cover_letter.tex` | letter to the editor |
+| `submission_nrl/` | package submitted to Naval Research Logistics on 24 December 2026 |
 | `PROJECT.md` | specification, go/no-go tests, protocol and its changes |
 | `VERIFY_CITATIONS.md` | sources not read in full |
 | `data/incidents.csv` | 213 incidents (year, displacement), CC BY-NC-SA 4.0 |

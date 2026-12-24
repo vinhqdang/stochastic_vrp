@@ -285,13 +285,15 @@ on 2026-12-13 (package `submission_orsp/`, commit `b67dbc44`); **desk-rejected o
 information-collection literature missing; `reviews/orsp_decision_2026-12-18.md`); **open**.
 Code self-contained in the paper directory; see its STATUS.md.
 
-### Paper 13 — PYXIS (papers/pyxis/, OPEN, complete draft, not submitted)
+### Paper 13 — PYXIS (papers/pyxis/, UNDER REVIEW at Naval Research Logistics, submitted 2026-12-24)
 
 *The price of a drone: state-dependent resource pricing for stochastic search.* A few drones that may be lost, a limited number of flights, uncertain
 charge, imperfect cameras. Index rule for any fleet size, an explicit state price
 with a factor rho_{K,T}, separation of risk-level and price rules, and a table
 method tested in simulation on 213 Yosemite incidents. Code self-contained in
 `papers/pyxis/code/`; protocol and its changes in `papers/pyxis/PROJECT.md`.
+Submitted to Naval Research Logistics on 2026-12-24 (package `submission_nrl/`, commit
+`15f0401`); **frozen while under review** (see its STATUS.md).
 
 ## Layout
 
@@ -323,14 +325,14 @@ method tested in simulation on 213 Yosemite incidents. Code self-contained in
 - `papers/transvrp/` — paper 10 (TRANSVRP), **under review at Operations Research Letters,
   frozen** (short theory note in `orl/`, submitted 2026-12-11; the original paper was
   desk-rejected at TR Part C and Computers & Industrial Engineering); see its STATUS.md.
-- `papers/pyxis/` — paper 13 (PYXIS), **open** (complete draft, venue not decided); self-contained.
+- `papers/pyxis/` — paper 13 (PYXIS), **under review at Naval Research Logistics, frozen** (submitted 2026-12-24); self-contained.
 - `papers/pickcast/` — paper 11 (PICKCAST), **stopped 2026-12-07** (negative result kept).
 - **Parallel papers, independent review clocks** — always check each
   paper's own `STATUS.md` before touching it; "frozen" is a per-paper
   state, not a repo-wide one, and a paper can move from editable to
   frozen mid-session the moment the author submits it. As of now
   papers 1 (BATON, published; closed), 10 (TRANSVRP, ORL), 3, 7 (QUASAR, Discover Quantum Science), 8
-  (RARECERT, Queueing Systems) and 9 (SORTIE, EJOR) are closed to edits while
+  (RARECERT, Queueing Systems), 9 (SORTIE, EJOR) and 13 (PYXIS, Naval Research Logistics) are closed to edits while
   under review, paper 4 is abandoned, paper 11 (PICKCAST) is stopped, paper 5 (ECLAIR) is **under review at Constraints (SI LLM-Solve), frozen**, paper 2 (TEMPO) is **under review at Transportation Research Interdisciplinary Perspectives (submitted 2026-12-14), frozen**, paper 6 (PARCEL) is **open** (JAAMAS extension), and *informative pickup routing* (desk-rejected at OR Spectrum 2026-12-18) is **open** for the sequential extension (`EXTENSION_PLAN.md`, `SEQ_MODEL.md`).
   Manuscript files are named after the paper (`rarecert.tex`, `quasar.tex`,
   `eclair.tex`, `parcel.tex`), never `main.*`.
