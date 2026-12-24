@@ -22,5 +22,5 @@ I=incident(0,Params(hz=.012));fig,ax=plt.subplots(1,2,figsize=(6.4,2.6),sharey=T
 p=FleetPrice(I);p._recompute(np.zeros(I.C),4,12)
 for a,m in zip(ax,(.1,.25)):
     for k,c in zip((1,2,3,4),('#000000','#0072B2','#D55E00','#009E73')):a.plot(range(1,13),[float(p._price(k,n,m,0.)) for n in range(1,13)],'-o',ms=3.5,lw=1.2,c=c,label=f'{k} drone'+'s'*(k>1))
-    a.set_xlabel('flights left');a.set_title(f'found mass {m:g}',fontsize=8)
+    a.set_xticks(range(2,13,2));a.set_xlabel('flights left');a.set_title(f'found mass {m:g}',fontsize=8)
 ax[0].set_ylabel('price of a drone');ax[0].legend(frameon=False,fontsize=8);fig.tight_layout();fig.savefig(FIG+'/price.pdf')

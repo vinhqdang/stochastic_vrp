@@ -1,7 +1,8 @@
 \documentclass[11pt]{article}
 \usepackage[a4paper,margin=2.5cm]{geometry}
 \usepackage[T1]{fontenc}\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,natbib,microtype,placeins,xr-hyper}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,natbib,microtype,placeins,xr-hyper,algorithm,algpseudocode,tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
 \setlength{\abovecaptionskip}{4pt}\setlength{\belowcaptionskip}{6pt}
 \usepackage[hidelinks]{hyperref}
 \externaldocument{pyxis_supplement}
@@ -39,8 +40,9 @@ We make four contributions.
 \item \emph{A state price with a guarantee} (Theorem~\ref{thm:price}). For $T$ flights, arbitrary adaptive flight plans, imperfect cameras and unknown visibility, we give an explicit price of a drone for every number of drones and flights left. The policy that flies the sortie of largest gain minus price times loss probability has at least $\rho_{K,T}$ of the optimal value when lost drones have no cost of their own, the scale of the price is right and the search for the sortie is exact, with $\rho_{K,T}\ge 1/e$ for every fleet size and $\rho_{K,T}\to 1-1/e$ for large fleets. The bound holds for every scale and for an inexact search for the best sortie, with explicit losses for both, and it extends to drones that have a cost of their own.
 The proof combines a standard averaging argument for submodular functions with a potential function that is linear in the found mass; the price in \eqref{eq:stateprice} is what the potential loses with a drone.
 \item \emph{What simpler rules can guarantee} (Proposition~\ref{prop:const}, Theorem~\ref{thm:level}). One constant price for the whole mission, set from the optimal value, attains at least a quarter of that value under the same conditions, but no constant price can guarantee more than about half of it when the mission is long compared with the fleet, whereas the factor of the state price tends to $1-1/e$ for large fleets. A fixed cap on the risk of each flight, however well tuned, has no constant factor when many flights are allowed. The last result does not apply to caps that depend on the state.
-\item \emph{An algorithm and an evaluation} (Sections~\ref{sec:algorithm}--\ref{sec:results}). The method approximates the exact Bellman recursion by a table that is computed in seconds for the map at hand. We compare it with exact optima on small instances with general sorties, with tuned alternatives in simulations of 213 incidents in Yosemite National Park, and with other pricing rules that choose from the same candidate sorties, on these incidents and on synthetic missions under a protocol fixed in advance.
+\item \emph{An algorithm and an evaluation} (Sections~\ref{sec:algorithm} and~\ref{sec:results}). The method approximates the exact Bellman recursion by a table that is computed in seconds for the map at hand. We compare it with exact optima on small instances with general sorties, with tuned alternatives in simulations of 213 incidents in Yosemite National Park, and with other pricing rules that choose from the same candidate sorties, on these incidents and on synthetic missions under a protocol fixed in advance.
 \end{enumerate}
+Section~\ref{sec:related} reviews related work. Section~\ref{sec:theory} states the model and the theoretical results, Section~\ref{sec:algorithm} describes and illustrates the algorithm, Section~\ref{sec:results} reports and discusses the experiments, and Section~\ref{sec:conclusion} concludes.
 
 \section{Related work}\label{sec:related}
 \paragraph{Search theory.} The allocation of search effort with an imperfect sensor goes back to \citet{koopman1957theory}; see \citet{benkoski1991survey} for a survey. For discrete boxes, \citet{kadane1971optimal} and \citet{ross1969problem} study optimal orders and stopping. Path constraints make the problem hard \citep{trummel1986complexity}. In these models the searcher pays time or money and survives.
@@ -55,7 +57,8 @@ In a systematic review of 46 studies on drone search and rescue published from 2
 
 Prices for limited resources are also the main tool in bandits with knapsacks \citep{badanidiyuru2018bandits}, where the reward of an action does not depend on what was done before and the prices are learned. \citet{chan2009stochastic} study rewards that are depleted at random and give conditions under which a myopic policy earns at least half of the optimum. In our problem the myopic policy has no such guarantee: with one drone, a sortie of slightly larger gain that always loses the drone keeps it from flying $T$ safe sorties. The ingredients have relatives in online allocation: averaging over a fixed optimal solution gives $1-1/e$ for submodular welfare with independent arrivals \citep{kapralov2013online}, and \citet{alaei2014bayesian} bounds the loss when a stock of $K$ units is used up at random, for linear objectives. We are not aware of this state price or its factor for finite $K$ in earlier work.
 
-\section{Model}\label{sec:model}
+\section{Model and theory}\label{sec:theory}
+\subsection{Model}\label{sec:model}
 One person is hidden at a cell of a finite set $\mathcal V$; the prior probability of cell $v$ is $q_v$, and $\sum_v q_v\le 1$ because the person may be outside the map. The team has $K$ drones and $T$ launch slots. One drone is in the air at a time, as with a single pilot who watches the live images; this also lets each flight use the outcome of the last.
 
 A \emph{sortie} $\sigma$ is a complete flight plan: which cells to visit, in which order, and when to turn back, possibly depending on the battery readings during the flight. It produces a random multiset of looks $R_\sigma$ and a loss indicator $\ell_\sigma\in\{0,1\}$, with mean $\lambda_\sigma$. The two may be dependent, since a lost drone usually sees less. Images are sent live, so
@@ -72,7 +75,6 @@ Up to the find, the mission and the extended mission make the same decisions, be
 \end{proof}
 The second quantity counts every loss in a sortie launched before the find, including the loss of the drone that finds the person and then fails on the way home. We charge this loss, because the drone is gone and its flight was made for the search. Losses after the sortie that finds the person do not occur, as the mission ends. We write $\opt$ for the largest found mass, without any cost for lost drones, over all adaptive policies. Symbols introduced in a proof or in Appendix~\ref{app:game} are used only there. Throughout, $K\le T$; with more drones than slots the fleet does not bind.
 
-\section{What a drone is worth}\label{sec:theory}
 \subsection{Single locations and unlimited launches: an index}
 Suppose first that a sortie searches one cell, that at most $M_v$ looks at cell $v$ are allowed, and that the number of slots is not limited. The $m$th completed look at cell $v$ has gain $g_{v,m}$, nonincreasing in $m$ as in \eqref{eq:f}. A sortie to $v$ completes its look ($A=1$) or not ($A=0$), and loses the drone ($L=1$) or not ($L=0$). The pair $(A,L)$ may have any joint law; let $p_v=\P(A=1)$ and $\lambda_v=\P(L=1)$. A look that was not completed can be tried again. Cells with $p_v=0$ are left out, since they can never be searched. A sortie with $A=L=0$ changes nothing. Whatever has happened before, the first sortie in the present state that does change something, if it goes to $v$, has the law of $(A,L)$ given $(A,L)\neq(0,0)$. A policy that switches between cells while the state stays the same is therefore a mixture of policies that repeat one cell until the state changes, and is not better than the best of them. Repeating divides $p_v$ and $\lambda_v$ by the same positive number and leaves $p_v/\lambda_v$ unchanged, so we assume in the proof that $\P(A=0,L=0)=0$. In that case every sortie uses up a look or a drone, and $T\ge\sum_vM_v+K$ slots are as good as an unlimited number.
 \begin{theorem}\label{thm:index}
@@ -197,7 +199,8 @@ The instance exploits a weakness of a cap: a rule that maximises gain under a ca
 The state price of Theorem~\ref{thm:price} comes from a worst case. Its potential $L$ assumes that every sortie gains only the average share that the proof guarantees, and it prices a drone without regard to what has been searched so far. The potential works for the following reason: if a function $L$ of the state is at most the found mass in every final state, and if in every state some sortie does not lower its expectation, net of the cost of losses, then the policy that maximises the expected $L$ after each sortie, net of the same cost, reaches at least $L$ of the initial state.
 A better estimate of the value of a state should give a better price. The method that we propose, \emph{fleet pricing}, therefore replaces $L$ by an estimate $V$ computed for the map at hand. It is a heuristic: Theorem~\ref{thm:price} does not cover it, because $V$ is an estimate and not a proven lower bound. We compare fleet pricing with exact optima on small instances and with the state price itself in the main experiment.
 
-\paragraph{The exact recursion and three approximations.} The state of a mission is the number of drones, the number of slots and the looks made so far. The largest expected net value $J$ of the rest of the mission satisfies $J=0$ if $k=0$ or $n=0$, and otherwise
+\subsection{The exact recursion and three approximations}
+The state of a mission is the number of drones, the number of slots and the looks made so far. The largest expected net value $J$ of the rest of the mission satisfies $J=0$ if $k=0$ or $n=0$, and otherwise
 \begin{equation}J(k,n,S)=\max_{\sigma\in\Sigma}\Bigl\{\Delta_\sigma(S)-c\,(1-f(S))\,\lambda_\sigma+\E\,J\bigl(k-\ell_\sigma,\,n-1,\,S\uplus R_\sigma\bigr)\Bigr\}.\label{eq:bellman}\end{equation}
 The empty sortie is the option to skip the slot. The multisets of looks are far too many to enumerate, so we approximate in three ways.
 
@@ -206,6 +209,58 @@ The empty sortie is the option to skip the slot. The multisets of looks are far 
 (iii) \emph{Mean looks.} The path along which gains and risks are recorded is updated with expected numbers of looks. Since $f$ is concave when extended to fractional looks, this overstates the found mass: a cell searched with probability $\frac12$ at detection probability $0.8$ contributes a share of $0.40$, but half a look is credited with $0.55$.
 
 Section~\ref{sec:exact} measures the joint effect of these approximations on instances that can be solved exactly, and Section~\ref{sec:pool} compares the table below with two refinements. The \emph{conditional table} restores the dependence that (ii) ignores: it stores the mean gains $g^0$ and $g^1$ given that the drone returns and given that it is lost, and evaluates the two terms of the recursion at $m+g^0$ and $m+g^1$. The \emph{sampled table} also removes (iii), by averaging over four simulated missions with whole looks. Approximation (i) remains in all versions.
+
+\subsection{Fleet pricing step by step}\label{sec:steps}
+Figure~\ref{fig:flow} gives an overview and Algorithm~\ref{alg:fleet} the steps. Before the first launch, the method estimates the value of the rest of the mission in every state $(k,n,m)$ of drones, flights and found mass. Before each launch it reads the price of a drone from this table, searches for the best route at this price, and computes for this route the gauge readings at which the drone turns back. After the flight the state is updated, and the next price follows from it.
+\begin{figure}[t]\centering
+\begin{tikzpicture}[font=\footnotesize,>={Stealth[length=2mm]},
+ box/.style={draw=black!55,rounded corners=2pt,align=flush center,inner sep=4pt,minimum height=11mm,fill=white},
+ every edge/.style={draw=black!70,semithick,->}]
+\node[box,text width=27mm] (in) {map: prior $q$,\\hazard $h$;\\$K$, $T$, $c$};
+\node[box,text width=43mm,right=9mm of in] (mf) {one mean-field mission\\for each of seven prices $w_j$:\\gains $g_j(m)$, losses $\lambda_j(m)$};
+\node[box,text width=38mm,right=9mm of mf] (V) {recursion \eqref{eq:V}:\\value table $V(k,n,m)$};
+\node[box,text width=27mm,below=17mm of in] (st) {state: $k$ drones,\\$n$ flights, looks $S$,\\found mass $m$};
+\node[box,text width=22mm,right=7mm of st] (pr) {price $w$ of a\\drone \eqref{eq:price}};
+\node[box,text width=22mm,right=13mm of pr] (ro) {best route\\at price $w$};
+\node[box,text width=30mm,right=7mm of ro] (tb) {readings at which\\the drone turns back};
+\node[box,text width=58mm,below=9mm of pr,xshift=30mm] (fl) {fly: the person is found (stop),\\or the drone returns or is lost};
+\path (in) edge (mf) (mf) edge (V) (st) edge (pr) (pr) edge[<->] node[above,font=\scriptsize]{twice} (ro) (ro) edge (tb);
+\draw[semithick,->,black!70] (V.south) -- ++(0,-5.5mm) -| (pr.north);
+\draw[semithick,->,black!70] (tb.south) |- (fl.east);
+\draw[semithick,->,black!70] (fl.west) -| node[pos=.25,below,align=center,font=\scriptsize]{not found: $n-1$ flights,\\$k$ or $k-1$ drones} (st.south);
+\begin{scope}[on background layer]
+\node[fill=black!6,rounded corners=3pt,fit=(in)(mf)(V),inner sep=6pt,label={[anchor=south west,font=\footnotesize\itshape]north west:Once, before the first launch}] {};
+\node[fill=black!6,rounded corners=3pt,fit=(st)(pr)(ro)(tb)(fl),inner sep=6pt] (B) {};
+\end{scope}
+\node[anchor=north west,font=\footnotesize\itshape,yshift=-1pt] at (B.south west) {Before and after every launch};
+\end{tikzpicture}
+\caption{Fleet pricing. The upper part is computed once for the map at hand, the lower part is repeated for every flight.}\label{fig:flow}\end{figure}
+\begin{algorithm}[t]
+\caption{Fleet pricing}\label{alg:fleet}\small
+\begin{algorithmic}[1]
+\Require prior $q$, hazard $h_v$ of each cell $v$, detection model of \eqref{eq:f}, fleet size $K$, launches $T$, cost $c$ of a lost drone
+\For{each price level $w_j$, $j=1,\dots,7$}\Comment{before the first launch}
+\State simulate a mean-field mission of $T$ slots with the best sortie at price $w_j$, adding expected looks; store $g_j(m)$, $\lambda_j(m)$
+\EndFor
+\State compute $V(k,n,m)$ for $k\le K$, $n\le T$ and 60 values of $m$ by \eqref{eq:V}
+\State $S\gets\emptyset$, $k\gets K$
+\For{$n=T,T-1,\dots,1$}
+\State $m\gets f(S)$; $g\gets$ gain $g_j(m)$ of the $j$ that attains the inner maximum in \eqref{eq:V}
+\For{two rounds}
+\State $\sigma\gets$ \Call{BestSortie}{$S,\,w(g)$} with $w(g)$ from \eqref{eq:price}; $g\gets$ expected gain of $\sigma$
+\EndFor
+\State fly the sortie of the two rounds with the larger $g-\lambda w(g)+V(k,n-1,m+g)$; leave the slot unused if it is empty
+\State \textbf{if} the person is found \textbf{then stop}
+\State add the completed looks to $S$; \textbf{if} the drone is lost \textbf{then} $k\gets k-1$, and \textbf{stop} if $k=0$
+\EndFor
+\Statex
+\Function{BestSortie}{$S,w$}
+\State build routes by insertion on the scores $\Delta_v(S)-w\,h_v$, where $\Delta_v(S)$ is the gain of one more look at $v$, for eight combinations of energy budget and way home
+\State for each route, compute the turn-back rule, gain $g$ and loss probability $\lambda$ by backward induction
+\State improve the best route in four rounds of removal and reinsertion; \Return the sortie with the largest $g-w\lambda$, or the empty sortie if none is positive
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
 
 \paragraph{Price table.} We work with the found mass $m=f(S)$. For each of seven prices $w_j$ from 0 to 0.32 we simulate, before the first launch, a mean-field mission: in each of $T$ slots take the best sortie at price $w_j$, record its expected gain and loss probability, and add its expected looks, estimated from 200 simulated flights. Losses do not end this mission. This yields
 functions $g_j(m)$ and $\lambda_j(m)$ by linear interpolation; beyond the last point both decrease linearly to zero at the total prior mass. Then
@@ -219,7 +274,24 @@ The state (cells completed, reading) is therefore sufficient, and the posterior 
 
 \paragraph{Routes.} Cells are scored by gain minus price times hazard. For eight combinations of an energy budget and a return requirement we build a route by insertion with local search. We evaluate each route by the backward induction (closed routes in both directions) and improve the best one in four rounds of removing and reinserting 30\% of it. Supplement~\ref{app:param} lists the fixed parameters. Half of the combinations do not require energy for the way home. These one-way routes win when the price is low, and the turn-back rule still brings the drone home when that is better.
 
-\section{Experimental design}\label{sec:design}
+\subsection{An example}\label{sec:example}
+We illustrate the method on one incident with an uneven hazard, $K=2$ drones, $T=12$ flights and $c=0$. The incident and the random numbers were chosen because the first drone is lost early; the figures explain the method and are not evidence for it.
+
+Figure~\ref{fig:price} shows a price table of the same incident, here with the high instead of the uneven hazard and for up to four drones. With one drone the price is high and rises with the number of flights left; with a second drone it is lower by a factor of three or more.
+\begin{figure}[t]\centering\includegraphics[width=.92\textwidth]{figures/price}
+\caption{Price of a drone at $c=0$ in the price table of one incident with high hazard, by number of drones and flights left, when little (left) and more (right) of the probability has been searched.}\label{fig:price}\end{figure}
+
+Figure~\ref{fig:sortie} shows what the price does to a flight. In all three maps the same cells have been searched, by four earlier flights. The last drone with eight flights to go has a price of 0.074, and its planned flight has a loss probability of 4\%. With a second drone the price is 0.011, the route goes through more dangerous cells and the loss probability is 10\%. With two drones for two flights a drone is free: the route spends the battery on searching, and the drone is lost with probability 89\%. For this it gains only a little more, 1.9 points of found mass against 1.6 and 1.7. Panel (d) shows the turn-back rule for the route of panel (a) at the three prices. A higher price makes the drone turn back at a higher reading, and at price zero it never turns back.
+\begin{figure}[t]\centering\includegraphics[width=\textwidth]{figures/sortie}
+\caption{Planned flights after the same four flights, for three combinations of drones and flights left. (a)--(c): route from the launch point (triangle), cells searched (markers) and way home from the last cell (dashed), on the hazard map. In (c) a full battery does not suffice on average for the whole route and the way home. (d): the turn-back rule on the route of (a) at the prices of (a) and (b), and the range of readings that can occur; where no line is drawn, and everywhere at price zero, the drone flies on at every possible reading.}\label{fig:sortie}\end{figure}
+
+Figure~\ref{fig:mission} follows a whole mission. The price falls slowly while there are two drones. When the first is lost in flight 4, the price of the other jumps from 0.013 to 0.074. It then falls as the remaining flights run out, and is zero at the last launch, where the drone takes a flight that loses it with probability 83\%. A fixed reserve or a fixed risk level would treat the flights before and after the loss, and the last flight, in the same way.
+\begin{figure}[t]\centering\includegraphics[width=\textwidth]{figures/mission}
+\caption{One simulated mission of fleet pricing, run on without stopping at a find: price at launch, loss probability of the planned flight, and found mass.}\label{fig:mission}\end{figure}
+
+\FloatBarrier
+\section{Computational experiments}\label{sec:results}
+\subsection{Experimental design}\label{sec:design}
 \paragraph{Incidents.} We use the public data of missing-person incidents in Yosemite National Park from 2000 to 2010 \citep{doherty2011georeferencing,doherty2014analysis}, and keep the 213 incidents for which both the initial planning point and the place where the person was found are recorded. Launches are made from the planning point. For each incident the prior is estimated from the incidents of the other years: a kernel estimate of the
 logarithm of the distance, with bandwidth 0.35 and uniform bearing, on cells of 250\,m within 5\,km. The prior mass on the map is 0.80 to 0.83, and 178 of the 213 persons were found inside it.
 \paragraph{Drones.} A full battery corresponds to 15\,km of cruise, and sweeping a cell costs 8.3\% of it. Energy per leg has a coefficient of variation of 0.10, and the capacity error a standard deviation of 5\% of the battery. These are deliberately more pessimistic than what we find in the public energy logs of a delivery quadcopter \citep{rodrigues2021inflight}: for 200 flights, given speed and payload, the cruise
@@ -263,12 +335,14 @@ probability of detection at the recorded find location, which does not rely on t
 \paragraph{Development on the same incidents.} The method was shaped by trials on the same incidents, two earlier runs of the main experiment were stopped and corrected, and methods and wider grids were added while the results of the third run were being seen. Supplement~\ref{app:history} gives the details. The main experiment is therefore not an independent confirmation.
 
 \FloatBarrier
-\section{Results}\label{sec:results}
 \input{results}
 
 \FloatBarrier
-\section{Discussion}\label{sec:discussion}
+\subsection{Discussion}\label{sec:discussion}
 \input{discussion}
+
+\section{Conclusion}\label{sec:conclusion}
+\input{conclusion}
 
 \section*{Data and code availability}
 The incident data are published by the Yosemite Search and Rescue Georeferencing Project under CC BY-NC-SA 4.0, and the energy logs by Carnegie Mellon University (doi 10.1184/R1/12683453) under CC BY 4.0. Code, derived data and outcomes are available from the author on request.

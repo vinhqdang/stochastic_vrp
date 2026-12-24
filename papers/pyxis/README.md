@@ -3,7 +3,7 @@
 
 | File | Content |
 |---|---|
-| `pyxis.tex`, `results.tex`, `discussion.tex`, `references.bib` | manuscript |
+| `pyxis.tex`, `results.tex`, `discussion.tex`, `conclusion.tex`, `references.bib` | manuscript |
 | `pyxis_supplement.tex` | supplement: parameters, synthetic missions, further tables, sensitivity details, history of the experiments |
 | `build.sh` | compiles both documents, which refer to each other |
 | `tables/`, `figures/` | written by the scripts below, never edited by hand (except `tables/numbers.tex`) |
@@ -15,6 +15,7 @@
 | `code/policies.py` | fleet pricing and compared methods |
 | `code/run.py`, `main.sh`, `extra.sh`, `extra2.sh`, `extra3.sh`, `extra4.sh`, `extra5.sh`, `sens.sh`, `sens2.sh`, `sens3.sh` | experiments; the extra scripts add methods and parameter values on the same missions |
 | `code/analyse.py`, `sens_table.py`, `figures.py` | tables, numbers in the text, figures |
+| `code/figures_algo.py` | the two figures of the worked example (Section 4.3) |
 | `code/theory_check.py`, `theory_index_b.py`, `small_exact.py`, `exact_model.py` | numerical checks of the theorems, small exact models |
 | `code/calibrate.py`, `flight_rule.py`, `prep_incidents.py`, `test_engine.py` | calibration, shape of the turn-back rule, data preparation, tests |
 
@@ -25,7 +26,7 @@ bash main.sh OUT/main; bash extra.sh OUT/extra; bash extra2.sh OUT/extra2; bash 
 bash sens.sh OUT/sens; bash sens2.sh OUT/sens2; bash sens3.sh OUT/sens3                                                          # about 3 h
 python analyse.py OUT/main OUT/extra OUT/extra2 OUT/extra3 OUT/extra4 OUT/extra5 && python figures.py OUT/main OUT/extra OUT/extra2 OUT/extra3 OUT/extra4 OUT/extra5
 python sens_table.py OUT/sens OUT/sens2 OUT/sens3 OUT/main OUT/extra OUT/extra2 OUT/extra3 OUT/extra4 OUT/extra5
-python small_exact.py; python flight_rule.py; python theory_check.py; python theory_index_b.py
+python figures_algo.py; python small_exact.py; python flight_rule.py; python theory_check.py; python theory_index_b.py
 cd .. && bash build.sh
 ```
 
