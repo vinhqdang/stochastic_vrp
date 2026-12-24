@@ -46,5 +46,7 @@ for c in (0, .02):
     lo, hi = np.percentile(d[g].mean(1), [2.5, 97.5])
     print(f'conditional table, wide minus usual, c={c}: {d.mean():+.2f} [{lo:+.2f}, {hi:+.2f}] points')
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../tables/wide.tex'), 'w') as o:
-    for f, _ in FAM:
-        o.write(f'{f} & ' + ' & '.join(out[f]) + '\\\\\n')
+    for h, a in (('Usual candidates', 0), ('Wider set', 2)):
+        o.write('\\addlinespace\n' * (a > 0) + f'\\emph{{{h}}}\\\\\n')
+        for f, _ in FAM:
+            o.write(f'{f} & ' + ' & '.join(out[f][a:a + 2]) + '\\\\\n')
